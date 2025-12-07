@@ -4,17 +4,17 @@
 #include "spectrum/SpectrumShow_api.h"
 #include "media/audio_stream.h"
 
-//该模块 mips 消耗5M
-//RAM 单声道时：4.4Kbyte
-//RAM 双声道时：5.4Kbyte
+//This module consumes 5M mips
+//RAM mono: 4.4Kbyte
+//RAM dual channel: 5.4Kbyte
 typedef struct _spectrum_fft_open_parm {
-    u32 sr;              //采样率
-    u32 channel: 4;      //通道数
-    u32 mode: 4;         //模式，双声道起作用，0 计算的是第一声道的频谱值，
-    //1计算的是第二声道频谱值，2为第一声道与第二声道相加除2的频谱值
+    u32 sr;              //Sampling rate
+    u32 channel: 4;      //Number of channels
+    u32 mode: 4;         //mode, two channels work, 0 calculates the spectrum value of the first channel,
+    //1 calculates the spectrum value of the second channel, 2 is the spectrum value of the first channel and the second channel added and divided by 2
 
-    float attackFactor;//下降因子[0,1)
-    float releaseFactor;//上升因子[0,1)
+    float attackFactor;//Decline factor[0,1)
+    float releaseFactor;//Rise factor[0,1)
 } spectrum_fft_open_parm;
 
 
@@ -27,48 +27,48 @@ typedef struct _spectrum_fft_hdl {
     u32 offset;
 
     spectrum_fft_open_parm parm;
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
 } spectrum_fft_hdl;
 
 /*----------------------------------------------------------------------------*/
-/**@brief   打开
-   @param    *_parm: 始化参数，详见结构体spectrum_fft_open_parm
-   @return   句柄
+/**@brief open
+   @param *_parm: initialization parameters, see structure spectrum_fft_open_parm for details
+   @return handle
    @note
 */
 /*----------------------------------------------------------------------------*/
 spectrum_fft_hdl *audio_spectrum_fft_open(spectrum_fft_open_parm *parm);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    audio_spectrum_fft_close 关闭处理
-   @param    _hdl:句柄
-   @return  0:成功  -1：失败
+/**@brief audio_spectrum_fft_close close processing
+   @param _hdl: handle
+   @return 0: success -1: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
 int audio_spectrum_fft_close(spectrum_fft_hdl *hdl);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    audio_spectrum_fft_switch 运行过程做开关处理
-   @param    hdl:句柄
-   @param    en:0 关闭频响运算  1 打开频响运算  (通话模式，不支持频谱计算.通话模式已经使用fft， 需关闭频谱计算)
+/**@brief audio_spectrum_fft_switch does switch processing during the running process
+   @param hdl: handle
+   @param en:0 Turn off frequency response calculation 1 Turn on frequency response calculation (call mode, spectrum calculation is not supported. Call mode already uses fft, spectrum calculation needs to be turned off)
    @return
    @note
 */
 /*----------------------------------------------------------------------------*/
 void audio_spectrum_fft_switch(spectrum_fft_hdl *hdl, u8 en);
 /*----------------------------------------------------------------------------*/
-/**@brief    audio_spectrum_fft_get_num 获取频谱个数
-   @param    _hdl:句柄
-   @return  返回频谱的个数
+/**@brief audio_spectrum_fft_get_num Get the spectrum number
+   @param _hdl: handle
+   @return returns the number of spectra
    @note
 */
 /*----------------------------------------------------------------------------*/
 int audio_spectrum_fft_get_num(spectrum_fft_hdl *hdl);
 /*----------------------------------------------------------------------------*/
-/**@brief    audio_spectrum_fft_get_val 获取频谱值
-   @param    _hdl:句柄
-   @return  返回存储频谱值的地址
+/**@brief audio_spectrum_fft_get_val Get the spectrum value
+   @param _hdl: handle
+   @return Returns the address where the spectrum value is stored
    @note
 */
 /*----------------------------------------------------------------------------*/

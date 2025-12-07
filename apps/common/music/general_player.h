@@ -6,17 +6,17 @@
 #include "system/event.h"
 #include "dev_manager.h"
 
-///解码错误码表
+///Decoding error code table
 enum {
-    GENERAL_PLAYER_ERR_NULL = 0x0,		///没有错误， 不需要做任何
-    GENERAL_PLAYER_SUCC	  = 0x1,		///播放成功， 可以做相关显示、断点记忆等处理
-    GENERAL_PLAYER_ERR_PARM,	    	///参数错误
-    GENERAL_PLAYER_ERR_DECODE_FAIL,		///解码器启动失败错误
-    GENERAL_PLAYER_ERR_NO_RAM,			///没有ram空间错误
-    GENERAL_PLAYER_ERR_DEV_NOFOUND,		///没有找到指定设备
-    GENERAL_PLAYER_ERR_DEV_OFFLINE,		///设备不在线错误
-    GENERAL_PLAYER_ERR_FSCAN,			///设备扫描失败
-    GENERAL_PLAYER_ERR_FILE_NOFOUND,	///没有找到文件
+    GENERAL_PLAYER_ERR_NULL = 0x0,		///No errors, no need to do anything
+    GENERAL_PLAYER_SUCC	  = 0x1,		///If the playback is successful, related display, breakpoint memory, etc. can be processed.
+    GENERAL_PLAYER_ERR_PARM,	    	///Parameter error
+    GENERAL_PLAYER_ERR_DECODE_FAIL,		///Decoder startup failed error
+    GENERAL_PLAYER_ERR_NO_RAM,			///no ram space error
+    GENERAL_PLAYER_ERR_DEV_NOFOUND,		///The specified device was not found
+    GENERAL_PLAYER_ERR_DEV_OFFLINE,		///Device is not online error
+    GENERAL_PLAYER_ERR_FSCAN,			///Device scan failed
+    GENERAL_PLAYER_ERR_FILE_NOFOUND,	///File not found
 };
 
 int general_player_init(struct __scan_callback *scan_cb);

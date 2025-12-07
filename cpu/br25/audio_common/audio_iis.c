@@ -115,7 +115,7 @@ static void audio_stream_iis_data_clear(struct audio_stream_entry *entry)
 {
 #if (IIS_RESAMPLE_USE_BUF_SIZE)
     if (iis_output_hdl->hw_src) {
-        // 开关一次src，避免src中残留数据
+        // Switch src on and off once to avoid residual data in src
         audio_stream_iis_src_close();
         iis_output_hdl->out_sample_rate = TCFG_IIS_OUTPUT_SR;
         iis_output_hdl->resample_dir = 0;

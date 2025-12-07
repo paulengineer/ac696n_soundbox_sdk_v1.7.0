@@ -20,7 +20,7 @@
 #define LOG_DEBUG_ENABLE
 #include "debug.h"
 
-#define IO_PORT_LDOIN   58//IO编号
+#define IO_PORT_LDOIN   58//Io number
 
 #define BIT_LDO5V_IN		BIT(0)
 #define BIT_LDO5V_OFF		BIT(1)
@@ -70,7 +70,7 @@ static void udelay(u32 usec)
 {
     JL_TIMER0->CON = BIT(14);
     JL_TIMER0->CNT = 0;
-#if(TCFG_CLOCK_SYS_SRC==SYS_CLOCK_INPUT_PLL_RCL)//省晶振，注意时钟源
+#if(TCFG_CLOCK_SYS_SRC==SYS_CLOCK_INPUT_PLL_RCL)//Save crystal oscillator and pay attention to clock source
     JL_TIMER0->PRD = clk_get("lsb") / 1000000L  * usec; //1us
     JL_TIMER0->CON = BIT(0); // clk
 #else
@@ -130,14 +130,14 @@ void charge_reset_pb5_pd_status(void)
     }
 }
 
-//only for br23/br25,还是负载弱问题
+//only for br23/br25, it’s still a weak load problem
 bool charge_check_wakeup_is_set_ok(void)
 {
 #if TCFG_CHARGE_ENABLE
-    //判断插拔检测设置是否正确
+    //Determine whether the plug-in detection setting is correct
     if (LDO5V_IS_EN() && LDO5V_EDGE_WKUP_IS_EN()) {
-        //设置为下降沿时(bit1 = 1),当前状态应该为插入(bit5 = 1)
-        //设置为上升沿时(bit1 = 0),当前状态应该为拔出(bit5 = 0)
+        //When set to falling edge (bit1 = 1), the current status should be insert (bit5 = 1)
+        //When set to rising edge (bit1 = 0), the current status should be unplugged (bit5 = 0)
         if (LDO5V_EDGE_GET() ^ LDO5V_DET_GET()) {
             return FALSE;
         }
@@ -184,7 +184,7 @@ void charge_event_to_user(u8 event)
 
 static void set_charge_wkup_source(u8 source)
 {
-    CHARGE_WKUP_EDGE_SEL(0);	//0:上升沿,高电平 1:下降沿，低电平
+    CHARGE_WKUP_EDGE_SEL(0);	//0: rising edge, high level 1: falling edge, low level
     CHARGE_WKUP_SOURCE_SEL(source);
     CHARGE_EDGE_DETECT_EN(1);
     CHARGE_LEVEL_DETECT_EN(1);
@@ -210,11 +210,11 @@ void charge_start(void)
 
     CHGBG_EN(1);
     CHARGE_EN(1);
-    /* PDIO_KEEP(1);//防止进入pdown后充电通路被切断 */
+    /* Pdio keep(1);//Prevent the charging path from being cut off after entering pdown */
 
     charge_event_to_user(CHARGE_EVENT_CHARGE_START);
 
-    //开始充电,加速电池电压采集速率
+    //Start charging and accelerate the battery voltage collection rate
     adc_set_sample_freq(AD_CH_VBAT, 5000);
 }
 
@@ -242,7 +242,7 @@ void charge_close(void)
         __this->charge_timer = 0;
     }
 
-    //关闭充电,恢复电池电压采集速率
+    //Turn off charging and restore battery voltage collection rate
     adc_set_sample_freq(AD_CH_VBAT, 30000);
 }
 
@@ -257,7 +257,7 @@ static void charge_full_detect(void *priv)
         __this->timer_period = CHARGE_TIMER_10_MS;
     }
 
-    //满足 充满标记 && (VPWR > VBAT) && (VPWR > 4.5V) && (VBAT > 4.1V)
+    //Meet full mark && (VPWR > VBAT) && (VPWR > 4.5V) && (VBAT > 4.1V)
     if (CHARGE_FULL_FLAG_GET() && LVCMP_DET_GET() && (vpwr_vol > 450) && (vbat_vol >= ((get_charge_full_value() - 100) / 10))) {
         /* putchar('F'); */
         if (charge_full_cnt < 5) {
@@ -288,7 +288,7 @@ static void charge_full_detect_pre(void *priv)
         goto __exit_det_pre;
     } else {
         if ((!full_flag) && lvcmp_lvl) {
-            //电压正常且连续起了n个充满中断后,进入查询方式
+            //After the voltage is normal and n full interruptions occur continuously, the query mode is entered.
             charge_no_full_cnt++;
             if (charge_no_full_cnt > 50) {
                 goto __exit_det_pre;
@@ -301,8 +301,8 @@ static void charge_full_detect_pre(void *priv)
     }
     return;
 __exit_det_pre:
-    //充满信号检测到之后,切换检测方式,采用查询方法(为了提高充电效率)
-    //若不进入查询方式,此时充满中断会频繁唤醒系统,系统功耗会增大,造成充电效率低
+    //After the full signal is detected, the detection method is switched and the query method is used (in order to improve charging efficiency)
+    //If you do not enter the query mode, the full interrupt will frequently wake up the system at this time, and the system power consumption will increase, resulting in low charging efficiency.
     charge_no_full_cnt = 0;
     __this->charge_timer = sys_timer_add(NULL, charge_full_detect, 10);
     __this->timer_period = CHARGE_TIMER_10_MS;
@@ -338,11 +338,11 @@ static void ldo5v_detect(void *priv)
                 }
 
                 charge_event_to_user(CHARGE_EVENT_LDO5V_IN);
-                LVCMP_EDGE_SEL(1);	//检测ldoin比vbat电压低的情况(充电仓给电池充满后会关断，此时电压会掉下来)
+                LVCMP_EDGE_SEL(1);	//Detect the situation where ldoin voltage is lower than vbat (the charging compartment will shut down after the battery is fully charged, and the voltage will drop at this time)
                 LDO5V_EDGE_SEL(1);
             }
         }
-    } else if (LDO5V_DET_GET() == 0) {	//ldoin<拔出电压（0.6）
+    } else if (LDO5V_DET_GET() == 0) {	//ldoin<pull-out voltage (0.6)
         /* putchar('Q'); */
         ldo5v_in_normal_cnt = 0;
         ldo5v_in_err_cnt = 0;
@@ -356,7 +356,7 @@ static void ldo5v_detect(void *priv)
             __this->ldo5v_timer = 0;
             if ((charge_flag & BIT_LDO5V_OFF) == 0) {
                 charge_flag = BIT_LDO5V_OFF;
-                LVCMP_EDGE_SEL(0);//拔出后重新检测插入
+                LVCMP_EDGE_SEL(0);//Retest the insertion after unplugging
                 LDO5V_EDGE_SEL(0);
 
                 //only for br23/br25 fix charge load too small
@@ -367,7 +367,7 @@ static void ldo5v_detect(void *priv)
                 charge_event_to_user(CHARGE_EVENT_LDO5V_OFF);
             }
         }
-    } else {	//拔出电压（0.6左右）< ldoin < vbat
+    } else {	//Pullout voltage (around 0.6) < ldoin < vbat
         ldo5v_in_normal_cnt = 0;
         /* putchar('E'); */
         ldo5v_off_cnt = 0;
@@ -458,7 +458,7 @@ static void charge_config(void)
     if (get_vbat_trim() == 0xf) {
         log_info("vbat not trim, use default config!!!!!!");
     } else {
-        charge_4202_trim_val = get_vbat_trim();		//4.2V对应的trim出来的实际档位
+        charge_4202_trim_val = get_vbat_trim();		//The actual gear from trim corresponding to 4.2 v
     }
 
     log_info("charge_4202_trim_val = %d\n", charge_4202_trim_val);
@@ -496,25 +496,25 @@ int charge_init(const struct dev_node *node, void *arg)
     __this->init_ok = 0;
     __this->charge_online_flag = 0;
 
-    /*先关闭充电使能，后面检测到充电插入再开启*/
+    /*Turn off charging enable first, then turn it on after detecting charging insertion.*/
     /* CHGBG_EN(0); */
     /* CHARGE_EN(0); */
 
-    /*LDO5V的100K下拉电阻使能*/
+    /*100 k pull-down resistor enable for Ld o5 v*/
     L5V_LOAD_EN(__this->data->ldo5v_pulldown_en);
 
-    /*LDO5V,检测上升沿，用于检测ldoin插入*/
+    /*Ld o5 v, detect rising edge, used to detect ldoin insertion*/
     LDO5V_EN(1);
     LDO5V_EDGE_SEL(0);
     LDO5V_PND_CLR();
     LDO5V_EDGE_WKUP_EN(1);
 
-    /*LVCMP,检测上升沿，用于检测ldoin插入*/
+    /*Lvcmp, detects rising edge, used to detect ldoin insertion*/
     LVCMP_EN(1);
     LVCMP_EDGE_SEL(0);
     LVCMP_PND_CLR();
     LVCMP_EDGE_WKUP_EN(1);
-    /*使用COMPH,在LDOIN和VBAT比较接近时检测信号会抖动,所以切成使用COMPL,注意softoff需要切成COMPH*/
+    /*Using COMPL, the detection signal will jitter when LDOIN and VBAT are close, so switch to COMPL. Note that softoff needs to be switched to COMPH.*/
     /*COMPH:LDO5V<->VBAT COMPL:LDO5V<->VDD50*/
     LVCMP_CMP_SEL(1);
 

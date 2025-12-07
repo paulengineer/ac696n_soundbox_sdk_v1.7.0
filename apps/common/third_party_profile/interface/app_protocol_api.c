@@ -40,7 +40,7 @@ typedef struct {
 	const app_protocal_item_t  handler sec(.sdp_record_item)
 
 struct app_protocol_info_t {
-    /*配置类接口*/
+    /*Configuration class interface*/
     void (*set_product_id)(u32 pid);
     void (*set_vendor_id)(u32 vid);
     void (*set_local_version)(u32 vid);
@@ -135,7 +135,7 @@ static app_protocol_interface_t *get_empty_interface()
     return NULL;
 }
 
-/**获取当前协议*/
+/**Get the current agreement*/
 u32 app_protocol_get_cur_handle_id()
 {
     if (current_run_app) {
@@ -144,7 +144,7 @@ u32 app_protocol_get_cur_handle_id()
     return 0;
 }
 
-/*设置产品的PID*/
+/*Set product pid*/
 void app_protocol_set_product_id(u32 handler_id, u32 pid)
 {
     app_protocol_interface_t *app = get_interface_for_id(handler_id);
@@ -154,7 +154,7 @@ void app_protocol_set_product_id(u32 handler_id, u32 pid)
         }
     }
 }
-/*设置产品的VID*/
+/*Set product vid*/
 void app_protocol_set_vendor_id(u32 handler_id, u32 vid)
 {
     app_protocol_interface_t *app = get_interface_for_id(handler_id);
@@ -165,7 +165,7 @@ void app_protocol_set_vendor_id(u32 handler_id, u32 vid)
     }
 }
 
-/*设置产品的version*/
+/*Set product version*/
 void app_protocol_set_local_version(u32 handler_id, u32 version)
 {
     app_protocol_interface_t *app = get_interface_for_id(handler_id);
@@ -176,7 +176,7 @@ void app_protocol_set_local_version(u32 handler_id, u32 version)
     }
 }
 
-/*配置协议更多信息，例如GMA的三元组地址*/
+/*Configure more information about the protocol, such as the triplet address of gma*/
 void app_protocol_set_info_group(u32 handler_id, void *addr)
 {
     app_protocol_interface_t *app = get_interface_for_id(handler_id);
@@ -186,7 +186,7 @@ void app_protocol_set_info_group(u32 handler_id, void *addr)
         }
     }
 }
-/*配置TWS的地址,app协议用于配置广播包或者命令告知app*/
+/*Configure the address of tws. The app protocol is used to configure broadcast packets or commands to inform the app.*/
 void app_protocol_set_tws_sibling_mac(u8 *mac)
 {
     app_protocol_interface_t *app;
@@ -277,13 +277,13 @@ static void set_mic_rec_param(int id)
 {
     switch (id) {
     case TME_HANDLER_ID:
-        mic_rec_pram_init(AUDIO_CODING_OPUS, 1 << 6, app_protocol_send_voice_data, 4, 1024); //TME每4帧加一个头，每帧长度46
+        mic_rec_pram_init(AUDIO_CODING_OPUS, 1 << 6, app_protocol_send_voice_data, 4, 1024); //Tme adds a header every 4 frames, and the length of each frame is 46
         break;
     case GMA_HANDLER_ID:
         mic_rec_pram_init(AUDIO_CODING_OPUS, 0, app_protocol_send_voice_data, 4, 1024);
         break;
     case MMA_HANDLER_ID:
-        mic_rec_pram_init(AUDIO_CODING_SPEEX, 0, app_protocol_send_voice_data, 5, 1024); //小米每5帧加一个头，每帧长度42
+        mic_rec_pram_init(AUDIO_CODING_SPEEX, 0, app_protocol_send_voice_data, 5, 1024); //Xiaomi adds a header every 5 frames, and the length of each frame is 42
         break;
     default:
         mic_rec_pram_init(AUDIO_CODING_OPUS, 0, app_protocol_send_voice_data, 4, 1024);
@@ -299,7 +299,7 @@ static int app_protocol_message_handler(int id, int opcode, u8 *data, u32 len)
     switch (opcode) {
     case APP_PROTOCOL_CONNECTED_SPP:
     case APP_PROTOCOL_CONNECTED_BLE:
-        //连接上断开消息的
+        //Disconnect message on connection
         app_protocol_post_bt_event(AI_EVENT_APP_CONNECT, NULL);
         void bt_check_exit_sniff();
         bt_check_exit_sniff();
@@ -414,11 +414,11 @@ static void app_protocol_loop_process(void *parm)
         }
     }
 }
-//可以动态加载选择某个APP协议
+//Can dynamically load and select an app protocol
 void app_protocol_init(int handler_id)
 {
     APP_PROTOCOL_LOG("app_protocol_init\n");
-    //如果是第二次调用这个函数，就只起注册协议的作用，不需要重新建立任务
+    //If this function is called for the second time, it only functions to register the protocol and does not need to re-establish the task.
     if (__this->running_protocol_number < MAX_NUMBER_RUN) {
 #if APP_PROTOCOL_DEMO_CODE
         if (app_protocol_demo_init(handler_id)) {
@@ -458,7 +458,7 @@ void app_protocol_init(int handler_id)
         task_create(app_protocol_loop_process, NULL, APP_PROTOCOL_TASK_NAME);
     }
 }
-/*为了适应以前的参数格式，自定义了一个函数发消息*/
+/*In order to adapt to the previous parameter format, a function was customized to send messages.*/
 int app_protocol_post_msg(const char *name, int argc, ...)
 {
     int ret = 0;
@@ -480,7 +480,7 @@ int app_protocol_post_msg(const char *name, int argc, ...)
 }
 void app_protocol_exit(int handler_id)
 {
-    //handler_id为0时退出所有，有具体handler值是退出一个
+    //When the Handler id is 0, exit all. If there is a specific handler value, exit one.
     OS_SEM sem;
     app_protocol_interface_t *app;
     if (handler_id == 0) {
@@ -547,7 +547,7 @@ int app_protocol_check_connect_success()
     app_protocol_interface_t *app = current_run_app;
     if (app) {
         if (app->app_ctrl) {
-            //一般认为只有真正加密完才能说连接完成
+            //It is generally believed that the connection can be said to be completed only after the encryption is actually completed.
             if (app->app_ctrl->get_auth_state) {
                 flag = app->app_ctrl->get_auth_state();
             }
@@ -561,7 +561,7 @@ static int app_protocol_start_voice_recognition(int state)
     app_protocol_interface_t *app = current_run_app;
     if (app) {
         if (app->app_ctrl) {
-            //一般认为只有真正加密完才能说连接完成
+            //It is generally believed that the connection can be said to be completed only after the encryption is actually completed.
             if (app->app_ctrl->start_voice_recognition) {
                 flag = app->app_ctrl->start_voice_recognition(state);
             }
@@ -611,7 +611,7 @@ void app_protocol_common_init(app_protocol_interface_t *app)
     }
 
 }
-//**对接具体协议的接口**//
+//**Interface for connecting to specific protocols**//
 #if APP_PROTOCOL_DEMO_CODE
 static int demo_run_loop(void)
 {
@@ -922,7 +922,7 @@ static const struct app_protocol_info_t tme_settings = {
     //void (*set_left_battery)(u8 bat);
 };
 
-#define   TME_VERSION   {0x00,0x10}//版本号
+#define   TME_VERSION   {0x00,0x10}//version number
 static const char version[] = TME_VERSION;
 
 int app_protocol_tme_get_version(void)
@@ -1052,7 +1052,7 @@ static int app_protocol_mma_init(int match_id)
                 .ota_crc_calc_hdl  = NULL,
                 .ota_notify_file_size = mma_notify_file_size,
             };
-            app_protocol_ota_init(&api, 1);     //mma需要等待APP来进行复位
+            app_protocol_ota_init(&api, 1);     //Mma needs to wait for app to reset
             mma_prev_init();
             app_protocol_handle_register(&mma_private_handle);
             app_protocol_common_init(app);
@@ -1088,7 +1088,7 @@ int app_protocol_get_version_by_id(int id)
 /*     return 0; */
 /* } */
 
-//编译问题加几个空的
+//Compilation problem: add a few empty spaces
 _WEAK_ void bt_ble_init(void)
 {
 }

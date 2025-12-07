@@ -14,7 +14,7 @@
 
 static volatile u32 uart_to_cnt = 0;
 static volatile u32 uart_file_offset = 0;
-static volatile u16 rx_cnt;  //收数据计数
+static volatile u16 rx_cnt;  //Received data count
 
 typedef struct _uart_updte_ctl_t {
     OS_SEM sem;
@@ -42,14 +42,14 @@ static uart_update_ctl_t uart_update_ctl;
 #define LOG_CLI_ENABLE
 #include "debug.h"
 
-#define RETRY_TIME          4//重试n次
-#define PACKET_TIMEOUT      200//ms
+#define RETRY_TIME          4//Retry n times
+#define PACKET_TIMEOUT      200//Ms
 
 #define FILE_READ_UNIT		512 //
 #define UART_DEFAULT_BAUD	9600
 #define UART_UPDATE_BAUD	(50*10000L)
 #define TIME_TICK_UNIT		(10) //unit:ms
-//命令
+//command
 #define CMD_UPDATE_START    0x01
 #define CMD_UPDATE_READ     0x02
 #define CMD_UPDATE_END      0x03
@@ -67,7 +67,7 @@ static uart_update_ctl_t uart_update_ctl;
 
 
 static protocal_frame_t protocal_frame __attribute__((aligned(4)));
-u32 update_baudrate = 9600;             //初始波特率
+u32 update_baudrate = 9600;             //Initial baud rate
 static uart_update_cfg  update_cfg;
 void *fd = NULL;
 
@@ -153,7 +153,7 @@ static bool uart_send_packet(u8 *buf, u16 length)
     memcpy((char *)&buffer[4], buf, length);
     crc = CRC16(buffer, length + SYNC_SIZE - 2);
     memcpy(buffer + 4 + length, &crc, 2);
-    uart_set_dir(0);//设为输出
+    uart_set_dir(0);//Set as output
     uart_update_write((u8 *)&protocal_frame, length + SYNC_SIZE);
     uart_set_dir(1);
     return ret;
@@ -336,7 +336,7 @@ static void update_process_run(void)
             continue;
         }
 
-        //os_time_dly(1);
+        //Os time dly(1);
 
         switch (pbuf[0]) {
         case CMD_UPDATE_START:

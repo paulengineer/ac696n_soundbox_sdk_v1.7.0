@@ -87,7 +87,7 @@ static void fm_scan_state_func(void *priv)
         sys_hi_timer_del(fm_scan_timer);
         fm_scan_timer = 0;
     }
-    // 更新
+    // renew
     smartbox_function_update(FM_FUNCTION_MASK, BIT(FM_INFO_ATTR_STATUS) | BIT(FM_INFO_ATTR_FRE));
 }
 
@@ -190,7 +190,7 @@ bool fm_func_set(void *priv, u8 *data, u16 len)
     switch (fun_cmd) {
     case FM_FUNC_SET_FRE:
     case FM_FUNC_SET_STATION:
-        // 更新状态
+        // update status
         smartbox_msg_post(USER_MSG_SMARTBOX_FM_UPDATE_STATE, 1, (int)priv);
         break;
     }

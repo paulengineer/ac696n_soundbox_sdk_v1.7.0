@@ -53,8 +53,8 @@ typedef struct HOWLING_PITCHSHIFT_PARM_ {
 
 typedef struct _HOWLING_PITCHSHIFT_FUNC_API_ {
     u32(*need_buf)(int flag);
-    void (*open)(void *ptr, u32 sr, HOWLING_PITCHSHIFT_PARM *pitchshift_obj);       //中途改变参数，可以调init
-    void (*run)(void *ptr, short *indata, short *outdata, int len);   //len是多少个byte
+    void (*open)(void *ptr, u32 sr, HOWLING_PITCHSHIFT_PARM *pitchshift_obj);       //To change parameters midway, you can adjust init
+    void (*run)(void *ptr, short *indata, short *outdata, int len);   //How many bytes is Len?
 } HOWLING_PITCHSHIFT_FUNC_API;
 
 extern HOWLING_PITCHSHIFT_FUNC_API *get_howling_ps_func_api();

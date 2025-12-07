@@ -6,7 +6,7 @@
 SurroundEffect_TOOL_SET sur_parm[mode_add] = {0};
 #endif
 /*----------------------------------------------------------------------------*/
-/**@brief    环绕音效模块打开例子
+/**@brief Surround sound module opening example
    @param
    @return
    @note
@@ -40,7 +40,7 @@ surround_hdl *surround_open_demo(u32 sur_name, u8 ch_type)
     //printf("nch 0x%x, ch_type 0x%x\n", nch,ch_type);
     parm.channel = nch;
     parm.sur_name = sur_name;
-    parm.surround_effect_type = EFFECT_3D_PANORAMA;//打开时默认使用3d全景音,使用者，根据需求修改
+    parm.surround_effect_type = EFFECT_3D_PANORAMA;//When opened, 3D panoramic sound is used by default. Users can modify it according to needs.
     surround = audio_surround_open(&parm);
 
     audio_surround_effect_update_demo(parm.sur_name, &sur_parm[tar].parm, sur_parm[tar].is_bypass);
@@ -64,7 +64,7 @@ void test_sur(void *p)
 #endif
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    环绕音效关闭例子
+/**@brief Example of turning off surround sound effects
    @param
    @return
    @note
@@ -90,15 +90,15 @@ void audio_surround_effect_update_demo(u32 sur_name, surround_update_parm *parm,
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    环绕音效切换测试例子
-   @param   surround:句柄
-   @param   effect_type:
-   						EFFECT_3D_PANORAMA,             //3d全景
-    					EFFECT_3D_ROTATES,                  //3d环绕
-    					EFFECT_FLOATING_VOICE,              //流动人声
-    					EFFECT_GLORY_OF_KINGS,              //王者荣耀
-    					EFFECT_FOUR_SENSION_BATTLEFIELD,    //四季战场
-    					EFFECT_OFF,//原声
+/**@brief Surround sound switching test example
+   @param surround:handle
+   @param effect_type:
+   						EFFECT_3D_PANORAMA, //3d panorama
+    					EFFECT_3D_ROTATES, //3d surround
+    					EFFECT_FLOATING_VOICE, //Flowing vocals
+    					EFFECT_GLORY_OF_KINGS, //Glory of Kings
+    					EFFECT_FOUR_SENSION_BATTLEFIELD, //Four Seasons Battlefield
+    					EFFECT_OFF,//original sound
    @return
    @note
 */
@@ -107,22 +107,22 @@ void audio_surround_effect_switch(u32 sur_name, u32 effect_type)
 {
 #if AUDIO_SURROUND_CONFIG
     surround_update_parm parm = {0};
-    parm.rotatestep = 2;//旋转速度
-    parm.damping = 120;//高频衰减速度
-    parm.feedback = 110;//整体衰减速度
-    parm.roomsize = 128;//空间大小
+    parm.rotatestep = 2;//Rotation speed
+    parm.damping = 120;//High frequency attenuation speed
+    parm.feedback = 110;//overall decay rate
+    parm.roomsize = 128;//Space size
     if (EFFECT_OFF == effect_type) {
-        //中途关测试
+        //halfway test
         /* u8 en = 0; */
         /* audio_surround_parm_update(surround, effect_type, (surround_update_parm *)en); */
 
-        //此处关闭音效处理使用surround_type = 0的方式
+        //Here, sound effect processing is turned off using surround_type = 0.
         u8 en = 1;
         audio_surround_parm_update(sur_name, effect_type, (surround_update_parm *)en);
         parm.surround_type = 0;
         audio_surround_parm_update(sur_name, EFFECT_3D_PANORAMA, &parm);
     } else {
-        //音效切换测试
+        //Sound effect switching test
         u8 en = 1;
         audio_surround_parm_update(sur_name, EFFECT_OFF, (surround_update_parm *)en);
         if (effect_type == EFFECT_3D_PANORAMA) {
@@ -137,15 +137,15 @@ void audio_surround_effect_switch(u32 sur_name, u32 effect_type)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    环绕音效、虚拟低音切换例子
-   @param    eff_mode:
-			KARAOKE_SPK_OST,//原声
-			KARAOKE_SPK_DBB,//重低音
-			KARAOKE_SPK_SURROUND,//全景环绕
-			KARAOKE_SPK_3D,//3d环绕
-			KARAOKE_SPK_FLOW_VOICE,//流动人声
-			KARAOKE_SPK_KING,//王者荣耀
-			KARAOKE_SPK_WAR,//四季战场
+/**@brief Surround sound effect, virtual bass switching example
+   @param eff_mode:
+			KARAOKE_SPK_OST,//original sound
+			KARAOKE_SPK_DBB, //Heavy bass
+			KARAOKE_SPK_SURROUND,//Panoramic surround
+			KARAOKE_SPK_3D,//3d surround
+			KARAOKE_SPK_FLOW_VOICE,//Flowing vocals
+			KARAOKE_SPK_KING,//King of Glory
+			KARAOKE_SPK_WAR,//Four Seasons Battlefield
 			KARAOKE_SPK_MAX,
 
    @return
@@ -164,34 +164,34 @@ void audio_surround_effect_switch_demo(u32 sur_name, u8 eff_mode)
 #endif
 
     switch (eff_mode) {
-    case KARAOKE_SPK_OST://原声
+    case KARAOKE_SPK_OST://original sound
         audio_surround_effect_switch(sur_name, EFFECT_OFF);
         log_i("spk_OST\n");
         break;
-    case KARAOKE_SPK_DBB://重低音
-        audio_surround_effect_switch(sur_name, EFFECT_OFF);//这里要用回原声处理的地方不一样
+    case KARAOKE_SPK_DBB://heavy bass
+        audio_surround_effect_switch(sur_name, EFFECT_OFF);//The place where we need to use the original sound processing here is different.
 #if AUDIO_VBASS_CONFIG
         audio_vbass_bypass(vbass_name, RUN_NORMAL);
 #endif
         log_i("spk_DDB\n");
         break;
-    case KARAOKE_SPK_SURROUND://全景环绕
+    case KARAOKE_SPK_SURROUND://Panoramic surround
         audio_surround_effect_switch(sur_name, EFFECT_3D_PANORAMA);
         log_i("spk_SURRROUND\n");
         break;
-    case KARAOKE_SPK_3D://3d旋转
+    case KARAOKE_SPK_3D://3d rotation
         audio_surround_effect_switch(sur_name, EFFECT_3D_ROTATES);
         log_i("spk_3D\n");
         break;
-    case KARAOKE_SPK_FLOW_VOICE://流动人声
+    case KARAOKE_SPK_FLOW_VOICE://Flowing vocals
         audio_surround_effect_switch(sur_name, EFFECT_FLOATING_VOICE);
         log_i("spk_FLOW\n");
         break;
-    case KARAOKE_SPK_KING://王者荣耀
+    case KARAOKE_SPK_KING://King of Glory
         audio_surround_effect_switch(sur_name, EFFECT_GLORY_OF_KINGS);
         log_i("spk_KING\n");
         break;
-    case KARAOKE_SPK_WAR://四季战场
+    case KARAOKE_SPK_WAR://Four Seasons Battlefield
         audio_surround_effect_switch(sur_name, EFFECT_FOUR_SENSION_BATTLEFIELD);
         log_i("spk_WAR\n");
         break;

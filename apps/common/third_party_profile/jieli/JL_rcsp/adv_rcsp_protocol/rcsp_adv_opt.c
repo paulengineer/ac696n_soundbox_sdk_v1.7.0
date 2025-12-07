@@ -210,8 +210,8 @@ void adv_setting_init(void)
 #endif
 }
 
-// type : 0 ~ 8
-// mode : 0 - 从vm读出并更新全局变量数据 // 1 - 同步
+// type: 0 ~ 8
+// mode: 0 -read and update global variable data from vm //1 -synchronization
 void update_adv_setting(u16 type)
 {
     u8 offset = 1;
@@ -386,7 +386,7 @@ void deal_sibling_setting(u8 *buf)
         }
         set_adv_setting_event_flag(get_adv_setting_event_flag() | BIT(type));
     }
-    // 发送事件
+    // Send event
     JL_rcsp_event_to_user(DEVICE_EVENT_FROM_RCSP, MSG_JL_ADV_SETTING_UPDATE, NULL, 0);
 }
 
@@ -397,18 +397,18 @@ static void adv_reset_data_to_vm(u8 syscfg_id, u8 *buf, u8 buf_len)
     res = syscfg_write(syscfg_id, buf, buf_len);
 }
 
-u8 rcsp_setting_info_reset() //恢复默认的APP设置
+u8 rcsp_setting_info_reset() //Restore default APP settings
 {
     printf("%s", __func__);
 
     u32 time_stamp = 0xffffffff;
     adv_reset_data_to_vm(CFG_RCSP_ADV_TIME_STAMP, (u8 *)&time_stamp, sizeof(time_stamp));
 
-    /* #if RCSP_ADV_NAME_SET_ENABLE */
-    /*     u8 bt_name_info[32] = {0}; */
-    /*     memset(bt_name_info,0xff,32); */
-    /*     adv_reset_data_to_vm(CFG_BT_NAME, bt_name_info, sizeof(bt_name_info)); */
-    /* #endif */
+    /*#if RCSP_ADV_NAME_SET_ENABLE */
+    /*    u8 bt_name_info[32] = {0}; */
+    /*    memset(bt_name_info,0xff,32); */
+    /*    adv_reset_data_to_vm(CFG_BT_NAME, bt_name_info, sizeof(bt_name_info)); */
+    /*#endif */
 
 #if RCSP_ADV_KEY_SET_ENABLE
     u8 key_setting_info[4] = {0};

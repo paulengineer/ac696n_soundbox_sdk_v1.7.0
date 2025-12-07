@@ -10,7 +10,7 @@ extern u32 __app_movable_slot3_start[];
 extern u8 __movable_region2_start[];
 extern u8 __movable_region3_start[];
 static u8 *audio_vbass_code_run_addr = NULL;
-static u32 *start_of_region = NULL; // 记录当前代码所在区域的起始地址
+static u32 *start_of_region = NULL; // Record the starting address of the area where the current code is located
 
 void audio_vbass_code_movable_load()
 {

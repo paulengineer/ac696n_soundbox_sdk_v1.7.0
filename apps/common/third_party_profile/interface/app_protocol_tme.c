@@ -15,22 +15,22 @@
 extern void TME_set_edr_connected(u8 flag);
 
 //*********************************************************************************//
-//                                 TME认证信息                                     //
+//                                 TME certification information //
 //*********************************************************************************//
 
 //*********************************************************************************//
-//                                 TME提示音                                       //
+//                                 TME prompt tone //
 //*********************************************************************************//
 const char *tme_notice_tab[APP_RROTOCOL_TONE_MAX] = {
     [APP_RROTOCOL_TONE_SPEECH_KEY_START]	    	= TONE_NORMAL,
 };
 
 //*********************************************************************************//
-//                                 TME弱函数实现                                   //
+//                                 TME weak function implementation //
 //*********************************************************************************//
 
 //*********************************************************************************//
-//                                 TME私有消息处理                                 //
+//                                 TME private message processing //
 //*********************************************************************************//
 #if 1
 extern int le_controller_set_mac(void *addr);
@@ -56,7 +56,7 @@ static void tme_update_ble_addr()
     tws_api_get_local_addr(comm_addr);
     le_controller_get_mac(ble_old_addr);
     lib_make_ble_address(ble_new_addr, comm_addr);
-    le_controller_set_mac(ble_new_addr); //地址发生变化，更新地址
+    le_controller_set_mac(ble_new_addr); //The address has changed, update the address
     if (is_tws_master_role() && memcmp(ble_old_addr, ble_new_addr, 6)) {
         app_protocol_disconnect(NULL);
         app_protocol_ble_adv_switch(0);
@@ -90,7 +90,7 @@ static int tme_bt_status_event_handler(struct bt_event *bt)
     switch (bt->event) {
     case BT_STATUS_SECOND_CONNECTED:
     case BT_STATUS_FIRST_CONNECTED:
-        TME_set_edr_connected(1); //连接过经典蓝牙标志
+        TME_set_edr_connected(1); //Connected classic bluetooth logo
         break;
     }
     return 0;

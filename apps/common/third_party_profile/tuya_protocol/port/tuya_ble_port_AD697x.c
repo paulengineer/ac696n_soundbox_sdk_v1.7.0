@@ -59,7 +59,7 @@ struct ble_task_param {
     OS_SEM ble_sem;
 };
 
-//涂鸦会调我们的接口开task，这个结构体用来保存一下信息
+//Tuya will adjust our interface to open a task. This structure is used to save information.
 struct ble_task_param ble_task = {
     .ble_task_name = NULL,
 };
@@ -157,7 +157,7 @@ __TUYA_BLE_WEAK tuya_ble_status_t tuya_ble_timer_create(void **p_timer_id, uint3
     *p_timer_id = malloc(2);
     TUYA_BLE_LOG_DEBUG("%s\n", __func__);
     if (*p_timer_id) {
-        //我们的timer不需要create，所以这里只需要保存一下信息
+        //Our timer does not require create, so we only need to save the information here.
         *(u16 *)(*p_timer_id) = 0;
         ble_timer.mode = mode;
         ble_timer.timeout_handler = timeout_handler;
@@ -372,7 +372,7 @@ __TUYA_BLE_WEAK void tuya_ble_device_exit_critical(void)
 * */
 __TUYA_BLE_WEAK tuya_ble_status_t tuya_ble_rtc_get_timestamp(uint32_t *timestamp, int32_t *timezone)
 {
-    //目前用不到
+    //Not used at the moment
     *timestamp = 0;
     *timezone = 0;
     return TUYA_BLE_SUCCESS;
@@ -401,10 +401,10 @@ extern bool sfc_erase(FLASH_ERASER cmd, u32 addr);
 extern u32 sdfile_cpu_addr2flash_addr(u32 offset);
 
 #define USER_FILE_NAME       SDFILE_APP_ROOT_PATH"USERIF"
-#define NV_MODE_FILE         0 //固定放在一个指定的区域，一般情况下不会被意外擦除，flash比较大的方案建议用这个
-#define NV_MODE_VM           1 //用VM存，被意外擦除的概率比较高，比如升级的时候，flash空间不够的时候用这个
+#define NV_MODE_FILE         0 //Fixed in a designated area, it will not be accidentally erased under normal circumstances. It is recommended to use this if the flash is relatively large.
+#define NV_MODE_VM           1 //If you use vm to save, the probability of being accidentally erased is relatively high. For example, when upgrading, use this when there is not enough flash space.
 #define TUYA_BLE_NV_MODE     NV_MODE_FILE
-//使用文件的的方式保存数据，需要在ini文件添加下面的配置
+//To save data in a file, you need to add the following configuration to the ini file.
 /*
 USERIF_ADR=AUTO;
 USERIF_LEN=0x4000;
@@ -493,7 +493,7 @@ __TUYA_BLE_WEAK tuya_ble_status_t tuya_ble_nv_write(uint32_t addr, const uint8_t
     int ret = 0;
     ret = fseek(write_fp, addr, SEEK_SET);
     TUYA_BLE_LOG_DEBUG("fseek=%x,addr_star=%d,size=%d\n", addr, ret, size);
-    int r = fwrite(write_fp, p_data, size);//更新数据到自定义区，写数据前需要擦除，确保处于FF状态才能成功写入
+    int r = fwrite(write_fp, p_data, size);//Update data to the custom area. It needs to be erased before writing data. Make sure it is in the ff state to write successfully.
     if (r != size) {
         TUYA_BLE_LOG_DEBUG("write file error code %x", r);
     }
@@ -520,7 +520,7 @@ __TUYA_BLE_WEAK tuya_ble_status_t tuya_ble_nv_write(uint32_t addr, const uint8_t
         return TUYA_BLE_ERR_INVALID_ADDR;
     }
 #endif
-    //发消息，用来给TWS同步app配对数据
+    //Send messages to synchronize app pairing data with tws
     if (addr == TUYA_BLE_AUTH_FLASH_ADDR) {
         if (ble_task.ble_task_name) {
             os_taskq_post_msg(ble_task.ble_task_name, 1, BLE_TASK_MSG_INFO_SYNC_AUTH);
@@ -549,7 +549,7 @@ __TUYA_BLE_WEAK tuya_ble_status_t tuya_ble_nv_read(uint32_t addr, uint8_t *p_dat
         return TUYA_BLE_ERR_RESOURCES;
     }
     fseek(read_fp, addr, SEEK_SET);
-    fread(read_fp, p_data, size);//文件模式读取自定义数据区
+    fread(read_fp, p_data, size);//File mode reads custom data area
     TUYA_BLE_LOG_HEXDUMP_DEBUG("file read:", p_data, size);
 #else
     u8 index;
@@ -807,12 +807,12 @@ __TUYA_BLE_WEAK bool tuya_ble_os_msg_queue_recv(void *p_handle, void *p_msg, uin
         break;
 
     case BLE_TASK_MSG_INFO_SYNC_AUTH:
-        //设备信息变更（比如mac变更，但是正常使用不会跑这里）要同步tws
+        //Device information changes (such as mac changes, but normal use will not occur here) need to be synchronized with tws
         // tuya_event_to_earphone(TUYA_BLE_TO_EARPHONE_SYNC_AUTH_MSG, 0, 0);
         break;
 
     case BLE_TASK_MSG_INFO_SYNC_SYS:
-        //app配对信息变更要同步tws
+        //App pairing information changes need to be synchronized with tws
         //tuya_event_to_earphone(TUYA_BLE_TO_EARPHONE_SYNC_SYS_MSG, 0, 0);
         break;
 

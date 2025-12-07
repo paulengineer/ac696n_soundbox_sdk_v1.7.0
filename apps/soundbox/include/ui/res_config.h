@@ -20,7 +20,7 @@
 
 
 
-#define UI_WATCH_RES_ENABLE    0//表盘功能
+#define UI_WATCH_RES_ENABLE    0//Dial functions
 
 
 #endif

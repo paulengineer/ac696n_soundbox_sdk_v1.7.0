@@ -1,15 +1,15 @@
 #ifndef __USB_COMMON_DEFINE_H__
 #define __USB_COMMON_DEFINE_H__
 
-///<<<注意此文件不要放函数声明, 只允许宏定义, 并且差异化定义可以根据需求在对应板卡中重新定义, 除非新增，否则不要直接修改这里
-///<<<注意此文件不要放函数声明, 只允许宏定义, 并且差异化定义可以根据需求在对应板卡中重新定义, 除非新增，否则不要直接修改这里
-///<<<注意此文件不要放函数声明, 只允许宏定义, 并且差异化定义可以根据需求在对应板卡中重新定义, 除非新增，否则不要直接修改这里
+///<<<Please note that this file does not contain function declarations, only macro definitions are allowed, and differentiated definitions can be redefined in the corresponding board according to needs. Unless new additions are made, do not modify it directly here.
+///<<<Please note that this file does not contain function declarations, only macro definitions are allowed, and differentiated definitions can be redefined in the corresponding board according to needs. Unless new additions are made, do not modify it directly here.
+///<<<Please note that this file does not contain function declarations, only macro definitions are allowed, and differentiated definitions can be redefined in the corresponding board according to needs. Unless new additions are made, do not modify it directly here.
 //
 /**************************************************************************/
 /*
-               CLASS  BITMAP
-    7   |   6   |   5   |   4   |   3   |   2   |   1   |   0
-                                   HID    AUDIO  SPEAKER   Mass Storage
+               CLASS BITMAP
+    7 | 6 | 5 | 4 | 3 | 2 | 1 | 0
+                                   HID AUDIO SPEAKER Mass Storage
 */
 /**************************************************************************/
 #define     MASSSTORAGE_CLASS   0x00000001
@@ -23,7 +23,7 @@
 
 #define     USB_ROOT2   0
 
-/// board文件没有定义的宏,在这里定义,防止编译报warning
+/// There are no macros defined in the Board file. Define them here to prevent compilation warnings.
 #ifndef TCFG_PC_ENABLE
 #define TCFG_PC_ENABLE  0
 #endif
@@ -141,7 +141,7 @@
 #if (TCFG_USB_CDC_BACKGROUND_RUN)
 
 #if (USB_DEVICE_CLASS_CONFIG & CDC_CLASS)
-#error  "CDC_CLASS and TCFG_COMM_TYPE==TCFG_USB_COMM 不能同时打开"
+#error  "CDC_CLASS and TCFG_COMM_TYPE==TCFG_USB_COMM cannot be opened at the same time"
 #else
 #undef TCFG_USB_SLAVE_CDC_ENABLE
 #define TCFG_USB_SLAVE_CDC_ENABLE           1

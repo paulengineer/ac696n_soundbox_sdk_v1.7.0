@@ -29,46 +29,46 @@
 #include "bt_tws.h"
 #endif
 
-#if (TCFG_LINEIN_ENABLE || TCFG_FM_ENABLE)//外部收音走linein
+#if (TCFG_LINEIN_ENABLE || TCFG_FM_ENABLE)//External radio takes linein
 
 //////////////////////////////////////////////////////////////////////////////
 
 struct linein_dec_hdl {
-    struct audio_stream *stream;	// 音频流
-    struct pcm_decoder pcm_dec;		// pcm解码句柄
-    struct audio_res_wait wait;		// 资源等待句柄
-    struct audio_mixer_ch mix_ch;	// 叠加句柄
+    struct audio_stream *stream;	// audio stream
+    struct pcm_decoder pcm_dec;		// Pcm decoding handle
+    struct audio_res_wait wait;		// resource wait handle
+    struct audio_mixer_ch mix_ch;	// overlay handle
 
 #if AUDIO_SURROUND_CONFIG
-    surround_hdl *surround;         //环绕音效句柄
+    surround_hdl *surround;         //surround sound handler
 #endif
 
 
 #if AUDIO_VBASS_CONFIG
     struct aud_gain_process *vbass_prev_gain;
     NOISEGATE_API_STRUCT *ns_gate;
-    vbass_hdl *vbass;               //虚拟低音句柄
+    vbass_hdl *vbass;               //virtual bass handle
 #endif
 
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
     struct audio_eq  *high_bass;
-    struct audio_drc *hb_drc;//高低音后的drc
+    struct audio_drc *hb_drc;//drc after treble and bass
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     struct convert_data *hb_convert;
 #endif
 #endif
 
-    struct audio_eq *eq;    //eq drc句柄
-    struct audio_drc *drc;    // drc句柄
+    struct audio_eq *eq;    //eq drc handle
+    struct audio_drc *drc;    // Drc handle
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     struct convert_data *convert;
 #endif
 #if defined(MUSIC_EXT_EQ_AFTER_DRC) && MUSIC_EXT_EQ_AFTER_DRC
-    struct audio_eq *ext_eq;    //eq drc句柄 扩展eq
+    struct audio_eq *ext_eq;    //eq drc handle extended eq
 #endif
 
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
-    struct audio_eq *eq2;    //eq drc句柄
+    struct audio_eq *eq2;    //eq drc handle
     struct dynamic_eq_hdl *dy_eq;
     struct convert_data *convert2;
 #endif
@@ -76,16 +76,16 @@ struct linein_dec_hdl {
     struct aud_gain_process *gain;
 #endif
 
-    u32 id;				// 唯一标识符，随机值
-    u32 start : 1;		// 正在解码
-    u32 source : 8;		// linein音频源
-    void *linein;		// 底层驱动句柄
+    u32 id;				// Unique identifier, random value
+    u32 start : 1;		// Decoding
+    u32 source : 8;		// Linein audio source
+    void *linein;		// Low-level driver handle
 };
 
 
 //////////////////////////////////////////////////////////////////////////////
 
-struct linein_dec_hdl *linein_dec = NULL;	// linein解码句柄
+struct linein_dec_hdl *linein_dec = NULL;	// Linein decoding handle
 
 //////////////////////////////////////////////////////////////////////////////
 int linein_sample_size(void *hdl);
@@ -95,7 +95,7 @@ int linein_sample_total(void *hdl);
 //////////////////////////////////////////////////////////////////////////////
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein解码释放
+/**@brief linein decoding release
    @param
    @return
    @note
@@ -114,10 +114,10 @@ void linein_dec_relaese()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein解码事件处理
-   @param    *decoder: 解码器句柄
-   @param    argc: 参数个数
-   @param    *argv: 参数
+/**@brief linein decoding event processing
+   @param *decoder: decoder handle
+   @param argc: number of parameters
+   @param *argv: parameter
    @return
    @note
 */
@@ -144,12 +144,12 @@ static void linein_dec_event_handler(struct audio_decoder *decoder, int argc, in
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein解码数据输出
-   @param    *entry: 音频流句柄
-   @param    *in: 输入信息
-   @param    *out: 输出信息
-   @return   输出长度
-   @note     *out未使用
+/**@brief linein decoded data output
+   @param *entry: audio stream handle
+   @param *in: input information
+   @param *out: output information
+   @return output length
+   @note *out is not used
 */
 /*----------------------------------------------------------------------------*/
 static int linein_dec_data_handler(struct audio_stream_entry *entry,
@@ -167,8 +167,8 @@ static int linein_dec_data_handler(struct audio_stream_entry *entry,
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein解码数据流激活
-   @param    *p: 私有句柄
+/**@brief linein decoding data stream activation
+   @param *p: private handle
    @return
    @note
 */
@@ -180,7 +180,7 @@ static void linein_dec_out_stream_resume(void *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein解码激活
+/**@brief linein decoding activation
    @param
    @return
    @note
@@ -194,9 +194,9 @@ static void linein_dec_resume(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    计算linein输入采样率
+/**@brief Calculate linein input sampling rate
    @param
-   @return   采样率
+   @return sampling rate
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -207,7 +207,7 @@ static int audio_linein_input_sample_rate(void *priv)
     int buf_size = linein_sample_size(dec->linein);
 #if TCFG_PCM_ENC2TWS_ENABLE
     if (dec->pcm_dec.dec_no_out_sound) {
-        /*TWS的上限在linein输入buffer，下限在tws push buffer*/
+        /*The upper limit of TWS is in the linein input buffer, and the lower limit is in the tws push buffer.*/
         if (buf_size >= linein_sample_total(dec->linein) / 2) {
             sample_rate += (sample_rate * 1 / 10000);
         } else if (tws_api_local_media_trans_check_ready_total() < 1024) {
@@ -230,10 +230,10 @@ static int audio_linein_input_sample_rate(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein解码开始
+/**@brief linein decoding starts
    @param
-   @return   0：成功
-   @return   非0：失败
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -252,7 +252,7 @@ int linein_dec_start()
         goto __err1;
     }
 
-    // 打开linein驱动
+    // Open the linein driver
     dec->linein = linein_sample_open(dec->source, dec->pcm_dec.sample_rate);
     linein_sample_set_resume_handler(dec->linein, linein_dec_resume);
 
@@ -262,19 +262,19 @@ int linein_dec_start()
 
 #if TCFG_PCM_ENC2TWS_ENABLE
     {
-        // localtws使用sbc等编码转发
+        // Localtws uses sbc and other encodings to forward
         struct audio_fmt enc_f;
         memcpy(&enc_f, &dec->pcm_dec.decoder.fmt, sizeof(struct audio_fmt));
         enc_f.coding_type = AUDIO_CODING_SBC;
-        if (dec->pcm_dec.ch_num == 2) { // 如果是双声道数据，localtws在解码时才变成对应声道
+        if (dec->pcm_dec.ch_num == 2) { // If it is two-channel data, localtws becomes the corresponding channel when decoding.
             enc_f.channel = 2;
         }
         int ret = localtws_enc_api_open(&enc_f, LOCALTWS_ENC_FLAG_STREAM);
         if (ret == true) {
             dec->pcm_dec.dec_no_out_sound = 1;
-            // 重定向mixer
+            // Redirect mixer
             p_mixer = &g_localtws.mixer;
-            // 关闭资源等待。最终会在localtws解码处等待
+            // Close the resource and wait. Will eventually wait at localtws decoding
             audio_decoder_task_del_wait(&decode_task, &dec->wait);
             if (dec->pcm_dec.output_ch_num != enc_f.channel) {
                 dec->pcm_dec.output_ch_num = dec->pcm_dec.decoder.fmt.channel = enc_f.channel;
@@ -292,9 +292,9 @@ int linein_dec_start()
         audio_mode_main_dec_open(AUDIO_MODE_MAIN_STATE_DEC_LINEIN);
     }
 
-    // 设置叠加功能
+    // Set up overlay functionality
     audio_mixer_ch_open_head(&dec->mix_ch, p_mixer);
-    audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 10); // 超时自动丢数
+    audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 10); // Automatically lose numbers after timeout
     audio_mixer_ch_set_sample_rate(&dec->mix_ch, dec->pcm_dec.sample_rate);
     if ((dec->pcm_dec.sample_rate == audio_mixer_get_sample_rate(p_mixer)) && (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_DAC)) {
     } else {
@@ -302,7 +302,7 @@ int linein_dec_start()
     }
 
 #if AUDIO_SURROUND_CONFIG
-    //环绕音效
+    //surround sound
 #if defined(LINEIN_MODE_SOLE_EQ_EN) && LINEIN_MODE_SOLE_EQ_EN
     dec->surround = surround_open_demo(AEID_AUX_SURROUND, dec->pcm_dec.output_ch_type);
 #else
@@ -315,12 +315,12 @@ int linein_dec_start()
 #if defined(LINEIN_MODE_SOLE_EQ_EN) && LINEIN_MODE_SOLE_EQ_EN
     dec->vbass_prev_gain = audio_gain_open_demo(AEID_AUX_VBASS_PREV_GAIN, dec->pcm_dec.output_ch_num);
     dec->ns_gate = audio_noisegate_open_demo(AEID_AUX_NS_GATE, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);
-    //虚拟低音
+    //virtual bass
     dec->vbass = audio_vbass_open_demo(AEID_AUX_VBASS, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);
 #else
     dec->vbass_prev_gain = audio_gain_open_demo(AEID_MUSIC_VBASS_PREV_GAIN, dec->pcm_dec.output_ch_num);
     dec->ns_gate = audio_noisegate_open_demo(AEID_MUSIC_NS_GATE, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);
-    //虚拟低音
+    //virtual bass
     dec->vbass = audio_vbass_open_demo(AEID_MUSIC_VBASS, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);
 #endif
 #endif
@@ -370,10 +370,10 @@ int linein_dec_start()
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
 #if defined(LINEIN_MODE_SOLE_EQ_EN) && LINEIN_MODE_SOLE_EQ_EN
     dec->eq2 = linein_eq2_open(dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);// eq
-    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_AUX_DYNAMIC_EQ, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);//动态eq
+    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_AUX_DYNAMIC_EQ, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);//Dynamic eq
 #else
     dec->eq2 = music_eq2_open(dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);// eq
-    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);//动态eq
+    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);//Dynamic eq
 #endif
 
     dec->convert2 = convet_data_open(0, 512);
@@ -417,10 +417,10 @@ int linein_dec_start()
 #endif
 
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
-    if (dec->high_bass) { //高低音
+    if (dec->high_bass) { //high bass
         entries[entry_cnt++] = &dec->high_bass->entry;
     }
-    if (dec->hb_drc) { //高低音后drc
+    if (dec->hb_drc) { //high bass post drc
         entries[entry_cnt++] = &dec->hb_drc->entry;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
         if (dec->hb_convert) {
@@ -430,7 +430,7 @@ int linein_dec_start()
     }
 #endif
 
-    rl_rr_entry_start = entry_cnt - 1;//记录eq的上一个节点
+    rl_rr_entry_start = entry_cnt - 1;//Record the previous node of eq
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
     if (dec->gain) {
         entries[entry_cnt++] = &dec->gain->entry;
@@ -476,14 +476,14 @@ int linein_dec_start()
 
 
     entries[entry_cnt++] = &dec->mix_ch.entry;
-    // 创建数据流，把所有节点连接起来
+    // Create a data flow and connect all nodes
     dec->stream = audio_stream_open(dec, linein_dec_out_stream_resume);
     audio_stream_add_list(dec->stream, entries, entry_cnt);
 
-    // 设置音频输出音量
+    // Set audio output volume
     audio_output_set_start_volume(APP_AUDIO_STATE_MUSIC);
 
-    // 开始解码
+    // Start decoding
     dec->start = 1;
     err = audio_decoder_start(&dec->pcm_dec.decoder);
     if (err) {
@@ -577,7 +577,7 @@ __err1:
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm解码关闭
+/**@brief fm decoding off
    @param
    @return
    @note
@@ -658,7 +658,7 @@ static void __linein_dec_close(void)
 #endif // SYS_DIGVOL_GROUP_EN
 
 
-        // 先关闭各个节点，最后才close数据流
+        // Close each node first, and finally close the data stream.
         if (linein_dec->stream) {
             audio_stream_close(linein_dec->stream);
             linein_dec->stream = NULL;
@@ -670,11 +670,11 @@ static void __linein_dec_close(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein解码资源等待
-   @param    *wait: 句柄
-   @param    event: 事件
-   @return   0：成功
-   @note     用于多解码打断处理
+/**@brief linein decoding resources waiting
+   @param *wait: handle
+   @param event: event
+   @return 0: success
+   @note is used for multi-decoding interrupt processing
 */
 /*----------------------------------------------------------------------------*/
 static int linein_wait_res_handler(struct audio_res_wait *wait, int event)
@@ -682,10 +682,10 @@ static int linein_wait_res_handler(struct audio_res_wait *wait, int event)
     int err = 0;
     log_i("linein_wait_res_handler, event:%d\n", event);
     if (event == AUDIO_RES_GET) {
-        // 启动解码
+        // Start decoding
         err = linein_dec_start();
     } else if (event == AUDIO_RES_PUT) {
-        // 被打断
+        // interrupted
         __linein_dec_close();
     }
 
@@ -693,11 +693,11 @@ static int linein_wait_res_handler(struct audio_res_wait *wait, int event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开linein解码
-   @param    source: 音频源
-   @param    sample_rate: 采样率
-   @return   0：成功
-   @return   非0：失败
+/**@brief Turn on linein decoding
+   @param source: audio source
+   @param sample_rate: sampling rate
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -723,7 +723,7 @@ int linein_dec_open(u8 source, u32 sample_rate)
         break;
     default:
         if (audio_adc_support_linein_combined()) {
-            /*F版支持一路adc采样linein左右声道混合输入*/
+            /*The F version supports one ADC sampling linein left and right channel mixed input*/
             dec->pcm_dec.ch_num = 1;
         } else {
             log_e("Linein can only select a single channel\n");
@@ -748,7 +748,7 @@ int linein_dec_open(u8 source, u32 sample_rate)
 
 
 #if TCFG_DEC2TWS_ENABLE
-    // 设置localtws重播接口
+    // Set localtws replay interface
     localtws_globle_set_dec_restart(linein_dec_push_restart);
 #endif
 
@@ -757,7 +757,7 @@ int linein_dec_open(u8 source, u32 sample_rate)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭linein解码
+/**@brief Turn off linein decoding
    @param
    @return
    @note
@@ -776,10 +776,10 @@ void linein_dec_close(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein解码重新开始
-   @param    id: 文件解码id
-   @return   0：成功
-   @return   非0：失败
+/**@brief linein decoding restarts
+   @param id: file decoding id
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -796,10 +796,10 @@ int linein_dec_restart(int id)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    推送linein解码重新开始命令
+/**@brief Push linein decoding restart command
    @param
-   @return   true：成功
-   @return   false：失败
+   @return true：success
+   @return false：failure
    @note
 */
 /*----------------------------------------------------------------------------*/

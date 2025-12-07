@@ -630,7 +630,7 @@ u32 usb_host_mount(const usb_dev id, u32 retry, u32 reset_delay, u32 mount_timeo
     memset(host_dev, 0, sizeof(*host_dev));
 
     host_dev->private_data.usb_id = id;
-    usb_otg_resume(usb_id);  //打开usb host之后恢复otg检测
+    usb_otg_resume(usb_id);  //Restore otg detection after opening usb host
 
     usb_sem_init(host_dev);
     usb_h_isr_reg(usb_id, 1, 0);
@@ -655,7 +655,7 @@ static u32 _usb_host_unmount(const usb_dev usb_id)
     struct usb_private_data *private_data = &host_dev->private_data;
     private_data->status = 0;
 
-    usb_sem_post(host_dev);//拔掉设备时，让读写线程快速释放
+    usb_sem_post(host_dev);//When the device is unplugged, let the read and write threads release quickly
 
     for (u8 i = 0; i < MAX_HOST_INTERFACE; i++) {
         if (host_dev->interface_info[i]) {

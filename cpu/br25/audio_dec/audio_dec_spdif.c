@@ -25,7 +25,7 @@
 struct s_spdif_decode {
     struct pcm_decoder pcm_dec;
     struct file_decoder file_dec;
-    struct audio_stream *audio_stream;		// 音频流
+    struct audio_stream *audio_stream;		// audio stream
     struct audio_res_wait wait;
     struct audio_mixer_ch mix_ch;
     u32 coding_type;
@@ -36,34 +36,34 @@ struct s_spdif_decode {
     u8 status;
 
 #if AUDIO_SURROUND_CONFIG
-    surround_hdl *surround;         //环绕音效句柄
+    surround_hdl *surround;         //surround sound handler
 #endif
 
 
 #if AUDIO_VBASS_CONFIG
     struct aud_gain_process *vbass_prev_gain;
     NOISEGATE_API_STRUCT *ns_gate;
-    vbass_hdl *vbass;               //虚拟低音句柄
+    vbass_hdl *vbass;               //virtual bass handle
 #endif
 
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
     struct audio_eq  *high_bass;
-    struct audio_drc *hb_drc;//高低音后的drc
+    struct audio_drc *hb_drc;//drc after treble and bass
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     struct convert_data *hb_convert;
 #endif
 #endif
 
-    struct audio_eq *eq;    //eq drc句柄
-    struct audio_drc *drc;    // drc句柄
+    struct audio_eq *eq;    //eq drc handle
+    struct audio_drc *drc;    // Drc handle
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     struct convert_data *convert;
 #endif
 #if defined(MUSIC_EXT_EQ_AFTER_DRC) && MUSIC_EXT_EQ_AFTER_DRC
-    struct audio_eq *ext_eq;    //eq drc句柄 扩展eq
+    struct audio_eq *ext_eq;    //eq drc handle extended eq
 #endif
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
-    struct audio_eq *eq2;    //eq drc句柄
+    struct audio_eq *eq2;    //eq drc handle
     struct dynamic_eq_hdl *dy_eq;
     struct convert_data *convert2;
 #endif
@@ -100,7 +100,7 @@ int spdif_non_linear_packet(u16 *pkt, u16 pkt_len)
             data_cp_len = spdif_slave_hdl.length_code;
             spdif_slave_hdl.length_code = 0;
         }
-        //写入解码cbuf
+        //Write decoded cbuf
         /* int spdif_dec_write_data(s16 *data, int len) */
         spdif_dec_write_data(&data[data_cp_begin_idx], data_cp_len * 2);
         if (spdif_slave_hdl.length_code != 0) {
@@ -165,7 +165,7 @@ void reset_data_buf(void)
 }
 
 #define SAMPLE_RATE_TABLE_SIZE 14
-static u8 old_samplerate_index = 6;   /*位置记得要跟默认采样率对应*/
+static u8 old_samplerate_index = 6;   /*Remember that the position should correspond to the default sampling rate*/
 u16 spdif_sample_rate_table[SAMPLE_RATE_TABLE_SIZE] = {
     80,
     110,
@@ -227,12 +227,12 @@ static void spdif_isr_handler()
     }
 
     if (ERROR_VALUE) { // some error flag
-        if (ERROR_VALUE & (BIT(8) | BIT(9))) {//块/帧错误
+        if (ERROR_VALUE & (BIT(8) | BIT(9))) {//block/frame error
             memset(&spdif_slave_hdl.p_spdif_data_buf[0], 0x0, SPDIF_DATA_DAM_LEN * SPDIF_CHANNEL_NUMBER);
             memset(&spdif_slave_hdl.p_spdif_data_buf[1], 0x0, SPDIF_DATA_DAM_LEN * SPDIF_CHANNEL_NUMBER);
         }
-        if (JL_SS->CON & BIT(11)) {//电平长度接收错误
-            //模块复位
+        if (JL_SS->CON & BIT(11)) {//Level length reception error
+            //Module reset
             putchar('E');
             audio_spdif_slave_close(&spdif_slave_hdl);
             spdif_slave_hdl.error_flag = 1;
@@ -267,7 +267,7 @@ static void spdif_isr_handler()
 
             } else if (spdif_dec_hdl->fmt.coding_type != AUDIO_CODING_DTS) {
                 putchar('d');
-                //模块复位
+                //Module reset
                 audio_spdif_slave_close(&spdif_slave_hdl);
                 spdif_slave_hdl.error_flag = 2;
                 return;
@@ -321,7 +321,7 @@ static void spdif_isr_handler()
     }
 }
 
-// 写入spdif数据
+// Write spdif data
 /* int spdif_dec_write_data(s16 *data, int len) */
 int spdif_dec_write_data(void *data, int len)
 {
@@ -355,12 +355,12 @@ static void file_dec_event_handler(struct audio_decoder *decoder, int argc, int 
     }
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    文件指针定位
-   @param    *decoder: 解码器句柄
-   @param    offset: 定位偏移
-   @param    seek_mode: 定位类型
-   @return   0：成功
-   @return   非0：错误
+/**@brief file pointer positioning
+   @param *decoder: decoder handle
+   @param offset: positioning offset
+   @param seek_mode: positioning type
+   @return 0: success
+   @return non-0: error
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -370,12 +370,12 @@ static int spdif_file_seek(struct audio_decoder *decoder, u32 offset, int seek_m
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    读取文件数据
-   @param    *decoder: 解码器句柄
-   @param    *buf: 数据
-   @param    len: 数据长度
-   @return   >=0：读到的数据长度
-   @return   <0：错误
+/**@brief Read file data
+   @param *decoder: decoder handle
+   @param *buf: data
+   @param len: data length
+   @return >=0: length of data read
+   @return <0: error
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -427,12 +427,12 @@ static u32 get_pcm_sample_rate(void)
     return spdif_dec_hdl->pcm_sr;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    pcm解码数据输出
-   @param    *entry: 音频流句柄
-   @param    *in: 输入信息
-   @param    *out: 输出信息
-   @return   输出长度
-   @note     *out未使用
+/**@brief pcm decoded data output
+   @param *entry: audio stream handle
+   @param *in: input information
+   @param *out: output information
+   @return output length
+   @note *out is not used
 */
 /*----------------------------------------------------------------------------*/
 static int pcm_dec_data_handler(struct audio_stream_entry *entry,
@@ -451,8 +451,8 @@ static void pcm_dec_event_handler(struct audio_decoder *decoder, int argc, int *
 {
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    pcm解码数据流激活
-   @param    *p: 私有句柄
+/**@brief pcm decoding data stream activation
+   @param *p: private handle
    @return
    @note
 */
@@ -474,7 +474,7 @@ int spdif_dec_start(void)
     }
     struct s_spdif_decode *dec = spdif_dec_hdl;
     if (dec->fmt.coding_type == AUDIO_CODING_DTS) {
-        puts("dts \n");//DTS未测试
+        puts("dts \n");//Dts not tested
         return -EINVAL;
         err = file_decoder_open(&dec->file_dec, &file_input, &decode_task, NULL, 0);
         if (err) {
@@ -497,7 +497,7 @@ int spdif_dec_start(void)
     audio_mode_main_dec_open(AUDIO_MODE_MAIN_STATE_DEC_SPDIF);
 
     audio_mixer_ch_open_head(&dec->mix_ch, &mixer);
-    /* audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 10); // 超时自动丢数 */
+    /* audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 10); //Automatically lose numbers when timeout */
     audio_mixer_ch_set_src(&dec->mix_ch, 1, 0);
 #if 1
     struct audio_mixer_ch_sync_info info = {0};
@@ -511,7 +511,7 @@ int spdif_dec_start(void)
     u16 sample_rate = dec->fmt.sample_rate;
 
 #if AUDIO_SURROUND_CONFIG
-    //环绕音效
+    //surround sound
     dec->surround = surround_open_demo(AEID_MUSIC_SURROUND, dec->pcm_dec.output_ch_type);
 #endif
 
@@ -519,7 +519,7 @@ int spdif_dec_start(void)
 #if AUDIO_VBASS_CONFIG
     dec->vbass_prev_gain = audio_gain_open_demo(AEID_MUSIC_VBASS_PREV_GAIN, ch_num);
     dec->ns_gate = audio_noisegate_open_demo(AEID_MUSIC_NS_GATE, sample_rate, ch_num);
-    //虚拟低音
+    //virtual bass
     dec->vbass = audio_vbass_open_demo(AEID_MUSIC_VBASS, sample_rate, ch_num);
 #endif
 
@@ -550,7 +550,7 @@ int spdif_dec_start(void)
 
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
     dec->eq2 = music_eq2_open(sample_rate, ch_num);// eq
-    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, sample_rate, ch_num);//动态eq
+    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, sample_rate, ch_num);//Dynamic eq
     dec->convert2 = convet_data_open(0, 512);
 #endif/*TCFG_DYNAMIC_EQ_ENABLE*/
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
@@ -560,9 +560,9 @@ int spdif_dec_start(void)
 
 
 
-    // 数据流串联
+    // Data stream concatenation
     struct audio_stream_entry *entries[8] = {NULL};
-    // 数据流串联
+    // Data stream concatenation
     struct audio_stream_entry *entries[16] = {NULL};
     u8 entry_cnt = 0;
     u8 rl_rr_entry_start = 0;
@@ -590,10 +590,10 @@ int spdif_dec_start(void)
 #endif
 
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
-    if (dec->high_bass) { //高低音
+    if (dec->high_bass) { //high bass
         entries[entry_cnt++] = &dec->high_bass->entry;
     }
-    if (dec->hb_drc) { //高低音后drc
+    if (dec->hb_drc) { //high bass post drc
         entries[entry_cnt++] = &dec->hb_drc->entry;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
         if (dec->hb_convert) {
@@ -602,7 +602,7 @@ int spdif_dec_start(void)
 #endif
     }
 #endif
-    rl_rr_entry_start = entry_cnt - 1;//记录eq的上一个节点
+    rl_rr_entry_start = entry_cnt - 1;//Record the previous node of eq
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
     if (dec->gain) {
         entries[entry_cnt++] = &dec->gain->entry;
@@ -820,10 +820,10 @@ static void spdif_status_check(void *priv)
         }
     }
 }
-///*----------------------------------------------------------------------------*/
-/**@brief    spdif 硬件设置
-   @param    无
-   @return   无
+///*------------------------------------------------------------------------------------------*/
+/**@brief spdif hardware settings
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -895,7 +895,7 @@ int spdif_dec_open(struct audio_fmt fmt)
     }
     spdif_dec_hdl->wait.priority = 4;
     spdif_dec_hdl->wait.preemption = 0;
-    spdif_dec_hdl->wait.protect = 1;//1 叠加模式
+    spdif_dec_hdl->wait.protect = 1;//1 Overlay mode
     spdif_dec_hdl->wait.snatch_same_prio = 1;
     spdif_dec_hdl->wait.handler = spdif_wait_res_handler;
     spdif_dec_hdl->status = SPDIF_STATE_OPEN;

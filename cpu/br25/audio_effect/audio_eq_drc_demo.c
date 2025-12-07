@@ -10,16 +10,16 @@
 #include "audio_eff_default_parm.h"
 
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE
-struct music_parm_tool_set music_mode[mode_add];//音乐模式
+struct music_parm_tool_set music_mode[mode_add];//music mode
 #if TCFG_DYNAMIC_EQ_ENABLE
-struct music_eq2_tool music_eq2_parm[mode_add];//音乐模式下第二eq
+struct music_eq2_tool music_eq2_parm[mode_add];//Second eq in music mode
 #endif
-struct phone_parm_tool_set phone_mode[4];//通话上下行模式 0:下行宽 1：下行窄  2：上行宽  3:上行窄
+struct phone_parm_tool_set phone_mode[4];//Call uplink and downlink mode 0: Downlink wide 1: Downlink narrow 2: Uplink wide 3: Uplink narrow
 #if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_FRONT_LR_REAR_LR)
-struct music_eq_tool rl_eq_parm[mode_add];//rl通道eq
-struct nband_drc rl_drc_parm[mode_add];//rl通道drc
-struct music_eq_tool fr_eq_parm[mode_add];//fr通道eq
-struct music_eq_tool rr_eq_parm[mode_add];//rr通道eq
+struct music_eq_tool rl_eq_parm[mode_add];//Rl channel eq
+struct nband_drc rl_drc_parm[mode_add];//Rl channel drc
+struct music_eq_tool fr_eq_parm[mode_add];//Fr channel eq
+struct music_eq_tool rr_eq_parm[mode_add];//Rr channel eq
 #endif
 #if defined(MUSIC_EXT_EQ_AFTER_DRC) && MUSIC_EXT_EQ_AFTER_DRC
 struct eq_tool muisc_ext_eq[mode_add];
@@ -30,9 +30,9 @@ extern u32 __app_movable_slot_end[];
 extern u8 __movable_region4_start[];
 extern u8 __movable_region_end[];
 static u8 *audio_drc_code_run_addr = NULL;
-static u32 *start_of_region = NULL; // 记录当前代码所在区域的起始地址
+static u32 *start_of_region = NULL; // Record the starting address of the area where the current code is located
 /*
- *drc 部分代码动态加载到ram
+ *drc part of the code is dynamically loaded into ram
  * */
 void audio_drc_code_movable_load()
 {
@@ -66,43 +66,43 @@ void audio_drc_code_movable_unload()
 }
 
 #if 0
-//系数切换
+//Coefficient switching
 void eq_sw_demo()
 {
-    eq_mode_sw();//7种默认系数切换
+    eq_mode_sw();//Seven default coefficient switching
 }
 
-//获取当前eq系数表类型
+//Get the current eq coefficient table type
 void eq_mode_get_demo()
 {
-    u8 mode ;
+    u8 mode;
     mode = eq_mode_get_cur();
 }
-//宏TCFG_USE_EQ_FILE配0
-//自定义系数表动态更新
-//本demo 示意更新中心截止频率，增益，总增益，如需设置更多参数，请查看eq_config.h头文件的demo
+//Macro TCFG_USE_EQ_FILE with 0
+//Dynamic update of custom coefficient table
+//This demo shows how to update the center cutoff frequency, gain, and total gain. If you need to set more parameters, please check the demo of the eq_config.h header file.
 void eq_update_demo()
 {
-    eq_mode_set_custom_info(0, 200, 2);//第0段,200Hz中心截止频率，2db
-    eq_mode_set_custom_info(5, 2000, 2);//第5段,2000Hz中心截止频率，2db
+    eq_mode_set_custom_info(0, 200, 2);//Segment 0, 200Hz center cut-off frequency, 2db
+    eq_mode_set_custom_info(5, 2000, 2);//Segment 5, 2000Hz center cut-off frequency, 2db
 
-    cur_eq_set_global_gain(AEID_MUSIC_EQ, -1);//-1表示 -1dB
-    eq_mode_set(EQ_MODE_CUSTOM);//设置系数、总增益更新
+    cur_eq_set_global_gain(AEID_MUSIC_EQ, -1);//-1 means -1dB
+    eq_mode_set(EQ_MODE_CUSTOM);//Set coefficients and total gain update
 }
 
 #endif
 
-//用户自定义eq  drc系数
-static const struct eq_seg_info your_audio_out_eq_tab[] = {//2段系数
+//User-defined eq drc coefficient
+static const struct eq_seg_info your_audio_out_eq_tab[] = {//2-stage coefficient
     {0, EQ_IIR_TYPE_BAND_PASS, 125,   0, 0.7f},
     {1, EQ_IIR_TYPE_BAND_PASS, 12000, 0, 0.7f},
 };
-static int your_eq_coeff_tab[2][5];//2段eq系数表的长度
+static int your_eq_coeff_tab[2][5];//The length of the 2-segment eq coefficient table
 /*----------------------------------------------------------------------------*/
-/**@brief    用户自定义eq的系数回调
-   @param    eq:句柄
-   @param    sr:采样率
-   @param    info: 系数地址
+/**@brief User-defined eq coefficient callback
+   @param eq: handle
+   @param sr: sampling rate
+   @param info: coefficient address
    @return
    @note
 */
@@ -116,20 +116,20 @@ int eq_get_filter_info_demo(void *_eq, int sr, struct audio_eq_filter_info *info
     local_irq_disable();
     u8 nsection = ARRAY_SIZE(your_audio_out_eq_tab);
     for (int i = 0; i < nsection; i++) {
-        eq_seg_design((struct eq_seg_info *)&your_audio_out_eq_tab[i], sr, your_eq_coeff_tab[i]);//根据采样率对eq系数表，重计算，得出适用的系数表
+        eq_seg_design((struct eq_seg_info *)&your_audio_out_eq_tab[i], sr, your_eq_coeff_tab[i]);//Recalculate the eq coefficient table according to the sampling rate to obtain the applicable coefficient table
     }
     local_irq_enable();
-    info->L_coeff = info->R_coeff = (void *)your_eq_coeff_tab;//系数指针赋值
-    info->L_gain = info->R_gain = 0;//总增益填写，用户可修改（-20~20db）,注意大于0db存在失真风险
-    info->nsection = nsection;//eq段数，根据提供给的系数表来填写，例子是2
+    info->L_coeff = info->R_coeff = (void *)your_eq_coeff_tab;//Coefficient pointer assignment
+    info->L_gain = info->R_gain = 0;//Fill in the total gain, which can be modified by the user (20~20db). Note that there is a risk of distortion if it is greater than 0db.
+    info->nsection = nsection;//The number of Eq segments is filled in according to the coefficient table provided. The example is 2.
 #endif//TCFG_EQ_ENABLE
 
     return 0;
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    更新自定义eq系数后，需要使用本函数将系数更新到eq模块
-   @param    *_drc: 句柄
+/**@brief After updating the custom eq coefficient, you need to use this function to update the coefficient to the eq module
+   @param *_drc: handle
    @return
    @note
 */
@@ -148,8 +148,8 @@ void eq_filter_info_update_demo(void *_eq)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    更新自定义限幅器系数后，需要使用本函数将系数更新到drc模块
-   @param    *_drc: 句柄
+/**@brief After updating the custom limiter coefficient, you need to use this function to update the coefficient to the drc module
+   @param *_drc: handle
    @return
    @note
 */
@@ -173,7 +173,7 @@ struct audio_eq *music_eq_open(u32 sample_rate, u8 ch_num)
     struct audio_eq_param parm = {0};
     parm.channels = ch_num;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
-    parm.out_32bit = 1;//32bit位宽输出
+    parm.out_32bit = 1;//32bit width output
 #endif
     parm.no_wait = 1;
     parm.cb = eq_get_filter_info;
@@ -186,7 +186,7 @@ struct audio_eq *music_eq_open(u32 sample_rate, u8 ch_num)
     parm.global_gain = music_mode[tar].eq_parm.global_gain;
 
 #if !SOUND_TRACK_2_P_X_CH_CONFIG && TCFG_EQ_DIVIDE_ENABLE
-    //左右声道EQ段数需一致
+    //The number of EQ segments of the left and right channels must be consistent
     if (music_mode[tar].eq_parm.seg_num > fr_eq_parm[tar].seg_num) {
         fr_eq_parm[tar].seg_num	= music_mode[tar].eq_parm.seg_num;
     } else {
@@ -200,7 +200,7 @@ struct audio_eq *music_eq_open(u32 sample_rate, u8 ch_num)
 
 
 #if defined(AUDIO_DRC_CUT_DOWN_ENABLE) && AUDIO_DRC_CUT_DOWN_ENABLE
-    parm.out_32bit = 0;//关闭32bit位宽输出
+    parm.out_32bit = 0;//Turn off 32bit width output
     parm.no_wait = 0;
 #endif
 
@@ -229,7 +229,7 @@ struct audio_eq *music_eq2_open(u32 sample_rate, u8 ch_num)
     struct audio_eq_param parm = {0};
     parm.channels = ch_num;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
-    parm.out_32bit = 1;//32bit位宽输出
+    parm.out_32bit = 1;//32bit width output
 #endif
     parm.no_wait = 1;
     parm.cb = eq_get_filter_info;
@@ -265,7 +265,7 @@ struct audio_eq *linein_eq2_open(u32 sample_rate, u8 ch_num)
     struct audio_eq_param parm = {0};
     parm.channels = ch_num;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
-    parm.out_32bit = 1;//32bit位宽输出
+    parm.out_32bit = 1;//32bit width output
 #endif
     parm.no_wait = 1;
     parm.cb = eq_get_filter_info;
@@ -340,14 +340,14 @@ struct audio_eq *esco_eq_open(u32 sample_rate, u8 ch_num, u8 bit_wide)
     struct audio_eq_param parm = {0};
     parm.channels = ch_num;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
-    parm.out_32bit = bit_wide;//32bit位宽输出
+    parm.out_32bit = bit_wide;//32bit width output
 #endif
     parm.no_wait = 0;
     parm.cb = eq_get_filter_info;
     parm.sr = sample_rate;
     parm.eq_name = AEID_ESCO_DL_EQ;
     u8 index = 0;
-    if (sample_rate == 8000) { //窄频
+    if (sample_rate == 8000) { //narrowband
         index = 1;
     }
     parm.max_nsection = phone_mode[index].eq_parm.seg_num;
@@ -382,7 +382,7 @@ struct audio_drc *esco_drc_open(u32 sample_rate, u8 ch_num, u8 bit_wide)
     parm.cb = drc_get_filter_info;
     parm.drc_name = AEID_ESCO_DL_DRC;
     u8 index = 0;
-    if (sample_rate == 8000) { //窄频
+    if (sample_rate == 8000) { //narrowband
         index = 1;
     }
     parm.wdrc = &phone_mode[index].drc_parm;
@@ -409,7 +409,7 @@ void esco_drc_close(struct audio_drc *drc)
 #endif
 #endif/*TCFG_DRC_ENABLE*/
 }
-//2.1/2.2声道，低音总增益调节
+//2.1/2.2 channel, bass total gain adjustment
 __attribute__((weak))
 void low_bass_set_global_gain(float left_global_gain, float right_global_gain)
 {
@@ -424,7 +424,7 @@ struct audio_eq *music_eq_rl_rr_open(u32 sample_rate, u8 ch_num)
     struct audio_eq_param parm = {0};
     parm.channels = ch_num;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
-    parm.out_32bit = 1;//32bit位宽输出
+    parm.out_32bit = 1;//32bit width output
 #endif
     parm.no_wait = 1;
 #if defined(SOUND_TRACK_2_P_X_CH_CONFIG) &&SOUND_TRACK_2_P_X_CH_CONFIG && HIGH_GRADE_LOW_PASS_FILTER_EN
@@ -441,7 +441,7 @@ struct audio_eq *music_eq_rl_rr_open(u32 sample_rate, u8 ch_num)
     parm.global_gain = rl_eq_parm[tar].global_gain;
 
 #if !SOUND_TRACK_2_P_X_CH_CONFIG && TCFG_EQ_DIVIDE_ENABLE
-    //左右声道EQ段数需一致
+    //The number of EQ segments of the left and right channels must be consistent
     if (rl_eq_parm[tar].seg_num > rr_eq_parm[tar].seg_num) {
         rr_eq_parm[tar].seg_num	= rl_eq_parm[tar].seg_num;
     } else {
@@ -456,7 +456,7 @@ struct audio_eq *music_eq_rl_rr_open(u32 sample_rate, u8 ch_num)
 
 
 #if defined(AUDIO_DRC_CUT_DOWN_ENABLE) &&AUDIO_DRC_CUT_DOWN_ENABLE
-    parm.out_32bit = 0;//关闭32bit位宽输出
+    parm.out_32bit = 0;//Turn off 32bit width output
     parm.no_wait = 0;
 #endif
 
@@ -486,7 +486,7 @@ struct audio_eq *aux_eq_rl_rr_open(u32 sample_rate, u8 ch_num)
     struct audio_eq_param parm = {0};
     parm.channels = ch_num;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
-    parm.out_32bit = 1;//32bit位宽输出
+    parm.out_32bit = 1;//32bit width output
 #endif
     parm.no_wait = 1;
 #if defined(SOUND_TRACK_2_P_X_CH_CONFIG) &&SOUND_TRACK_2_P_X_CH_CONFIG && HIGH_GRADE_LOW_PASS_FILTER_EN
@@ -503,7 +503,7 @@ struct audio_eq *aux_eq_rl_rr_open(u32 sample_rate, u8 ch_num)
     parm.global_gain = rl_eq_parm[tar].global_gain;
 
 #if !SOUND_TRACK_2_P_X_CH_CONFIG && TCFG_EQ_DIVIDE_ENABLE
-    //左右声道EQ段数需一致
+    //The number of EQ segments of the left and right channels must be consistent
     if (rl_eq_parm[tar].seg_num > rr_eq_parm[tar].seg_num) {
         rr_eq_parm[tar].seg_num	= rl_eq_parm[tar].seg_num;
     } else {
@@ -518,7 +518,7 @@ struct audio_eq *aux_eq_rl_rr_open(u32 sample_rate, u8 ch_num)
 
 
 #if defined(AUDIO_DRC_CUT_DOWN_ENABLE) &&AUDIO_DRC_CUT_DOWN_ENABLE
-    parm.out_32bit = 0;//关闭32bit位宽输出
+    parm.out_32bit = 0;//Turn off 32bit width output
     parm.no_wait = 0;
 #endif
 
@@ -555,7 +555,7 @@ struct audio_drc *music_drc_rl_rr_open(u32 sample_rate, u8 ch_num)
     parm.out_32bit = 1;
     parm.cb = drc_get_filter_info;
     parm.drc_name = AEID_MUSIC_RL_DRC;
-#if !SOUND_TRACK_2_P_X_CH_CONFIG//2.1 声道低音不开多带
+#if !SOUND_TRACK_2_P_X_CH_CONFIG//2.1 channel bass does not turn on multiband
 #if defined(TCFG_AUDIO_MDRC_ENABLE) && (TCFG_AUDIO_MDRC_ENABLE == 1)
     parm.nband = CROSSOVER_EN;//
 #elif defined(TCFG_AUDIO_MDRC_ENABLE) && (TCFG_AUDIO_MDRC_ENABLE == 2)
@@ -563,7 +563,7 @@ struct audio_drc *music_drc_rl_rr_open(u32 sample_rate, u8 ch_num)
 #endif/*TCFG_AUDIO_MDRC_ENABLE*/
 #endif/*SOUND_TRACK_2_P_X_CH_CONFIG*/
     u8 tar = 0;
-    parm.crossover = &rl_drc_parm[tar].crossover;//参数需要修改
+    parm.crossover = &rl_drc_parm[tar].crossover;//Parameters need to be modified
     parm.wdrc = rl_drc_parm[tar].wdrc_parm;
     struct audio_drc *drc = audio_dec_drc_open(&parm);
     clock_add(EQ_DRC_CLK);
@@ -598,7 +598,7 @@ struct audio_drc *aux_drc_rl_rr_open(u32 sample_rate, u8 ch_num)
     parm.cb = drc_get_filter_info;
     parm.drc_name = AEID_AUX_RL_DRC;
 
-#if !SOUND_TRACK_2_P_X_CH_CONFIG//2.1 声道低音不开多带
+#if !SOUND_TRACK_2_P_X_CH_CONFIG//2.1 channel bass does not turn on multiband
 #if defined(TCFG_AUDIO_MDRC_ENABLE) && (TCFG_AUDIO_MDRC_ENABLE == 1)
     parm.nband = CROSSOVER_EN;//
 #elif defined(TCFG_AUDIO_MDRC_ENABLE) && (TCFG_AUDIO_MDRC_ENABLE == 2)
@@ -606,7 +606,7 @@ struct audio_drc *aux_drc_rl_rr_open(u32 sample_rate, u8 ch_num)
 #endif/*TCFG_AUDIO_MDRC_ENABLE*/
 #endif/*SOUND_TRACK_2_P_X_CH_CONFIG*/
     u8 tar = 1;
-    parm.crossover = &rl_drc_parm[tar].crossover;//参数需要修改
+    parm.crossover = &rl_drc_parm[tar].crossover;//Parameters need to be modified
     parm.wdrc = rl_drc_parm[tar].wdrc_parm;
     struct audio_drc *drc = audio_dec_drc_open(&parm);
     clock_add(EQ_DRC_CLK);
@@ -635,7 +635,7 @@ struct audio_eq *linein_eq_open(u32 sample_rate, u8 ch_num)
     struct audio_eq_param parm = {0};
     parm.channels = ch_num;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
-    parm.out_32bit = 1;//32bit位宽输出
+    parm.out_32bit = 1;//32bit width output
 #endif
     parm.no_wait = 1;
     parm.cb = eq_get_filter_info;
@@ -648,7 +648,7 @@ struct audio_eq *linein_eq_open(u32 sample_rate, u8 ch_num)
     parm.global_gain = music_mode[tar].eq_parm.global_gain;
 
 #if !SOUND_TRACK_2_P_X_CH_CONFIG && TCFG_EQ_DIVIDE_ENABLE
-    //左右声道EQ段数需一致
+    //The number of EQ segments of the left and right channels must be consistent
     if (music_mode[tar].eq_parm.seg_num > fr_eq_parm[tar].seg_num) {
         fr_eq_parm[tar].seg_num	= music_mode[tar].eq_parm.seg_num;
     } else {
@@ -663,7 +663,7 @@ struct audio_eq *linein_eq_open(u32 sample_rate, u8 ch_num)
 
 
 #if defined(AUDIO_DRC_CUT_DOWN_ENABLE) &&AUDIO_DRC_CUT_DOWN_ENABLE
-    parm.out_32bit = 0;//关闭32bit位宽输出
+    parm.out_32bit = 0;//Turn off 32bit width output
     parm.no_wait = 0;
 #endif
 
@@ -727,11 +727,11 @@ void linein_drc_close(struct audio_drc *drc)
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
 struct music_eq_tool high_bass_eq_parm[mode_add] = {0};
 
-struct eq_seg_info high_bass_eq_seg[] = {//music模式的高低音,默认系数表
+struct eq_seg_info high_bass_eq_seg[] = {//Music mode treble and bass, default coefficient table
     {0, EQ_IIR_TYPE_BAND_PASS, 125,   0, 0.7f},
     {1, EQ_IIR_TYPE_BAND_PASS, 12000, 0, 0.3f},
 };
-struct eq_seg_info aux_high_bass_eq_seg[] = {//AUX模式的高低音,默认系数表
+struct eq_seg_info aux_high_bass_eq_seg[] = {//Treble and bass in Aux mode, default coefficient table
     {0, EQ_IIR_TYPE_BAND_PASS, 125,   0, 0.7f},
     {1, EQ_IIR_TYPE_BAND_PASS, 12000, 0, 0.3f},
 };
@@ -750,7 +750,7 @@ struct audio_eq *high_bass_eq_open(u32 sample_rate, u8 ch_num)
     struct audio_eq_param parm = {0};
     parm.channels = ch_num;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE && TCFG_AUDIO_OUT_DRC_ENABLE
-    parm.out_32bit = 1;//32bit位宽输出
+    parm.out_32bit = 1;//32bit width output
 #endif
     parm.no_wait = 1;
     parm.cb = eq_get_filter_info;
@@ -762,8 +762,8 @@ struct audio_eq *high_bass_eq_open(u32 sample_rate, u8 ch_num)
     parm.seg = high_bass_eq_parm[tar].seg;
     parm.global_gain = high_bass_eq_parm[tar].global_gain;
 
-    parm.fade = 1;//高低音增益更新差异大，会引入哒哒音，此处使能系数淡入
-    parm.fade_step = 0.4f;//淡入步进（0.1f~1.0f）
+    parm.fade = 1;//The difference between high and low gain update is large, which will introduce rattling sound. Here, enable the coefficient to fade in.
+    parm.fade_step = 0.4f;//Fade in step (0.1f~1.0f)
 
     struct audio_eq *eq = audio_dec_eq_open(&parm);
     clock_add(EQ_CLK);
@@ -782,8 +782,8 @@ void high_bass_eq_close(struct audio_eq *eq)
 #endif/*TCFG_EQ_ENABLE*/
 }
 /*
- *index: 0, 更新低音中心频率freq,增益gain
- *index: 1, 更新高音中心频率freq,增益gain
+ *index: 0, update bass center frequency freq, gain gain
+ *index: 1, update treble center frequency freq, gain gain
  * */
 void high_bass_eq_udpate(u8 index, int freq, float gain)
 {
@@ -821,7 +821,7 @@ struct audio_eq *high_bass_aux_eq_open(u32 sample_rate, u8 ch_num)
     struct audio_eq_param parm = {0};
     parm.channels = ch_num;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE && TCFG_AUDIO_OUT_DRC_ENABLE
-    parm.out_32bit = 1;//32bit位宽输出
+    parm.out_32bit = 1;//32bit width output
 #endif
     parm.no_wait = 1;
     parm.cb = eq_get_filter_info;
@@ -833,8 +833,8 @@ struct audio_eq *high_bass_aux_eq_open(u32 sample_rate, u8 ch_num)
     parm.seg = high_bass_eq_parm[tar].seg;
     parm.global_gain = high_bass_eq_parm[tar].global_gain;
 
-    parm.fade = 1;//高低音增益更新差异大，会引入哒哒音，此处使能系数淡入
-    parm.fade_step = 0.4f;//淡入步进（0.1f~1.0f）
+    parm.fade = 1;//The difference between high and low gain update is large, which will introduce rattling sound. Here, enable the coefficient to fade in.
+    parm.fade_step = 0.4f;//Fade in step (0.1f~1.0f)
 
     struct audio_eq *eq = audio_dec_eq_open(&parm);
     clock_add(EQ_CLK);
@@ -873,7 +873,7 @@ void aux_high_bass_eq_udpate(u8 index, int freq, float gain)
 }
 
 
-//兼容旧接口
+//Compatible with old interfaces
 void mix_out_high_bass(u32 cmd, struct high_bass *hb)
 {
     if (cmd == AUDIO_EQ_HIGH) {
@@ -947,11 +947,11 @@ void high_bass_aux_drc_close(struct audio_drc *drc)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    高低音限幅器系数回调
-   @param    *drc: 句柄
-   @param    *info: 系数结构地址
+/**@brief High and low bass limiter coefficient callback
+   @param *drc: handle
+   @param *info: coefficient structure address
    @return
-   @note     音乐的高低音drc
+   @note high and low drc of music
 */
 /*----------------------------------------------------------------------------*/
 int high_bass_drc_set_filter_info(int th)
@@ -977,11 +977,11 @@ int high_bass_drc_set_filter_info(int th)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    高低音限幅器系数回调
-   @param    *drc: 句柄
-   @param    *info: 系数结构地址
+/**@brief High and low bass limiter coefficient callback
+   @param *drc: handle
+   @param *info: coefficient structure address
    @return
-   @note     AUX的高低音drc
+   @note AUX's high and low drc
 */
 /*----------------------------------------------------------------------------*/
 int aux_high_bass_drc_set_filter_info(int th)

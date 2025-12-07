@@ -12,11 +12,11 @@ extern "C" {
 
 #define APP_BUILD_FIRMNAME      "tuya_ble_sdk_app_demo_nrf52832"
 
-//固件版本
+//Firmware version
 #define TY_APP_VER_NUM       0x0100
 #define TY_APP_VER_STR	     "1.0"
 
-//硬件版本
+//Hardware version
 #define TY_HARD_VER_NUM      0x0100
 #define TY_HARD_VER_STR	     "1.0"
 

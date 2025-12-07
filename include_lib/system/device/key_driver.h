@@ -29,26 +29,26 @@ typedef enum __KEY_DRIVER_TYPE {
 
 
 struct key_driver_para {
-    const u32 scan_time;	//按键扫描频率, 单位ms
-    u8 last_key;  			//上一次get_value按键值
-//== 用于消抖类参数
-    u8 filter_value; 		//用于按键消抖
-    u8 filter_cnt;  		//用于按键消抖时的累加值
-    const u8 filter_time;	//当filter_cnt累加到base_cnt值时, 消抖有效
-//== 用于判定长按和HOLD事件参数
-    const u8 long_time;  	//按键判定长按数量
-    const u8 hold_time;  	//按键判定HOLD数量
-    u8 press_cnt;  		 	//与long_time和hold_time对比, 判断long_event和hold_event
-//== 用于判定连击事件参数
-    u8 click_cnt;  			//单击次数
-    u8 click_delay_cnt;  	//按键被抬起后等待连击事件延时计数
-    const u8 click_delay_time;	////按键被抬起后等待连击事件延时数量
-    u8 notify_value;  		//在延时的待发送按键值
+    const u32 scan_time;	//Key scanning frequency, unit ms
+    u8 last_key;  			//Last get_value key value
+//== used for debounce parameters
+    u8 filter_value; 		//Used for button debounce
+    u8 filter_cnt;  		//Accumulated value used for key debounce
+    const u8 filter_time;	//When filter_cnt accumulates to the base_cnt value, debouncing is effective
+//== Used to determine long press and HOLD event parameters
+    const u8 long_time;  	//Key press to determine the number of long presses
+    const u8 hold_time;  	//Key press to determine the number of holds
+    u8 press_cnt;  		 	//Compare with long_time and hold_time, judge long_event and hold_event
+//== used to determine combo event parameters
+    u8 click_cnt;  			//Clicks
+    u8 click_delay_cnt;  	//Delay count of waiting for combo events after the button is lifted
+    const u8 click_delay_time;	////The number of delays to wait for combo events after the button is lifted
+    u8 notify_value;  		//Delayed key value to be sent
     u8 key_type;
     u8(*get_value)(void);
 };
 
-//组合按键映射按键值
+//Combination key mapping key value
 struct key_remap {
     u8 bit_value;
     u8 remap_value;

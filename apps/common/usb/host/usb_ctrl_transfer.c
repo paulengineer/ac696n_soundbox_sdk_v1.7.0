@@ -1,6 +1,6 @@
 /**
  * @file usb_ctrl_transfer.c
- * @brief usb 控制传输接口
+ * @brief usb control transmission interface
  * @author chenrixin@zh-jieli.com
  * @version 1.00
  * @date 2017-02-09
@@ -169,7 +169,7 @@ static int usb_control_transfers(struct usb_host_device *host_dev, struct ctlXfe
     usb_dev usb_id = host_device2id(host_dev);
 
     int res;
-    /*SETUP*/
+    /*Setup*/
 
     urb->stage = USB_PID_SETUP;		//SETUP transaction
 
@@ -476,15 +476,15 @@ int usb_switch2slave(struct usb_host_device *host_dev)
                            0);
 }
 /* Control request for registering a HID device.
- * Upon registering, a unique ID is sent by the accessory in the
- * value parameter. This ID will be used for future commands for
- * the device
+ *Upon registering, a unique ID is sent by the accessory in the
+ *value parameter. This ID will be used for future commands for
+ *the device
  *
- *  requestType:    USB_DIR_OUT | USB_TYPE_VENDOR
- *  request:        ACCESSORY_REGISTER_HID_DEVICE
- *  value:          Accessory assigned ID for the HID device
- *  index:          total length of the HID report descriptor
- *  data            none
+ * requestType:    USB_DIR_OUT | USB_TYPE_VENDOR
+ * request:        ACCESSORY_REGISTER_HID_DEVICE
+ * value:          Accessory assigned ID for the HID device
+ * index:          total length of the HID report descriptor
+ * data            none
  */
 #define ACCESSORY_REGISTER_HID         54
 int usb_aoa_register_hid(struct usb_host_device *host_dev, u16 value, u16 index)
@@ -499,11 +499,11 @@ int usb_aoa_register_hid(struct usb_host_device *host_dev, u16 value, u16 index)
 }
 /* Control request for unregistering a HID device.
  *
- *  requestType:    USB_DIR_OUT | USB_TYPE_VENDOR
- *  request:        ACCESSORY_REGISTER_HID
- *  value:          Accessory assigned ID for the HID device
- *  index:          0
- *  data            none
+ * requestType:    USB_DIR_OUT | USB_TYPE_VENDOR
+ * request:        ACCESSORY_REGISTER_HID
+ * value:          Accessory assigned ID for the HID device
+ * index:          0
+ * data            none
  */
 #define ACCESSORY_UNREGISTER_HID         55
 int usb_aoa_unregister_hid(struct usb_host_device *host_dev, u16 value)
@@ -518,17 +518,17 @@ int usb_aoa_unregister_hid(struct usb_host_device *host_dev, u16 value)
 }
 
 /* Control request for sending the HID report descriptor.
- * If the HID descriptor is longer than the endpoint zero max packet size,
- * the descriptor will be sent in multiple ACCESSORY_SET_HID_REPORT_DESC
- * commands. The data for the descriptor must be sent sequentially
- * if multiple packets are needed.
+ *If the HID descriptor is longer than the endpoint zero max packet size,
+ *the descriptor will be sent in multiple ACCESSORY_SET_HID_REPORT_DESC
+ *commands. The data for the descriptor must be sent sequentially
+ *if multiple packets are needed.
  *
- *  requestType:    USB_DIR_OUT | USB_TYPE_VENDOR
- *  request:        ACCESSORY_SET_HID_REPORT_DESC
- *  value:          Accessory assigned ID for the HID device
- *  index:          offset of data in descriptor
- *                      (needed when HID descriptor is too big for one packet)
- *  data            the HID report descriptor
+ * requestType:    USB_DIR_OUT | USB_TYPE_VENDOR
+ * request:        ACCESSORY_SET_HID_REPORT_DESC
+ * value:          Accessory assigned ID for the HID device
+ * index:          offset of data in descriptor
+ *                     (needed when HID descriptor is too big for one packet)
+ * data            the HID report descriptor
  */
 #define ACCESSORY_SET_HID_REPORT_DESC         56
 int usb_aoa_set_hid_report_desc(struct usb_host_device *host_dev, u16 value, u16 offset, const char *pbuf, u32 len)
@@ -544,11 +544,11 @@ int usb_aoa_set_hid_report_desc(struct usb_host_device *host_dev, u16 value, u16
 
 /* Control request for sending HID events.
  *
- *  requestType:    USB_DIR_OUT | USB_TYPE_VENDOR
- *  request:        ACCESSORY_SEND_HID_EVENT
- *  value:          Accessory assigned ID for the HID device
- *  index:          0
- *  data            the HID report for the event
+ * requestType:    USB_DIR_OUT | USB_TYPE_VENDOR
+ * request:        ACCESSORY_SEND_HID_EVENT
+ * value:          Accessory assigned ID for the HID device
+ * index:          0
+ * data            the HID report for the event
  */
 #define ACCESSORY_SEND_HID_EVENT         57
 int usb_aoa_send_hid_event(struct usb_host_device *host_dev, u16 value, const u8 *pbuf, u32 len)

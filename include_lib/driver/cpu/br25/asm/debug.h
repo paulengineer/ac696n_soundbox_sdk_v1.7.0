@@ -38,54 +38,54 @@ void exception_analyze();
 void emu_stack_limit_set(u8 mode, u32 limit_l, u32 limit_h);
 /********************************** DUBUG SFR *****************************************/
 
-//外设写(store)超出设定范围; mode = 1:框内; mode = 0:框外
+//Peripheral write (store) exceeds the setting range; mode = 1: inside the frame; mode = 0: outside the frame
 void prp_store_rang_limit_set(void *low_addr, void *high_addr, u8 mode);
 
-//CPU写(store)超出设定范围; mode = 1:框内; mode = 0:框外
+//CPU write (store) exceeds the setting range; mode = 1: inside the frame; mode = 0: outside the frame
 void dsp_store_rang_limit_set(void *low_addr, void *high_addr, u8 mode);
 
-//内部总线地址错误时命中使能, 这个是ex, of, if异常的总开关, 1:使能; 0:关闭
+//Hit enable when the internal bus address is wrong. This is the master switch for ex, of, and if exceptions. 1: Enable; 0: Disable
 void bus_inv_expt_enable(u8 enable);
 
-//CPU写写总线地址错误时命中使能, 1:使能; 0:关闭
+//Hit enable when CPU writes bus address error, 1: Enable; 0: Disable
 void dsp_ex_inv_enable(u8 enable);
 
-//取操作数地址错误时命中使能, 1:使能; 0:关闭
+//Hit enable when the operand address is wrong, 1: enable; 0: disable
 void dsp_of_inv_enable(u8 enable);
 
-//CPU取指令地址错误时命中使能, 1:使能; 0:关闭
+//Hit enable when CPU fetching instruction address error, 1: enabled; 0: disabled
 void dsp_if_inv_enable(u8 enable);
 
-//外设读写总线地址错误时命中使能, 1:使能; 0:关闭
+//Hit enable when the peripheral read and write bus address is wrong, 1: enabled; 0: closed
 void peripheral_bus_inv_enable(u8 enable);
 
 
 /********************************** EMU *****************************************/
-//非对齐访问异常, 不可屏蔽, 默认开启
+//Non-aligned access exception, cannot be masked, enabled by default
 void emu_misalign_enable(u8 enable);
 
-//非法指令异常, 不可屏蔽, 默认开启
+//Illegal command exception, cannot be blocked, enabled by default
 void emu_illeg_enable(u8 enable);
 
-//除0异常使能, 1:使能; 0:关闭
+//Exception division by 0 is enabled, 1: enabled; 0: disabled
 void emu_div0_enable(u8 enable);
 
-//浮点NaN异常使能, 1:使能; 0:关闭
+//Floating point NaN exception enable, 1: enabled; 0: disabled
 void emu_fpu_inv_enable(u8 enable);
 
-//浮点无穷大异常使能, 1:使能; 0:关闭
+//Floating point infinity exception enable, 1: enabled; 0: disabled
 void emu_fpu_inf_enable(u8 enable);
 
-//浮点下溢出异常使能, 1:使能; 0:关闭
+//Floating point underflow exception enable, 1: enabled; 0: disabled
 void emu_fpu_tiny_enable(u8 enable);
 
-//浮点上溢出异常使能, 1:使能; 0:关闭
+//Floating point overflow exception enable, 1: enabled; 0: disabled
 void emu_fpu_huge_enable(u8 enable);
 
-//浮点不精确异常使能, 1:使能; 0:关闭
+//Floating point inexact exception enable, 1: enabled; 0: disabled
 void emu_fpu_ine_enable(u8 enable);
 
-//触发相关DEBUG_SFR和EMU异常
+//Trigger related debug sfr and emu exceptions
 void debug_sfr_test();
 
 

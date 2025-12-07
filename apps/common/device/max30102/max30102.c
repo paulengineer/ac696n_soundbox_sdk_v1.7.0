@@ -121,7 +121,7 @@ bool max30102_init(void *priv)
         log_info("reset ok");
     }
     os_time_dly(1);//10ms
-    if (max30102_read_reg(REG_INTR_STATUS_1, &temp, 1)) { //上电清中断
+    if (max30102_read_reg(REG_INTR_STATUS_1, &temp, 1)) { //Power-on clear interrupt
         log_info("clear int ok");
     }
     //algorithm:2    1
@@ -189,7 +189,7 @@ bool max30102_read_fifo(u32 *read_red_led, u32 *read_ir_led)
     return true;
 }
 
-bool max30102_power_control(u8 shutdown_en)//1:power save(中断也被清除); 0:normal
+bool max30102_power_control(u8 shutdown_en)//1:power save (interrupt is also cleared); 0:normal
 {
     u8 mode_reg_data = 0;
     max30102_read_reg(REG_MODE_CONFIG,  &mode_reg_data, 1);
@@ -231,19 +231,19 @@ void max_init_read_test()
     JL_PORTA->PU |= (BIT(_portio));
 
     if (max30102_init(&max30102_iic_info_test)) {
-        log_info("max30102 init ok!***************************\n");
+        log_info("max30102 init ok!******************************\n");
         wdt_clear();
     } else {
-        log_error("max30102 init fail!***************************\n");
+        log_error("max30102 init fail!******************************\n");
     }
-    log_info("max30102 read data test end!***************************\n");
+    log_info("max30102 read data test end!******************************\n");
 }
 
-//传感器受环境光影响，尽量避免环境光干扰
-//算法1：不够稳定，比算法2差
+//The sensor is affected by ambient light, try to avoid ambient light interference
+//Algorithm 1: Not stable enough, worse than Algorithm 2
 void cal_heart_sp02_data_test1()
 {
-    u8 ii = 50;
+    u8ii = 50;
     u16 i = 0;
     int data_spo2 = 0, data_heart_rate = 0;
     int spo2_avg = 0, heart_rate_avg = 0;
@@ -258,11 +258,11 @@ void cal_heart_sp02_data_test1()
     }
     log_info("max30102 calculate heartrate data test!***************************");
     while (ii--) {
-        for (i = MAX30102_BUFFER_LEN / 5; i < MAX30102_BUFFER_LEN; i++) {
-            max30102_red_buf[i - MAX30102_BUFFER_LEN / 5] = max30102_red_buf[i];
-            max30102_ir_buf[i - MAX30102_BUFFER_LEN / 5] = max30102_ir_buf[i];
+        for (i = MAX30102_BUFFER_LEN /5; i < MAX30102_BUFFER_LEN; i++) {
+            max30102_red_buf[i -MAX30102_BUFFER_LEN /5] = max30102_red_buf[i];
+            max30102_ir_buf[i -MAX30102_BUFFER_LEN /5] = max30102_ir_buf[i];
         }
-        for (i = MAX30102_BUFFER_LEN / 5 * 4; i < MAX30102_BUFFER_LEN; i++) {
+        for (i = MAX30102_BUFFER_LEN /5 *4; i < MAX30102_BUFFER_LEN; i++) {
             while (JL_PORTA->IN & BIT(_portio));
             max30102_read_fifo(max30102_red_buf + i, max30102_ir_buf + i);
             wdt_clear();
@@ -274,7 +274,7 @@ void cal_heart_sp02_data_test1()
     }
 }
 
-//协议
+//protocol
 void sanwai_show(u32 redbuf, u32 irbuf, u32 hr)
 {
     u8 temp1[16];
@@ -297,14 +297,14 @@ void sanwai_show(u32 redbuf, u32 irbuf, u32 hr)
     for (u8 j = 0; j < 16; j++) {
         putbyte(temp1[j]);
     }
-    /* os_time_dly(1); */
-    /* log_info("RedBuffer:%d,IrBuffer:%d,FFT_Power:%d",RedBuffer[i],IrBuffer[i],FFT_Power[i]); */
+    /*os_time_dly(1); */
+    /*log_info("RedBuffer:%d,IrBuffer:%d,FFT_Power:%d",RedBuffer[i],IrBuffer[i],FFT_Power[i]); */
 }
-//传感器受环境光影响，尽量避免环境光干扰
-//算法2：
+//The sensor is affected by ambient light, try to avoid ambient light interference
+//Algorithm 2:
 void cal_heart_sp02_data_test2()
 {
-    unsigned  int i = 60, HR = 0;
+    unsigned int i = 60, HR = 0;
     u16 j = 0;
     double spo2_data;
     int spo2_avg = 0, heart_rate_avg = 0;
@@ -323,7 +323,7 @@ void cal_heart_sp02_data_test2()
         spo2_data = MAX30102_GetSPO2();
         spo2_valid = 1;
         spo2_avg = calculate_average((s32)spo2_data, &spo2_valid, 0);
-        log_info("SPO2:%d  avg:%d.%02d%%", (s32)spo2_data, spo2_avg, ((s32)(spo2_data * 100)) % 100);
+        log_info("SPO2:%d  avg:%d.%02d%%", (s32)spo2_data, spo2_avg, ((s32)(spo2_data *100)) % 100);
         wdt_clear();
     }
 }

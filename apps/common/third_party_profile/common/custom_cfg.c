@@ -34,17 +34,17 @@
 //#define RES_CUSTOM_CFG_FILE "/config.***"
 #define RES_CUSTOM_CFG_FILE	SDFILE_RES_ROOT_PATH"config.dat"
 
-//配置:VM的接口采用692X还是693X
+//Configuration: The interface of the vm should be 692x or 693x
 #define VM_API_AC692X	0
 #define VM_API_AC693X	1
 #define USE_VM_API_SEL VM_API_AC693X
 
-//配置:是否在总是擦除EXIF区域然后重写,还是只有在EXIF信息有变化时才擦除
+//Configuration: whether to always erase the exif area and then rewrite it, or only erase it when the exif information changes
 #define ALWAYS_ERASE_EXIF_AREA		0
 #define ONLY_DIFF_ERASE_EXIF_AREA	1
 #define EXIF_ERASE_CONFIG			ALWAYS_ERASE_EXIF_AREA
 
-//配置:文件操作接口是用692X还是693X
+//Configuration: whether to use 692x or 693x for the file operation interface
 #define SDFILE_API_AC692X	0
 #define SDFILE_API_AC693X	1
 #define USE_FS_API_SEL		SDFILE_API_AC693X

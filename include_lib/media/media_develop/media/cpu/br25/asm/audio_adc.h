@@ -5,7 +5,7 @@
 #include "generic/list.h"
 #include "generic/atomic.h"
 
-/*无电容电路*/
+/*capacitorless circuit*/
 #define SUPPORT_MIC_CAPLESS          1
 
 #define LADC_STATE_INIT			1
@@ -27,7 +27,7 @@
 
 #define ADC_DEFAULT_PNS         128
 
-/* 通道选择 */
+/* Channel selection */
 #define AUDIO_ADC_MIC_L		    BIT(0)
 #define AUDIO_ADC_MIC_R		    BIT(1)
 #define AUDIO_ADC_LINE0_L		BIT(2)
@@ -53,13 +53,13 @@
 #define LADC_LINE0_MASK			(BIT(2) | BIT(3))
 #define LADC_LINE1_MASK			(BIT(4) | BIT(5))
 
-/*LINEIN通道定义*/
+/*Linein channel definition*/
 #define AUDIO_LIN0L_CH			BIT(0)//PA3
 #define AUDIO_LIN0R_CH			BIT(1)//PA4
 #define AUDIO_LIN1L_CH			BIT(2)//PB6
 #define AUDIO_LIN1R_CH			BIT(3)//PB7
-#define AUDIO_LIN2L_CH			BIT(4)//BR25 没有
-#define AUDIO_LIN2R_CH			BIT(5)//BR25 没有
+#define AUDIO_LIN2L_CH			BIT(4)//BR25 No
+#define AUDIO_LIN2R_CH			BIT(5)//BR25 No
 #define AUDIO_LIN_DACL_CH		BIT(6)
 #define AUDIO_LIN_DACR_CH		BIT(7)
 #define AUDIO_LIN0_LR			(AUDIO_LIN0L_CH | AUDIO_LIN0R_CH)
@@ -72,13 +72,13 @@ struct ladc_port {
 
 struct adc_platform_data {
     u8 mic_channel;
-    u8 mic_ldo_isel; //MIC通道电流档位选择
-    u8 mic_capless;  //MIC免电容方案
-    u8 mic_bias_res; //MIC免电容方案需要设置，影响MIC的偏置电压 1:16K 2:7.5K 3:5.1K 4:6.8K 5:4.7K 6:3.5K 7:2.9K  8:3K  9:2.5K 10:2.1K 11:1.9K  12:2K  13:1.8K 14:1.6K  15:1.5K 16:1K 31:0.6K
+    u8 mic_ldo_isel; //Mic channel current gear selection
+    u8 mic_capless;  //Mic capacitor-free solution
+    u8 mic_bias_res; //The MIC capacitor-free solution needs to be set, which affects the MIC's bias voltage 1:16K 2:7.5K 3:5.1K 4:6.8K 5:4.7K 6:3.5K 7:2.9K 8:3K 9:2.5K 10:2.1K 11:1.9K 12:2K 13:1.8K 14:1.6K 15:1.5K 16:1K 31:0.6K
     u8 mic_ldo_vsel : 2;//00:2.3v 01:2.5v 10:2.7v 11:3.0v
-    u8 mic_bias_inside : 1;//MIC电容隔直模式使用内部mic偏置(PC7)
-    u8 mic_bias_keep : 1;//保持内部mic偏置输出
-    u8 mic_ldo_state : 1;//当前micldo是否打开
+    u8 mic_bias_inside : 1;//Mic capacitor DC blocking mode uses internal mic bias (p c7)
+    u8 mic_bias_keep : 1;//Maintain internal mic bias output
+    u8 mic_ldo_state : 1;//Is micldo currently open?
     u8 reserved: 3;
     u8 ladc_num;
     const struct ladc_port *ladc;
@@ -87,7 +87,7 @@ struct adc_platform_data {
 };
 
 struct capless_low_pass {
-    u16 bud; //快调边界
+    u16 bud; //quick boundary
     u16 count;
     u16 pass_num;
     u16 tbidx;
@@ -170,36 +170,36 @@ int audio_adc_linein_close(struct audio_adc_ch *ch);
 
 /*
 *********************************************************************
-*                  Audio ADC Dither Amplitude
-* Description: 设置ADC Dither幅度的大小
-* Arguments  : dither_amplitude  ADC Dither 的幅度大小
-* Return	 : None.
-* Note(s)    : None.
+*Audio ADC Dither Amplitude
+*Description: Set the size of ADC Dither amplitude
+*Arguments: dither_amplitude ADC Dither’s amplitude
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
-#define ADC_DITHER_NEG_12dB  0  //ADC DITHER 幅度为-12db
-#define ADC_DITHER_NEG_18dB  1  //ADC DITHER 幅度为-18db
-#define ADC_DITHER_NEG_24dB  2  //ADC DITHER 幅度为-24db
-#define ADC_DITHER_NEG_30dB  3  //ADC DITHER 幅度为-30db
+#define ADC_DITHER_NEG_12dB  0  //ADC DITHER amplitude is -12db
+#define ADC_DITHER_NEG_18dB  1  //ADC DITHER amplitude is -18db
+#define ADC_DITHER_NEG_24dB  2  //ADC DITHER amplitude is -24db
+#define ADC_DITHER_NEG_30dB  3  //ADC DITHER amplitude is -30db
 void  audio_adc_set_dither_amplitude(u8 dither_amplitude);
 /*
 *********************************************************************
-*                  Audio ADC Dither Frequency
-* Description: 设置ADC Dither频率的大小
-* Arguments  : dither_frequency  ADC Dither 的频率大小
-* Return	 : None.
-* Note(s)    : None.
+*Audio ADC Dither Frequency
+*Description: Set the size of ADC Dither frequency
+*Arguments: dither_frequency ADC Dither frequency size
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 
-#define ADC_DITHER_FRE_23kHz  0  //ADC DITHER 频率为23kHz
-#define ADC_DITHER_FRE_11Hz  1  //ADC DITHER 频率为11Hz
+#define ADC_DITHER_FRE_23kHz  0  //ADC DITHER frequency is 23kHz
+#define ADC_DITHER_FRE_11Hz  1  //ADC DITHER frequency is 11Hz
 void  audio_adc_set_dither_frequency(u8 dither_frequency);
 
 
 void audio_mic_0dB_en(bool en);
 
-/*[ExtAPI]用来查询是否支持多linine输入到单audio_adc*/
+/*[ext api] is used to query whether multiple linine inputs to a single audio adc are supported*/
 int audio_adc_support_linein_combined(void);
 
 

@@ -10,27 +10,27 @@
 #endif
 
 /************************************************************
-*                           FM调试说明
-*真台少：                     假台多： 				      叠台多：
-*减小  FMSCAN_CNR(主)         加大  FMSCAN_CNR(主)        减小：FMSCAN_AGC
-*减小  FMSCAN_P_DIFFER(主)    加大  FMSCAN_P_DIFFER(主)
-*加大  FMSCAN_N_DIFFER(次)    减小  FMSCAN_N_DIFFER(次)
+*FM debugging instructions
+*Fewer real platforms: More fake platforms: More stacked platforms:
+*Decrease FMSCAN_CNR(main) Increase FMSCAN_CNR(main) Decrease: FMSCAN_AGC
+*Decrease FMSCAN_P_DIFFER(main) Increase FMSCAN_P_DIFFER(main)
+*Increase FMSCAN_N_DIFFER(times) Decrease FMSCAN_N_DIFFER(times)
 *
-*注意：不要插串口测试搜台数
+*Note: Do not insert the serial port to test the number of stations to be searched
 *************************************************************/
 
-#define FMSCAN_SEEK_CNT_MIN  400 //最小过零点数 400左右
-#define FMSCAN_SEEK_CNT_MAX  600 //最大过零点数 600左右
-#define FMSCAN_960_CNR       34  //谐波96M的基础cnr 30~40
-#define FMSCAN_1080_CNR      34  //谐波108M的基础cnr 30~40
-#define FMSCAN_AGC 			 -1  //AGC阈值  -55左右,默认最大增益
-#define FMSCAN_ADD_DIFFER 	 -67 //低于此值增加noise differ, -67左右
+#define FMSCAN_SEEK_CNT_MIN  400 //The minimum number of zero-crossing points is about 400
+#define FMSCAN_SEEK_CNT_MAX  600 //The maximum number of zero-crossing points is about 600
+#define FMSCAN_960_CNR       34  //Harmonic 96M basic cnr 30~40
+#define FMSCAN_1080_CNR      34  //Harmonic 108M basic cnr 30~40
+#define FMSCAN_AGC 			 -1  //AGC threshold -55 or so, default maximum gain
+#define FMSCAN_ADD_DIFFER 	 -67 //Below this value, the noise differs, about -67
 
-#define FMSCAN_CNR           2   //cnr  1以上
-#define FMSCAN_P_DIFFER		 2   //power differ  1以上
-#define FMSCAN_N_DIFFER   	 8   //noise differ  8左右
+#define FMSCAN_CNR           2   //cnr 1 or more
+#define FMSCAN_P_DIFFER		 2   //power difference 1 or more
+#define FMSCAN_N_DIFFER   	 8   //noise differs around 8
 
-#define FM_IF                3   //0,1.875; 1,2.143; 2,1.5; 3,cnr低的中频听台
+#define FM_IF                3   //0,1.875; 1,2.143; 2,1.5; 3, medium frequency listening station with low cnr
 
 
 
@@ -41,5 +41,5 @@ void fm_inside_powerdown(void *priv);
 void fm_inside_mute(void *priv, u8 flag);
 
 #endif
-#endif // _FM_INSIDE_H_
+#endif // Fm inside h
 

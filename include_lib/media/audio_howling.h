@@ -12,41 +12,41 @@
 #define HOWLING_MODE                   SHIFT_PITCH_MODE
 
 #if (HOWLING_MODE == TRAP_MODE)
-#define REVERB_RUN_POINT_NUM		160	//固定160个点
+#define REVERB_RUN_POINT_NUM		160	//Fixed 160 points
 #elif (HOWLING_MODE == SHIFT_PHASE_MODE) //
-#define REVERB_RUN_POINT_NUM		256	//固定256个点
+#define REVERB_RUN_POINT_NUM		256	//Fixed 256 points
 #elif (HOWLING_MODE == PEMAFROW_MODE)
-#define REVERB_RUN_POINT_NUM		128	//固定128
+#define REVERB_RUN_POINT_NUM		128	//Fixed 128
 #else
-#define REVERB_RUN_POINT_NUM		0	//无限制
+#define REVERB_RUN_POINT_NUM		0	//Unlimited
 #endif
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    啸叫抑制模块打开
-   @param    howl_para:陷波模式时为啸叫抑制参数 ,pemafrow模式为DAC输出数据buf，；
-   			 sample_rate:输入数据采样率；
-			 channels: 输入数据通道数；
-			 mode: 0 陷波模式；1 移频模式 2 pemafrow模式
-   @return   啸叫抑制句柄，
-   @note     陷波模式 要外部保证每次运算数据为160点，pemafrow 为128个点
-   			对应模式需外部使能,默认只开 移频模式
+/**@brief Howling suppression module is turned on
+   @param howl_para: It is the howling suppression parameter in notch mode, and it is the DAC output data buf in pemafrow mode;
+   			 sample_rate: input data sampling rate;
+			 channels: input data channel number;
+			 mode: 0 notch mode; 1 frequency shift mode 2 pemafrow mode
+   @return Howling suppression handle,
+   @note The notch mode requires an external guarantee that each calculation data is 160 points, and pemafrow is 128 points.
+   			The corresponding mode requires external enablement, and only frequency shift mode is enabled by default.
    			const int config_howling_enable_pemafrow_mode = 1;
-			const int config_howling_enable_trap_mode     = 1;
-			const int config_howling_enable_pitchps_mode  = 1;
+			const int config_howling_enable_trap_mode = 1;
+			const int config_howling_enable_pitchps_mode = 1;
 */
 /*----------------------------------------------------------------------------*/
 HOWLING_API_STRUCT *open_howling(void *howl_para, u16 sample_rate, u8 channel, u8 mode);
 /*
- * 啸叫抑制模块数据处理
+ *Howling suppression module data processing
  */
 void run_howling(HOWLING_API_STRUCT *howling_hdl, short *in, short *out, int len);
 /*
- * 啸叫抑制模块关闭
+ *Howling suppression module is turned off
  */
 void close_howling(HOWLING_API_STRUCT *holing_hdl);
 /*
- * 啸叫抑制模块暂停处理
+ *Howling suppression module pauses processing
  */
 void pause_howling(HOWLING_API_STRUCT *holing_hdl, u8 run_mark);
 

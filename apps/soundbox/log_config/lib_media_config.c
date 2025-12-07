@@ -1,15 +1,15 @@
 /*********************************************************************************************
-    *   Filename        : lib_driver_config.c
+    *Filename: lib_driver_config.c
 
-    *   Description     : Optimized Code & RAM (编译优化配置)
+    *Description: Optimized Code & RAM (compilation optimization configuration)
 
-    *   Author          : Bingquan
+    *Author: Bingquan
 
-    *   Email           : caibingquan@zh-jieli.com
+    *Email: caibingquan@zh-jieli.com
 
-    *   Last modifiled  : 2019-03-18 14:58
+    *Last modified : 2019-03-18 14:58
 
-    *   Copyright:(c)JIELI  2011-2019  @ , All Rights Reserved.
+    *Copyright:(c)JIELI 2011-2019 @ , All Rights Reserved.
 *********************************************************************************************/
 #include "app_config.h"
 #include "system/includes.h"
@@ -23,69 +23,69 @@ const u8 audio_decoder_occupy_trace_dump = 0;
 #else
 const u8 audio_decoder_occupy_trace_enable = 0;
 const u8 audio_decoder_occupy_trace_dump = 0;
-#endif/*TCFG_AUDIO_DECODER_OCCUPY_TRACE*/
+#endif/*Tcfg audio decoder occupy trace*/
 
 
 /*************************************************************************************************/
 const int config_audio_eq_en = 0
 #if TCFG_EQ_ENABLE
-                               | EQ_EN         //eq使能
+                               | EQ_EN         //Eq enable
 #if TCFG_EQ_ONLINE_ENABLE
-                               | EQ_ONLINE_EN  //在线调试使能
-                               | EQ_ONLINE_FILE_SAVE //eq在线调试保存到vm使能
-#endif/*TCFG_AUDIO_OUT_EQ_ENABLE*/
+                               | EQ_ONLINE_EN  //Online debugging enabled
+                               | EQ_ONLINE_FILE_SAVE //Eq online debugging saved to vm enable
+#endif/*Tcfg audio out eq enable*/
 #if TCFG_USE_EQ_FILE
-                               | EQ_FILE_EN   //使用eq_cfg_hw.bin文件效果
-                               //|EQ_FILE_SWITCH_EN   //使能eq_cfg_hw.bin多文件切换，对应旧版config_audio_eq_file_sw_en
-#endif/*TCFG_USE_EQ_FILE*/
+                               | EQ_FILE_EN   //Effect of using eq_cfg_hw.bin file
+                               //|EQ_FILE_SWITCH_EN //Enable eq_cfg_hw.bin multi-file switching, corresponding to the old version of config_audio_eq_file_sw_en
+#endif/*Tcfg use eq file*/
 #if TCFG_AUDIO_OUT_EQ_ENABLE
-                               | EQ_HIGH_BASS_EN //高低音接口使能
-                               | EQ_HIGH_BASS_FADE_EN  //高低音接口数据更新使用淡入淡出,配合config_audio_eq_fade_step步进使用
-#endif/*TCFG_AUDIO_OUT_EQ_ENABLE*/
+                               | EQ_HIGH_BASS_EN //Enable treble and bass interface
+                               | EQ_HIGH_BASS_FADE_EN  //The treble and bass interface data update uses fade-in and fade-out, and is used in conjunction with config audio eq fade step.
+#endif/*Tcfg audio out eq enable*/
 #if (RCSP_ADV_EN)&&(JL_EARPHONE_APP_EN)&&(TCFG_DRC_ENABLE == 0)
-                               /* |EQ_FILTER_COEFF_LIMITER_ZERO_EN */
+                               /* |Eq filter coeff limiter zero one */
 #endif
 #ifndef CONFIG_SOUNDBOX_FLASH_256K
                                | EQ_HW_UPDATE_COEFF_ONLY_EN
                                | EQ_HW_LR_ALONE
-#endif/* CONFIG_SOUNDBOX_FLASH_256K */
+#endif/* Config soundbox flash 256 k */
 #if defined(EQ_CORE_V1) && TCFG_DRC_ENABLE
-                               | EQ_SUPPORT_MULIT_CHANNEL_EN //eq是否支持多声道（3~8） 打开:支持  否则：仅支持1~2声道*/
-                               | EQ_HW_CROSSOVER_TYPE0_EN //硬件分频器用序列进序列出
-                               //|EQ_HW_CROSSOVER_TYPE1_EN  //硬件分频器使用块出方式，会增加mem(该方式仅支持单声道处理)
+                               | EQ_SUPPORT_MULIT_CHANNEL_EN //Whether eq supports multi-channel (3~8) Open: Supported Otherwise: Only supports 1~2 channels*/
+                               | EQ_HW_CROSSOVER_TYPE0_EN //Hardware divider is dequeued using serial in sequence
+                               //|EQ_HW_CROSSOVER_TYPE1_EN //The hardware frequency divider uses the block output method, which will increase mem (this method only supports mono channel processing)
 #endif/*(EQ_CORE_V1) && TCFG_DRC_ENABLE*/
 #if defined(TCFG_EQ_DIVIDE_ENABLE) && TCFG_EQ_DIVIDE_ENABLE
                                | EQ_LR_DIVIDE_EN
-#endif/*TCFG_EQ_DIVIDE_ENABLE*/
-                               | EQ_SUPPORT_32BIT_SYNC_EN //32bit同步方式eq使能,eq_lite_en后，该宏需使能
+#endif/*Tcfg eq divide enable*/
+                               | EQ_SUPPORT_32BIT_SYNC_EN //32bit synchronization mode eq is enabled. After eq lite en, this macro needs to be enabled.
                                | EQ_DRC_PROCESS_SPLIT
 
 #if defined(EQ_LITE_CODE) && EQ_LITE_CODE
-                               | EQ_LITE_VER_EN //不支持异步，不支持默认效果切换接口，仅支持文件解析
+                               | EQ_LITE_VER_EN //Does not support asynchronous, does not support the default effect switching interface, only supports file parsing
 #if TCFG_DRC_ENABLE
-                               | EQ_SUPPORT_32BIT_SYNC_EN //32bit同步方式eq使能,eq_lite_en后，该宏需使能
-#endif/*TCFG_DRC_ENABLE*/
-#endif/* EQ_LITE_CODE */
+                               | EQ_SUPPORT_32BIT_SYNC_EN //32bit synchronization mode eq is enabled. After eq lite en, this macro needs to be enabled.
+#endif/*Tcfg drc enable*/
+#endif/* Eq lite code */
 #if defined(SOUND_TRACK_2_P_X_CH_CONFIG) &&SOUND_TRACK_2_P_X_CH_CONFIG
-                               | EQ_SUPPORT_32BIT_SYNC_EN //32bit同步方式eq使能
+                               | EQ_SUPPORT_32BIT_SYNC_EN //32bit synchronization mode eq enable
 #endif
 
-                               //|EQ_FILTER_COEFF_FADE_EN//默认系数切换更新时使用淡入淡出
-#endif/* TCFG_EQ_ENABLE */
-                               | 0; //end
+                               //|Eq filter coeff fade en//Default coefficient switching update uses fade in and out
+#endif/* Tcfg eq enable */
+                               | 0; //End
 
-const float config_audio_eq_fade_step = 0.1f;//播歌高低音增益调节步进
+const float config_audio_eq_fade_step = 0.1f;//Playing high and low bass gain adjustment steps
 
 const int const_eq_debug = 0;
-const int AUDIO_EQ_CLEAR_MEM_BY_MUTE_TIME_MS = 0;//300 //连续多长时间静音就清除EQ MEM
-const int AUDIO_EQ_CLEAR_MEM_BY_MUTE_LIMIT = 0; //静音判断阀值
+const int AUDIO_EQ_CLEAR_MEM_BY_MUTE_TIME_MS = 0;//300 //How long to mute continuously before clearing EQ MEM
+const int AUDIO_EQ_CLEAR_MEM_BY_MUTE_LIMIT = 0; //Silence judgment threshold
 
 const int config_audio_drc_en = 0
 #if TCFG_DRC_ENABLE
-                                | DRC_EN  //drc使能
+                                | DRC_EN  //Drc enable
                                 | WDRC_TYPE_EN
-                                /* |DRC_COMPRESSOF_DIS //关闭压缩器 */
-                                /* |DRC_NBAND_DIS //关闭多带压缩器,关闭多带限幅器 */
+                                /* |DRC_COMPRESSOF_DIS //Turn off the compressor */
+                                /* |DRC_NBAND_DIS //Turn off the multi-band compressor, turn off the multi-band limiter */
 #endif
                                 | 0; //end
 /*************************************************************************************************/
@@ -98,82 +98,82 @@ const int config_audio_dac_mix_enable = 0;
 const int config_audio_dac_noisefloor_optimize_enable = 0;
 
 #ifdef CONFIG_SOUNDBOX_FLASH_256K
-// mixer模块使能。不使能将关闭大部分功能，mix为直通
+// Mixer module is enabled. Disabling it will turn off most functions, and mix will be pass-through.
 const int config_mixer_en = 0;
-// mixer变采样使能
+// Mixer variable sampling enable
 const int config_mixer_src_en = 0;
 
-// audio解码资源叠加功能使能。不使能，如果配置了叠加方式，将改成抢占方式
+// Audio decoding resource overlay function is enabled. Disabled. If overlay mode is configured, it will be changed to preemption mode.
 const int config_audio_dec_wait_protect_en = 0;
 
-// audio数据流分支功能使能。
+// Audio data stream branch function is enabled.
 const int config_audio_stream_frame_copy_en = 0;
 
-// audio dec app调用mixer相关函数控制。关闭后需上层设置数据流的输出节点
+// The audio dec app calls mixer related functions to control. After closing, the upper layer needs to set the output node of the data flow.
 const int audio_dec_app_mix_en = 0;
 
 #else
 
-// mixer模块使能。不使能将关闭大部分功能，mix为直通
+// Mixer module is enabled. Disabling it will turn off most functions, and mix will be pass-through.
 const int config_mixer_en = 1;
-// mixer变采样使能
+// Mixer variable sampling enable
 const int config_mixer_src_en = 1;
 
-// audio解码资源叠加功能使能。不使能，如果配置了叠加方式，将改成抢占方式
+// Audio decoding resource overlay function is enabled. Disabled. If overlay mode is configured, it will be changed to preemption mode.
 const int config_audio_dec_wait_protect_en = 1;
 
-// audio数据流分支功能使能。
+// Audio data stream branch function is enabled.
 const int config_audio_stream_frame_copy_en = 1;
 
-// audio dec app调用mixer相关函数控制。关闭后需上层设置数据流的输出节点
+// The audio dec app calls mixer related functions to control. After closing, the upper layer needs to set the output node of the data flow.
 const int audio_dec_app_mix_en = 1;
 
 #endif
 
-//wts解码支持采样率可选择，可以同时打开也可以单独打开
-const  int  silk_fsN_enable = 1;   //支持8-12k采样率
-const  int  silk_fsW_enable = 1;  //支持16-24k采样率
+//Wts decoding supports selectable sampling rate, which can be opened at the same time or separately.
+const  int  silk_fsN_enable = 1;   //Support 8 12k sampling rate
+const  int  silk_fsW_enable = 1;  //Support 16 24k sampling rate
 
-// audio数据流分支cbuf大小控制
+// Audio data stream branch cbuf size control
 #if RECORDER_MIX_EN
-const int config_audio_stream_frame_copy_cbuf_min = 1024;//增加流控buf，避免多次输出小buf数据，影响效率
+const int config_audio_stream_frame_copy_cbuf_min = 1024;//Add flow control buf to avoid outputting small buf data multiple times, which affects efficiency.
 #else
 const int config_audio_stream_frame_copy_cbuf_min = 128;
 #endif
 const int config_audio_stream_frame_copy_cbuf_max = 1024;
 
 #if RECORDER_MIX_EN
-// 超时等待其他解码unactive步骤完成
+// Timeout waiting for other decoding unactive steps to complete
 const int config_audio_dec_unactive_to = 50;
-// audio数据流ioctrl使能
+// Audio data stream ioctrl enable
 const int config_audio_stream_frame_ioctrl_en = 1;
 #else
-// 超时等待其他解码unactive步骤完成
+// Timeout waiting for other decoding unactive steps to complete
 const int config_audio_dec_unactive_to = 0;
-// audio数据流ioctrl使能
+// Audio data stream ioctrl enable
 const int config_audio_stream_frame_ioctrl_en = 0;
 #endif
 
 #if TCFG_TONE2TWS_ENABLE
 
-// audio dec app tws同步使能
+// audio dec app tws synchronization enable
 const int audio_dec_app_sync_en = 1;
 
-// wma tws 解码控制
+// wma tws decoding control
 const int WMA_TWSDEC_EN = 1;
 
-// wav最大支持比特率，单位kbps
+// Wav's maximum supported bit rate, unit kbps
 const int WAV_MAX_BITRATEV = (48 * 2 * 12);
 
 #else
 
-// audio dec app tws同步使能
+// audio dec app tws synchronization enable
 const int audio_dec_app_sync_en = 0;
 
-// wma tws 解码控制
+// wma tws decoding control
 const int WMA_TWSDEC_EN = 0;
 
-// wav最大支持比特率，单位kbps
+// Wav's maximum supported bit rate, unit kbps
 const int WAV_MAX_BITRATEV = (48 * 2 * 32);
 
 #endif
@@ -181,8 +181,8 @@ const int WAV_MAX_BITRATEV = (48 * 2 * 32);
 
 #if TCFG_DEC2TWS_ENABLE || SOUNDCARD_ENABLE || TCFG_MIC_EFFECT_ENABLE || RECORDER_MIX_EN || TCFG_USER_EMITTER_ENABLE
 
-// 解码一次输出点数，1代表32对点，n就是n*32对点
-// 超过1时，解码需要使用malloc，如config_mp3_dec_use_malloc=1
+// Decode the output points once, 1 represents 32 pairs of points, n is n*32 pairs of points
+// When it exceeds 1, malloc needs to be used for decoding, such as config_mp3_dec_use_malloc=1
 #if(CONFIG_CPU_BR25)
 const int MP3_OUTPUT_LEN = 4;
 const int WMA_OUTPUT_LEN = 4;
@@ -191,34 +191,34 @@ const int MP3_OUTPUT_LEN = 4;
 const int WMA_OUTPUT_LEN = 4;
 #endif
 
-// output超过1时，如果不使用malloc，需要增大对应buf
-// 可以看打印中解码器需要的大小，一般输出每增加1长度增加32*2*2
+// When the output exceeds 1, if malloc is not used, the corresponding buf needs to be increased.
+// You can see the size required by the decoder in printing. Generally, the length of the output increases by 32*2*2 for every 1 increase.
 int mp3_mem_ext[(16100 + 3) / 4] SEC(.mp3_mem);
 int wma_mem_ext[(23900 + 3) / 4] SEC(.wma_mem);
 int wma_mem_tws_ext[(29314 + 3) / 4] SEC(.wma_mem);
 
 #else
 
-// 解码一次输出点数，1代表32对点，n就是n*32对点
-// 超过1时，解码需要使用malloc，如config_mp3_dec_use_malloc=1
+// Decode the output points once, 1 represents 32 pairs of points, n is n*32 pairs of points
+// When it exceeds 1, malloc needs to be used for decoding, such as config_mp3_dec_use_malloc=1
 const int MP3_OUTPUT_LEN = 1;
 const int WMA_OUTPUT_LEN = 1;
 #endif
 
-// mixer在单独任务中输出
+// Mixer outputs in separate tasks
 #if TCFG_MIXER_CYCLIC_TASK_EN
 const int config_mixer_task = 1;
 #else
 const int config_mixer_task = 0;
 #endif
 
-// tws音频解码自动设置输出声道。
-// 单声道：AUDIO_CH_L/AUDIO_CH_R。双声道：AUDIO_CH_DUAL_L/AUDIO_CH_DUAL_R
-// 关闭后，按照output_ch_num和output_ch_type/ch_type设置输出声道
+// TWS audio decoding automatically sets the output channel.
+// Mono: AUDIO_CH_L/AUDIO_CH_R. Dual channel: AUDIO_CH_DUAL_L/AUDIO_CH_DUAL_R
+// After closing, set the output channel according to output_ch_num and output_ch_type/ch_type
 const int audio_tws_auto_channel = 1;
 
 
-// 解码使用单独任务做输出
+// Decoding uses a separate task for output
 #if TCFG_AUDIO_DEC_OUT_TASK
 const int config_audio_dec_out_task_en = 1;
 #else
@@ -226,12 +226,12 @@ const int config_audio_dec_out_task_en = 0;
 #endif
 
 
-/*省电容mic配置*/
+/*Capacitor saving mic configuration*/
 #if TCFG_SUPPORT_MIC_CAPLESS
 const u8 const_mic_capless_en = 1;
 #else
 const u8 const_mic_capless_en = 0;
-#endif/*TCFG_SUPPORT_MIC_CAPLESS*/
+#endif/*Tcfg support mic capless*/
 
 #if AUDIO_EQUALLOUDNESS_CONFIG
 const int const_equall_loundness_en = 1;
@@ -246,15 +246,15 @@ const int const_vbass_en = 0;
 #endif
 
 #if AUDIO_SURROUND_CONFIG
-const int const_surround_en = 1;//|BIT(1) ;//或上bit1 将使能effect_3d_type2 mips消耗55M ram占33k
+const int const_surround_en = 1;//|BIT(1);//or up bit1 will enable effect_3d_type2 mips consume 55M ram and occupy 33k
 #else
 const int const_surround_en = 0;
 #endif
 
 
-// pcm_dual_to_dual_or_single()函数功能控制
-const int config_pcm_dual_to_dual_or_single_ch = 0xff;//BIT(AUDIO_CHANNEL_DIFF);	// 通道使能
-const int config_pcm_dual_to_dual_or_single_half_en = 1; // 左右声道叠加除2使能
+// Pcm dual to dual or single() function function control
+const int config_pcm_dual_to_dual_or_single_ch = 0xff;//BIT(AUDIO_CHANNEL_DIFF); //Channel enable
+const int config_pcm_dual_to_dual_or_single_half_en = 1; // Enable left and right channel superposition except 2
 
 
 
@@ -297,39 +297,39 @@ enum {
     PLATFORM_FREQSHIFT_CORDICV2 = 1
 };
 
-/* 备注:  */
-/* br23/br25/br30/br34/br40是PLATFORM_FREQSHIFT_CORDIC  */
-/* ， br36/br28/br27是PLATFORM_FREQSHIFT_CORDICV2 */
+/* Remarks:  */
+/* br23/br25/br30/br34/br40 is PLATFORM_FREQSHIFT_CORDIC  */
+/* , br36/br28/br27 is PLATFORM_FREQSHIFT_CORDICV2 */
 const  int  howling_freshift_PLATFORM = PLATFORM_FREQSHIFT_CORDIC;
 
-const int vc_pitchshift_fastmode_flag        = 1; //变声快速模式使能
+const int vc_pitchshift_fastmode_flag        = 1; //Voice changing fast mode enable
 const  int  vc_pitchshift_only = 0;
-//变声库数学函数版本配置，br23/br25/br30/br34/br40是PLATFORM_VOICECHANGE_CORDIC，br27/br28/br36是PLATFORM_VOICECHANGE_CORDICV2
+//Voice change library mathematical function version configuration, br23/br25/br30/br34/br40 is platform voicechange cordic, br27/br28/br36 is platform voicechange cordic v2
 const  int  voicechange_mathfun_PLATFORM = PLATFORM_FREQSHIFT_CORDIC;
-//变声库的fft配置，  br28是PLATFORM_VOICECHANGE_FFTV2, br23/br25/br30/br36/br40是PLATFORM_VOICECHANGE_FFT
+//The fft configuration of the voice changing library, br28 is PLATFORM_VOICECHANGE_FFTV2, br23/br25/br30/br36/br40 is PLATFORM_VOICECHANGE_FFT
 const  int  voicechange_fft_PLATFORM = PLATFORM_FREQSHIFT_CORDIC;
 
-const  int  vc_pitchshift_downmode_flag = 0;  //变声下采样处理使能
-const int  VC_KINDO_TVM = 1;       //含义为EFFECT_VOICECHANGE_KIN0是否另一种算法 : 0表示跟原来一样，1表示用另一种
-const  int  howling_freshift_highmode_flag = 0;              //移频快速模式
-const int howling_pitchshift_fastmode_flag   = 1;//移频啸叫抑制快速模式使能
-const  int RS_FAST_MODE_QUALITY = 2;	//软件变采样 滤波阶数配置，范围2到8， 8代表16阶的变采样模式 ,速度跟它的大小呈正相关
+const  int  vc_pitchshift_downmode_flag = 0;  //Enable voice changing downsampling processing
+const int  VC_KINDO_TVM = 1;       //The meaning is EFFECT_VOICECHANGE_KIN0. Is it another algorithm? 0 means the same as the original one, 1 means use another algorithm.
+const  int  howling_freshift_highmode_flag = 0;              //Frequency shift fast mode
+const int howling_pitchshift_fastmode_flag   = 1;//Frequency shift howling suppression fast mode enable
+const  int RS_FAST_MODE_QUALITY = 2;	//Software variable sampling filter order configuration, ranging from 2 to 8, 8 represents the 16th order variable sampling mode, the speed is positively related to its size
 
 #if TCFG_MIC_EFFECT_ENABLE
 const int config_howling_enable_pemafrow_mode = 0;
-const int config_howling_enable_trap_mode     = 1;//陷波啸叫抑制模式使能
-const int config_howling_enable_pitchps_mode  = 1; //移频啸叫抑制模式使能
+const int config_howling_enable_trap_mode     = 1;//Notch howling suppression mode enabled
+const int config_howling_enable_pitchps_mode  = 1; //Frequency shift howling suppression mode enabled
 #else
 const int config_howling_enable_pemafrow_mode = 0;
-const int config_howling_enable_trap_mode     = 0;//陷波啸叫抑制模式使能
-const int config_howling_enable_pitchps_mode  = 0; //移频啸叫抑制模式使能
+const int config_howling_enable_trap_mode     = 0;//Notch howling suppression mode enabled
+const int config_howling_enable_pitchps_mode  = 0; //Frequency shift howling suppression mode enabled
 #endif
-const  int  ECHO_INT_VAL_OUT = 0;       //  置1: echo的输出是int 后级需接DRC限幅 功能未实现
+const  int  ECHO_INT_VAL_OUT = 0;       //  Set to 1: The output of echo is int. The subsequent stage needs to be connected to DRC limiting. The function is not implemented.
 
 #if(CONFIG_CPU_BR25)
-const  int DOWN_S_FLAG 				= 0; //混响降采样处理使能
+const  int DOWN_S_FLAG 				= 0; //Reverb downsampling processing enabled
 #else
-const  int DOWN_S_FLAG 				= 0; //混响降采样处理使能
+const  int DOWN_S_FLAG 				= 0; //Reverb downsampling processing enabled
 #endif
 #if (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_DONGLE)
 const int config_mp3_enc_use_layer_3	= 1;
@@ -337,12 +337,12 @@ const int config_mp3_enc_use_layer_3	= 1;
 const int config_mp3_enc_use_layer_3	= 0;
 #endif
 
-#define FAST_FREQ_restrict				0x01 //限制超过16k的频率不解【一般超出人耳听力范围，但是仪器会测出来】
-#define FAST_FILTER_restrict			0x02 //限制滤波器长度【子带滤波器旁瓣加大，边缘不够陡】
-#define FAST_CHANNEL_restrict			0x04 //混合左右声道，再解码【如果是左右声道独立性较强的歌曲，会牺牲空间感，特别耳机听会听出来的话】
-const int config_mp3_dec_speed_mode 	=  0;//FAST_FREQ_restrict | FAST_FILTER_restrict | FAST_CHANNEL_restrict; //3个开关都置上，是最快的解码模式
+#define FAST_FREQ_restrict				0x01 //I’m confused about the frequency limit exceeding 16k [generally beyond the hearing range of the human ear, but the instrument will detect it]
+#define FAST_FILTER_restrict			0x02 //Limit the filter length [the side lobes of the sub-band filter increase and the edge is not steep enough]
+#define FAST_CHANNEL_restrict			0x04 //Mix the left and right channels and then decode [If it is a song with strong left and right channel independence, the sense of space will be sacrificed, especially if you listen to it with headphones]
+const int config_mp3_dec_speed_mode 	=  0;//FAST_FREQ_restrict | FAST_FILTER_restrict | FAST_CHANNEL_restrict; //Set all three switches, which is the fastest decoding mode
 
-// 快进快退到文件end返回结束消息
+// Fast forward and rewind to the end of the file and return the end message
 const int config_decoder_ff_fr_end_return_event_end = 0;
 
 const int USE_PREFILT_EN = 1;

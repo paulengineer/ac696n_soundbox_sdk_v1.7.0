@@ -13,7 +13,7 @@
 struct dongle_emitter_hdl {
     struct audio_mixer mixer;
     struct audio_mixer_ch mix_ch;
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
 };
 extern struct dongle_emitter_hdl dongle_emitter;
 

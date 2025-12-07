@@ -11,9 +11,9 @@
 
 #if (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_DONGLE)
 
-#define DONGLE_USE_PCM_DEC				1 //使用单独的pcm解码做节拍
+#define DONGLE_USE_PCM_DEC				1 //Use separate pcm decoding to make beats
 
-#define DONGLE_FILL_ZERO_MS				800 //填0
+#define DONGLE_FILL_ZERO_MS				800 //Fill in 0
 
 struct dongle_codec_hdl {
     struct audio_encoder encoder;
@@ -34,8 +34,8 @@ struct dongle_codec_hdl {
 #if DONGLE_USE_PCM_DEC
     struct audio_mixer_ch 		mix_ch;
     struct audio_res_wait 		wait;
-    struct pcm_decoder 			pcm_dec;		// pcm解码句柄
-    struct audio_stream 		*audio_stream;	// 音频流
+    struct pcm_decoder 			pcm_dec;		// Pcm decoding handle
+    struct audio_stream 		*audio_stream;	// audio stream
 #endif
 };
 
@@ -95,12 +95,12 @@ static int pcm_dec_start(struct dongle_codec_hdl *stream)
     pcm_decoder_set_data_handler(&stream->pcm_dec, pcm_dec_data_handler);
 
     audio_mixer_ch_open(&stream->mix_ch, &mixer);
-    /* audio_mixer_ch_open_head(&stream->mix_ch, &mixer); // 挂载到mixer最前面 */
+    /* audio_mixer_ch_open_head(&stream->mix_ch, &mixer); //Mount to the front of mixer */
     audio_mixer_ch_set_src(&stream->mix_ch, 0, 0);
     /* audio_mixer_ch_set_src(&stream->mix_ch, 1, 1); */
-    /* audio_mixer_ch_set_no_wait(&stream->mix_ch, 1, 5); // 超时自动丢数 */
+    /* audio_mixer_ch_set_no_wait(&stream->mix_ch, 1, 5); //Automatically lose numbers when timeout */
     /* audio_mixer_ch_pause(&stream->mix_ch, 1); */
-// 数据流串联
+// Data stream concatenation
     struct audio_stream_entry *entries[8] = {NULL};
     u8 entry_cnt = 0;
     entries[entry_cnt++] = &stream->pcm_dec.decoder.entry;
@@ -354,7 +354,7 @@ void audio_dongle_emitter_init(void)
     audio_mixer_open(&dongle_emitter.mixer);
     /* audio_mixer_set_event_handler(&dongle_emitter.mixer, mixer_event_handler); */
     /* audio_mixer_set_check_sr_handler(&dongle_emitter.mixer, audio_mixer_check_sr); */
-    /*初始化mix_buf的长度*/
+    /*Initialize the length of mix_buf*/
     audio_mixer_set_output_buf(&dongle_emitter.mixer, dongle_mix_buff, sizeof(dongle_mix_buff));
     u8 ch_num = audio_output_channel_num();
     audio_mixer_set_channel_num(&dongle_emitter.mixer, ch_num);

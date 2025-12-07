@@ -2,14 +2,14 @@
 
 #if AUDIO_MIDI_CTRL_CONFIG
 /*
- *如遇到多按琴键同时按下或重复快速按某琴键出现卡顿的情况
- *处理方法：1、减少同时发声MIDI_KEY_NUM 个数
- *          2、提高外挂flash的 波特率（60M、90M）,调整spi读线宽的为2线模式或4线
- *          3、提高系统时钟
+ *If you encounter lag when pressing multiple keys at the same time or pressing a key repeatedly and quickly.
+ *Processing method: 1. Reduce the number of simultaneous sounds MIDI_KEY_NUM
+ *2. Increase the baud rate of the external flash (60M, 90M), and adjust the spi read line width to 2-wire mode or 4-wire
+ *3. Increase the system clock
  * */
 extern struct audio_dac_hdl dac_hdl;
 
-#define MIDI_KEY_NUM  (18)//(支持多少个key同时发声(1~18)， 越大，需要的时钟越大)
+#define MIDI_KEY_NUM  (18)//(How many keys are supported to sound simultaneously (1~18), the larger the number, the larger the clock required)
 
 const u16 midi_samplerate_tab[9] = {
     48000,
@@ -26,20 +26,20 @@ const u16 midi_samplerate_tab[9] = {
 struct _midi_obj {
     u8 channel;
     u32 sample_rate;
-    u32 id;				// 唯一标识符，随机值
-    u32 start : 1;		// 正在解码
-    char *path;         //音色文件路径
-    struct audio_res_wait wait;		// 资源等待句柄
+    u32 id;				// Unique identifier, random value
+    u32 start : 1;		// Decoding
+    char *path;         //Sound file path
+    struct audio_res_wait wait;		// resource wait handle
     struct midi_ctrl_decoder midi_ctrl_dec;
-    struct audio_mixer_ch mix_ch;	// 叠加句柄
-    struct audio_stream *stream;		// 音频流
+    struct audio_mixer_ch mix_ch;	// overlay handle
+    struct audio_stream *stream;		// audio stream
 };
 
 struct _midi_obj *midi_ctrl_dec_hdl = NULL;
 
 void midi_ctrl_ioctrl(u32 cmd, void *priv);
 /*----------------------------------------------------------------------------*/
-/**@brief    midi ctrl解码释放
+/**@brief midi ctrl decoding release
    @param
    @return
    @note
@@ -58,10 +58,10 @@ void midi_ctrl_dec_relaese()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    midi音色文件获取
+/**@brief midi sound file acquisition
    @param
    @return
-   @note     内部调用
+   @note internal call
 */
 /*----------------------------------------------------------------------------*/
 static int midi_get_cfg_addr(u8 **addr)
@@ -71,8 +71,8 @@ static int midi_get_cfg_addr(u8 **addr)
     }
 
 #ifndef CONFIG_MIDI_DEC_ADDR
-    //音色文件支持在外部存储卡或者外挂flash,sdk默认使用本方式
-    /* FILE  *file = fopen("storage/sd0/C/MIDI.bin\0", "r"); */
+    //The sound files can be stored in external memory cards or plug-in flash. The SDK uses this method by default.
+    /* FILE *file = fopen("storage/sd0/C/MIDI.bin\0", "r"); */
     FILE  *file = fopen(midi_ctrl_dec_hdl->path, "r");
 
     /* FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r"); */
@@ -83,8 +83,8 @@ static int midi_get_cfg_addr(u8 **addr)
     *addr = (u8 *)file;
     log_i("midi_file %x\n", file);
 #else
-    //音色文件仅支持在内置flash
-    /* FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r"); */
+    //Sound files are only supported in the built-in flash
+    /* FILE *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r"); */
     FILE  *file = fopen(midi_ctrl_dec_hdl->path, "r");
     if (!file) {
         log_e("MIDI.bin open err\n");
@@ -103,10 +103,10 @@ static int midi_get_cfg_addr(u8 **addr)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    midi音色文件读
+/**@brief midi sound file reading
    @param
    @return
-   @note     内部调用
+   @note internal call
 */
 /*----------------------------------------------------------------------------*/
 static int midi_fread(void *file, void *buf, u32 len)
@@ -120,10 +120,10 @@ static int midi_fread(void *file, void *buf, u32 len)
     return len;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    midi音色文件seek
+/**@brief midi tone file seek
    @param
    @return
-   @note     内部调用
+   @note internal call
 */
 /*----------------------------------------------------------------------------*/
 static int midi_fseek(void *file, u32 offset, int seek_mode)
@@ -137,10 +137,10 @@ static int midi_fseek(void *file, u32 offset, int seek_mode)
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    midi ctrl初始化函数，该函数由库调用
-   @param    参数返回地址
-   @return   0
-   @note     该函数是弱定义函数，不可修改定义
+/**@brief midi ctrl initialization function, which is called by the library
+   @param parameter return address
+   @return 0
+   @note This function is a weakly defined function and the definition cannot be modified.
 */
 /*----------------------------------------------------------------------------*/
 int midi_ctrl_init(void *info)
@@ -153,11 +153,11 @@ int midi_ctrl_init(void *info)
         return -1;
     }
     midi_ctrl_open_parm *parm = (midi_ctrl_open_parm *)info;
-    parm->ctrl_parm.tempo = 1024;//解码会改变播放速度,1024是正常值
-    parm->ctrl_parm.track_num = 1;//支持音轨的最大个数0~15
+    parm->ctrl_parm.tempo = 1024;//Decoding will change the playback speed, 1024 is the normal value
+    parm->ctrl_parm.track_num = 1;//The maximum number of audio tracks supported is 0~15
 
     parm->sample_rate = midi_ctrl_dec_hdl->midi_ctrl_dec.sample_rate;//midi_samplerate_tab[5];
-    parm->cfg_parm.player_t = MIDI_KEY_NUM; //(支持多少个key同时发声,用户可修改)
+    parm->cfg_parm.player_t = MIDI_KEY_NUM; //(How many keys are supported to sound at the same time, user can modify)
     parm->cfg_parm.spi_pos = (unsigned int)cache_addr;
     parm->cfg_parm.fread = midi_fread;
     parm->cfg_parm.fseek = midi_fseek;
@@ -171,10 +171,10 @@ int midi_ctrl_init(void *info)
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    midi ctrl音色文件关闭
+/**@brief midi ctrl sound file close
    @param
    @return
-   @note     该函数在midi关闭时调用,该函数是弱定义函数，不可修改定义
+   @note This function is called when midi is closed. This function is a weakly defined function and the definition cannot be modified.
 */
 /*----------------------------------------------------------------------------*/
 int midi_ctrl_uninit(void *priv)
@@ -189,9 +189,9 @@ int midi_ctrl_uninit(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   乐器更新
-   @param   prog:乐器号
-   @param   trk_num :音轨 (0~15)
+/**@brief instrument update
+   @param prog:instrument number
+   @param trk_num: audio track (0~15)
    @return
    @note
 */
@@ -205,10 +205,10 @@ void midi_ctrl_set_porg(u8 prog, u8 trk_num)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   按键按下
-   @param   nkey:按键序号（0~127）
-   @param   nvel:按键力度（0~127）
-   @param   chn :通道(0~15)
+/**@brief key pressed
+   @param nkey: key sequence number (0~127)
+   @param nvel: key strength (0~127)
+   @param chn: channel (0~15)
    @return
    @note
 */
@@ -222,9 +222,9 @@ void midi_ctrl_note_on(u8 nkey, u8 nvel, u8 chn)
     midi_ctrl_ioctrl(MIDI_CTRL_NOTE_ON, &parm);
 }
 /*----------------------------------------------------------------------------*/
-/**@brief   按键松开
-   @param   nkey:按键序号（0~127）
-   @param   chn :通道(0~15)
+/**@brief Release the button
+   @param nkey: key sequence number (0~127)
+   @param chn: channel (0~15)
    @return
    @note
 */
@@ -237,9 +237,9 @@ void midi_ctrl_note_off(u8 nkey, u8 chn)
     midi_ctrl_ioctrl(MIDI_CTRL_NOTE_OFF, &parm);
 }
 /*----------------------------------------------------------------------------*/
-/**@brief  midi 配置接口
-   @param   cmd:命令
-   @param   priv:对应cmd的结构体
+/**@brief midi configuration interface
+   @param cmd: command
+   @param priv: structure corresponding to cmd
    @return
    @note
 */
@@ -250,13 +250,13 @@ void midi_ctrl_confing(u32 cmd, void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   midi keyboard 设置按键按下音符发声的衰减系数
-   @param   obj:控制句柄
-   @param   samp:对应samplerate_tab坐标
+/**@brief midi keyboard Set the attenuation coefficient of the note sound when the key is pressed
+   @param obj: control handle
+   @param samp:corresponds to samplerate_tab coordinates
    @return
-   @note    低11bit为调节衰减系数，值越小，衰减越快， 1024为默认值， 范围：0~1024
-            大于11bit为延时系数，节尾音长度的，值越大拉德越长，0为默认值,31延长1s,范围：0~31(延时系数无效)
-   @example midi_ctrl_confing_set_melody_decay((衰减系数&0x7fff) | (延时系数&0x1f <<11));
+   @note The lower 11 bits are used to adjust the attenuation coefficient. The smaller the value, the faster the attenuation. 1024 is the default value, range: 0~1024
+            Greater than 11bit is the delay coefficient. For the length of the end of the section, the larger the value, the longer the rad. 0 is the default value, 31 is extended by 1s, range: 0~31 (the delay coefficient is invalid)
+   @example midi_ctrl_confing_set_melody_decay((attenuation coefficient&0x7fff) | (delay coefficient&0x1f <<11));
 */
 /*----------------------------------------------------------------------------*/
 void midi_ctrl_confing_set_melody_decay(u16 val)
@@ -264,13 +264,13 @@ void midi_ctrl_confing_set_melody_decay(u16 val)
     u32 cmd = CMD_MIDI_CTRL_TEMPO;
     MIDI_PLAY_CTRL_TEMPO tempo = {0};
     tempo.decay_val = val;
-    tempo.tempo_val = 1024;//设置为固定1024即可
+    tempo.tempo_val = 1024;//Just set it to fixed 1024
     midi_ctrl_confing(cmd, (void *)&tempo);
 }
 /*----------------------------------------------------------------------------*/
-/**@brief  弯音轮配置
-   @param   pitch_val:弯音轮值,1 - 65535 ；256是正常值,对音高有作用
-   @param   chn :通道(0~15)
+/**@brief pitch bend wheel configuration
+   @param pitch_val: pitch bend wheel value, 1 -65535; 256 is a normal value, which has an effect on pitch
+   @param chn: channel (0~15)
    @return
    @note
 */
@@ -286,8 +286,8 @@ void midi_ctrl_pitch_bend(u16 pitch_val, u8 chn)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    midi ctrl解码数据流激活
-   @param    *p: 私有句柄
+/**@brief midi ctrl decoding data stream activation
+   @param *p: private handle
    @return
    @note
 */
@@ -306,10 +306,10 @@ static void midi_ctrl_dec_out_stream_resume(void *p)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    midi ctrl解码事件处理
-   @param    *decoder: 解码器句柄
-   @param    argc: 参数个数
-   @param    *argv: 参数
+/**@brief midi ctrl decoding event processing
+   @param *decoder: decoder handle
+   @param argc: number of parameters
+   @param *argv: parameter
    @return
    @note
 */
@@ -334,10 +334,10 @@ static void midi_ctrl_dec_event_handler(struct audio_decoder *decoder, int argc,
     }
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    midi ctrl解码开始
+/**@brief midi ctrl decoding starts
    @param
-   @return   0：成功
-   @return   非0：失败
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -353,7 +353,7 @@ int midi_ctrl_dec_start()
     }
 
     log_i("midi_ctrl dec start: in\n");
-// 打开midi ctrl解码器
+// Open midi ctrl decoder
     err = midi_ctrl_decoder_open(&dec->midi_ctrl_dec, &decode_task);
     if (err) {
         goto __err1;
@@ -361,7 +361,7 @@ int midi_ctrl_dec_start()
 
     midi_ctrl_decoder_set_event_handler(&dec->midi_ctrl_dec, midi_ctrl_dec_event_handler, dec->id);
 
-// 设置叠加功能
+// Set up overlay functionality
     audio_mixer_ch_open_head(&dec->mix_ch, p_mixer);
     audio_mixer_ch_set_src(&dec->mix_ch, 1, 0);
 
@@ -372,24 +372,24 @@ int midi_ctrl_dec_start()
 #endif
 
 
-// 数据流串联
+// Data stream concatenation
     struct audio_stream_entry *entries[8] = {NULL};
     u8 entry_cnt = 0;
 
     entries[entry_cnt++] = &dec->midi_ctrl_dec.decoder.entry;
     entries[entry_cnt++] = &dec->mix_ch.entry;
 
-    // 创建数据流，把所有节点连接起来
+    // Create a data flow and connect all nodes
 
     dec->stream = audio_stream_open(dec, midi_ctrl_dec_out_stream_resume);
     audio_stream_add_list(dec->stream, entries, entry_cnt);
 
-// 设置音频输出音量
+// Set audio output volume
     audio_output_set_start_volume(APP_AUDIO_STATE_MUSIC);
-// 设置时钟
+// set clock
     clock_set_cur();
 
-    // 开始解码
+    // Start decoding
     dec->midi_ctrl_dec.status = FILE_DEC_STATUS_PLAY;
     err = audio_decoder_start(&dec->midi_ctrl_dec.decoder);
     dec->start = 1;
@@ -412,7 +412,7 @@ __err1:
     return -1;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    midi ctrl解码关闭
+/**@brief midi ctrl decoding off
    @param
    @return
    @note
@@ -427,7 +427,7 @@ static void __midi_ctrl_dec_close(void)
 
         audio_mixer_ch_close(&midi_ctrl_dec_hdl->mix_ch);
 
-        // 先关闭各个节点，最后才close数据流
+        // Close each node first, and finally close the data stream.
         if (midi_ctrl_dec_hdl->stream) {
             audio_stream_close(midi_ctrl_dec_hdl->stream);
             midi_ctrl_dec_hdl->stream = NULL;
@@ -438,7 +438,7 @@ static void __midi_ctrl_dec_close(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭midi ctrl解码
+/**@brief Turn off midi ctrl decoding
    @param
    @return
    @note
@@ -456,11 +456,11 @@ void midi_ctrl_dec_close(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    midi ctrl解码资源等待
-   @param    *wait: 句柄
-   @param    event: 事件
-   @return   0：成功
-   @note     用于多解码打断处理
+/**@brief midi ctrl decoding resource waiting
+   @param *wait: handle
+   @param event: event
+   @return 0: success
+   @note is used for multi-decoding interrupt processing
 */
 /*----------------------------------------------------------------------------*/
 static void __midi_ctrl_dec_close(void);
@@ -469,10 +469,10 @@ static int midi_ctrl_wait_res_handler(struct audio_res_wait *wait, int event)
     int err = 0;
     log_i("midi_ctrl_wait_res_handler, event:%d\n", event);
     if (event == AUDIO_RES_GET) {
-        // 启动解码
+        // Start decoding
         err = midi_ctrl_dec_start();
     } else if (event == AUDIO_RES_PUT) {
-        // 被打断
+        // interrupted
         __midi_ctrl_dec_close();
     }
 
@@ -480,11 +480,11 @@ static int midi_ctrl_wait_res_handler(struct audio_res_wait *wait, int event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开midi ctrl解码
-   @param    sample_rate: 采样率
-   @param    *path:音色文件路径
-   @return   0：成功
-   @return   非0：失败
+/**@brief Open midi ctrl decoding
+   @param sample_rate: sampling rate
+   @param *path: sound file path
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -531,16 +531,16 @@ int midi_ctrl_dec_open(u32 sample_rate, char *path)
     return err;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    midi ctrl控制函数
-	@param   cmd:
-			 MIDI_CTRL_NOTE_ON,     //按键按下，参数结构对应struct note_on_parm
-			 MIDI_CTRL_NOTE_OFF,    //按键松开，参数结构对应struct note_off_parm
-			 MIDI_CTRL_SET_PROG,    //更改乐器，参数结构对应struct set_prog_parm
-			 MIDI_CTRL_PITCH_BEND,  //弯音轮，参数结构对应struct pitch_bend_parm
-		     CMD_MIDI_CTRL_TEMPO,    //改变节奏,参数结构对应 MIDI_PLAY_CTRL_TEMPO
-   @param    priv:对应cmd的参数地址
-   @return   0
-   @note    midi解码控制例程
+/**@brief midi ctrl control function
+	@param cmd:
+			 MIDI_CTRL_NOTE_ON, //When the button is pressed, the parameter structure corresponds to struct note_on_parm
+			 MIDI_CTRL_NOTE_OFF, //Release the button, the parameter structure corresponds to struct note_off_parm
+			 MIDI_CTRL_SET_PROG, //Change the instrument, the parameter structure corresponds to struct set_prog_parm
+			 MIDI_CTRL_PITCH_BEND, //Pitch bend wheel, parameter structure corresponds to struct pitch_bend_parm
+		     CMD_MIDI_CTRL_TEMPO, //Change the rhythm, the parameter structure corresponds to MIDI_PLAY_CTRL_TEMPO
+   @param priv: Parameter address corresponding to cmd
+   @return 0
+   @note midi decoding control routine
 */
 /*----------------------------------------------------------------------------*/
 void midi_ctrl_ioctrl(u32 cmd, void *priv)
@@ -557,7 +557,7 @@ void midi_ctrl_ioctrl(u32 cmd, void *priv)
 
 #if 0
 /*----------------------------------------------------------------------------*/
-/**@brief   midi key 测试样例
+/**@brief   midi key test sample
    @param
    @return
    @note
@@ -571,26 +571,26 @@ void midi_paly_test(u32 key)
     switch (key) {
     case KEY_IR_NUM_0:
         if (!open_close) {
-            /* midi_ctrl_dec_open(16000);//启动midi key */
-            /* midi_ctrl_dec_open(16000, "storage/sd0/C/MIDI.bin\0");//启动midi key */
-            midi_ctrl_dec_open(16000, SDFILE_RES_ROOT_PATH"MIDI.bin\0");//启动midi key
+            /*midi_ctrl_dec_open(16000);//Start midi key */
+            /*midi_ctrl_dec_open(16000, "storage/sd0/C/MIDI.bin\0");//Start midi key */
+            midi_ctrl_dec_open(16000, SDFILE_RES_ROOT_PATH"MIDI.bin\0");//Start midi key
 
         } else {
-            midi_ctrl_dec_close();//关闭midi key
+            midi_ctrl_dec_close();//Close midi key
         }
         open_close = !open_close;
         break;
     case KEY_IR_NUM_1:
         if (!change_prog) {
-            midi_ctrl_set_porg(0, 0);//设置0号乐器，音轨0
+            midi_ctrl_set_porg(0, 0);//Set instrument number 0, track 0
         } else {
-            midi_ctrl_set_porg(22, 0);//设置22号乐器，音轨0
+            midi_ctrl_set_porg(22, 0);//Set instrument No. 22, track 0
         }
         change_prog = !change_prog;
         break;
     case KEY_IR_NUM_2:
         if (!note_on_off) {
-            //模拟按键57、58、59、60、61、62,以力度127，通道0，按下测试
+            //Simulate buttons 57, 58, 59, 60, 61, 62, press and test with strength 127, channel 0
             midi_ctrl_note_on(57, 127, 0);
             midi_ctrl_note_on(58, 127, 0);
             midi_ctrl_note_on(59, 127, 0);
@@ -598,7 +598,7 @@ void midi_paly_test(u32 key)
             midi_ctrl_note_on(61, 127, 0);
             midi_ctrl_note_on(62, 127, 0);
         } else {
-            //模拟按键57、58、59、60、61、62松开测试
+            //Simulate the release test of buttons 57, 58, 59, 60, 61 and 62
             midi_ctrl_note_off(57,  0);
             midi_ctrl_note_off(58,  0);
             midi_ctrl_note_off(59,  0);

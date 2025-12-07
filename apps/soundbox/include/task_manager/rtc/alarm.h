@@ -8,13 +8,13 @@
 
 #pragma pack(1)
 typedef struct _RTC_TIME {
-    u16 dYear;		///<年份
-    u8 	bMonth;		///<月份
-    u8 	bDay;		///<天数
-    u8 	bHour;		///<时
-    u8 	bMin;		///<分
-    u8 	bSec;		///<秒
-    //    u8 	bWeekday;	///<星期几
+    u16 dYear;		///<year
+    u8 	bMonth;		///<month
+    u8 	bDay;		///<Number of days
+    u8 	bHour;		///< when
+    u8 	bMin;		///< points
+    u8 	bSec;		///< seconds
+    //    u8 bWeekday; ///<Day of the week
 } RTC_TIME;
 #pragma pack()
 
@@ -76,7 +76,7 @@ enum {
     E_FAILURE,
 };
 
-/* macro */
+/* Macro */
 #define M_MAX_ALARM_NUMS          5
 #define M_MAX_ALARM_NAME_LEN      32
 
@@ -91,7 +91,7 @@ void alarm_ring_start();
 void alarm_active_flag_set(u8 flag);
 u8   alarm_active_flag_get(void);
 u8   rtc_calculate_week_val(struct sys_time *data_time);
-void rtc_calculate_next_few_day(struct sys_time *data_time, u8 days); //未来几天的日期
+void rtc_calculate_next_few_day(struct sys_time *data_time, u8 days); //Date in the next few days
 u16  month_for_day(u8 month, u16 year);
 void *is_sys_time_online();
 void alarm_update_info_after_isr(void);

@@ -2,7 +2,7 @@
 #define _APP_STATUS_API_H
 
 #include "btstack/avctp_user.h"
-enum APP_STATUS { //此枚举可自行添加状态
+enum APP_STATUS { //This enumeration can add its own status
     APP_STATUS_POWER_ON,
     APP_STATUS_POWER_OFF,
     APP_STATUS_POWER_CLOSE,

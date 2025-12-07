@@ -5,17 +5,17 @@
 #include "application/filtparm_api.h"
 
 typedef struct _bfilt_open_parm {
-    u32 sr; //输入音频采样率
+    u32 sr; //Input audio sample rate
 } bfilt_open_parm;
 
 typedef struct _bfilt_update_parm {
-    int freq;//滤波器中心频率
-    int bandwidth; //带宽
-    s16 iir_type;//滤波器类型
-    s16 filt_num;//第几个滤波
+    int freq;//Filter center frequency
+    int bandwidth; //bandwidth
+    s16 iir_type;//filter type
+    s16 filt_num;//Which filter
 
-    int *filt_tar_tab;//滤波器系数表输出目标地址
-    int gain;//增益
+    int *filt_tar_tab;//Filter coefficient table output target address
+    int gain;//Gain
 } audio_bfilt_update_parm;
 
 

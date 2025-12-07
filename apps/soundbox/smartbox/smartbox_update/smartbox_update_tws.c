@@ -265,7 +265,7 @@ u16 tws_ota_enter_verify(void *priv)
     }
     tws_ota_send_data_to_sibling(TWS_UPDATE_VERIFY, NULL, 0);
     os_sem_pend(&__this->master_sem, 1000);
-    //这里pend完，要做超时的准备
+    //The pend is finished here, and we need to prepare for a timeout.
     if (__this->ota_status == OTA_VERIFY_ING) {
         return 0;
     } else {
@@ -318,7 +318,7 @@ u16 tws_ota_updata_boot_info_over(void *priv)
         return -1;
     }
 
-    //等待从机更新完成
+    //Wait for slave update to complete
     log_info("1------pend in");
     os_sem_pend(&__this->confirm_sem, 300);
     log_info("1------pend out");
@@ -342,7 +342,7 @@ u16 tws_ota_updata_boot_info_over(void *priv)
         /* ASSERT(0, "ota tws confirm err\n"); */
         return -1;
     }
-    /* tws_ota_event_post(SYS_BT_OTA_EVENT_TYPE_STATUS,OTA_UPDATE_SUCC); //主机等手机发重启命令*/
+    /* tws_ota_event_post(SYS_BT_OTA_EVENT_TYPE_STATUS,OTA_UPDATE_SUCC); //The host waits for the phone to send a restart command*/
     return 0;
 
 }
@@ -365,7 +365,7 @@ int tws_ota_open(struct __tws_ota_para *para)
     if (tws_api_get_role() == TWS_ROLE_MASTER) {
         extern void bt_check_exit_sniff();
         bt_check_exit_sniff();
-        //master 发命令给slave启动升级
+        //The master sends a command to the slave to start the upgrade.
 
 
         log_info("master updata info: crc16:%x size:%x max_pkt_len:%d\n", para->fm_crc16, para->fm_size, para->max_pkt_len);
@@ -374,7 +374,7 @@ int tws_ota_open(struct __tws_ota_para *para)
             log_info("sem pend in ...");
             os_sem_pend(&__this->master_sem, 600);
             log_info("sem pend out ...");
-            //判断对耳状态
+            //Determine the status of the pair of ears
             if (__this->ota_status == OTA_START) {
                 log_info("slave has ready");
                 ret = 0;
@@ -538,7 +538,7 @@ u8 dual_bank_update_burn_boot_info_callback(u8 ret)
             return 0;
         }
 
-        //确保从机的回复命令送达到主机
+        //Ensure that the reply command from the slave is delivered to the master
         os_time_dly(50);
 
         tws_ota_event_post(SYS_BT_OTA_EVENT_TYPE_STATUS, OTA_UPDATE_SUCC);
@@ -656,7 +656,7 @@ void tws_ota_stop(u8 reason)
 
         //reconnect hfp when start err
         if (reason == OTA_STOP_APP_DISCONNECT || reason == OTA_STOP_UPDATE_OVER_ERR) {
-            //在更新信息的时候，手机app断开
+            //When updating information, the mobile app disconnects
 
             /* if(tws_api_get_role() == TWS_ROLE_MASTER) { */
             /*     extern void user_post_key_msg(u8 user_msg); */
@@ -672,7 +672,7 @@ void tws_ota_stop(u8 reason)
 
         tws_ota_close();
         dual_bank_passive_update_exit(NULL);
-        extern void rcsp_db_update_fail_deal(); //双备份升级失败处理
+        extern void rcsp_db_update_fail_deal(); //Dual backup upgrade failure handling
         rcsp_db_update_fail_deal();
     }
 }

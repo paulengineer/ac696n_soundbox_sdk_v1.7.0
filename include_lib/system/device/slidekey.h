@@ -8,7 +8,7 @@
 
 struct slidekey_port {
     u8 io;
-    u8 io_up_en;                //是否用外部上拉，1：用外部上拉， 0：用内部上拉10K
+    u8 io_up_en;                //Whether to use external pull-up, 1: use external pull-up, 0: use internal pull-up 10K
     u32 level;
     u32 ad_channel;
     int msg;

@@ -46,7 +46,7 @@ void soundcard_pa_umute(void)
 {
     printf("soundcard_pa_umute\n");
     gpio_set_output_value(IO_PORTC_07, 1);
-    audio_dac_vol_set(TYPE_DAC_AGAIN, BIT(0) | BIT(1) | BIT(2) | BIT(3), 30, 1);//模拟音量范围0~30
+    audio_dac_vol_set(TYPE_DAC_AGAIN, BIT(0) | BIT(1) | BIT(2) | BIT(3), 30, 1);//Analog volume range 0~30
 }
 
 void soundcard_pa_mute(void)
@@ -172,7 +172,7 @@ void soundcard_peripheral_init(void)
     soundcard_mic_detect_init();
     soundcard_start();
     sys_timeout_add(NULL, soundcard_pa_umute, 2000);
-    sys_timeout_add(NULL, soundcard_slider_key_update, 5000);//防止一开始按键消息更新事件丢失导致的音量不正常
+    sys_timeout_add(NULL, soundcard_slider_key_update, 5000);//Prevent the abnormal volume caused by the initial loss of key message update events
 }
 
 #endif//SOUNDCARD_ENABLE

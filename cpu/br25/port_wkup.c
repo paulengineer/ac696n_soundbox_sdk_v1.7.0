@@ -3,13 +3,13 @@
 #include "asm/gpio.h"
 
 /**
- * 注意：JL_WAKEUP 区别于PMU管理的唤醒。可理解为一个独立的模块使用。但在低功耗的情况下，中断无效。
+ *Note: JL_WAKEUP is different from wake-up managed by PMU. Can be understood as an independent module. But in the case of low power consumption, the interrupt has no effect.
  */
 
 static void (*port_wkup_irq_cbfun)(void) = NULL;
 static u32 user_port = -1;;
 /**
- * @brief 引脚中断函数
+ * @brief pin interrupt function
  */
 ___interrupt
 void port_wkup_irq_fun(void)
@@ -22,10 +22,10 @@ void port_wkup_irq_fun(void)
     }
 }
 /**
- * @brief 引脚中断初始化
- * @param port 任意引脚的引脚号：IO_PORTA_00......
- * @param trigger_edge 触发边沿。 0：上升沿触发。 1；下降沿触发
- * @param cbfun 相应的中断回调函数
+ * @brief pin interrupt initialization
+ * @param port The pin number of any pin: IO_PORTA_00......
+ * @param trigger_edge trigger edge. 0: Rising edge trigger. 1; falling edge trigger
+ * @param cbfun corresponding interrupt callback function
  */
 void port_wkup_interrupt_init(u32 port, u8 trigger_edge, void (*cbfun)(void))
 {
@@ -45,16 +45,16 @@ void port_wkup_interrupt_init(u32 port, u8 trigger_edge, void (*cbfun)(void))
     if (cbfun) {
         port_wkup_irq_cbfun = cbfun;
     }
-    request_irq(IRQ_PORT_IDX, 3, port_wkup_irq_fun, 0); //注册中断函数
-    JL_IOMAP->CON2 &= ~(0b111111 << 0);                 //使用inputchannel 0
+    request_irq(IRQ_PORT_IDX, 3, port_wkup_irq_fun, 0); //Register interrupt function
+    JL_IOMAP->CON2 &= ~(0b111111 << 0);                 //Use inputchannel 0
     JL_IOMAP->CON2 |= (port << 0);
-    JL_WAKEUP->CON2 |= BIT(0);                          //清一次pnd
-    JL_WAKEUP->CON0 |= BIT(0);                          //引脚中断使能
+    JL_WAKEUP->CON2 |= BIT(0);                          //Clear pnd once
+    JL_WAKEUP->CON0 |= BIT(0);                          //Pin interrupt enable
 }
 
 /**
- * @brief 关掉该引脚的中断功能
- * @param port 引脚号：IO_PORTA_00......
+ * @brief Turn off the interrupt function of this pin
+ * @param port pin number: IO_PORTA_00......
  */
 void port_wkup_interrupt_close(u32 port)
 {
@@ -68,7 +68,7 @@ void port_wkup_interrupt_close(u32 port)
 }
 
 /*********************************************************************************************************
- * ******************************           使用举例如下           ***************************************
+ *******************************Usage examples are as follows ***************************************
  * ******************************************************************************************************/
 void port_irq_cbfun(void)
 {
@@ -76,8 +76,8 @@ void port_irq_cbfun(void)
 }
 void my_port_wkup_test()
 {
-    port_wkup_interrupt_init(IO_PORTA_03, 0, port_irq_cbfun);//上升沿触发
-    /* port_wkup_interrupt_init(IO_PORT_DP, 1, port_irq_cbfun);//下降沿触发 */
+    port_wkup_interrupt_init(IO_PORTA_03, 0, port_irq_cbfun);//Rising edge trigger
+    /* port_wkup_interrupt_init(IO_PORT_DP, 1, port_irq_cbfun);//Falling edge trigger */
     while (1);
 }
 

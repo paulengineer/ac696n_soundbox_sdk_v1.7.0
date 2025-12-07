@@ -55,8 +55,8 @@ extern void updata_parm_set(UPDATA_TYPE up_type, void *priv, u32 len);
 extern u8 check_le_pakcet_sent_finish_flag(void);
 
 static u8 update_flag = 0;
-static u8 tws_need_update = 0;             //标志耳机是否需要强制升级
-static u8 tws_need_role_switch = 0;	 	   //用于tws连接之后版本号不匹配进行role_switch，低版本号的作为主机进行强制升级
+static u8 tws_need_update = 0;             //Mark whether the headset needs to be forced to upgrade
+static u8 tws_need_role_switch = 0;	 	   //Used for role switch if the version number does not match after tws connection, and the lower version number will be used as the host for forced upgrade.
 static u8 disconnect_flag = 0;
 u8 get_jl_update_flag(void)
 {
@@ -421,7 +421,7 @@ void JL_rcsp_msg_deal(void *hdl, u8 event, u8 *msg)
 #else
 #if OTA_TWS_SAME_TIME_ENABLE
         int get_bt_tws_connect_status();
-        if (get_bt_tws_connect_status() || (!support_dual_bank_update_en)) {    //单备份返回成功
+        if (get_bt_tws_connect_status() || (!support_dual_bank_update_en)) {    //Single backup returns successfully
             can_update_flag = UPDATE_FLAG_OK;
         } else {
             can_update_flag = UPDATE_FLAG_TWS_DISCONNECT;
@@ -438,17 +438,17 @@ void JL_rcsp_msg_deal(void *hdl, u8 event, u8 *msg)
                 g_printf("tws master start update...\n");
                 JL_rcsp_event_to_user(DEVICE_EVENT_FROM_RCSP, MSG_JL_LOADER_DOWNLOAD_START, NULL, 0);
             } else {
-                tws_need_update = 1;                //置上该标志位APP重新连接的时候强制进入升级
+                tws_need_update = 1;                //Set this flag to force the app to upgrade when it reconnects.
                 bt_ble_rcsp_adv_disable();
-                ble_module_enable(0);               //关闭广播防止从机被手机误回连
+                ble_module_enable(0);               //Turn off the broadcast to prevent the slave machine from being mistakenly connected back by the mobile phone.
                 r_printf("slave close adv...\n");
-                sys_timeout_add(NULL,  update_slave_adv_reopen, 1000 * 60);     //延迟一分钟再开广播
+                sys_timeout_add(NULL,  update_slave_adv_reopen, 1000 * 60);     //Delay one minute before starting the broadcast
                 syscfg_write(VM_UPDATE_FLAG, &tws_need_update, sizeof(tws_need_update));
             }
             if (RCSP_SPP == JL_get_cur_bt_channel_sel()) {
-                tws_api_detach(TWS_DETACH_BY_LOCAL); //单备份升级断开tws
+                tws_api_detach(TWS_DETACH_BY_LOCAL); //Single backup upgrade disconnects tws
                 tws_cancle_all_noconn();
-            } else {         //BLE主机需要通知从机进入了升级
+            } else {         //The Ble host needs to notify the slave that it has entered an upgrade
                 u8 data = TWS_UPDATE_INFO;
                 tws_api_send_data_to_sibling(&data, sizeof(data), TWS_FUNC_ID_SEQ_RAND_SYNC);
             }

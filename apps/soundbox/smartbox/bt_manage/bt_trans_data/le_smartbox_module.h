@@ -107,7 +107,7 @@ static const uint8_t profile_data[] = {
 #define ATTR_TYPE_KARAOKE_SETTING		(14)
 
 #ifndef JL_SMART_BOX_CUSTOM_APP_EN
-//rcsp功能模块使能
+//Rcsp function module enable
 #define RCSP_ADV_NAME_SET_ENABLE        1
 #define RCSP_ADV_KEY_SET_ENABLE         0
 #define RCSP_ADV_LED_SET_ENABLE         1

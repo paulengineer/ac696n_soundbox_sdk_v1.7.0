@@ -160,7 +160,7 @@ void fm_manage_check_online(void)
 {
     /* printf("fm check online dev \n"); */
     /* printf("addr %x %x\n", fm_dev_begin, fm_dev_end); */
-    ////先找外挂fm
+    ////Find the plug-in FM first
     list_for_each_fm(t_fm_hdl) {
         /* printf("find %x %x %s\n", t_fm_hdl, t_fm_hdl->read_id((void *)fm_dev_info), t_fm_hdl->logo); */
         if (t_fm_hdl->read_id((void *)fm_dev_info) &&
@@ -225,10 +225,10 @@ int fm_manage_start()
         printf("fm_manage could not find dev\n");
         return -1;
     }
-    if (memcmp(fm_dev_info->logo, "fm_inside", strlen(fm_dev_info->logo))) {//不开启内部收音开启linein
+    if (memcmp(fm_dev_info->logo, "fm_inside", strlen(fm_dev_info->logo))) {//Disable internal radio and enable linein
 #if (TCFG_FM_INPUT_WAY != LINEIN_INPUT_WAY_ADC)
         if (!app_audio_get_volume(APP_AUDIO_STATE_MUSIC)) {
-            audio_linein_mute(1);    //模拟输出时候，dac为0也有数据
+            audio_linein_mute(1);    //During analog output, there is data even when dac is 0.
         }
 #endif
 #if (TCFG_FM_INPUT_WAY == LINEIN_INPUT_WAY_ADC)
@@ -246,13 +246,13 @@ int fm_manage_start()
 #if (TCFG_FM_INPUT_WAY != LINEIN_INPUT_WAY_ADC)
         if (app_audio_get_volume(APP_AUDIO_STATE_MUSIC)) {
             audio_linein_mute(0);
-            app_audio_set_volume(APP_AUDIO_STATE_MUSIC, app_audio_get_volume(APP_AUDIO_STATE_MUSIC), 1);//防止无法调整
+            app_audio_set_volume(APP_AUDIO_STATE_MUSIC, app_audio_get_volume(APP_AUDIO_STATE_MUSIC), 1);//Prevent the inability to adjust
         }
-        //模拟输出时候，dac为0也有数据
+        //During analog output, there is data even when dac is 0.
 #endif
 
     } else {
-        fm_dec_open(0xff, 37500);//打开内置收音解码通道
+        fm_dec_open(0xff, 37500);//Open the built-in radio decoding channel
     }
     return 0;
 }
@@ -290,7 +290,7 @@ void fm_manage_close(void)
         fm_dev_info = NULL;
     }
 
-    if (t_fm_hdl && memcmp(t_fm_hdl->logo, "fm_inside", strlen(t_fm_hdl->logo))) { //不使用内部收音开启linein
+    if (t_fm_hdl && memcmp(t_fm_hdl->logo, "fm_inside", strlen(t_fm_hdl->logo))) { //Turn on linein without using internal radio
 #if (TCFG_FM_INPUT_WAY == LINEIN_INPUT_WAY_ADC)
         linein_dec_close();
 #else

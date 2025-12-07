@@ -12,8 +12,8 @@ struct dynamic_eq_hdl {
     struct list_head hentry;                         //
 };
 
-/* 先打开audio_dynamic_eq_detection_open_demo */
-/* 再打开audio_dynamic_eq_open_demo */
+/* First open audio_dynamic_eq_detection_open_demo */
+/* Then open audio_dynamic_eq_open_demo */
 struct dynamic_eq *audio_dynamic_eq_open_demo(u32 dynamic_eq_name, u32 sample_rate, u8 channel);
 void audio_dynamic_eq_close_demo(struct dynamic_eq *hdl);
 

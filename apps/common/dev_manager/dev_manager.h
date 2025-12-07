@@ -23,71 +23,71 @@ struct __scan_callback {
     int (*scan_break)(void);
 };
 
-//dev_manager增加设备节点
+//Dev manager adds device node
 int dev_manager_add(char *logo);
-//dev_manager删除设备节点
+//Dev manager deletes device node
 int dev_manager_del(char *logo);
-//dev_manager获取设备总数
+//Dev manager gets the total number of devices
 u32 dev_manager_get_total(u8 valid);
-//dev_manager通过设备节点检查设备是否在设备链表中
+//Dev manager checks whether the device is in the device list through the device node
 struct __dev *dev_manager_check(struct __dev *dev);
-//dev_manager通过逻辑盘符检查设备是否在设备链表中
+//Dev manager checks whether the device is in the device list through the logical drive letter
 struct __dev *dev_manager_check_by_logo(char *logo);
-//dev_manager查找第一个设备
+//Dev manager finds the first device
 struct __dev *dev_manager_find_first(u8 valid);
-//dev_manager查找最后一个设备
+//Dev manager finds the last device
 struct __dev *dev_manager_find_last(u8 valid);
-//dev_manager查找参数设备的前一个设备
+//Dev manager finds the previous device of the parameter device
 struct __dev *dev_manager_find_prev(struct __dev *dev, u8 valid);
-//dev_manager查找参数设备的后一个设备
+//Dev manager finds the device after the parameter device
 struct __dev *dev_manager_find_next(struct __dev *dev, u8 valid);
-//dev_manager查找最后活动设备
+//Dev manager finds last active device
 struct __dev *dev_manager_find_active(u8 valid);
-//dev_manager查找指定逻辑盘符对应的设备
+//Dev manager searches for the device corresponding to the specified logical drive letter
 struct __dev *dev_manager_find_spec(char *logo, u8 valid);
-//dev_manager查找指定序号设备
+//Dev manager searches for a device with a specified serial number
 struct __dev *dev_manager_find_by_index(u32 index, u8 valid);
-//dev_manager扫盘句柄释放
+//Dev manager scan handle release
 void dev_manager_scan_disk_release(struct vfscan *fsn);
-//dev_manager扫盘
+//Dev manager scans disk
 struct vfscan *dev_manager_scan_disk(struct __dev *dev, const char *path, const char *parm, u8 cycle_mode, struct __scan_callback *callback);
-//dev_manager设定指定设备节点设备有效
+//Dev manager sets the specified device node device to be valid
 void dev_manager_set_valid(struct __dev *dev, u8 flag);
-//dev_manager设定指定设备节点设备为最后活动设备
+//Dev manager sets the specified device node device as the last active device
 void dev_manager_set_active(struct __dev *dev);
-//dev_manager设定指定逻辑盘符的设备有效
+//Dev manager sets the device with the specified logical drive letter to be valid
 void dev_manager_set_valid_by_logo(char *logo, u8 flag);
-//dev_manager设定指定逻辑盘符的设备为最后活动设备
+//Dev manager sets the device with the specified logical drive letter as the last active device
 void dev_manager_set_active_by_logo(char *logo);
-//dev_manager获取指定设备节点的逻辑盘符
+//Dev manager obtains the logical drive letter of the specified device node
 char *dev_manager_get_logo(struct __dev *dev);
-//获取物理设备节点的逻辑盘符(去掉_rec后缀)
+//Get the logical drive letter of the physical device node (remove the rec suffix)
 char *dev_manager_get_phy_logo(struct __dev *dev);
-//获取录音文件夹设备节点的逻辑盘符(追加_rec后缀)
+//Get the logical drive letter of the recording folder device node (append rec suffix)
 char *dev_manager_get_rec_logo(struct __dev *dev);
-//dev_manager获取指定设备节点的文件系统根目录
+//Dev manager obtains the file system root directory of the specified device node
 char *dev_manager_get_root_path(struct __dev *dev);
-//dev_manager获取指定逻辑盘符的设备的文件系统根目录
+//Dev manager obtains the file system root directory of the device with the specified logical drive letter
 char *dev_manager_get_root_path_by_logo(char *logo);
-//dev_manager通过设备节点获取设备mount信息
+//Dev manager obtains device mount information through device nodes
 struct imount *dev_manager_get_mount_hdl(struct __dev *dev);
-//dev_manager通过设备节点检查设备是否在线
+//Dev manager checks whether the device is online through the device node
 int dev_manager_online_check(struct __dev *dev, u8 valid);
-//dev_manager通过逻辑盘符检查设备是否在线
+//Dev manager checks whether the device is online through the logical drive letter
 int dev_manager_online_check_by_logo(char *logo, u8 valid);
-//通过逻辑盘符判断设备是否在设备链表中
+//Determine whether the device is in the device list by using the logical drive letter
 struct __dev *dev_manager_list_check_by_logo(char *logo);
-//检查链表中没有挂载的设备并重新挂载
+//Check the linked list for unmounted devices and remount them
 void dev_manager_list_check_mount(void);
-//设备挂载
+//Device mount
 int dev_manager_mount(char *logo);
-//设备卸载
+//Device uninstall
 int dev_manager_unmount(char *logo);
 
-//dev_manager初始化
+//Dev manager initialization
 void dev_manager_init(void);
 
 void dev_manager_var_init();
 
-#endif//__DEV_MANAGER_H__
+#endif//Dev manager h
 

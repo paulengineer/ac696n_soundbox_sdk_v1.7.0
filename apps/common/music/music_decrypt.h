@@ -4,8 +4,8 @@
 #include "typedef.h"
 
 typedef struct _CIPHER {
-    u32 cipher_code;        ///>解密key
-    u8  cipher_enable;      ///>解密读使能
+    u32 cipher_code;        ///>Decryption key
+    u8  cipher_enable;      ///>Decryption read enable
 } CIPHER;
 
 void cryptanalysis_buff(CIPHER *pcipher, void *buf, u32 faddr, u32 len);

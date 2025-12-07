@@ -268,7 +268,7 @@ u32 get_adc_div(u32 src_clk)
 static void adc_ch_mux_select(u32 mux_ch)
 {
 #if 1
-    //先把所有复用通道都关了
+    //First turn off all multiplexing channels
     P33_CON_SET(P3_ANA_CON4, 0, 1, 0);//pmu
     SFR(JL_ANA->DAA_CON0, 0, 5, 0);//audio
     JL_CLOCK->PLL_CON1 &= ~BIT(18);//pll
@@ -330,7 +330,7 @@ u32 adc_sample(u32 ch)
     u32 adc_con = 0;
     SFR(adc_con, 0, 3, 0b110);//div 96
 
-    adc_con |= (0xf << 12); //启动延时控制，实际启动延时为此数值*8个ADC时钟
+    adc_con |= (0xf << 12); //Startup delay control, the actual startup delay is this value *8 adc clocks
     adc_con |= (adc_queue[0].ch & 0xf) << 8;
     adc_con |= BIT(3);
     adc_con |= BIT(6);
@@ -437,7 +437,7 @@ void adc_scan(void *priv)
     cur_ch = next_ch;
 }
 
-//获取当前采集ad的通道总数
+//Get the total number of channels currently collecting ad
 u8 get_cur_total_ad_ch(void)
 {
     u8 total_ch = 0;
@@ -572,10 +572,10 @@ static void wvdd_trim()
 }
 
 //*********************************************************************************
-//蓝牙温度跟随trim
+//Bluetooth temperature follow trim
 //*********************************************************************************
-#define CHECK_TEMPERATURE_CYCLE             (2000)   //检测周期
-#define BTOSC_TEMPERATURE_THRESHOLD         (10 * 3) //偏差阈值
+#define CHECK_TEMPERATURE_CYCLE             (2000)   //Testing cycle
+#define BTOSC_TEMPERATURE_THRESHOLD         (10 * 3) //deviation threshold
 #define AD_SAMPLE_COUNTS                    1
 #define WIPE_EXTREMUM_EN                    1
 #define ABS(x)                              (x > 0 ? x : (-x))

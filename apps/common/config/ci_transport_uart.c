@@ -97,7 +97,7 @@ void ci_data_rx_handler(u8 type)
     __this->rx_type = type;
 
     if (type == CI_UART && __this->udev) {
-        __this->data_length += __this->udev->read(&__this->pRxBuffer[__this->data_length], (UART_RX_SIZE - __this->data_length), 0);//串口读取buf剩余空间的长度，实际长度比buf长，导致越界改写问题
+        __this->data_length += __this->udev->read(&__this->pRxBuffer[__this->data_length], (UART_RX_SIZE - __this->data_length), 0);//The serial port reads the length of the remaining space of buf. The actual length is longer than buf, causing out-of-bounds rewriting problems.
     }
 
     /* log_info("Rx : %d", __this->data_length); */
@@ -326,7 +326,7 @@ const ci_transport_t *ci_transport_uart_instance(void)
 #endif
 
 #ifdef  CONFIG_AC608N
-//该函数在蓝牙库实现，608没有蓝牙库，在此重定义
+//This function is implemented in the Bluetooth library. 608 does not have a Bluetooth library, so it is redefined here.
 u16 crc_get_16bit(const void *src, u32 len)
 {
     /* log_info(__func__); */

@@ -36,7 +36,7 @@
 #if TCFG_APP_MUSIC_EN
 
 
-#define FILE_DEC_PICK_EN			1 // 本地解码拆包转发
+#define FILE_DEC_PICK_EN			1 // Local decoding, unpacking and forwarding
 
 #if (!TCFG_DEC2TWS_ENABLE)
 #undef FILE_DEC_PICK_EN
@@ -47,23 +47,23 @@
 #define BREAKPOINT_DATA_LEN			32
 #endif
 
-const int FILE_DEC_ONCE_OUT_NUM	= ((512 * 4) * 2);	// 一次最多输出长度。避免多解码叠加时卡住其他解码太长时间
+const int FILE_DEC_ONCE_OUT_NUM	= ((512 * 4) * 2);	// Maximum output length at one time. Avoid blocking other decoders for too long when overlaying multiple decoders
 
-const int FILE_DEC_PP_FADE_MS = 50;	// pp淡入淡出时长。0-不使用淡入淡出
+const int FILE_DEC_PP_FADE_MS = 50;	// Pp fade in and fade out duration. 0 Do not use fade
 
-// 文件解码输出使用单独任务
+// File decoding output using a separate task
 #if TCFG_AUDIO_DEC_OUT_TASK
 #define FILE_DEC_USE_OUT_TASK		1
 #else
 #define FILE_DEC_USE_OUT_TASK		0
 #endif
 
-#define  CHECK_SR_WHEN_DECODING   1 //每次run都检测采样率
+#define  CHECK_SR_WHEN_DECODING   1 //Check the sampling rate every run
 //////////////////////////////////////////////////////////////////////////////
 
 struct dec_type {
-    u32 type;	// 解码类型
-    u32 clk;	// 解码时钟
+    u32 type;	// Decoding type
+    u32 clk;	// decoding clock
 };
 
 const struct dec_type  dec_clk_tb[] = {
@@ -89,8 +89,8 @@ const struct dec_type  dec_clk_tb[] = {
 
 //////////////////////////////////////////////////////////////////////////////
 
-struct file_dec_hdl *file_dec = NULL;	// 文件解码句柄
-u8 file_dec_start_pause = 0;	// 启动解码后但不马上开始播放
+struct file_dec_hdl *file_dec = NULL;	// File decoding handle
+u8 file_dec_start_pause = 0;	// After starting decoding but not starting playback immediately
 
 
 //////////////////////////////////////////////////////////////////////////////
@@ -107,7 +107,7 @@ int file_dec_repeat_set(u8 repeat_num);
 
 //////////////////////////////////////////////////////////////////////////////
 /*----------------------------------------------------------------------------*/
-/**@brief    获取文件解码hdl
+/**@brief Get file decoding hdl
    @param
    @return
    @note
@@ -118,8 +118,8 @@ void *get_file_dec_hdl()
     return file_dec;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    解码时钟添加
-   @param    type: 解码类型
+/**@brief Decoding clock added
+   @param type: decoding type
    @return
    @note
 */
@@ -136,8 +136,8 @@ static void dec_clock_add(u32 type)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    解码时钟移除
-   @param    type: 解码类型
+/**@brief decoding clock removal
+   @param type: decoding type
    @return
    @note
 */
@@ -154,12 +154,12 @@ static void dec_clock_remove(u32 type)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    读取文件数据
-   @param    *decoder: 解码器句柄
-   @param    *buf: 数据
-   @param    len: 数据长度
-   @return   >=0：读到的数据长度
-   @return   <0：错误
+/**@brief Read file data
+   @param *decoder: decoder handle
+   @param *buf: data
+   @param len: data length
+   @return >=0: length of data read
+   @return <0: error
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -169,12 +169,12 @@ static int file_fread(struct audio_decoder *decoder, void *buf, u32 len)
     struct file_dec_hdl *dec = container_of(file_dec, struct file_dec_hdl, file_dec);
     int rlen;
 #if TCFG_DEC_DECRYPT_ENABLE
-    // 解密读取
+    // Decrypt read
     u32 addr;
     addr = fpos(dec->file);
     rlen = fread(dec->file, buf, len);
     if (rlen && (rlen <= len)) {
-        // read后进行解密
+        // Decrypt after reading
         cryptanalysis_buff(&dec->mply_cipher, buf, addr, rlen);
     }
 #else
@@ -198,12 +198,12 @@ static int file_fread(struct audio_decoder *decoder, void *buf, u32 len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件指针定位
-   @param    *decoder: 解码器句柄
-   @param    offset: 定位偏移
-   @param    seek_mode: 定位类型
-   @return   0：成功
-   @return   非0：错误
+/**@brief file pointer positioning
+   @param *decoder: decoder handle
+   @param offset: positioning offset
+   @param seek_mode: positioning type
+   @return 0: success
+   @return non-0: error
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -215,9 +215,9 @@ static int file_fseek(struct audio_decoder *decoder, u32 offset, int seek_mode)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    读取文件长度
-   @param    *decoder: 解码器句柄
-   @return   文件长度
+/**@brief Read file length
+   @param *decoder: decoder handle
+   @return file length
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -230,7 +230,7 @@ static int file_flen(struct audio_decoder *decoder)
     return len;
 }
 
-// 先检查完file_input中定义的类型，最后检查file_input_coding_more定义的数据类型
+// First check the types defined in file input, and finally check the data types defined in file input coding more
 static const u32 file_input_coding_more[] = {
 #if TCFG_DEC_WAV_ENABLE
     AUDIO_CODING_WAV,
@@ -287,7 +287,7 @@ static const struct audio_dec_input file_input = {
 };
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码释放
+/**@brief file decoding release
    @param
    @return
    @note
@@ -332,10 +332,10 @@ static void file_dec_release(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码事件处理
-   @param    *decoder: 解码器句柄
-   @param    argc: 参数个数
-   @param    *argv: 参数
+/**@brief file decoding event handling
+   @param *decoder: decoder handle
+   @param argc: number of parameters
+   @param *argv: parameter
    @return
    @note
 */
@@ -355,7 +355,7 @@ static void file_dec_event_handler(struct audio_decoder *decoder, int argc, int 
             break;
         }
 
-        // 有回调，让上层close，避免close后上层读不到断点等
+        // There is a callback to let the upper layer close to avoid the upper layer not being able to read breakpoints after close, etc.
         if (file_dec->evt_cb) {
             /* file_dec->evt_cb(file_dec->evt_priv, argc, argv); */
             int msg[2];
@@ -372,8 +372,8 @@ static void file_dec_event_handler(struct audio_decoder *decoder, int argc, int 
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码数据流激活
-   @param    *p: 私有句柄
+/**@brief file decoding data stream activation
+   @param *p: private handle
    @return
    @note
 */
@@ -392,9 +392,9 @@ static void file_dec_out_stream_resume(void *p)
 
 #if CHECK_SR_WHEN_DECODING
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码预处理
-   @param    *decoder: 解码器句柄
-   @return   0：成功
+/**@brief file decoding preprocessing
+   @param *decoder: decoder handle
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -413,9 +413,9 @@ static int file_decoder_probe_handler_app(struct audio_decoder *decoder)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码后处理
-   @param    *decoder: 解码器句柄
-   @return   0：成功
+/**@brief file decoding post-processing
+   @param *decoder: decoder handle
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -432,7 +432,7 @@ static int file_decoder_post_handler_app(struct audio_decoder *decoder)
     return 0;
 }
 
-//mp3特殊处理
+//MP3 special handling
 static const struct audio_dec_handler file_decoder_handler_app = {
     .dec_probe  = file_decoder_probe_handler_app,
     .dec_post   = file_decoder_post_handler_app,
@@ -440,10 +440,10 @@ static const struct audio_dec_handler file_decoder_handler_app = {
 #endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码开始
+/**@brief file decoding starts
    @param
-   @return   0：成功
-   @return   非0：失败
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -462,26 +462,26 @@ static int file_dec_start(void)
 
 #if FILE_DEC_PICK_EN
     if (localtws_check_enable() == true) {
-        // 使用拆包方式传输
+        // Transmit using unpacking method
         err = file_decoder_open(&dec->file_dec, &file_input, &decode_task,
                                 dec->bp, 1);
         if (err == 0) {
             dec->pick_flag = 1;
             dec->file_dec.dec_no_out_sound = 1;
-            // 同步不需要检查buf变化
+            // Synchronization does not require checking buf changes
             local_tws_sync_no_check_data_buf(1);
-            // 打开localtws推送
+            // Open localtws push
             localtws_push_open();
-            // 启动localtws功能
+            // Start localtws function
             localtws_start(&dec->file_dec.decoder.fmt);
-            // 关闭资源等待。最终会在localtws解码处等待
+            // Close the resource and wait. Will eventually wait at localtws decoding
             audio_decoder_task_del_wait(&decode_task, &dec->wait);
             goto __open_ok;
         }
     }
 #endif
 
-    // 打开file解码器
+    // Open file decoder
     err = file_decoder_open(&dec->file_dec, &file_input, &decode_task,
                             dec->bp, 0);
     if (err) {
@@ -492,13 +492,13 @@ __open_ok:
 
 #if CHECK_SR_WHEN_DECODING
     if (dec->file_dec.decoder.dec_ops->coding_type == AUDIO_CODING_MP3) {
-        audio_decoder_set_handler(&dec->file_dec.decoder, &file_decoder_handler_app); //注册 解码时检测采样率
+        audio_decoder_set_handler(&dec->file_dec.decoder, &file_decoder_handler_app); //Register to detect sample rate when decoding
     }
 #endif
 
     file_decoder_set_event_handler(&dec->file_dec, file_dec_event_handler, dec->id);
 
-    // 获取id3
+    // Get id3
     if (dec->file_dec.decoder.dec_ops->coding_type == AUDIO_CODING_MP3) {
 #if TCFG_DEC_ID3_V1_ENABLE
         if (dec->p_mp3_id3_v1) {
@@ -517,17 +517,17 @@ __open_ok:
 
 #if TCFG_PCM_ENC2TWS_ENABLE
     if (dec->file_dec.dec_no_out_sound == 0) {
-        // 没有拆包的情况下，尝试使用sbc等编码转发
+        // If there is no unpacking, try to forward using encoding such as sbc.
         struct audio_fmt enc_f;
         memcpy(&enc_f, &dec->file_dec.decoder.fmt, sizeof(struct audio_fmt));
         enc_f.coding_type = AUDIO_CODING_SBC;
-        enc_f.channel = 2;//dec->file_dec.output_ch_num; // 使用双声道输出，localtws在解码时才变成对应声道
+        enc_f.channel = 2;//dec->file_dec.output_ch_num; //Use dual-channel output, localtws becomes the corresponding channel only when decoding
         int ret = localtws_enc_api_open(&enc_f, 0);
         if (ret == true) {
             dec->file_dec.dec_no_out_sound = 1;
-            // 重定向mixer
+            // Redirect mixer
             p_mixer = &g_localtws.mixer;
-            // 关闭资源等待。最终会在localtws解码处等待
+            // Close the resource and wait. Will eventually wait at localtws decoding
             audio_decoder_task_del_wait(&decode_task, &dec->wait);
             if (dec->file_dec.output_ch_num != enc_f.channel) {
                 dec->file_dec.output_ch_num = dec->file_dec.decoder.fmt.channel = enc_f.channel;
@@ -537,7 +537,7 @@ __open_ok:
                     dec->file_dec.output_ch_type = AUDIO_CH_DIFF;
                 }
             }
-            // 重新设置解码输出声道
+            // Reset the decoding output channel
             file_decoder_set_output_channel(&dec->file_dec);
         }
     }
@@ -545,8 +545,8 @@ __open_ok:
 
 #if TCFG_SPEED_PITCH_ENABLE
     static	PS69_CONTEXT_CONF pitch_param;
-    pitch_param.pitchV = 32768;//32767 是原始音调  >32768是音调变高，《32768 音调变低，建议范围20000 - 50000
-    pitch_param.speedV = 40;//>80变快,<80 变慢，建议范围30-130
+    pitch_param.pitchV = 32768;//32767 is the original pitch >32768 is the pitch becoming higher, <32768 is the pitch becoming lower, the recommended range is 20000 -50000
+    pitch_param.speedV = 40;//>80 becomes faster, <80 becomes slower, the recommended range is 30-130
     pitch_param.sr = dec->file_dec.sample_rate ;
     pitch_param.chn = dec->file_dec.output_ch_num ;
     dec->p_pitchspeed_hdl = open_pitchspeed(&pitch_param, NULL);
@@ -554,7 +554,7 @@ __open_ok:
     if (!dec->file_dec.dec_no_out_sound) {
         audio_mode_main_dec_open(AUDIO_MODE_MAIN_STATE_DEC_FILE);
     }
-    // 设置叠加功能
+    // Set up overlay functionality
     audio_mixer_ch_open_head(&dec->mix_ch, p_mixer);
     audio_mixer_ch_set_src(&dec->mix_ch, 1, 0);
 
@@ -578,7 +578,7 @@ __open_ok:
 #if AUDIO_VBASS_CONFIG
     dec->vbass_prev_gain = audio_gain_open_demo(AEID_MUSIC_VBASS_PREV_GAIN, dec->file_dec.output_ch_num);
     dec->ns_gate = audio_noisegate_open_demo(AEID_MUSIC_NS_GATE, dec->file_dec.sample_rate, dec->file_dec.output_ch_num);
-    //虚拟低音
+    //virtual bass
     dec->vbass = audio_vbass_open_demo(AEID_MUSIC_VBASS, dec->file_dec.sample_rate, dec->file_dec.output_ch_num);
 #endif
 
@@ -608,7 +608,7 @@ __open_ok:
 
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
     dec->eq2 = music_eq2_open(dec->file_dec.sample_rate, dec->file_dec.output_ch_num);// eq
-    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, dec->file_dec.sample_rate, dec->file_dec.output_ch_num);//动态eq
+    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, dec->file_dec.sample_rate, dec->file_dec.output_ch_num);//Dynamic eq
     dec->convert2 = convet_data_open(0, 512);
 #endif/*TCFG_DYNAMIC_EQ_ENABLE*/
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
@@ -617,7 +617,7 @@ __open_ok:
 
 #endif/*TCFG_MUSIC_MODE_EQ_ENABLE*/
 
-    // 数据流串联
+    // Data stream concatenation
     struct audio_stream_entry *entries[16] = {NULL};
     u8 entry_cnt = 0;
     u8 rl_rr_entry_start = 0;
@@ -630,7 +630,7 @@ __open_ok:
 
 #if FILE_DEC_PICK_EN
     if (dec->pick_flag) {
-        // 拆包直接输出到localtws推送，中间不经过任何处理
+        // Unpacking is directly output to localtws push without any processing in the middle.
         entries[entry_cnt++] = &g_localtws.push.entry;
     } else
 #endif
@@ -656,10 +656,10 @@ __open_ok:
 #endif
 
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
-        if (dec->high_bass) { //高低音
+        if (dec->high_bass) { //high bass
             entries[entry_cnt++] = &dec->high_bass->entry;
         }
-        if (dec->hb_drc) { //高低音后drc
+        if (dec->hb_drc) { //high bass post drc
             entries[entry_cnt++] = &dec->hb_drc->entry;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
             if (dec->hb_convert) {
@@ -669,7 +669,7 @@ __open_ok:
         }
 #endif
 
-        rl_rr_entry_start = entry_cnt - 1;//记录eq的上一个节点
+        rl_rr_entry_start = entry_cnt - 1;//Record the previous node of eq
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
         if (dec->gain) {
             entries[entry_cnt++] = &dec->gain->entry;
@@ -717,7 +717,7 @@ __open_ok:
 
         entries[entry_cnt++] = &dec->mix_ch.entry;
     }
-    // 创建数据流，把所有节点连接起来
+    // Create a data flow and connect all nodes
     dec->stream = audio_stream_open(dec, file_dec_out_stream_resume);
     audio_stream_add_list(dec->stream, entries, entry_cnt);
 
@@ -725,31 +725,31 @@ __stream_set_end:
     log_i("total_time : %d \n", dec->file_dec.dec_total_time);
 
 #if FILE_DEC_REPEAT_EN
-    // 无缝循环播放
+    // Seamless loop playback
     file_dec_repeat_set(3);
 #endif
 
 #if FILE_DEC_DEST_PLAY
-    // 跳到指定位置播放
+    // Jump to the specified position to play
     file_dec_set_start_play(3 * 1000);
     /* u32 file_dec_dest_test_cb(void *priv); */
     /* file_dec_set_start_dest_play(2000, 4000, file_dec_dest_test_cb, dec); */
 #endif
 
-    // 设置音频输出音量
+    // Set audio output volume
     audio_output_set_start_volume(APP_AUDIO_STATE_MUSIC);
 
-    // 文件打开就暂停
+    // Pause when file is opened
     if (file_dec_start_pause) {
         log_i("file_dec_start_pause\n");
         file_dec_start_pause = 0;
         dec->file_dec.status = FILE_DEC_STATUS_PAUSE;
         return 0;
     }
-    // 设置时钟
+    // set clock
     clock_set_cur();
 
-    // 开始解码
+    // Start decoding
     dec->file_dec.status = FILE_DEC_STATUS_PLAY;
     if (dec->evt_cb) {
         int msg[2];
@@ -763,7 +763,7 @@ __stream_set_end:
         || dec->file_dec.decoder.dec_ops->coding_type == AUDIO_CODING_AAC
         || dec->file_dec.decoder.dec_ops->coding_type == AUDIO_CODING_ALAC
        ) {
-        //针对m4a、ape优化因为解码频繁seek导致卡音问题
+        //Optimized for m4a and ape due to frequent decoding seek causing audio lag issues
         if (dec->fat_table == NULL) {
             dec->fat_table = zalloc(FILE_DEC_SAVE_FAT_TABLE_SIZE);
         } else {
@@ -861,17 +861,17 @@ __err1:
         dec->evt_cb(dec->evt_priv, 2, msg);
     }
     file_dec_release();
-    // 设置时钟
+    // set clock
     clock_set_cur();
     return err;
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码资源等待
-   @param    *wait: 句柄
-   @param    event: 事件
-   @return   0：成功
-   @note     用于多解码打断处理。被打断时仅暂停解码
+/**@brief file decoding resources waiting
+   @param *wait: handle
+   @param event: event
+   @return 0: success
+   @note is used for multi-decoding interruption processing. Only pause decoding when interrupted
 */
 /*----------------------------------------------------------------------------*/
 static int file_wait_res_handler(struct audio_res_wait *wait, int event)
@@ -880,7 +880,7 @@ static int file_wait_res_handler(struct audio_res_wait *wait, int event)
 
     log_i("file_wait_res_handler, event:%d, status:%d ", event, file_dec->file_dec.status);
     if (event == AUDIO_RES_GET) {
-        // 启动解码
+        // Start decoding
         if (file_dec->file_dec.status == 0) {
             err = file_dec_start();
         } else if (file_dec->file_dec.tmp_pause) {
@@ -895,7 +895,7 @@ static int file_wait_res_handler(struct audio_res_wait *wait, int event)
             }
         }
     } else if (event == AUDIO_RES_PUT) {
-        // 被打断
+        // interrupted
         if (file_dec->file_dec.status) {
             if (file_dec->file_dec.status == FILE_DEC_STATUS_PLAY || \
                 file_dec->file_dec.status == FILE_DEC_STATUS_PAUSE) {
@@ -915,10 +915,10 @@ static int file_wait_res_handler(struct audio_res_wait *wait, int event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    file解码pp处理
-   @param    play: 1-播放。0-暂停
+/**@brief file decoding pp processing
+   @param play: 1-play. 0-pause
    @return
-   @note     弱函数重定义
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 static void file_dec_pp_ctrl(u8 play)
@@ -927,7 +927,7 @@ static void file_dec_pp_ctrl(u8 play)
         return ;
     }
     if (play) {
-        // 播放前处理
+        // Pre-play processing
 #if (!TCFG_MIC_EFFECT_ENABLE)
         clock_pause_play(0);
 #endif/*TCFG_MIC_EFFECT_ENABLE*/
@@ -940,7 +940,7 @@ static void file_dec_pp_ctrl(u8 play)
         }
 #endif
     } else {
-        // 暂停后处理
+        // Post-pause processing
 #if TCFG_DEC2TWS_ENABLE
         if (file_dec->file_dec.dec_no_out_sound) {
             localtws_decoder_pause(1);
@@ -959,11 +959,11 @@ static void file_dec_pp_ctrl(u8 play)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    创建一个文件解码
-   @param    *priv: 事件回调私有参数
-   @param    *handler: 事件回调句柄
-   @return   0：成功
-   @return   非0：失败
+/**@brief Create a file to decode
+   @param *priv: event callback private parameters
+   @param *handler: event callback handle
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -987,10 +987,10 @@ int file_dec_create(void *priv, void (*handler)(void *, int argc, int *argv))
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置解码数据流设置回调接口
-   @param    *dec: 解码句柄
-   @param    *stream_handler: 数据流设置回调
-   @param    *stream_priv: 数据流设置回调私有句柄
+/**@brief Set decoding data stream setting callback interface
+   @param *dec: decoding handle
+   @param *stream_handler: Data stream setting callback
+   @param *stream_priv: Data stream setting callback private handle
    @return
    @note
 */
@@ -1006,11 +1006,11 @@ void file_dec_set_stream_set_hdl(struct file_dec_hdl *dec,
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开文件解码
-   @param    *file: 文件句柄
-   @param    *bp: 断点信息
-   @return   0：成功
-   @return   非0：失败
+/**@brief Open file decoding
+   @param *file: file handle
+   @param *bp: breakpoint information
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1040,7 +1040,7 @@ int file_dec_open(void *file, struct audio_dec_breakpoint *bp)
 #endif
 
 #if TCFG_DEC2TWS_ENABLE
-    // 设置localtws重播接口
+    // Set localtws replay interface
     localtws_globle_set_dec_restart(file_dec_push_restart);
 #endif
 
@@ -1058,7 +1058,7 @@ int file_dec_open(void *file, struct audio_dec_breakpoint *bp)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭文件解码
+/**@brief Turn off file decoding
    @param
    @return
    @note
@@ -1138,7 +1138,7 @@ void file_dec_close(void)
 #endif // SYS_DIGVOL_GROUP_EN
 
 
-        // 先关闭各个节点，最后才close数据流
+        // Close each node first, and finally close the data stream.
         if (file_dec->stream) {
             audio_stream_close(file_dec->stream);
             file_dec->stream = NULL;
@@ -1157,9 +1157,9 @@ void file_dec_close(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取file_dec句柄
+/**@brief Get file_dec handle
    @param
-   @return   file_dec句柄
+   @return file_dec handle
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1172,9 +1172,9 @@ struct file_decoder *file_dec_get_file_decoder_hdl(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取file_dec状态
+/**@brief Get file_dec status
    @param
-   @return   解码状态
+   @return decoding status
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1188,10 +1188,10 @@ int file_dec_get_status(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码重新开始
-   @param    id: 文件解码id
-   @return   0：成功
-   @return   非0：失败
+/**@brief file decoding restarts
+   @param id: file decoding id
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1217,27 +1217,27 @@ int file_dec_restart(int id)
     void *evt_cb = file_dec->evt_cb;
     void *evt_priv = file_dec->evt_priv;
     int err;
-    void *dec_bp = file_dec->dec_bp; // 先保存一下，避免close被释放
+    void *dec_bp = file_dec->dec_bp; // Save it first to avoid close being released
     file_dec->dec_bp = NULL;
 
     file_dec_close();
     err = file_dec_create(evt_priv, evt_cb);
     if (!err) {
-        file_dec->dec_bp = dec_bp; // 还原回去
+        file_dec->dec_bp = dec_bp; // restore back
         err = file_dec_open(file, bp);
     } else {
         if (dec_bp) {
-            free(dec_bp); // 失败，释放
+            free(dec_bp); // fail, release
         }
     }
     return err;
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    推送文件解码重新开始命令
+/**@brief Push file decoding restart command
    @param
-   @return   true：成功
-   @return   false：失败
+   @return true：success
+   @return false：failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1273,13 +1273,13 @@ static u32 file_dec_dest_test_cb(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    跳到指定位置开始播放，播放到目标时间后回调
-   @param    start_time: 要跳转过去播放的起始时间
-   @param    dest_time: 要跳转过去播放的目标时间
-   @param    *cb: 到达目标时间后回调
-   @param    *cb_priv: 回调参数
-   @return   true：成功
-   @return   false：失败
+/**@brief Jump to the specified position to start playing, and call back after playing to the target time
+   @param start_time: The starting time to jump to the past playback
+   @param dest_time: The target time to jump to the past playback
+   @param *cb: callback after reaching the target time
+   @param *cb_priv: callback parameter
+   @return true：success
+   @return false：failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1304,10 +1304,10 @@ int file_dec_set_start_dest_play(u32 start_time, u32 dest_time, u32(*cb)(void *)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    跳到指定位置开始播放
-   @param    start_time: 要跳转过去播放的起始时间
-   @return   true：成功
-   @return   false：失败
+/**@brief Jump to the specified position and start playing
+   @param start_time: The starting time to jump to the past playback
+   @return true：success
+   @return false：failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1319,10 +1319,10 @@ int file_dec_set_start_play(u32 start_time)
 
 #if FILE_DEC_REPEAT_EN
 /*----------------------------------------------------------------------------*/
-/**@brief    循环播放回调接口
-   @param    *priv: 私有参数
-   @return   0：循环播放
-   @return   非0：结束循环
+/**@brief loop playback callback interface
+   @param *priv: private parameters
+   @return 0: loop playback
+   @return non-0: end the loop
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1340,10 +1340,10 @@ static int file_dec_repeat_cb(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置循环播放次数
-   @param    repeat_num: 循环次数
-   @return   true：成功
-   @return   false：失败
+/**@brief Set the number of loop playback times
+   @param repeat_num: number of loops
+   @return true：success
+   @return false：failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1358,9 +1358,9 @@ int file_dec_repeat_set(u8 repeat_num)
     case AUDIO_CODING_WAV: {
         dec->repeat_num = repeat_num;
         struct audio_repeat_mode_param rep = {0};
-        rep.flag = 1; //使能
-        rep.headcut_frame = 2; //依据需求砍掉前面几帧，仅mp3格式有效
-        rep.tailcut_frame = 2; //依据需求砍掉后面几帧，仅mp3格式有效
+        rep.flag = 1; //enable
+        rep.headcut_frame = 2; //Cut off the first few frames as needed, only mp3 format is valid
+        rep.tailcut_frame = 2; //Cut off the next few frames as needed, only mp3 format is valid
         rep.repeat_callback = file_dec_repeat_cb;
         rep.callback_priv = dec;
         rep.repair_buf = &dec->repair_buf;
@@ -1384,10 +1384,10 @@ enum {
 };
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置AB点复读命令
-   @param    ab_cmd: 命令
-   @param    ab_mode: 参数
-   @return   true:成功
+/**@brief Set AB point repeat command
+   @param ab_cmd: command
+   @param ab_mode: parameter
+   @return true:success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1405,9 +1405,9 @@ static int file_dec_ab_repeat_set(int ab_cmd, int ab_mode)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    检查是否可以AB点复读
+/**@brief Check whether point AB can be repeated
    @param
-   @return   true:成功
+   @return true:success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1430,9 +1430,9 @@ static int file_dec_ab_probe_check(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    切换AB点复读状态
+/**@brief Switch AB point repeat state
    @param
-   @return   true:成功
+   @return true:success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1463,9 +1463,9 @@ int file_dec_ab_repeat_switch(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭AB点复读
+/**@brief Close AB point review
    @param
-   @return   true:成功
+   @return true:success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1500,11 +1500,11 @@ int file_dec_ab_repeat_close(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    file decoder pp处理
-   @param    *dec: file解码句柄
-   @param    play: 1-播放。0-暂停
+/**@brief file decoder pp processing
+   @param *dec: file decoding handle
+   @param play: 1-play. 0-pause
    @return
-   @note     弱函数重定义
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 void file_decoder_pp_ctrl(struct file_decoder *dec, u8 play)

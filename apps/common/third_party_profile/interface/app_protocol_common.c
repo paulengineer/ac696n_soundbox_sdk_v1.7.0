@@ -59,7 +59,7 @@ struct app_protocol_private_handle_t *app_protocol_get_handle()
     return private_handle;
 }
 
-//协议私有同步消息处理函数
+//Protocol private synchronization message processing function
 void app_protocol_tws_sync_private_deal(int cmd, int value)
 {
     if (private_handle && private_handle->tws_sync_func) {
@@ -67,7 +67,7 @@ void app_protocol_tws_sync_private_deal(int cmd, int value)
     }
 }
 
-//协议私有收到对耳数据处理函数
+//Protocol private received data processing function
 void app_protocol_tws_rx_data_private_deal(u16 opcode, u8 *data, u16 len)
 {
     if (private_handle && private_handle->tws_rx_from_siblling) {
@@ -84,7 +84,7 @@ int app_protocol_sys_event_private_deal(struct sys_event *event)
 }
 
 #if APP_PROTOCOL_SPEECH_EN
-#define APP_PROTOCOL_MIC_TIMEOUT    8000 //mic使用超时时间，0不限时
+#define APP_PROTOCOL_MIC_TIMEOUT    8000 //Mic usage timeout, 0, no time limit
 
 static u16 mic_timer = 0;
 static u16 tone_after_exit_sniff_timer = 0;
@@ -190,7 +190,7 @@ int app_protocol_start_speech_by_key(struct sys_event *event)
     if (app_protocol_check_connect_success() && (get_curr_channel_state()&A2DP_CH)) {
     } else {
         if (get_curr_channel_state()&A2DP_CH) {
-            //<协议未连接， 但是A2DP已连接， 点击唤醒键， 提示TTS【请打开小度APP】
+            //<The protocol is not connected, but A2DP is connected. Click the wake button, and it will prompt TTS [Please open Xiaodu APP]
             if (is_ios_system()) {
                 APP_PROTOCOL_LOG("ble adv ibeaconn");
                 app_protocol_ibeacon_switch(1);
@@ -199,7 +199,7 @@ int app_protocol_start_speech_by_key(struct sys_event *event)
             }
             app_protocol_tone_play(APP_PROTOCOL_TONE_DISCONNECTED_ALL, 1);
         } else {
-            //<蓝牙完全关闭状态， 用户按唤醒键， 提示TTS【蓝牙未连接， 请用手机蓝牙和我连接吧】
+            //<Bluetooth is completely turned off, and the user presses the wake button, prompting TTS [Bluetooth is not connected, please use the Bluetooth of your mobile phone to connect to me]
             app_protocol_tone_play(APP_RROTOCOL_TONE_OPEN_APP, 1);
         }
         APP_PROTOCOL_LOG("A2dp or protocol no connect err!!!\n");
@@ -207,7 +207,7 @@ int app_protocol_start_speech_by_key(struct sys_event *event)
     }
 
 
-#if 1//等退出sniff后再播提示音
+#if 1//Wait until you exit sniff before playing the prompt tone.
     if (bt_is_sniff_close()) {
         user_send_cmd_prepare(USER_CTRL_ALL_SNIFF_EXIT, 0, NULL);
         if (tone_after_exit_sniff_timer == 0) {
@@ -246,8 +246,8 @@ void app_speech_tone_play_end_callback(void *priv, int flag)
             APP_PROTOCOL_LOG("siri activing...\n");
             break;
         }
-        ///按键启动需要report, app启动， 直接启动语音即可
-        if (is_tws_master_role() && !app_protocol_start_speech_cmd()) {//从转发mic数据给主机或主机上报完成开启mic
+        ///Pressing the button to start requires report and app startup, just start the voice directly
+        if (is_tws_master_role() && !app_protocol_start_speech_cmd()) {//Starting from forwarding mic data to the host or the host reporting the completion to start the mic
             APP_PROTOCOL_LOG("app_protocol_mic_status_report success\n");
             app_protocol_post_bt_event(AI_EVENT_SPEECH_START, NULL);
         }
@@ -316,7 +316,7 @@ u8 app_protocal_get_bat_by_type(u8 type)
     default:
         break;
     }
-    if (value == 0xff) { //获取不到电量返回0
+    if (value == 0xff) { //If the battery cannot be obtained, 0 will be returned.
         value = 0;
     }
     return value;
@@ -381,7 +381,7 @@ static bool license_para_head_check(u8 *para)
     return true;
 }
 
-//获取三元组信息的头指针
+//Get the head pointer of the triplet information
 const u8 *app_protocal_get_license_ptr(void)
 {
     u32 flash_capacity = sdfile_get_disk_capacity();
@@ -413,7 +413,7 @@ const u8 *app_protocal_get_license_ptr(void)
 
 extern bool sfc_erase(int cmd, u32 addr);
 extern u32 sfc_write(const u8 *buf, u32 addr, u32 len);
-//将三元组信息保存到flash里面
+//Save triplet information into flash
 int app_protocol_license2flash(const u8 *data, u16 len)
 {
     _flash_of_lic_para_head header;
@@ -509,13 +509,13 @@ static void app_protocol_rx_from_sibling(void *_data, u16 len, bool rx)
 }
 
 
-//发送给对耳
+//Send to counterpart
 REGISTER_TWS_FUNC_STUB(app_vol_sync_stub) = {
     .func_id = APP_PROTOCOL_TWS_SEND_ID,
     .func    = app_protocol_rx_from_sibling,
 };
 
-//对耳同步执行
+//Synchronized execution of ear-to-ear
 int app_protocol_tws_sync_send(int cmd, int value)
 {
     int data[2];
@@ -557,7 +557,7 @@ REGISTER_TWS_FUNC_STUB(app_protocol_sync) = {
     .func    = app_protocol_tws_sync_rx,
 };
 
-//在app_core任务里面进行处理
+//Processed in the app core task
 int app_protocol_post_app_core_callback(int callback, void *priv)
 {
     int msg[8];
@@ -642,9 +642,9 @@ static void app_protocol_bt_tws_event_handler(struct bt_event *bt)
         }
         break;
     case TWS_EVENT_CONNECTION_DETACH:
-        if (!app_protocol_check_connect_success()) { //APP未连接，开启广播
+        if (!app_protocol_check_connect_success()) { //App is not connected, turn on broadcast
             if (0 == get_esco_coder_busy_flag()) {
-                __app_protocol_speech_stop(); //对耳断开，停止语音
+                __app_protocol_speech_stop(); //Disconnect the pair of ears and stop speaking.
                 app_protocol_ble_adv_switch(1);
             }
         }

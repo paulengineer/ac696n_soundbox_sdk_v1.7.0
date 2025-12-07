@@ -38,12 +38,12 @@ enum {
 
 
 struct norflash_dev_platform_data {
-    int spi_hw_num;         //只支持SPI1或SPI2
-    u32 spi_cs_port;        //cs的引脚
-    u32 spi_read_width;     //flash读数据的线宽
+    int spi_hw_num;         //Only supports sp i1 or sp i2
+    u32 spi_cs_port;        //Cs pin
+    u32 spi_read_width;     //Flash read data line width
     const struct spi_platform_data *spi_pdata;
-    u32 start_addr;         //分区起始地址
-    u32 size;               //分区大小，若只有1个分区，则这个参数可以忽略
+    u32 start_addr;         //Partition starting address
+    u32 size;               //Partition size, if there is only 1 partition, this parameter can be ignored
 };
 
 #define NORFLASH_DEV_PLATFORM_DATA_BEGIN(data) \

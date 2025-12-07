@@ -725,7 +725,7 @@ enum {
 #define L5V_VM_S_SEL(a)			P33_CON_SET(P3_L5V_CON1, 4, 2, a)
 
 
-//是否需要保持强LDO判断宏
+//Do you need to maintain a strong ldo judgment macro?
 #define IS_NEED_KEEP_POWER()    (IS_CHARGE_EN() || LVCMP_DET_GET())
 
 

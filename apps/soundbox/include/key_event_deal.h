@@ -5,7 +5,7 @@
 #include "system/event.h"
 
 enum {
-    KEY_POWER_ON = 0x80,//从0x80开始,避免与系统默认事件冲突
+    KEY_POWER_ON = 0x80,//Starting from 0x80 to avoid conflicts with system default events
     KEY_POWER_ON_HOLD,
     KEY_POWEROFF,
     KEY_POWEROFF_HOLD,
@@ -58,9 +58,9 @@ enum {
     KEY_FM_NEXT_STATION,
     KEY_FM_PREV_FREQ,
     KEY_FM_NEXT_FREQ,
-    KEY_FM_SCAN_UP,//半自动搜台
-    KEY_FM_SCAN_DOWN,//半自动搜台
-    KEY_FM_DEL_STATION,//删除频道
+    KEY_FM_SCAN_UP,//Semi-automatic channel search
+    KEY_FM_SCAN_DOWN,//Semi-automatic channel search
+    KEY_FM_DEL_STATION,//Delete channel
 
 
     KEY_FM_EMITTER_MENU,
@@ -87,7 +87,7 @@ enum {
     KEY_REVERB_GAIN0_UP,
     KEY_REVERB_GAIN1_UP,
     KEY_REVERB_GAIN2_UP,
-    // KEY_REVERB_GAIN_DOWN,
+    // Key reverb gain down,
 
     KEY_TM_GMA_SEND,
     KEY_APP_SEND_SPEECH_START,
@@ -121,7 +121,7 @@ enum {
     KEY_BOX_POWER_FOUR,
     KEY_BOX_POWER_FIVE,
 
-    ///soundcard相关按键消息
+    ///Soundcard related key messages
     KEY_SOUNDCARD_MODE_ELECTRIC,
     KEY_SOUNDCARD_MODE_PITCH,
     KEY_SOUNDCARD_MODE_PITCH_BY_VALUE,
@@ -143,7 +143,7 @@ enum {
     KEY_SOUNDCARD_MAKE_NOISE9,
     KEY_SOUNDCARD_MAKE_NOISE10,
     KEY_SOUNDCARD_MAKE_NOISE11,
-///旋钮按键
+///Knob button
     KEY_SOUNDCARD_SLIDE_MIC,
     KEY_SOUNDCARD_SLIDE_WET_GAIN,
     KEY_SOUNDCARD_SLIDE_HIGH_SOUND,
@@ -161,7 +161,7 @@ enum {
     KEY_TEST_DEMO_0,
     KEY_TEST_DEMO_1,
 
-    KEY_IR_NUM_0,  //中间不允许插入
+    KEY_IR_NUM_0,  //No insertion is allowed in the middle
     KEY_IR_NUM_1,
     KEY_IR_NUM_2,
     KEY_IR_NUM_3,
@@ -170,21 +170,21 @@ enum {
     KEY_IR_NUM_6,
     KEY_IR_NUM_7,
     KEY_IR_NUM_8,
-    KEY_IR_NUM_9,//中间不允许插入
-    //在这里增加元素
+    KEY_IR_NUM_9,//No insertion is allowed in the middle
+    //Add elements here
     //
     KEY_HID_MODE_SWITCH,
     KEY_HID_TAKE_PICTURE,
     KEY_LINEIN_START,
-    MSG_HALF_SECOND,//半秒的事件
-    //不会出现在按键主流程，用于不重要得其他操作
+    MSG_HALF_SECOND,//half second event
+    //It will not appear in the main button process and is used for other unimportant operations.
     KEY_MINOR_OPT,
     KEY_TONE_PLAY,
 
     KEY_NULL = 0xFFFF,
 
     KEY_MSG_MAX = 0xFFFF,
-    //音箱sdk 按键消息已经加大为0xffff
+    //Speaker SDK key message has been increased to 0xffff
 };
 
 

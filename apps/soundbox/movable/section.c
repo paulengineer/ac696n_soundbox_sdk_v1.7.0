@@ -14,14 +14,14 @@
 .pcm_code
 .audio_dec_pcm_code
 .audio_track_code
-.stream_code_nor_run		// 数据流普通输出处理
-.mixer_code_nor_run			// mixer数据流直通输出
-.audio_codec_code			// 解码任务流程
-.audio_codec_code_read_file	// 解码读文件
-.audio_src_code_nor_run		// audio_src运行处理
-.src_base_code_nor_run		// src_base运行处理
-.audio_dac_code_nor_run		// audio_dac普通输出运行处理
-.audio_cfifo_code_nor_run	// audio_cfifo普通运行处理
+.stream_code_nor_run		// Data stream common output processing
+.mixer_code_nor_run			// Mixer data flow pass-through output
+.audio_codec_code			// Decoding task flow
+.audio_codec_code_read_file	// Decode read file
+.audio_src_code_nor_run		// audio_src run processing
+.src_base_code_nor_run		// src_base run processing
+.audio_dac_code_nor_run		// audio_dac common output operation processing
+.audio_cfifo_code_nor_run	// audio_cfifo normal operation processing
 
 #endif
 

@@ -242,7 +242,7 @@ __RETRY:
         check_usb_status(ret);
     }
 
-    ret = adb_recv(adb.buffer, msg.data_length, 1 * 100);//最长等待30s,等手机点击确认授权adb
+    ret = adb_recv(adb.buffer, msg.data_length, 1 * 100);//Wait up to 30 seconds until the phone clicks to confirm to authorize adb.
     if (ret < 0) {
         if (ret == -DEV_ERR_TIMEOUT) {
             goto __RETRY;
@@ -382,10 +382,10 @@ u32 adb_game_active()
     log_info("%s() %d\n", __func__, __LINE__);
     u32 max_len = adb.max_len;;
     u8 *adb_buffer = adb.buffer;
-    //1，启动app
+    //1. Start the app
     adb_ex_cmd("am start -n " APP_ACTIVITY_PATH, adb_buffer, max_len);
     puts((char *)adb_buffer);
-    //查找Error字符串，如果找到跳转网页下载app，否则执行adb指令
+    //Find the error string, if you find the jump web page to download the app, otherwise execute the adb command
     if (strstr((const char *)adb_buffer, "Error") != NULL) {
         adb_ex_cmd("am start -a android.intent.action.VIEW -d " APP_WEBSITE, adb_buffer, max_len);
         puts((char *)adb_buffer);

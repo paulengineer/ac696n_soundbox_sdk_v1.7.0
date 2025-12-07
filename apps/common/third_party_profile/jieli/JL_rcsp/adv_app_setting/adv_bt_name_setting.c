@@ -32,12 +32,12 @@ void get_bt_name_setting(u8 *bt_name_setting)
     memcpy(bt_name_setting, _s_info.edr_name, 32);
 }
 
-// 1、写入VM
+// 1. Write to vm
 static void update_bt_name_vm_value(u8 *bt_name_setting)
 {
     syscfg_write(CFG_BT_NAME, bt_name_setting, 32);
 }
-// 2、同步对端
+// 2. Sync peer
 static void bt_name_sync(u8 *bt_name_setting)
 {
 #if TCFG_USER_TWS_ENABLE

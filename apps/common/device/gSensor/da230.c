@@ -102,7 +102,7 @@ u32 da230_close_i2c_pullup(void)
     res |= da230_register_write(0x7f,  0x69);
     res |= da230_register_write(0x7f,  0xBD);
 
-    /**********将0x8f bit1写0，去掉da230内部i2c弱上拉*********/
+    /**********Write 0x8f bit1 to 0 and remove the internal i2c weak pull-up of da230*********/
     res |= da230_register_write_bit(0x8f, 1, 1, 0);
 
     return res;
@@ -151,7 +151,7 @@ u16 da230_get_step(void)
 
     if (da230_register_read_continuously(NSA_REG_STEPS_MSB, 4, tmp_data) == 0) {
         if (0x40 == tmp_data[2] && 0x07 == tmp_data[3]) {
-            f_step = ((tmp_data[0] << 8 | tmp_data[1])) / 2;
+            f_step = ((tmp_data[0] << 8 | tmp_data[1])) /2;
         }
     }
 
@@ -191,10 +191,10 @@ u32 da230_open_i2c_pullup(void)
     u32 res = 0;
 
     res |= da230_register_write(0x7f,  0x83);
-    res |= da230_register_write(0x7f,  0x69);
-    res |= da230_register_write(0x7f,  0xBD);
+    res |= da230_register_write(0x7f, 0x69);
+    res |= da230_register_write(0x7f, 0xBD);
 
-    /**********将0x8f bit1写1，开启da230内部i2c弱上拉*********/
+    /**********Write 0x8f bit1 to 1 to enable the internal i2c weak pull-up of da230*********/
     res |= da230_register_write_bit(0x8f, 1, 1, 1);
 
     return res;

@@ -18,7 +18,7 @@
 struct _bmp280_dev_platform_data {
     u8 comms;        //0:IIC;  1:SPI
     u8 iic_hdl;
-    u8 iic_delay;          //这个延时并非影响iic的时钟频率，而是2Byte数据之间的延时
+    u8 iic_delay;          //This delay does not affect the clock frequency of the iic, but the delay between 2 byte data
 };
 
 
@@ -39,7 +39,7 @@ struct _bmp280_dev_platform_data {
 #define BMP280_TEMPERATURE_MSB_REG           0xFA  /*Temperature MSB Reg */
 #define BMP280_TEMPERATURE_LSB_REG           0xFB  /*Temperature LSB Reg */
 #define BMP280_TEMPERATURE_XLSB_REG          0xFC  /*Temperature XLSB Reg */
-//状态寄存器转换标志
+//Status register transition flags
 #define	BMP280_MEASURING					0x01
 #define	BMP280_IM_UPDATE					0x08
 
@@ -68,43 +68,43 @@ struct _bmp280_dev_platform_data {
 #define BMP280_DIG_P8_MSB_REG                0x9D
 #define BMP280_DIG_P9_LSB_REG                0x9E
 #define BMP280_DIG_P9_MSB_REG                0x9F
-/******************ctrl_meas reg************************/
-//BMP工作模式  bit:1,0
+/********************ctrl_meas reg*************************/
+//BMP working mode bit:1,0
 typedef enum {
     BMP280_SLEEP_MODE = 0x0,
-    BMP280_FORCED_MODE = 0x1,	//可以说0x2
+    BMP280_FORCED_MODE = 0x1,	//Let's say 0x2
     BMP280_NORMAL_MODE = 0x3
 } BMP280_WORK_MODE;
-//BMP压力过采样因子  bit:4,3,2
+//BMP pressure oversampling factor bit:4,3,2
 typedef enum {
-    BMP280_P_MODE_SKIP = 0x0,	/*skipped*/
-    BMP280_P_MODE_1,			/*x1*/
-    BMP280_P_MODE_2,			/*x2*/
-    BMP280_P_MODE_3,			/*x4*/
-    BMP280_P_MODE_4,			/*x8*/
-    BMP280_P_MODE_5			    /*x16*/
+    BMP280_P_MODE_SKIP = 0x0,	/*Skipped*/
+    BMP280_P_MODE_1,			/*X1*/
+    BMP280_P_MODE_2,			/*Clothes*/
+    BMP280_P_MODE_3,			/*Kch*/
+    BMP280_P_MODE_4,			/*X8*/
+    BMP280_P_MODE_5			    /*X16*/
 } BMP280_P_OVERSAMPLING;
-//BMP温度过采样因子  bit:7,6,5
+//BMP temperature oversampling factor bit:7,6,5
 typedef enum {
-    BMP280_T_MODE_SKIP = 0x0,	/*skipped*/
-    BMP280_T_MODE_1,			/*x1*/
-    BMP280_T_MODE_2,			/*x2*/
-    BMP280_T_MODE_3,			/*x4*/
-    BMP280_T_MODE_4,			/*x8*/
-    BMP280_T_MODE_5			    /*x16*/
+    BMP280_T_MODE_SKIP = 0x0,	/*Skipped*/
+    BMP280_T_MODE_1,			/*X1*/
+    BMP280_T_MODE_2,			/*Clothes*/
+    BMP280_T_MODE_3,			/*Kch*/
+    BMP280_T_MODE_4,			/*X8*/
+    BMP280_T_MODE_5			    /*X16*/
 } BMP280_T_OVERSAMPLING;
 
-/******************config reg************************/
+/******************config reg**************************/
 //bit0:spi3w_en: 1:enable spi 3-wire
-//IIR滤波器时间常数  bit:4,3,2
+//IIR filter time constant bit:4,3,2
 typedef enum {
     BMP280_FILTER_OFF = 0x0,	/*filter off*/
-    BMP280_FILTER_MODE_1,		/*0.223*ODR*/	/*x2*/
-    BMP280_FILTER_MODE_2,		/*0.092*ODR*/	/*x4*/
-    BMP280_FILTER_MODE_3,		/*0.042*ODR*/	/*x8*/
-    BMP280_FILTER_MODE_4		/*0.021*ODR*/	/*x16*/
+    BMP280_FILTER_MODE_1,		/*0.223*odr*//*x2*/
+    BMP280_FILTER_MODE_2,		/*0.092*odr*//*x4*/
+    BMP280_FILTER_MODE_3,		/*0.042*odr*//*x8*/
+    BMP280_FILTER_MODE_4		/*0.021*odr*//*x16*/
 } BMP280_FILTER_COEFFICIENT;
-//保持时间  bit:7,6,5
+//Hold time bit:7,6,5
 typedef enum {
     BMP280_T_SB1 = 0x0,	    /*0.5ms*/
     BMP280_T_SB2,			/*62.5ms*/
@@ -118,7 +118,7 @@ typedef enum {
 
 
 typedef struct {
-    /* T1~P9 为补偿系数 */
+    /* T1~P9 are compensation coefficients */
     u16 t1;
     s16	t2;
     s16	t3;
@@ -147,11 +147,11 @@ typedef struct {
 } bmp_config;
 
 
-#define USE_FIXED_POINT_COMPENSATE  1//数据补偿算法选择:1:使用定点补偿 0:使用浮点补偿
-#if USE_FIXED_POINT_COMPENSATE  //使用定点补偿
+#define USE_FIXED_POINT_COMPENSATE  1//Data compensation algorithm selection: 1: Use fixed point compensation 0: Use floating point compensation
+#if USE_FIXED_POINT_COMPENSATE  //Use fixed point compensation
 typedef u32 bmp_pressure_data;
 typedef s32 bmp_temperature_data;
-#else  //使用浮点补偿
+#else  //Use floating point compensation
 typedef double bmp_pressure_data;
 typedef double bmp_temperature_data;
 #endif

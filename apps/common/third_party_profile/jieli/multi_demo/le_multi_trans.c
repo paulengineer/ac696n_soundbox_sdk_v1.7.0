@@ -50,11 +50,11 @@
 //TRANS ANCS
 #define TRANS_ANCS_EN  			  	 0  //for ios ancs function
 
-#define TEST_SEND_DATA_RATE          0  //测试上行发送数据
+#define TEST_SEND_DATA_RATE          0  //Test sending data uplink
 #define TEST_SEND_HANDLE_VAL         ATT_CHARACTERISTIC_ae02_01_VALUE_HANDLE
 /* #define TEST_SEND_HANDLE_VAL         ATT_CHARACTERISTIC_ae05_01_VALUE_HANDLE */
 #define EXT_ADV_MODE_EN              0
-#define TEST_AUDIO_DATA_UPLOAD       0 //测试文件上传
+#define TEST_AUDIO_DATA_UPLOAD       0 //Test file upload
 
 #if LE_DEBUG_PRINT_EN
 extern void printf_buf(u8 *buf, u32 len);
@@ -76,23 +76,23 @@ static u8 test_data_start;
 #endif
 
 //---------------
-// 广播周期 (unit:0.625ms)
+// Broadcast period (unit:0.625ms)
 #define ADV_INTERVAL_MIN          (160*1)
 //---------------
 #define HOLD_LATENCY_CNT_MIN      (3)  //(0~0xffff)
 #define HOLD_LATENCY_CNT_MAX      (15) //(0~0xffff)
 #define HOLD_LATENCY_CNT_ALL      (0xffff)
 //---------------
-//加密设置
+//Encryption settings
 /* static const uint8_t sm_min_key_size = 7; */
 
-//连接参数更新请求设置
-//是否使能参数请求更新,0--disable, 1--enable
+//Connection parameter update request settings
+//Whether to enable parameter request update, 0--disable, 1--enable
 static const uint8_t connection_update_enable = 1; ///0--disable, 1--enable
-//当前请求的参数表index
+//Parameter table index of the current request
 static uint8_t connection_update_cnt[SUPPORT_MAX_SERVER]; //
 
-//参数表
+//Parameter table
 static const struct conn_update_param_t connection_param_table[] = {
     {16, 24, 10, 600},//11
     {12, 28, 10, 600},//3.7
@@ -101,7 +101,7 @@ static const struct conn_update_param_t connection_param_table[] = {
     /* {12, 24, 30, 600},//3.05 */
 };
 
-//共可用的参数组数
+//Total number of parameter groups available
 #define CONN_PARAM_TABLE_CNT      (sizeof(connection_param_table)/sizeof(struct conn_update_param_t))
 
 #define EIR_TAG_STRING   0xd6, 0x05, 0x08, 0x00, 'J', 'L', 'A', 'I', 'S', 'D','K'
@@ -113,9 +113,9 @@ static u8 scan_rsp_data_len;
 static u8 scan_rsp_data[ADV_RSP_PACKET_MAX];//max is 31
 
 static char gap_device_name[BT_NAME_LEN_MAX] = "jl_ble_test";
-static u8 gap_device_name_len = 0; //名字长度，不包含结束符
-static u8 ble_work_state[SUPPORT_MAX_SERVER];      //ble 状态变化
-static u8 adv_ctrl_en;             //广播控制
+static u8 gap_device_name_len = 0; //The length of the name, excluding the terminator
+static u8 ble_work_state[SUPPORT_MAX_SERVER];      //ble state change
+static u8 adv_ctrl_en;             //broadcast control
 static u8 test_read_write_buf[4];
 
 static void (*app_recieve_callback)(void *priv, void *buf, u16 len) = NULL;
@@ -123,12 +123,12 @@ static void (*app_ble_state_callback)(void *priv, ble_state_e state) = NULL;
 static void (*ble_resume_send_wakeup)(void) = NULL;
 static u32 channel_priv;
 
-static s8 cur_dev_cid; // 当前操作的多机id
+static s8 cur_dev_cid; // The multi-machine ID of the current operation
 //------------------------------------------------------
 static int app_send_user_data_check(u16 len);
 static int app_send_user_data_do(void *priv, u8 *data, u16 len);
 static int app_send_user_data(u16 conn_handle, u16 handle, u8 *data, u16 len, u8 handle_type);
-//广播参数设置
+//Broadcast parameter settings
 static void advertisements_setup_init();
 static int set_adv_enable(void *priv, u32 en);
 static int get_buffer_vaild_len(void *priv);
@@ -295,7 +295,7 @@ static void server_timer_stop(void)
 
 void test_data_send_packet(void)
 {
-    u32 vaild_len = get_buffer_vaild_len(0);//获取发送buffer可写入的数据
+    u32 vaild_len = get_buffer_vaild_len(0);//Get the writable data of the send buffer
     if (!test_data_start) {
         return;
     }
@@ -331,7 +331,7 @@ static void ble_auto_shut_down_enable(u8 enable)
 {
 #if TCFG_AUTO_SHUT_DOWN_TIME
     if (enable) {
-        if (get_total_connect_dev() == 0) {    //已经没有设备连接
+        if (get_total_connect_dev() == 0) {    //No device is connected
             sys_auto_shut_down_enable();
         }
     } else {
@@ -383,7 +383,7 @@ u8 ble_update_get_ready_jump_flag(void)
     return 0;
 }
 
-//尝试开新设备广播
+//Try to open a new device broadcast
 int ble_enable_new_dev_adv(void)
 {
     log_info("%s\n", __FUNCTION__);
@@ -543,9 +543,9 @@ void trans_cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *pa
             ble_op_multi_att_send_conn_handle(0, tmp_index, MULTI_ROLE_SERVER);
 
             if (0 == server_con_handle[cur_dev_cid]) {
-                //判断当前设备是否正在ADV
+                //Determine whether the current device is adv
                 if (BLE_ST_ADV == get_ble_work_state(cur_dev_cid)) {
-                    //直接退出，不做别的操作
+                    //Exit directly without doing anything else
                     break;
                 }
             }
@@ -555,7 +555,7 @@ void trans_cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *pa
             rcsp_exit();
 #endif
 
-            //配设备开scan
+            //Equipped with equipment to enable scanning
             cur_dev_cid = tmp_index;
 
             if (!ble_update_get_ready_jump_flag()) {
@@ -759,7 +759,7 @@ static int att_write_callback(hci_con_handle_t connection_handle, uint16_t att_h
             test_data_send_packet();
         }
 #endif
-        //被使能通知后,尝试开新设备广播
+        //After notification is enabled, try to start a new device broadcast
         ble_enable_new_dev_adv();
         break;
 
@@ -775,7 +775,7 @@ static int att_write_callback(hci_con_handle_t connection_handle, uint16_t att_h
         printf("\n-ae01_rx(%d):", buffer_size);
         printf_buf(buffer, buffer_size);
 
-        //收发测试，自动发送收到的数据;for test
+        //Send and receive test, automatically send received data; for test
         if (app_send_user_data_check(buffer_size)) {
             app_send_user_data(connection_handle, ATT_CHARACTERISTIC_ae02_01_VALUE_HANDLE, buffer, buffer_size, ATT_OP_AUTO_READ_CCC);
         }
@@ -793,7 +793,7 @@ static int att_write_callback(hci_con_handle_t connection_handle, uint16_t att_h
         printf("\n-ae_rx(%d):", buffer_size);
         printf_buf(buffer, buffer_size);
 
-        //收发测试，自动发送收到的数据;for test
+        //Send and receive test, automatically send received data; for test
         if (app_send_user_data_check(buffer_size)) {
             app_send_user_data(connection_handle, ATT_CHARACTERISTIC_ae05_01_VALUE_HANDLE, buffer, buffer_size, ATT_OP_AUTO_READ_CCC);
         }
@@ -918,7 +918,7 @@ static int make_set_rsp_data(void)
     return 0;
 }
 
-//广播参数设置
+//Broadcast parameter settings
 static void advertisements_setup_init()
 {
     uint8_t adv_type = ADV_IND;
@@ -1232,7 +1232,7 @@ void bt_multi_trans_init(void)
         gap_device_name_len = BT_NAME_LEN_MAX - ext_name_len;
     }
 
-    //增加后缀，区分名字
+    //Add suffix to distinguish names
     memcpy(gap_device_name, name_p, gap_device_name_len);
     memcpy(&gap_device_name[gap_device_name_len], "(BLE)", ext_name_len);
     gap_device_name_len += ext_name_len;
@@ -1328,7 +1328,7 @@ void ble_server_send_test_key_num(u8 key_num)
     ;
 }
 
-//切换已连接多机
+//Switch multiple connected machines
 int le_multi_server_switch_connect_cid(u8 cid)
 {
     if (cid < SUPPORT_MAX_SERVER && server_con_handle[cid]) {

@@ -11,17 +11,17 @@
 #define TWS_ROLE_SLAVE    			1
 
 /*
- * tws 状态
+ *tws status
  */
-#define TWS_STA_SIBLING_DISCONNECTED        0x00000001      //tws未连接
-#define TWS_STA_SIBLING_CONNECTED           0x00000002      //tws已连接
-#define TWS_STA_PHONE_DISCONNECTED          0x00000004      //手机未连接
-#define TWS_STA_PHONE_CONNECTED             0x00000008      //手机已连接
-#define TWS_STA_ESCO_OPEN                   0x00000010      //正在打电话
-#define TWS_STA_SBC_OPEN                    0x00000020      //正在播歌
-#define TWS_STA_MONITOR_START               0x00000040      //tws从机开始监听手机链路
-#define TWS_STA_LOCAL_TWS_OPEN              0x00000080      //开启local_tws
-#define TWS_STA_ESCO_OPEN_LINK              0x00000100      //正在打电话，create link
+#define TWS_STA_SIBLING_DISCONNECTED        0x00000001      //Tws not connected
+#define TWS_STA_SIBLING_CONNECTED           0x00000002      //Tws is connected
+#define TWS_STA_PHONE_DISCONNECTED          0x00000004      //Phone not connected
+#define TWS_STA_PHONE_CONNECTED             0x00000008      //Phone is connected
+#define TWS_STA_ESCO_OPEN                   0x00000010      //on the phone
+#define TWS_STA_SBC_OPEN                    0x00000020      //Playing song
+#define TWS_STA_MONITOR_START               0x00000040      //Tws slave starts monitoring mobile phone link
+#define TWS_STA_LOCAL_TWS_OPEN              0x00000080      //Turn on local tws
+#define TWS_STA_ESCO_OPEN_LINK              0x00000100      //On the phone, create link
 
 #define TWS_SYNC_CALL_TX                1
 #define TWS_SYNC_CALL_RX                2
@@ -84,12 +84,12 @@ static inline void tws_function_call_by_id(u32 id, void *data, u16 len, bool rx)
 
 
 /*
- * 通过搜索码搜索tws设备
+ *Search tws devices by search code
  */
 int tws_api_search_sibling_by_code(u16 code, int timeout_ms);
 
 /*
- *打开可发现, 可连接，可被手机和tws搜索到
+ *Open to be discoverable, connectable, and searchable by mobile phones and tws
  */
 int tws_api_wait_pair_by_code(u16 code, const char *name, int timeout_ms);
 int tws_api_wait_pair_by_ble(u16 code, const char *name, int timeout_ms);
@@ -105,91 +105,91 @@ int tws_wait_phone_pair(u16 code, const char *name);
 
 
 /*
- *取消可发现, 可连接，可被tws搜索到
+ *Canceled to be discoverable, connectable, and searchable by tws
  */
 int tws_api_cancle_wait_pair();
 
 
 
 /*
- * 搜索并连接已经配对过的tws
- * timeout: 单位ms， 0 表示不超时
- * 返回值:  0: 函数调用成功
+ *Search and connect to paired tws
+ *timeout: unit ms, 0 means no timeout
+ *Return value: 0: function call successful
  */
 int tws_api_create_connection(int timeout);
 
 
 /*
- * 取消搜索已配对的tws
+ *Cancel the search for paired tws
  */
 int tws_api_cancle_create_connection();
 
 
 /*
- * 打开可发现，可连接, 可以被手机和已配对过的tws连接
+ *It can be discovered and connected when opened, and can be connected by mobile phones and paired tws
  */
 int tws_api_wait_connection();
 
 
 /*
- * 断开tws直接的连接
- * reason: 断开原因
+ *Disconnect tws direct connection
+ *reason: reason for disconnection
  */
 int tws_api_detach(enum tws_detach_reason reason);
 
 /*
- * 获取主从, 播歌和打电话状态下结果不可靠,请勿调用
+ *Get master-slave, the result is unreliable when playing songs or making phone calls, please do not call it
  */
 int tws_api_get_role();
 
 /*
- * 获取tws 连接的状态
- * 返回值： 详见顶部TWS_STA_**
+ *Get the status of tws connection
+ *Return value: See top TWS_STA_**for details
  */
 int tws_api_get_tws_state();
 
 /*
- * 设置tws对方地址
+ *Set tws counterparty address
  */
 int tws_api_set_sibling_addr(u8 *addr);
 
 /*
- * 获取tws对方地址
+ *Get the tws counterparty address
  */
 int tws_api_get_sibling_addr(u8 *addr);
 
 
 /*
- * 获取tws本地地址
+ *Get tws local address
  */
 int tws_api_get_local_addr(u8 *addr);
 
 /*
- *发送解除配对命令给对方, 成功后会收到TWS_EVENT_REMOVE_PAIRS事件
+ *Send the unpairing command to the other party. After success, the TWS_EVENT_REMOVE_PAIRS event will be received.
  */
 int tws_api_remove_pairs();
 
 
 /*
- * 设置本地声道
- * 'L': 左声道
- * 'R': 右声道
- * 'U': 双声道合并
+ *Set local audio channel
+ *'L': left channel
+ *'R': right channel
+ *'U': binaural merge
  */
 void tws_api_set_local_channel(char channel);
 
 /*
- * 获取本地声道
+ *Get local audio channel
  */
 char tws_api_get_local_channel();
 
 /*
- * 通过uuid，主从同步调用相同函数
+ *Through uuid, master and slave call the same function synchronously
  */
 int tws_api_sync_call_by_uuid(int uuid, int priv, int delay_ms);
 
 /*
- * tws 数据发送函数, 要求 len <= 512
+ *tws data sending function, requires len <= 512
  */
 int tws_api_send_data_to_sibling(void *data, u16 len, u32 func_id);
 
@@ -204,12 +204,12 @@ int tws_api_connect_in_esco();
 int tws_api_cancle_connect_in_esco();
 
 /*
- * 使能对耳自动主从切换
+ *Enable automatic master-slave switching between ears
  */
 void tws_api_auto_role_switch_enable();
 
 /*
- * 关闭对耳自动主从切换
+ *Turn off automatic master-slave switching between ears
  */
 void tws_api_auto_role_switch_disable();
 

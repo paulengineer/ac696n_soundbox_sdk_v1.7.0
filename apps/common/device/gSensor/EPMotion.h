@@ -149,15 +149,15 @@ void EPMotion_D_Tap_Set_Filter(u8_m level, u16_m ths);
 
 #if M_TAP_ENABLE
 /*******************************************************************************
-* Function Name: EPMotion_M_Tap_Set_Dur
-* Description  : This function sets M tap duration.
-* Arguments    :
-*              m_dur_int - set interrupt duration 20~70,(m_dur_int*10)ms,
-*                         default is 50(500ms)
-*              m_dur_event - set m tap event duration 20~6000,(m_dur_event*10)ms,
-*                           default is 100(1000ms)
-*EPMotion_M_Tap_Set_Dur第一个参数是设置两次敲击间隔的最大时间 第二参数是连续多次敲击总的有效时间
-* Return Value : None
+*Function Name: EPMotion_M_Tap_Set_Dur
+*Description: This function sets M tap duration.
+*Arguments:
+*m_dur_int -set interrupt duration 20~70, (m_dur_int*10)ms,
+*default is 50(500ms)
+*m_dur_event -set m tap event duration 20~6000, (m_dur_event*10)ms,
+*default is 100(1000ms)
+*EPMotion_M_Tap_Set_Dur The first parameter is to set the maximum time between two taps. The second parameter is the total effective time of multiple consecutive taps.
+*Return Value: None
 ********************************************************************************/
 void EPMotion_M_Tap_Set_Dur(u8_m m_dur_int, u16_m m_dur_event);
 #endif

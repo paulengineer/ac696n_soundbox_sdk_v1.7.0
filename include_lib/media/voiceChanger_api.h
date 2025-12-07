@@ -76,22 +76,22 @@ typedef struct _VOICECHANGER_PARM {
 
 
 typedef struct _AUTOTUNE_PARM {
-    u32 mode;                        //调式
+    u32 mode;                        //mode
 } AUTOTUNE_PARM;
 
 typedef struct _AUTOTUNE_FUNC_API_ {
     u32(*need_buf)(void *ptr, AUTOTUNE_PARM *vc_parm);
-    void (*open)(void *ptr, u32 sr, AUTOTUNE_PARM *vc_parm);       //中途改变参数，可以调init
-    void (*run)(void *ptr, short *indata, short *outdata, int len);    //len是多少个byte
-    void (*init)(void *ptr, AUTOTUNE_PARM *vc_parm);        //中途改变参数，可以调init
+    void (*open)(void *ptr, u32 sr, AUTOTUNE_PARM *vc_parm);       //To change parameters midway, you can adjust init
+    void (*run)(void *ptr, short *indata, short *outdata, int len);    //How many bytes is Len?
+    void (*init)(void *ptr, AUTOTUNE_PARM *vc_parm);        //To change parameters midway, you can adjust init
 } AUTOTUNE_FUNC_API;
 
 
 typedef struct _VOICECHANGER_FUNC_API_ {
     u32(*need_buf)(void *ptr, VOICECHANGER_PARM *vc_parm);
-    void (*open)(void *ptr, u32 sr, VOICECHANGER_PARM *vc_parm);        //中途改变参数，可以调init
-    void (*run)(void *ptr, short *indata, short *outdata, int len);    //len是多少个byte
-    void (*init)(void *ptr, VOICECHANGER_PARM *vc_parm);        //中途改变参数，可以调init
+    void (*open)(void *ptr, u32 sr, VOICECHANGER_PARM *vc_parm);        //To change parameters midway, you can adjust init
+    void (*run)(void *ptr, short *indata, short *outdata, int len);    //How many bytes is Len?
+    void (*init)(void *ptr, VOICECHANGER_PARM *vc_parm);        //To change parameters midway, you can adjust init
 } VOICECHANGER_FUNC_API;
 
 extern VOICECHANGER_FUNC_API *get_voiceChanger_func_api();

@@ -5,7 +5,7 @@
 #include "typedef.h"
 #include "system/includes.h"
 
-#define PRODUCT_INFO_API_EN			0  //默认不开启
+#define PRODUCT_INFO_API_EN			0  //Not enabled by default
 
 #if (PRODUCT_INFO_API_EN)
 struct __product_info_head {
@@ -22,10 +22,10 @@ typedef enum _FLASH_ERASER {
 } FLASH_ERASER;
 
 //*----------------------------------------------------------------------------*/
-/**@brief    获取产品信息地址偏移
+/**@brief    Get product information address offset
    @param
-   @return	 返回产品信息地址偏移
-   @note	 产品信息是在芯片烧写的时候， 使用1拖2或者1拖8进行烧录的
+   @return	 Return product information address offset
+   @note	 Product information is programmed using 1 drag 2 or 1 drag 8 when burning the chip.
 */
 /*----------------------------------------------------------------------------*/
 static u32 product_info_get_ptr(void)
@@ -36,11 +36,11 @@ static u32 product_info_get_ptr(void)
     return sdfile_flash_addr2cpu_addr(addr);
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    产品信息检查
-   @param    para:产品信息位置偏移
+//*------------------------------------------------------------------------------------------*/
+/**@brief product information check
+   @param para: product information position offset
    @return
-   @note	 产品信息是在芯片烧写的时候， 使用1拖2或者1拖8进行烧录的
+   @note The product information is programmed using 1 drag 2 or 1 drag 8 when burning the chip.
 */
 /*----------------------------------------------------------------------------*/
 static int product_info_check(const u8 *para)
@@ -71,16 +71,16 @@ static int product_info_check(const u8 *para)
     return 0;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    获取产品信息接口
-   @param    buf:外部传进来的缓存， len:缓存长度
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get product information interface
+   @param buf: cache passed in from outside, len: cache length
    @return
-   @note	 产品信息是在芯片烧写的时候， 使用1拖2或者1拖8进行烧录的
+   @note The product information is programmed using 1 drag 2 or 1 drag 8 when burning the chip.
 */
 /*----------------------------------------------------------------------------*/
 int product_info_prase(u8 *buf, u16 len)
 {
-    //产品信息内容建议不要超过128
+    //It is recommended that the product information content should not exceed 128
     u8 *data_ptr = (u8 *)product_info_get_ptr();
     int ret = product_info_check((const u8 *)data_ptr);
     if (ret) {
@@ -97,7 +97,7 @@ int product_info_prase(u8 *buf, u16 len)
     return 0;
 }
 
-//测试代码
+//test code
 #if 0
 void product_info_debug(void)
 {
@@ -106,7 +106,7 @@ void product_info_debug(void)
     product_info_prase(tst_data, sizeof(tst_data));
     printf("tst_data = %s\n", tst_data);
     put_buf(tst_data, 256);
-    //针对获出来的数据结合方案需求进行解析
+    //Analyze the obtained data combination plan requirements
 }
 #endif
 

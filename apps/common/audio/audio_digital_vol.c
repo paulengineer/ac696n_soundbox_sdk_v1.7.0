@@ -7,9 +7,9 @@
 #define BG_DVOL_MAX			14
 #define BG_DVOL_MID			10
 #define BG_DVOL_MIN		    6
-#define BG_DVOL_MAX_FADE	5	/*>= BG_DVOL_MAX:自动淡出BG_DVOL_MAX_FADE*/
-#define BG_DVOL_MID_FADE	3	/*>= BG_DVOL_MID:自动淡出BG_DVOL_MID_FADE*/
-#define BG_DVOL_MIN_FADE	1	/*>= BG_DVOL_MIN:自动淡出BG_DVOL_MIN_FADE*/
+#define BG_DVOL_MAX_FADE	5	/*>= BG_DVOL_MAX: Automatically fade out BG_DVOL_MAX_FADE*/
+#define BG_DVOL_MID_FADE	3	/*>= BG_DVOL_MID: Automatically fade out BG_DVOL_MID_FADE*/
+#define BG_DVOL_MIN_FADE	1	/*>= BG_DVOL_MIN: Automatically fade out BG_DVOL_MIN_FADE*/
 
 #define ASM_ENABLE			1
 #define  L_sat(b,a)       __asm__ volatile("%0=sat16(%1)(s)":"=&r"(b) : "r"(a));
@@ -23,8 +23,8 @@ static dvol_t dvol_attr;
 
 //static struct digital_volume d_volume;
 /*
- *数字音量级数 DIGITAL_VOL_MAX
- *数组长度 DIGITAL_VOL_MAX + 1
+ *Digital volume level DIGITAL_VOL_MAX
+ *Array length DIGITAL_VOL_MAX + 1
  */
 #define DIGITAL_VOL_MAX		31
 const u16 dig_vol_table[DIGITAL_VOL_MAX + 1] = {
@@ -68,7 +68,7 @@ int audio_digital_vol_init(void)
     return 0;
 }
 
-/*背景音乐淡出使能*/
+/*Background music fade out enable*/
 void audio_digital_vol_bg_fade(u8 fade_out)
 {
     printf("audio_digital_vol_bg_fade:%d", fade_out);
@@ -76,9 +76,9 @@ void audio_digital_vol_bg_fade(u8 fade_out)
 }
 
 /*
- *fade_step一般不超过两级数字音量的最小差值
- *(1)通话如果用数字音量，一般步进小一点，音量调节的时候不会有杂音
- *(2)淡出的时候可以快一点，尽快淡出到0
+ *fade_step generally does not exceed the minimum difference between two levels of digital volume
+ *(1) If you use digital volume for calls, generally the steps are smaller and there will be no noise when adjusting the volume.
+ *(2) When fading out, it can be faster and fade out to 0 as soon as possible.
  */
 dvol_handle *audio_digital_vol_open(u8 vol, u8 vol_max, u16 fade_step)
 {
@@ -250,14 +250,14 @@ int audio_digital_vol_run(dvol_handle *dvol, void *data, u32 len)
 }
 
 
-/*************************支持重入的数字音量调节****************************/
+/*************************Supports reentrant digital volume adjustment*******************************/
 
 
 
 /*
- *fade_step一般不超过两级数字音量的最小差值
- *(1)通话如果用数字音量，一般步进小一点，音量调节的时候不会有杂音
- *(2)淡出的时候可以快一点，尽快淡出到0
+ *fade_step generally does not exceed the minimum difference between two levels of digital volume
+ *(1) If you use digital volume for calls, generally the steps are smaller and there will be no noise when adjusting the volume.
+ *(2) When fading out, it can be faster and fade out to 0 as soon as possible.
  */
 void *user_audio_digital_volume_open(u8 vol, u8 vol_max, u16 fade_step)
 {
@@ -272,11 +272,11 @@ void *user_audio_digital_volume_open(u8 vol, u8 vol_max, u16 fade_step)
     d_volume->vol_max 	= vol_max;
     vol_level 			= vol * DIGITAL_VOL_MAX / vol_max;
     d_volume->vol_target = dig_vol_table[vol_level];
-    //d_volume->vol_fade 	= 0;//d_volume->vol_target;//打开时，从0开始淡入
+    //d_volume->vol_fade = 0;//d_volume->vol_target;//When opened, fade in from 0
     d_volume->vol_fade 	= d_volume->vol_target;
     d_volume->fade_step 	= fade_step;
     d_volume->toggle 	= 1;
-    d_volume->ch_num    = 2;//默认双声道
+    d_volume->ch_num    = 2;//Default dual channel
     d_volume->user_vol_tab = NULL;
     d_volume->user_vol_max = 0;
 
@@ -301,7 +301,7 @@ int user_audio_digital_volume_close(void *_d_volume)
         free(d_volume);
         d_volume = NULL;
     }
-    /* os_mutex_post(&d_volume->mutex); */
+    /* Os mutex post(&d volume >mutex); */
     printf("digital_vol_close\n");
     return 0;
 }
@@ -315,7 +315,7 @@ u8 user_audio_digital_volume_get(void *_d_volume)
     }
     /* os_mutex_pend(&d_volume->mutex, 0); */
     u8 vol = d_volume->vol;
-    /* os_mutex_post(&d_volume->mutex); */
+    /* Os mutex post(&d volume >mutex); */
     return vol;
 }
 
@@ -382,7 +382,7 @@ int user_audio_digital_volume_reset_fade(void *_d_volume)
 	}                              \
 	else if (ch_num == 3)         \
 	{                                \
-		len = (len*5462)>>14;             /*等效除3，因为5462向上取整得到的*/\
+		len = (len*5462)>>14;             /*Equivalent to dividing by 3, because 5462 is rounded up to get*/\
 	}      \
 	else if(ch_num == 4)               \
 	{                \
@@ -482,7 +482,7 @@ int user_audio_digital_volume_reset_fade(void *_d_volume)
 	}                              \
 	else if (ch_num == 3)         \
 	{                                \
-		len = (len*5462)>>14;             /*等效除3，因为5462向上取整得到的*/\
+		len = (len*5462)>>14;             /*Equivalent to dividing by 3, because 5462 is rounded up to get*/\
 	}      \
 	else if(ch_num == 4)               \
 	{                \
@@ -569,7 +569,7 @@ int user_audio_digital_volume_run(void *_d_volume, void *data, u32 len, u8 ch_nu
     audio_vol_mix(buf, len, ch_num, d_volume->vol_fade, d_volume->vol_target, d_volume->fade_step);
 #else
 
-    /* printf("d_volume->vol_target %d %d\n", d_volume->vol_target, ch_num); */
+    /*printf("d_volume->vol_target %d %d\n", d_volume->vol_target, ch_num); */
     for (u32 i = 0; i < len; i += d_volume->ch_num) {//ch_num 1/2/3/4
         ///FL channel
         if (d_volume->fade) {
@@ -591,10 +591,10 @@ int user_audio_digital_volume_run(void *_d_volume, void *data, u32 len, u8 ch_nu
         valuetemp = buf[i];
         if (valuetemp < 0) {
             valuetemp = -valuetemp;
-            valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
+            valuetemp = (valuetemp *d_volume->vol_fade) >> 14 ;
             valuetemp = -valuetemp;
         } else {
-            valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
+            valuetemp = (valuetemp *d_volume->vol_fade) >> 14 ;
         }
         if (valuetemp < -32768) {
             valuetemp = -32768;
@@ -603,51 +603,51 @@ int user_audio_digital_volume_run(void *_d_volume, void *data, u32 len, u8 ch_nu
         }
         buf[i] = (s16)valuetemp;
 
-        if (d_volume->ch_num > 1) { //双声道
-            ///FR channel
-            valuetemp = buf[i + 1];
-            if (valuetemp < 0) {
-                valuetemp = -valuetemp;
-                valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
-                valuetemp = -valuetemp;
-            } else {
-                valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
+        If (d_volume->ch_num > 1) { //double double road
+            ///Fr Channel
+            Value Temper = Buf[i 1];
+            if (Value Temper < 1) {{
+                ValueTem = -Value Temper;
+                Value Tempera = (Value Temper *D_volume->Vol_FADE) >> 14 ;
+                ValueTem = -Value Temper;
+            } else {SPECT
+                Value Tempera = (Value Temper *D_volume->Vol_FADE) >> 14 ;
             }
 
-            if (valuetemp < -32768) {
-                valuetemp = -32768;
-            } else if (valuetemp > 32767) {
-                valuetemp = 32767;
+            if (Value Temper < -32768) {
+                ValuePET = -32768;
+            } else if (value Temper > 32767) {
+                ValueTem Temper = 32767;
             }
-            buf[i + 1] = (s16)valuetemp;
+            buf[i + 1] = (S16)value Temper;
 
-            if (d_volume->ch_num > 2) { //三声道
+            if (d_volume->ch_NG > 2) { //Three channels
                 //RL channel
-                valuetemp = buf[i + 2];
-                if (valuetemp < 0) {
-                    valuetemp = -valuetemp;
-                    valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
-                    valuetemp = -valuetemp;
-                } else {
-                    valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
+                Value Temper = Buf[i 2];
+                if (Value Temper < 1) {{
+                    ValueTem = -Value Temper;
+                    Value Tempera = (Value Temper *D_volume->Vol_FADE) >> 14 ;
+                    ValueTem = -Value Temper;
+                } else {SPECT
+                    Value Tempera = (Value Temper *D_volume->Vol_FADE) >> 14 ;
                 }
-                if (valuetemp < -32768) {
-                    valuetemp = -32768;
-                } else if (valuetemp > 32767) {
-                    valuetemp = 32767;
+                if (Value Temper < -32768) {
+                    ValuePET = -32768;
+                } else if (value Temper > 32767) {
+                    ValueTem Temper = 32767;
                 }
-                buf[i + 2] = (s16)valuetemp;
+                buf[i + 2] = (S16)valule Temper;
 
 
-                if (d_volume->ch_num > 3) { //四声道
+                If (d_volume->ch_num > 3) { //Huan Shengdao
                     ///RR channel
-                    valuetemp = buf[i + 3];
-                    if (valuetemp < 0) {
-                        valuetemp = -valuetemp;
-                        valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
-                        valuetemp = -valuetemp;
-                    } else {
-                        valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
+                    Value Temper = Buf[i 3];
+                    if (Value Temper < 1) {{
+                        ValueTem = -Value Temper;
+                        Value Tempera = (Value Temper *D_volume->Vol_FADE) >> 14 ;
+                        ValueTem = -Value Temper;
+                    } else {SPECT
+                        valuetemp = (valuetemp *d_volume->vol_fade) >> 14 ;
                     }
                     if (valuetemp < -32768) {
                         valuetemp = -32768;
@@ -667,8 +667,8 @@ int user_audio_digital_volume_run(void *_d_volume, void *data, u32 len, u8 ch_nu
 
 
 /*
- *user_vol_max:音量级数
- *user_vol_tab:自定义音量表,自定义表长user_vol_max+1
+ *user_vol_max: volume level
+ *user_vol_tab: Customized volume meter, customized table length user_vol_max+1
  */
 void user_audio_digital_set_volume_tab(void *_d_volume, u16 *user_vol_tab, u8 user_vol_max)
 {
@@ -689,8 +689,8 @@ void user_audio_digital_set_volume_tab(void *_d_volume, u16 *user_vol_tab, u8 us
 
 
 /*
- *priv:用户自定义指针
- *void (*handler)(void *priv, void *data, int len, u8 ch_num):用户自定义回调
+ *priv: user-defined pointer
+ *void (*handler)(void *priv, void *data, int len, u8 ch_num): User-defined callback
  * */
 void *user_audio_process_open(void *parm, void *priv, void (*handler)(void *priv, void *data, int len, u8 ch_num))
 {

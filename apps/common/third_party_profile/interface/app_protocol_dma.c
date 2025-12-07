@@ -22,7 +22,7 @@
 #endif
 
 //*********************************************************************************//
-//                                 DMA认证信息                                     //
+//                                 DMA certification information //
 //*********************************************************************************//
 #define DMA_PRODUCT_INFO_TEST       1
 
@@ -141,30 +141,30 @@ void dueros_dma_manufacturer_info_init()
     // u8 mac[] = {0xF4, 0x43, 0x8D, 0x29, 0x17, 0x02};
     u8 mac[] = {0xC7, 0xF4, 0x27, 0xE6, 0x2F, 0xD8};
     u8 ble_mac[6];
-    void bt_update_mac_addr(u8 * addr);
-    void lmp_hci_write_local_address(const u8 * addr);
-    void bt_update_testbox_addr(u8 * addr);
+    void bt_update_mac_addr(u8 *addr);
+    void lmp_hci_write_local_address(const u8 *addr);
+    void bt_update_testbox_addr(u8 *addr);
     extern int le_controller_set_mac(void *addr);
-    extern void lib_make_ble_address(u8 * ble_address, u8 * edr_address);
+    extern void lib_make_ble_address(u8 *ble_address, u8 *edr_address);
     bt_update_mac_addr(mac);
     lmp_hci_write_local_address(mac);
     bt_update_testbox_addr(mac);
     lib_make_ble_address(ble_mac, mac);
-    le_controller_set_mac(ble_mac); //修改BLE地址
+    le_controller_set_mac(ble_mac); //Modify BLE address
     APP_DMA_DUMP(mac, 6);
     APP_DMA_DUMP(ble_mac, 6);
 #endif
 }
 
 //*********************************************************************************//
-//                                 DMA提示音                                       //
+//                                 DMA prompt //
 //*********************************************************************************//
 const char *dma_notice_tab[APP_RROTOCOL_TONE_MAX] = {
-    [APP_PROTOCOL_TONE_CONNECTED_ALL_FINISH]		= TONE_RES_ROOT_PATH"tone/xd_ok.*",//所有连接完成【已连接，你可以按AI键来和我进行对话】
-    [APP_PROTOCOL_TONE_PROTOCOL_CONNECTED]		= TONE_RES_ROOT_PATH"tone/xd_con.*",//小度APP已连接，经典蓝牙未连接【请在手机上完成蓝牙配对】
-    [APP_PROTOCOL_TONE_CONNECTED_NEED_OPEN_APP]	= TONE_RES_ROOT_PATH"tone/xd_btcon.*",//经典蓝牙已连接，小度app未连接【已配对，请打开小度app进行连接】
-    [APP_PROTOCOL_TONE_DISCONNECTED]				= TONE_RES_ROOT_PATH"tone/xd_dis.*",//经典蓝牙已断开【蓝牙已断开，请在手机上完成蓝牙配对】
-    [APP_PROTOCOL_TONE_DISCONNECTED_ALL]			= TONE_RES_ROOT_PATH"tone/xd_alldis.*",//经典蓝牙和小度都断开了【蓝牙未连接，请用手机蓝牙和我连接吧】
+    [APP_PROTOCOL_TONE_CONNECTED_ALL_FINISH]		= TONE_RES_ROOT_PATH"tone/xd_ok.*",//All connections completed [Connected, you can press the ai key to talk to me]
+    [APP_PROTOCOL_TONE_PROTOCOL_CONNECTED]		= TONE_RES_ROOT_PATH"tone/xd_con.*",//Xiaodu app is connected, but classic Bluetooth is not connected [Please complete Bluetooth pairing on your phone]
+    [APP_PROTOCOL_TONE_CONNECTED_NEED_OPEN_APP]	= TONE_RES_ROOT_PATH"tone/xd_btcon.*",//Classic Bluetooth is connected, Xiaodu app is not connected [Already paired, please open Xiaodu app to connect]
+    [APP_PROTOCOL_TONE_DISCONNECTED]				= TONE_RES_ROOT_PATH"tone/xd_dis.*",//Classic Bluetooth has been disconnected [Bluetooth has been disconnected, please complete Bluetooth pairing on your phone]
+    [APP_PROTOCOL_TONE_DISCONNECTED_ALL]			= TONE_RES_ROOT_PATH"tone/xd_alldis.*",//Classic Bluetooth and Xiaodu are both disconnected [Bluetooth is not connected, please use your mobile phone’s Bluetooth to connect to me]
     [APP_RROTOCOL_TONE_SPEECH_APP_START]	    	= TONE_NORMAL,
     [APP_RROTOCOL_TONE_SPEECH_KEY_START]	    	= TONE_NORMAL,
 };
@@ -172,10 +172,10 @@ const char *dma_notice_tab[APP_RROTOCOL_TONE_MAX] = {
 #endif
 
 //*********************************************************************************//
-//                                 DMA私有消息处理                                 //
+//                                 DMA private message processing //
 //*********************************************************************************//
 #if TCFG_USER_TWS_ENABLE
-//固定使用左耳的三元组
+//Fixed using left ear triplet
 
 void tws_conn_sync_conn_state(dma_pair_state, init_flag)
 {
@@ -277,10 +277,10 @@ static void dma_update_ble_addr()
     printf("%s\n", __func__);
 
     tws_api_get_local_addr(comm_addr);
-    le_controller_set_mac(comm_addr); //地址发生变化，更新地址
+    le_controller_set_mac(comm_addr); //The address has changed, update the address
     app_protocol_ble_adv_switch(0);
     if (0 == get_esco_coder_busy_flag()) {
-        //esco在用的时候开广播会影响质量
+        //Turning on the broadcast while using Esco will affect the quality.
         app_protocol_ble_adv_switch(1);
     }
 }
@@ -306,7 +306,7 @@ static void dma_bt_tws_event_handler(struct bt_event *bt)
 //#endif
         break;
     case TWS_EVENT_CONNECTION_DETACH:
-        app_protocal_update_tws_state_to_lib(USER_NOTIFY_STATE_BATTERY_LEVEL_UPDATE); //主动上报电量
+        app_protocal_update_tws_state_to_lib(USER_NOTIFY_STATE_BATTERY_LEVEL_UPDATE); //Proactively report power
         app_protocal_update_tws_state_to_lib(USER_NOTIFY_STATE_TWS_DISCONNECT);
         break;
     case TWS_EVENT_REMOVE_PAIRS:

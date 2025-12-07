@@ -5,33 +5,33 @@
 
 typedef enum {
     BLE_ST_NULL = 0,
-    BLE_ST_INIT_OK,             //协议栈初始化ok
-    BLE_ST_IDLE,                //关闭广播或扫描状态
-    BLE_ST_CONNECT,             //链路刚连上
-    BLE_ST_SEND_DISCONN,        //发送断开命令，等待链路断开
-    BLE_ST_DISCONN,             //链路断开状态
-    BLE_ST_CONNECT_FAIL,        //连接失败
+    BLE_ST_INIT_OK,             //Protocol stack initialization ok
+    BLE_ST_IDLE,                //Turn off broadcast or scan status
+    BLE_ST_CONNECT,             //The link has just been connected
+    BLE_ST_SEND_DISCONN,        //Send disconnect command and wait for link disconnection
+    BLE_ST_DISCONN,             //Link down status
+    BLE_ST_CONNECT_FAIL,        //Connection failed
 
-    BLE_ST_ADV = 0x20,          //设备处于广播状态
-    BLE_ST_NOTIFY_IDICATE,      //设备已连上,允许发数(已被主机使能通知)
+    BLE_ST_ADV = 0x20,          //The device is in broadcasting state
+    BLE_ST_NOTIFY_IDICATE,      //The device is connected and is allowed to send data (has been enabled and notified by the host)
 
-    BLE_ST_SCAN = 0x40,             //设备处于搜索状态
-    BLE_ST_CREATE_CONN,             //发起设备连接
-    BLE_ST_SEND_CREATE_CONN_CANNEL, //取消发起设备连接
-    BLE_ST_SEARCH_COMPLETE,         //链路连上，已搜索完profile，可以发送数据操作
+    BLE_ST_SCAN = 0x40,             //Device is searching
+    BLE_ST_CREATE_CONN,             //Initiate device connection
+    BLE_ST_SEND_CREATE_CONN_CANNEL, //Cancel initiated device connection
+    BLE_ST_SEARCH_COMPLETE,         //The link is connected, the profile search has been completed, and data operations can be sent.
 
-    BLE_ST_SEND_STACK_EXIT = 0x60,  //发送退出协议栈命令，等待完成
-    BLE_ST_STACK_EXIT_COMPLETE,     //协议栈退出成功
+    BLE_ST_SEND_STACK_EXIT = 0x60,  //Send the exit protocol stack command and wait for completion
+    BLE_ST_STACK_EXIT_COMPLETE,     //The protocol stack exited successfully
 
 } ble_state_e;
 
 enum {
     APP_BLE_NO_ERROR = 0,
-    APP_BLE_BUFF_FULL,       //buffer 满，会丢弃当前发送的数据包
+    APP_BLE_BUFF_FULL,       //If the buffer is full, the currently sent data packet will be discarded.
     APP_BLE_BUFF_ERROR,      //
-    APP_BLE_OPERATION_ERROR, //操作错误
-    APP_BLE_IS_DISCONN,      //链路已断开
-    APP_BLE_NO_WRITE_CCC,    //主机没有 write Client Characteristic Configuration
+    APP_BLE_OPERATION_ERROR, //Operation error
+    APP_BLE_IS_DISCONN,      //link down
+    APP_BLE_NO_WRITE_CCC,    //The host does not have write Client Characteristic Configuration
 };
 
 struct BLE_CONFIG_VAR {

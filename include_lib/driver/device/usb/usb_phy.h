@@ -156,7 +156,7 @@
 #define RXCSRH_PIDError          BIT(12)
 
 
-///USB Slave 控制传输各阶段
+///USB Slave controls various stages of transmission
 #define USB_EP0_STAGE_SETUP       0
 #define USB_EP0_STAGE_IN          1
 #define USB_EP0_STAGE_OUT         2

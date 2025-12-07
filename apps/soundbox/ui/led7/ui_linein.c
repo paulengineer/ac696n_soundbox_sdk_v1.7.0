@@ -5,7 +5,7 @@
 #if TCFG_APP_LINEIN_EN
 #if (TCFG_UI_ENABLE&&(CONFIG_UI_STYLE == STYLE_JL_LED7))
 
-void ui_linein_temp_finsh(u8 menu)//子菜单被打断或者显示超时
+void ui_linein_temp_finsh(u8 menu)//Submenu is interrupted or displays timeout
 {
     switch (menu) {
     default:
@@ -58,7 +58,7 @@ static void led7_show_pause(void *hd)
 
 static void *ui_open_linein(void *hd)
 {
-    /* ui_set_auto_reflash(500);//设置主页500ms自动刷新 */
+    /* Ui set auto reflash(500);//Set the homepage to automatically refresh in 500ms */
     return NULL;
 }
 
@@ -73,7 +73,7 @@ static void ui_close_linein(void *hd, void *private)
     }
 }
 
-static void ui_linein_main(void *hd, void *private) //主界面显示
+static void ui_linein_main(void *hd, void *private) //Main interface display
 {
     if (!hd) {
         return;
@@ -102,7 +102,7 @@ static void ui_linein_main(void *hd, void *private) //主界面显示
 }
 
 
-static int ui_linein_user(void *hd, void *private, u8 menu, u32 arg)//子界面显示 //返回true不继续传递 ，返回false由common统一处理
+static int ui_linein_user(void *hd, void *private, u8 menu, u32 arg)//Sub-interface display //Return true and do not continue to transfer. Return false and it will be processed uniformly by common.
 {
     int ret = true;
     LCD_API *dis = (LCD_API *)hd;

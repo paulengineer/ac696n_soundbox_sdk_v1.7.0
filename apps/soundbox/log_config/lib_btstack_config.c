@@ -1,15 +1,15 @@
 /*********************************************************************************************
-    *   Filename        : btstack_config.c
+    *Filename: btstack_config.c
 
-    *   Description     : Optimized Code & RAM (编译优化配置)
+    *Description: Optimized Code & RAM (compilation optimization configuration)
 
-    *   Author          : Bingquan
+    *Author: Bingquan
 
-    *   Email           : caibingquan@zh-jieli.com
+    *Email: caibingquan@zh-jieli.com
 
-    *   Last modifiled  : 2019-03-16 11:49
+    *Last modified : 2019-03-16 11:49
 
-    *   Copyright:(c)JIELI  2011-2019  @ , All Rights Reserved.
+    *Copyright:(c)JIELI 2011-2019 @ , All Rights Reserved.
 *********************************************************************************************/
 #include "app_config.h"
 #include "system/includes.h"
@@ -33,7 +33,7 @@ const int CONFIG_BTSTACK_SUPPORT_AAC    = 1;
 const int CONFIG_BTSTACK_SUPPORT_AAC    = 0;
 #endif
 
-//协议栈接收到命令是否自动退出sniff
+//Whether the protocol stack automatically exits sniff after receiving the command
 const int config_btstask_auto_exit_sniff = 1;
 
 
@@ -45,19 +45,19 @@ const int config_rcsp_stack_enable = 0;
 #endif
 
 #if TRANS_MULTI_BLE_EN
-//le 配置,可以优化代码和RAM
-const int config_le_hci_connection_num = 2;//支持同时连接个数
-const int config_le_sm_support_enable = 0; //是否支持加密配对
-const int config_le_gatt_server_num = 1;   //支持server角色个数
-const int config_le_gatt_client_num = 1;   //支持client角色个数
+//le configuration, which can optimize code and RAM
+const int config_le_hci_connection_num = 2;//Number of simultaneous connections supported
+const int config_le_sm_support_enable = 0; //Whether to support encrypted pairing
+const int config_le_gatt_server_num = 1;   //Number of supported server roles
+const int config_le_gatt_client_num = 1;   //Number of supported client roles
 
 #else
 
-//le 配置,可以优化代码和RAM
-const int config_le_hci_connection_num = 1;//支持同时连接个数
-const int config_le_sm_support_enable = 0; //是否支持加密配对
-const int config_le_gatt_server_num = 1;   //支持server角色个数
-const int config_le_gatt_client_num = 1;   //支持client角色个数
+//le configuration, which can optimize code and RAM
+const int config_le_hci_connection_num = 1;//Number of simultaneous connections supported
+const int config_le_sm_support_enable = 0; //Whether to support encrypted pairing
+const int config_le_gatt_server_num = 1;   //Number of supported server roles
+const int config_le_gatt_client_num = 1;   //Number of supported client roles
 #endif
 
 

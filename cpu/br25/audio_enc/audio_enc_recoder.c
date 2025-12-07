@@ -57,13 +57,13 @@ void audio_adc_mic_exit(void)
     }
 }
 
-/*audio_adc采样输出回调函数*/
+/*Audio adc sampling output callback function*/
 static void audio_adc_data_hdl(void *priv, s16 *data, int len)
 {
     struct audio_adc_hdl *hdl = priv;
     putchar('o');
     //printf("adc:%x,len:%d",data,len);
-#if 0 //直接推adc数据到dac听,用来测试adc采样数据是否正常
+#if 0 //Directly push the ADC data to the DAC to test whether the ADC sampling data is normal.
     int wlen = app_audio_output_write(data, len * hdl->channel);
     if (wlen != len) {
         //printf("wlen:%d-%d",wlen,len);
@@ -403,7 +403,7 @@ void fm_sample_close(void *hdl, u8 source)
 }
 
 
-////>>>>>>>>>>>>>>record_player api录音接口<<<<<<<<<<<<<<<<<<<<<///
+////>>>>>>>>>>>>>>>record_player api recording interface<<<<<<<<<<<<<<<<<<<<<///
 #if 1
 
 /* #define RECORD_PLAYER_DEFULT_SAMPLERATE	(44100L) */
@@ -584,7 +584,7 @@ u32 recorder_get_encoding_time()
 //    return time_sec;
 }
 
-///检查录音是否正在进行
+///Check if recording is in progress
 int recorder_is_encoding(void)
 {
     if (rec_hdl) {
@@ -747,7 +747,7 @@ void recorder_device_offline_check(char *logo)
 {
     if (rec_hdl) {
         if (!strcmp(dev_manager_get_logo(rec_hdl->dev), logo)) {
-            ///当前录音正在使用的设备掉线， 应该停掉录音
+            ///The device currently being used for recording has gone offline. Recording should be stopped.
             printf("is the recording dev = %s\n", logo);
             recorder_encode_stop();
         }

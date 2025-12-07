@@ -69,7 +69,7 @@ const app_protocol_ota_type_map ota_type_map[] = {
     {.protocol_id = AMA_HANDLER_ID,  .ota_type = NO_SUPPORT_OTA},
 };
 
-//根据protocol_id获取协议升级类型
+//Get the protocol upgrade type based on protocol id
 u8 check_ota_type_by_protocol_id(int id)
 {
     u8 i = 0;
@@ -149,7 +149,7 @@ u16 initiative_ota_f_read(void *fp, u8 *buff, u16 len)
     __this->read_buf = buff;
 
 __RETRY:
-    if (app_protocol_get_cur_handle_id() == 0) { //如果已经断开连接直接返回-1 */
+    if (app_protocol_get_cur_handle_id() == 0) { //If the connection has been disconnected, -1 is returned directly */
         return -1;
     }
 
@@ -277,7 +277,7 @@ static void initiative_ota_state_cbk(int type, u32 state, void *priv)
                 update_result_set(UPDATA_SUCC);
                 __this->update_result = APP_UPDATE_SUCC;
 #if !OTA_TWS_SAME_TIME_ENABLE
-                sys_timeout_add(NULL,  app_protocol_ota_update_success_reset, 2000);          //延时一段时间再reset保证命令已经发送
+                sys_timeout_add(NULL,  app_protocol_ota_update_success_reset, 2000);          //Delay for a period of time and then reset to ensure that the command has been sent.
 #endif
             } else {
                 log_info(">>>initiative update failed\n");
@@ -295,7 +295,7 @@ static void initiative_ota_state_cbk(int type, u32 state, void *priv)
     }
 }
 
-//被动升级请求下一帧数据
+//Passive upgrade requests the next frame of data
 int passive_ota_write_callback(void *priv)
 {
     if (__this->ota_api.ota_request_data) {
@@ -311,13 +311,13 @@ int passive_ota_set_boot_info_callback(int ret)
         __this->ota_api.ota_report_result(ret);
     }
 
-    if (ret == 0) {             //0表示boot info写成功
+    if (ret == 0) {             //0 means boot info is written successfully
 #if OTA_TWS_SAME_TIME_ENABLE
         if (app_protocol_update_tws_api && app_protocol_update_tws_api->tws_ota_result_hdl && !__this->wait_app_reboot) {
             app_protocol_update_tws_api->tws_ota_result_hdl(0);
         }
 #else
-        sys_timeout_add(NULL,  app_protocol_ota_update_success_reset, 2000);          //延时一段时间再reset保证命令已经发送
+        sys_timeout_add(NULL,  app_protocol_ota_update_success_reset, 2000);          //Delay for a period of time and then reset to ensure that the command has been sent.
 #endif
         __this->update_result = APP_UPDATE_SUCC;
     } else {
@@ -334,18 +334,18 @@ int passive_ota_set_boot_info_callback(int ret)
 
 int passive_ota_crc_result_call_back(int crc_res)
 {
-    if (crc_res) {      //校验成功
+    if (crc_res) {      //Verification successful
         log_info("crc check succ, write boot_info\n");
         u8 update_boot_info_flag, verify_err;
 #if OTA_TWS_SAME_TIME_ENABLE
         if (app_protocol_update_tws_api && app_protocol_update_tws_api->exit_verify_hdl) {
             if (app_protocol_update_tws_api->exit_verify_hdl(&verify_err, &update_boot_info_flag)) {
                 dual_bank_update_burn_boot_info((int (*)(int))passive_ota_set_boot_info_callback);
-            } else {     //从机写boot_info失败
+            } else {     //Failed to write boot info from slave machine
                 if (__this->ota_api.ota_report_result) {
                     __this->ota_api.ota_report_result(APP_CHECK_CRC_FAILED);
                 }
-                if (app_protocol_update_tws_api && app_protocol_update_tws_api->tws_ota_err) {      //通知从机升级失败
+                if (app_protocol_update_tws_api && app_protocol_update_tws_api->tws_ota_err) {      //Notify the slave that the upgrade failed
                     app_protocol_update_tws_api->tws_ota_err(0);
                 }
                 __this->update_result = APP_UPDATE_FAILED;
@@ -355,12 +355,12 @@ int passive_ota_crc_result_call_back(int crc_res)
         {
             dual_bank_update_burn_boot_info((int (*)(int))passive_ota_set_boot_info_callback);
         }
-    } else {              //校验失败
+    } else {              //Verification failed
         if (__this->ota_api.ota_report_result) {
             __this->ota_api.ota_report_result(APP_CHECK_CRC_FAILED);
         }
 #if OTA_TWS_SAME_TIME_ENABLE
-        if (app_protocol_update_tws_api && app_protocol_update_tws_api->tws_ota_err) {      //通知从机升级失败
+        if (app_protocol_update_tws_api && app_protocol_update_tws_api->tws_ota_err) {      //Notify the slave that the upgrade failed
             app_protocol_update_tws_api->tws_ota_err(0);
         }
 #endif
@@ -439,7 +439,7 @@ int app_protocol_ota_message_handler(int id, int opcode, u8 *data, u32 len)
             initiative_ota_handle(UPDATA_REV_DATA, data, len);
         } else {
 #if OTA_TWS_SAME_TIME_ENABLE
-            if (!__this->sync_update_first_packet) {   //第一次传输不需要pend
+            if (!__this->sync_update_first_packet) {   //No pend is required for the first transfer
                 if (app_protocol_update_tws_api && app_protocol_update_tws_api->tws_ota_data_send_pend) {
                     if (app_protocol_update_tws_api->tws_ota_data_send_pend()) {
                         log_info(" UPDATE_ERR_WAIT_TWS_RESPONSE_TIMEOUT\n");
@@ -468,9 +468,9 @@ int app_protocol_ota_message_handler(int id, int opcode, u8 *data, u32 len)
             os_sem_pend(&(__this->ota_sem), 0);
             err_code = __this->update_result;
         } else {
-            clk_set("sys", 120 * 1000000L);                                      //提升主频加快CRC校验速度
+            clk_set("sys", 120 * 1000000L);                                      //Increase the main frequency to speed up CRC verification
 #if OTA_TWS_SAME_TIME_ENABLE
-            if (app_protocol_update_tws_api && app_protocol_update_tws_api->tws_ota_data_send_pend) {           //pend 最后一包数据
+            if (app_protocol_update_tws_api && app_protocol_update_tws_api->tws_ota_data_send_pend) {           //pend the last packet of data
                 if (app_protocol_update_tws_api->tws_ota_data_send_pend()) {
                     log_info(" UPDATE_ERR_WAIT_TWS_RESPONSE_TIMEOUT\n");
                     err_code = UPDATE_RESULT_OTA_TWS_NO_RSP;
@@ -479,7 +479,7 @@ int app_protocol_ota_message_handler(int id, int opcode, u8 *data, u32 len)
             }
 
             if (app_protocol_update_tws_api && app_protocol_update_tws_api->enter_verfiy_hdl) {
-                if (app_protocol_update_tws_api->enter_verfiy_hdl(NULL)) {      //从机校验CRC
+                if (app_protocol_update_tws_api->enter_verfiy_hdl(NULL)) {      //Slave machine check crc
                     log_info("update enter verify err\n");
                     if (__this->ota_api.ota_report_result) {
                         __this->ota_api.ota_report_result(APP_CHECK_CRC_FAILED);
@@ -502,7 +502,7 @@ int app_protocol_ota_message_handler(int id, int opcode, u8 *data, u32 len)
 
     case APP_PROTOCOL_OTA_REBOOT:
         __this->state = 0;
-        /* #if OTA_TWS_SAME_TIME_ENABLE            //同步升级在update lib里进行重启 */
+        /* #if OTA_TWS_SAME_TIME_ENABLE //Restart synchronous upgrade in update lib */
         /*         g_printf("APP_PROTOCOL_OTA_REBOOT!!!\n"); */
         /* #else */
         /*         cpu_reset(); */

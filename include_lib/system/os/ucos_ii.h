@@ -215,8 +215,8 @@ typedef struct os_tcb {
 #endif
 
 #if OS_TIME_SLICE_EN > 0
-    u8             slice_quanta;         /* 时间片初始值 */
-    u8             slice_cnt;     /* 时间片模式下的计数值 */
+    u8             slice_quanta;         /* Time slice initial value */
+    u8             slice_cnt;     /* Count value in time slice mode */
     u16            OSTCBDly;         /* Nbr ticks to delay task or, timeout waiting for event        */
 #endif
 

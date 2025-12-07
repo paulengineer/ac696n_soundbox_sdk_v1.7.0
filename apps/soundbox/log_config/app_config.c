@@ -1,15 +1,15 @@
 /*********************************************************************************************
-    *   Filename        : log_config.c
+    *Filename: log_config.c
 
-    *   Description     : Optimized Code & RAM (编译优化Log配置)
+    *Description: Optimized Code & RAM (Compilation optimization Log configuration)
 
-    *   Author          : Bingquan
+    *Author: Bingquan
 
-    *   Email           : caibingquan@zh-jieli.com
+    *Email: caibingquan@zh-jieli.com
 
-    *   Last modifiled  : 2019-03-18 14:45
+    *Last modified : 2019-03-18 14:45
 
-    *   Copyright:(c)JIELI  2011-2019  @ , All Rights Reserved.
+    *Copyright:(c)JIELI 2011-2019 @ , All Rights Reserved.
 *********************************************************************************************/
 #include "system/includes.h"
 

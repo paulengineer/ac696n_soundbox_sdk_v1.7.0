@@ -95,9 +95,9 @@ static void OLED_WR_Data(u8 dat)
 
 static void OLED_Set_Draw_Area(int xs, int xe, int ys, int ye)
 {
-    OLED_WR_Cmd(0xb0 + (ys / 8) % 8);   //设置页地址（0~7）
-    OLED_WR_Cmd(0x00 + xs & 0x0f);      //设置显示位置—列低地址
-    OLED_WR_Cmd(0x10 + (xs >> 4) & 0x0f); //设置显示位置—列高地址
+    OLED_WR_Cmd(0xb0 + (ys / 8) % 8);   //Setting page address (0~7)
+    OLED_WR_Cmd(0x00 + xs & 0x0f);      //Set display position—column low address
+    OLED_WR_Cmd(0x10 + (xs >> 4) & 0x0f); //Set display position—column height address
 }
 
 static void OLED_Write_Cmd(u8 cmd)
@@ -125,9 +125,9 @@ static void OLED_Write_Map(char *map, int size)
     }
 }
 
-//向SSD1306写入一个字节。
-//dat:要写入的数据/命令
-//cmd:数据/命令标志 0,表示命令;1,表示数据;
+//Write one byte to SSD1306.
+//dat: data/command to be written
+//cmd: data/command flag 0, indicates command; 1, indicates data;
 static void OLED_WR_Byte(u8 dat, u8 cmd)
 {
 #if USED_SPI_4LINE
@@ -165,18 +165,18 @@ static void OLED_WR_Byte(u8 dat, u8 cmd)
 #endif
 }
 
-//清屏函数,清完屏,整个屏幕是黑色的!和没点亮一样!!!
+//Clear screen function, after clearing the screen, the entire screen is black! It’s the same as not being lit!!!
 void OLED_Clear(void)
 {
     u8 i, n;
     for (i = 0; i < 8; i++) {
-        OLED_WR_Byte(0xb0 + i, OLED_CMD);  //设置页地址（0~7）
-        OLED_WR_Byte(0x00, OLED_CMD);      //设置显示位置—列低地址
-        OLED_WR_Byte(0x10, OLED_CMD);      //设置显示位置—列高地址
+        OLED_WR_Byte(0xb0 + i, OLED_CMD);  //Setting page address (0~7)
+        OLED_WR_Byte(0x00, OLED_CMD);      //Set display position—column low address
+        OLED_WR_Byte(0x10, OLED_CMD);      //Set display position—column height address
         for (n = 0; n < 128; n++) {
             OLED_WR_Byte(0x00, OLED_DATA);
         }
-    } //更新显示
+    } //Update display
 }
 
 void OLED_Set_Pos(unsigned char x, unsigned char y)
@@ -200,7 +200,7 @@ void OLED_Set_Brightness(u8 percentage)
     }
 }
 
-//初始化SSD1306
+//Initialize ss d1306
 static void SPI_OLED_Init(void)
 {
 
@@ -236,8 +236,8 @@ static void SPI_OLED_Init(void)
     OLED_WR_Byte(0x40, OLED_CMD); //--set start line address  Set Mapping RAM Display Start Line (0x00~0x3F)
     OLED_WR_Byte(0x81, OLED_CMD); //--set contrast control register
     OLED_WR_Byte(0xCF, OLED_CMD); // Set SEG Output Current Brightness
-    OLED_WR_Byte(0xA1, OLED_CMD); //--Set SEG/Column Mapping     0xa0左右反置 0xa1正常
-    OLED_WR_Byte(0xC8, OLED_CMD); //Set COM/Row Scan Direction   0xc0上下反置 0xc8正常
+    OLED_WR_Byte(0xA1, OLED_CMD); //--Set SEG/Column Mapping 0xa0 left and right inverted 0xa1 normal
+    OLED_WR_Byte(0xC8, OLED_CMD); //Set COM/Row Scan Direction 0xc0 reversed up and down 0xc8 normal
     OLED_WR_Byte(0xA6, OLED_CMD); //--set normal display
     OLED_WR_Byte(0xA8, OLED_CMD); //--set multiplex ratio(1 to 64)
     OLED_WR_Byte(0x3f, OLED_CMD); //--1/64 duty

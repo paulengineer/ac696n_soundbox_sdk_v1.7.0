@@ -107,12 +107,12 @@ int smartbox_bt_state_tws_connected(int first_pair, u8 *comm_addr)
         /* bt_ble_adv_enable(0); */
         u8 tmp_ble_addr[6] = {0};
         lib_make_ble_address(tmp_ble_addr, comm_addr);
-        le_controller_set_mac(tmp_ble_addr);//将ble广播地址改成公共地址
+        le_controller_set_mac(tmp_ble_addr);//Change the ble broadcast address to a public address
         bt_update_mac_addr(comm_addr);
         /* bt_ble_adv_enable(1); */
 
 
-        /*新的连接，公共地址改变了，要重新将新的地址广播出去*/
+        /*For a new connection, the public address has changed and the new address needs to be broadcast again.*/
         if (tws_api_get_role() == TWS_ROLE_MASTER) {
             printf("\nNew Connect Master!!!\n\n");
             ble_app_disconnect();
@@ -120,7 +120,7 @@ int smartbox_bt_state_tws_connected(int first_pair, u8 *comm_addr)
             bt_ble_adv_enable(1);
         } else {
             printf("\nConnect Slave!!!\n\n");
-            /*从机ble关掉*/
+            /*Turn off the slave machine ble*/
             ble_app_disconnect();
             bt_ble_adv_enable(0);
         }
@@ -213,7 +213,7 @@ static int smartbox_hci_event_handler(struct bt_event *bt)
         switch (bt->value) {
         case ERROR_CODE_PIN_OR_KEY_MISSING:
 #if (CONFIG_NO_DISPLAY_BUTTON_ICON && TCFG_CHARGESTORE_ENABLE)
-            //已取消配对了, 切换广播
+            //Pairing has been cancelled, switch broadcast
             bt_ble_adv_ioctl(BT_ADV_SET_EDR_CON_FLAG, SECNE_UNCONNECTED, 1);
 #endif
             break;
@@ -277,14 +277,14 @@ static void smartbox_bt_tws_event_handler(struct bt_event *bt)
 #if (TCFG_CHARGESTORE_ENABLE && !CONFIG_NO_DISPLAY_BUTTON_ICON)
                 bt_ble_adv_ioctl(BT_ADV_SET_EDR_CON_FLAG, SECNE_CONNECTED, 1);
 #else
-                if (ble_adv_poweron_flag) { //上电标记
+                if (ble_adv_poweron_flag) { //Power on mark
                     if (bt_user_priv_var.auto_connection_counter > 0) {
-                        //有回连手机动作
+                        //There is a callback to the mobile phone action
                         /* g_printf("ICON_TYPE_RECONNECT"); */
                         bt_ble_adv_ioctl(BT_ADV_SET_EDR_CON_FLAG, SECNE_CONNECTING, 1);
-                        //没按键配对的话，等回连成功的时候才显示电量。如果在这里显示，手机取消配对后耳机开机，会显示出按键的界面
+                        //If there is no button pairing, the battery level will not be displayed until the connection is successful. If it is displayed here, after the phone is unpaired and the headset is turned on, the button interface will be displayed.
                     } else {
-                        //没有回连，设可连接
+                        //No return connection, please connect
                         /* g_printf("ICON_TYPE_INQUIRY"); */
                         bt_ble_adv_ioctl(BT_ADV_SET_EDR_CON_FLAG, SECNE_UNCONNECTED, 1);
                     }
@@ -295,7 +295,7 @@ static void smartbox_bt_tws_event_handler(struct bt_event *bt)
         } else {
             //slave disable
             printf("\nConnect Slave!!!\n\n");
-            /*从机ble关掉*/
+            /*Turn off the slave machine ble*/
             ble_app_disconnect();
             bt_ble_adv_enable(0);
         }
@@ -308,7 +308,7 @@ static void smartbox_bt_tws_event_handler(struct bt_event *bt)
         break;
     case TWS_EVENT_PHONE_LINK_DETACH:
         /*
-         * 跟手机的链路LMP层已完全断开, 只有tws在连接状态才会收到此事件
+         *The LMP layer of the link with the mobile phone has been completely disconnected. Only tws will receive this event when it is connected.
          */
         if (reason == 0x0b) {
             //CONNECTION ALREADY EXISTS
@@ -319,7 +319,7 @@ static void smartbox_bt_tws_event_handler(struct bt_event *bt)
         break;
     case TWS_EVENT_CONNECTION_DETACH:
         /*
-         * TWS连接断开
+         *TWS connection disconnected
          */
         if (app_var.goto_poweroff_flag) {
             break;
@@ -333,7 +333,7 @@ static void smartbox_bt_tws_event_handler(struct bt_event *bt)
         /* deal_adv_setting_gain_time_stamp(); */
         break;
     case TWS_EVENT_ROLE_SWITCH:
-        if (role == TWS_ROLE_MASTER) {	// 切换后触发
+        if (role == TWS_ROLE_MASTER) {	// Triggered after switching
 #if RCSP_ADV_LED_SET_ENABLE
             extern void update_led_setting_state(void);
             update_led_setting_state();
@@ -401,7 +401,7 @@ int smartbox_user_spp_state_specific(u8 packet_type)
 
         set_app_connect_type(TYPE_NULL);
 #if RCSP_UPDATE_EN
-        if (get_jl_update_flag()) {         //进入升级前不再开广播了
+        if (get_jl_update_flag()) {         //No more broadcasting before entering the upgrade
             return 0;
         }
 #endif

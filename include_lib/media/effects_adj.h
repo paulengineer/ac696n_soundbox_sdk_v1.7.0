@@ -41,9 +41,9 @@ enum {
     EFF_CMD_GETVER = 0x5,
     EFF_CMD_FILE_SIZE = 0xB,
     EFF_CMD_FILE = 0xC,
-    EFF_CMD_CHANGE_MODE = 0xE,//切模式
-    EFF_CMD_RESYNC_PARM_END = 0x28,//参数重复结束
-    EFF_CMD_RESYNC_PARM_BEGIN = 0x30,//参数重复开始
+    EFF_CMD_CHANGE_MODE = 0xE,//switch mode
+    EFF_CMD_RESYNC_PARM_END = 0x28,//Parameter repetition ends
+    EFF_CMD_RESYNC_PARM_BEGIN = 0x30,//Parameter repetition starts
 
     EFF_MIC_EQ0 = 0x1001,
     EFF_MIC_EQ1 = 0x1002,
@@ -85,11 +85,11 @@ enum {
     EFF_MUSIC_EQ2         = 0x2016,
     EFF_MUSIC_GAIN        = 0x2017,
 
-    EFF_MIC_GAIN          = 0x2018,//混响输出位置的gain
-    EFF_MUSIC_RL_GAIN     = 0x2019,//rl_rr通道gain
+    EFF_MIC_GAIN          = 0x2018,//Gain at the reverb output position
+    EFF_MUSIC_RL_GAIN     = 0x2019,//Rl rr channel gain
 
 
-    EFF_MUSIC_RL_RR_LOW_PASS = 0x2020,//2.1/2.2声道低通滤波器
+    EFF_MUSIC_RL_RR_LOW_PASS = 0x2020,//2.1/2.2 channel low pass filter
     EFF_MUSIC_RL_EQ          = 0x2005,
     EFF_MUSIC_RL_LOW_DRC     = 0x2006,
     EFF_MUSIC_RR_EQ          = 0x2007,
@@ -98,12 +98,12 @@ enum {
     EFF_MUSIC_RL_WHOLE_DRC   = 0x2029,
 
 
-    EFF_AUX_EQ         = 0x2030,//linein 需要独立的音效时，使用的效果id
+    EFF_AUX_EQ         = 0x2030,//linein The effect id used when independent sound effects are needed.
     EFF_AUX_DRC        = 0x2031,
     EFF_AUX_GAIN       = 0x2032,
 
     EFF_MUSIC_VOICE_CHANGER = 0x2033,
-    EFF_MUSIC_VBASS         = 0x2034,//音乐虚拟低音
+    EFF_MUSIC_VBASS         = 0x2034,//music virtual bass
     EFF_MUSIC_VBASS_PREV_GAIN = 0x2035,
 
     EFF_MUSIC_LPF_EQ              = 0x2036,
@@ -112,12 +112,12 @@ enum {
 
     EFF_MUSIC_NOISEGATE           = 0x2039,
     EFF_MUSIC_SURRROUND_EFF       = 0x2040,
-    EFF_MUSIC_EXT_EQ              = 0x2041,//2.1声道全频音箱通路的后级eq
+    EFF_MUSIC_EXT_EQ              = 0x2041,//2.1-channel full-range speaker channel post-stage eq
 
     EFF_MUSIC_CH_SWAP             = 0x2042,
     EFF_MUSIC_RL_CH_SWAP          = 0x2043,
 
-    EFF_CMD_MAX,//最后一个
+    EFF_CMD_MAX,//the last one
 
 };
 
@@ -125,7 +125,7 @@ enum {
 
 
 typedef enum {
-//模式id,效果文件解析时会用于定位相应模式下效果参数
+//Mode id, which will be used to locate the effect parameters in the corresponding mode when parsing the effect file.
     phone_mode_seq = 1,
     aec_mode_seq = 2,
 
@@ -147,17 +147,17 @@ typedef enum {
     max_seq,
 } MODE_NUM;
 
-//AudioEffects ID(AEID) List: EQ/DRC等模块ID，识别不同模式下EQ\DRC效果用
+//AudioEffects ID(AEID) List: EQ/DRC and other module IDs, used to identify EQ\DRC effects in different modes
 typedef enum {
-//通话下行音效处理
+//Downlink sound effect processing for calls
     AEID_ESCO_DL_EQ = 1,
     AEID_ESCO_DL_DRC,
 
-//通话上行音效处理
+//Call uplink sound effect processing
     AEID_ESCO_UL_EQ,
     AEID_ESCO_UL_DRC,
 
-//音乐播放音效处理
+//Music playback sound effect processing
     AEID_MUSIC_EQ,
     AEID_MUSIC_DRC,
     AEID_MUSIC_FR_EQ,
@@ -169,7 +169,7 @@ typedef enum {
     AEID_MUSIC_EQ2,
     AEID_MUSIC_EXTEQ,
 
-//混响音效处理
+//Reverberation sound effects processing
     AEID_MIC_EQ0,
     AEID_MIC_DRC0,
     AEID_MIC_EQ1,
@@ -183,28 +183,28 @@ typedef enum {
     AEID_MIC_NS_GATE,
     AEID_MIC_AUTOTUNE,
     AEID_MIC_TUNNING_EQ,
-//增益计算
+//Gain calculation
     AEID_MIC_GAIN,
     AEID_MUSIC_GAIN,
-    AEID_MUSIC_RL_GAIN,//rl通道
+    AEID_MUSIC_RL_GAIN,//rl channel
 //linein
     /* AEID_LINEIN_EQ, */
     // AEID_AUX_DRC,
     /* AEID_LINEIN_GAIN, */
-//高低音eq
+//high bass eq
     AEID_HIGH_BASS_EQ,
     AEID_HIGH_BASS_DRC,
-//变声
+//Change voice
 
     AEID_MIC_VOICE_CHANGER,
     AEID_MUSIC_VOICE_CHANGER,
-//虚拟低音
+//virtual bass
     AEID_MUSIC_VBASS,
     AEID_MUSIC_VBASS_PREV_GAIN,
-//门限噪声
+//threshold noise
     AEID_MUSIC_NS_GATE,
 
-//环绕音效
+//surround sound
     AEID_MUSIC_SURROUND,
 
     AEID_MUSIC_LPF_EQ,
@@ -217,7 +217,7 @@ typedef enum {
     AEID_AUX_VBASS,
     AEID_AUX_VBASS_PREV_GAIN,
     AEID_AUX_NS_GATE,
-//AUX 播放音效处理
+//AUX playback sound effects processing
     AEID_AUX_EQ,
     AEID_AUX_DRC,
     AEID_AUX_FR_EQ,
@@ -229,7 +229,7 @@ typedef enum {
     AEID_AUX_EQ2,
     AEID_AUX_EXTEQ,
     AEID_AUX_GAIN,
-    AEID_AUX_RL_GAIN,//rl通道
+    AEID_AUX_RL_GAIN,//Rl channel
     AEID_AUX_LPF_EQ,
     AEID_AUX_DYNAMIC_EQ,
     AEID_AUX_HIGH_BASS_EQ,
@@ -239,7 +239,7 @@ typedef enum {
 
 
 
-} AudioEffectsID; //模块id
+} AudioEffectsID; //module id
 
 struct mode_list {
     u16 module_name;
@@ -248,31 +248,31 @@ struct mode_list {
     u16 group_id[5];
 };
 
-//reverb 模块：
+//reverb module:
 typedef struct REVERBN_PARM_TOOL_SET_ {
     int is_bypass;          // 1-> byass 0 -> no bypass
     REVERBN_PARM_SET parm;
 } REVERBN_PARM_TOOL_SET;
 
-//reverb_palte 模块：
+//reverb_palte module:
 typedef  struct  _Plate_reverb_TOOL_SET_ {
     int is_bypass;          // 1-> byass 0 -> no bypass
     Plate_reverb_parm parm;
 } Plate_reverb_TOOL_SET;
 
-//reverb_filter模块：
+//Reverb filter module:
 typedef struct _EF_REVERB0__TOOL_SET_ {
     int is_bypass;          // 1-> byass 0 -> no bypass
     EF_REVERB0_PARM parm;
 } EF_REVERB0_TOOL_SET;
 
-//echo模块:
+//Echo module:
 typedef struct _EF_ECHO_TOOL_SET_ {
     int is_bypass;          // 1-> byass 0 -> no bypass
     ECHO_PARM_SET parm;
 } EF_ECHO_TOOL_SET;
 
-//移频模块 HowlingPitchShift:
+//Frequency shifting module HowlingPitchShift:
 typedef struct _HowlingPs_PARM_TOOL_SET_ {
     int is_bypass;          // 1-> byass 0 -> no bypass
     HOWLING_PITCHSHIFT_PARM parm;
@@ -332,19 +332,19 @@ struct advance_iir {
     int order;
     int type;
 };
-// #低通 LowPass:
+// #lowpass LowPass:
 typedef struct _LowPassParam_TOOL_SET {
     int is_bypass; // 1-> byass 0 -> no bypass
     struct advance_iir low_pass;
 } LowPassParam_TOOL_SET;
 
-// #高通 HighPass:
+// #Qualcomm HighPass:
 typedef struct _HighPassParam_TOOL_SET {
     int is_bypass; // 1-> byass 0 -> no bypass
     struct advance_iir high_pass;
 } HighPassParam_TOOL_SET;
 
-//虚拟低音
+//virtual bass
 typedef struct _VirtualBass_TOOL_SET {
     int is_bypass; // 1-> byass 0 -> no bypass
     VirtualBassUdateParam parm;
@@ -361,20 +361,20 @@ struct _AUTOTUNE_TOOL_SET {
     AUTOTUNE_PARM parm;
 };
 
-//动态EQ DynamicEQ:
+//DynamicEQ DynamicEQ:
 typedef struct _DynamicEQParam_TOOL_SET {
     int is_bypass;          // 1-> byass 0 -> no bypass
     DynamicEQEffectParam  effect_param[4];
-    int nSection;					//段数
-    int detect_mode;			//检测模式
-} DynamicEQParam_TOOL_SET; //实际发送这个结构体
+    int nSection;					//Number of stages
+    int detect_mode;			//detection mode
+} DynamicEQParam_TOOL_SET; //Actually send this structure
 
 #define OTHER_SECTION_MAX (5)
 struct eq_tool {
     float global_gain;
-    int seg_num;          //eq效果文件存储的段数
+    int seg_num;          //Number of segments stored in Eq effect file
     int enable_section;   //
-    struct eq_seg_info seg[OTHER_SECTION_MAX];   //eq系数存储地址
+    struct eq_seg_info seg[OTHER_SECTION_MAX];   //Eq coefficient storage address
 };
 
 #if(CONFIG_CPU_BR25)
@@ -386,17 +386,17 @@ struct eq_tool {
 #endif
 struct music_eq_tool {
     float global_gain;
-    int seg_num;          //eq效果文件存储的段数
+    int seg_num;          //Number of segments stored in Eq effect file
     int enable_section;   //
-    struct eq_seg_info seg[mSECTION_MAX];   //eq系数存储地址
+    struct eq_seg_info seg[mSECTION_MAX];   //Eq coefficient storage address
 };
 
 #define mSECTION_MAX2 (10)
 struct music_eq2_tool {
     float global_gain;
-    int seg_num;          //eq效果文件存储的段数
+    int seg_num;          //Number of segments stored in Eq effect file
     int enable_section;   //
-    struct eq_seg_info seg[mSECTION_MAX2];   //eq系数存储地址
+    struct eq_seg_info seg[mSECTION_MAX2];   //Eq coefficient storage address
 };
 
 
@@ -408,9 +408,9 @@ struct music_eq2_tool {
 struct nband_drc {
     CrossOverParam_TOOL_SET crossover;
 #if !MULTI_BAND_DRC
-    wdrc_struct_TOOL_SET wdrc_parm[1];//[0]全带
+    wdrc_struct_TOOL_SET wdrc_parm[1];//[0]Full band
 #else
-    wdrc_struct_TOOL_SET wdrc_parm[4];//[0]low  [1]mid [2]high [3]多带之后附加的全带
+    wdrc_struct_TOOL_SET wdrc_parm[4];//[0]low [1]mid [2]high [3] full band appended after multiband
 #endif
 };
 
@@ -430,14 +430,14 @@ struct eff_parm {
     struct eq_tool eq_parm[5];
     wdrc_struct_TOOL_SET drc_parm[5];
 #if GAIN_PROCESS_EN
-    Gain_Process_TOOL_SET gain_parm;//增益
+    Gain_Process_TOOL_SET gain_parm;//Gain
 #endif
     Mix_TOOL_SET mix_gain;
     struct _AUTOTUNE_TOOL_SET autotune_parm;
 };
 
 extern int eff_file_analyze(u32 mode_id, u16 group_id, void *data_buf, u32 buf_len);
-void get_eff_mode(u16 mode_id, u16 group_id, u8 *mode_index, u8 *drc_index);//获取混响模式的index
+void get_eff_mode(u16 mode_id, u16 group_id, u8 *mode_index, u8 *drc_index);//Get the index of the reverb mode
 int get_phone_mode(u16 group_id);
 int get_group_id(u16 mode_name, u8 tar);
 int get_eq_nsection(u16 module_name);
@@ -464,17 +464,17 @@ int get_index_by_group_id(u16 groud_id, u8 tar);
 void set_list_nsection(u8 tar, u8 index, u8 nsection);
 
 /*
- *效果文件切换
- *path:效果文件路径
+ *Effect file switching
+ *path: Effect file path
  * */
 void eff_file_switch(u8 *path);
 
 
 struct cmd_interface {
     u32 cmd;
-    void (*eff_default_parm_init)(void);//音效参数默认初始化默认值
-    void (*eff_file_analyze_init)(void);//解析效果文件内相应的音效参数到目标地址
-    int (*cmd_deal)(EFF_ONLINE_PACKET *packet, u8 id, u8 sq);//在线调试处理函数
+    void (*eff_default_parm_init)(void);//Sound effect parameters are initialized to default values.
+    void (*eff_file_analyze_init)(void);//Parse the corresponding sound effect parameters in the effect file to the target address
+    int (*cmd_deal)(EFF_ONLINE_PACKET *packet, u8 id, u8 sq);//Online debugging processing function
 };
 
 #define REGISTER_CMD_TARGET(cmd_eff) \

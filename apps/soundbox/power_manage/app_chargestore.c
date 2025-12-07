@@ -33,53 +33,53 @@
 #define CMD_TWS_CHANNEL_SET         0x01
 #define CMD_TWS_REMOTE_ADDR         0x02
 #define CMD_TWS_ADDR_DELETE         0x03
-#define CMD_BOX_TWS_CHANNEL_SEL     0x04//测试盒获取地址
-#define CMD_BOX_TWS_REMOTE_ADDR     0x05//测试盒交换地址
-#define CMD_POWER_LEVEL_OPEN        0x06//开盖充电舱报告/获取电量
-#define CMD_POWER_LEVEL_CLOSE       0x07//合盖充电舱报告/获取电量
-#define CMD_RESTORE_SYS             0x08//恢复出厂设置
-#define CMD_ENTER_DUT               0x09//进入测试模式
-#define CMD_EX_FIRST_READ_INFO      0x0A//F95读取数据首包信息
-#define CMD_EX_CONTINUE_READ_INFO   0x0B//F95读取数据后续包信息
-#define CMD_EX_FIRST_WRITE_INFO     0x0C//F95写入数据首包信息
-#define CMD_EX_CONTINUE_WRITE_INFO  0x0D//F95写入数据后续包信息
-#define CMD_EX_INFO_COMPLETE        0x0E//F95完成信息交换
-#define CMD_TWS_SET_CHANNEL         0x0F//F95设置左右声道信息
-#define CMD_BOX_UPDATE              0x20//测试盒升级
-#define CMD_BOX_MODULE              0x21//测试盒一级命令
+#define CMD_BOX_TWS_CHANNEL_SEL     0x04//Test box acquisition address
+#define CMD_BOX_TWS_REMOTE_ADDR     0x05//Test box exchange address
+#define CMD_POWER_LEVEL_OPEN        0x06//Open the charging compartment to report/get battery power
+#define CMD_POWER_LEVEL_CLOSE       0x07//Close the charging compartment to report/get battery power
+#define CMD_RESTORE_SYS             0x08//Factory reset
+#define CMD_ENTER_DUT               0x09//Enter test mode
+#define CMD_EX_FIRST_READ_INFO      0x0A//F95 reads the first packet information of data
+#define CMD_EX_CONTINUE_READ_INFO   0x0B//F95 reads data and subsequent packet information
+#define CMD_EX_FIRST_WRITE_INFO     0x0C//F95 writes the first packet information of data
+#define CMD_EX_CONTINUE_WRITE_INFO  0x0D//F95 writes data and subsequent packet information
+#define CMD_EX_INFO_COMPLETE        0x0E//F95 completes information exchange
+#define CMD_TWS_SET_CHANNEL         0x0F//F95 sets left and right channel information
+#define CMD_BOX_UPDATE              0x20//Test box upgrade
+#define CMD_BOX_MODULE              0x21//Test box level one command
 
-#define CMD_SHUT_DOWN               0x80//充电舱关机,充满电关机,或者是低电关机
-#define CMD_CLOSE_CID               0x81//充电舱盒盖
-#define CMD_ANC_MODULE              0x90//ANC一级命令
-#define CMD_UNDEFINE                0xff//未知命令回复
+#define CMD_SHUT_DOWN               0x80//The charging compartment is shut down, fully charged, or low battery.
+#define CMD_CLOSE_CID               0x81//Charging compartment cover
+#define CMD_ANC_MODULE              0x90//Anc first level command
+#define CMD_UNDEFINE                0xff//Unknown command reply
 
 //testbox sub cmd
-#define CMD_BOX_BT_NAME_INFO		0x01 //获取蓝牙名
-#define CMD_BOX_SDK_VERSION			0x02 //获取sdk版本信息
-#define CMD_BOX_BATTERY_VOL			0x03 //获取电量
-#define CMD_BOX_ENTER_DUT			0x04 //进入dut模式
+#define CMD_BOX_BT_NAME_INFO		0x01 //Get Bluetooth name
+#define CMD_BOX_SDK_VERSION			0x02 //Get sdk version information
+#define CMD_BOX_BATTERY_VOL			0x03 //Get power
+#define CMD_BOX_ENTER_DUT			0x04 //Enter dut mode
 
 struct chargestore_info {
     int timer;
     int shutdown_timer;
     u8 version;
     u8 chip_type;
-    u8 max_packet_size;//充电舱端一包的最大值
-    u8 bt_init_ok;//蓝牙协议栈初始化成功
-    u8 power_level;//本机记录的充电舱电量百分比
+    u8 max_packet_size;//The maximum value of one pack at the charging compartment end
+    u8 bt_init_ok;//Bluetooth protocol stack initialization successful
+    u8 power_level;//The battery percentage of the charging compartment recorded by the machine
     u8 pre_power_lvl;
-    u8 sibling_chg_lev;//对耳同步的充电舱电量
-    u8 power_status;//充电舱供电状态 0:断电 5V不在线 1:升压 5V在线
-    u8 cover_status;//充电舱盖子状态 0:合盖 1:开盖
-    u8 testbox_status;//测试盒在线状态
-    u8 connect_status;//通信成功
-    u8 ear_number;//盒盖时耳机在线数
-    u8 channel;//左右
-    u8 tws_power;//对耳的电量
-    u8 power_sync;//第一次获取到充电舱电量时,同步到对耳
-    u8 pair_flag;//配对标记
-    u8 close_ing;//等待合窗超时
-    u8 active_disconnect;//主动断开连接
+    u8 sibling_chg_lev;//In-ear synchronized charging capacity
+    u8 power_status;//Charging cabin power supply status 0: Power off, 5V is not online 1: Boost, 5V is online
+    u8 cover_status;//Charging compartment cover status 0: closed 1: open
+    u8 testbox_status;//Test box online status
+    u8 connect_status;//Communication success
+    u8 ear_number;//Number of headphones online when the box is closed
+    u8 channel;//about
+    u8 tws_power;//Battery charge to ear
+    u8 power_sync;//When the battery level of the charging compartment is obtained for the first time, it is synchronized to the pair of earphones.
+    u8 pair_flag;//pairing mark
+    u8 close_ing;//Timeout waiting for window closing
+    u8 active_disconnect;//Actively disconnect
     u8 event_hdl_flag;
     u8 switch2bt;
 };
@@ -269,7 +269,7 @@ void chargestore_timeout_deal(void *priv)
 {
     __this->timer = 0;
     __this->close_ing = 0;
-    if ((!__this->cover_status) || __this->active_disconnect) {//当前为合盖或者主动断开连接
+    if ((!__this->cover_status) || __this->active_disconnect) {//Currently the cover is closed or actively disconnected
         u8 app = app_get_curr_task();
         if (app == APP_IDLE_TASK) {
             sys_enter_soft_poweroff((void *)1);
@@ -284,14 +284,14 @@ void chargestore_timeout_deal(void *priv)
             bt_ble_icon_reset();
 #if CONFIG_NO_DISPLAY_BUTTON_ICON
             if (get_total_connect_dev()) {
-                //蓝牙未真正断开;重新广播
+                //Bluetooth not actually disconnected; rebroadcast
                 bt_ble_icon_open(ICON_TYPE_RECONNECT);
             } else {
-                //蓝牙未连接，重新开可见性
+                //Bluetooth is not connected, turn visibility back on
                 bt_ble_icon_open(ICON_TYPE_INQUIRY);
             }
 #else
-            //不管蓝牙是否连接，默认打开
+            //Regardless of whether Bluetooth is connected or not, it is turned on by default.
             bt_ble_icon_open(ICON_TYPE_RECONNECT);
 #endif
 
@@ -301,14 +301,14 @@ void chargestore_timeout_deal(void *priv)
             printf("charge_icon_ctl...\n");
 #if CONFIG_NO_DISPLAY_BUTTON_ICON
             if (get_total_connect_dev()) {
-                //蓝牙未真正断开;重新广播
+                //Bluetooth not actually disconnected; rebroadcast
                 bt_ble_adv_ioctl(BT_ADV_SET_EDR_CON_FLAG, SECNE_CONNECTED, 1);
             } else {
-                //蓝牙未连接，重新开可见性
+                //Bluetooth is not connected, turn visibility back on
                 bt_ble_adv_ioctl(BT_ADV_SET_EDR_CON_FLAG, SECNE_UNCONNECTED, 1);
             }
 #else
-            //不管蓝牙是否连接，默认打开
+            //Regardless of whether Bluetooth is connected or not, it is turned on by default.
             bt_ble_adv_ioctl(BT_ADV_SET_EDR_CON_FLAG, SECNE_CONNECTED, 1);
 #endif
 
@@ -360,7 +360,7 @@ int app_chargestore_event_handler(struct chargestore_event *chargestore_dev)
     u8 app = app_get_curr_task();
 
 #if defined(TCFG_CHARGE_KEEP_UPDATA) && TCFG_CHARGE_KEEP_UPDATA
-    //在升级过程中,不响应智能充电舱app层消息
+    //During the upgrade process, the smart charging cabin app layer message does not respond.
     if (dual_bank_update_exist_flag_get() || classic_update_task_exist_flag_get()) {
         return ret;
     }
@@ -383,7 +383,7 @@ int app_chargestore_event_handler(struct chargestore_event *chargestore_dev)
         chargestore_set_tws_channel_info();
 #if TCFG_SYS_LVD_EN
         if (get_vbat_need_shutdown() == TRUE) {
-            //电压过低,不进行测试
+            //The voltage is too low, no test is performed
             break;
         }
 #endif
@@ -419,7 +419,7 @@ int app_chargestore_event_handler(struct chargestore_event *chargestore_dev)
     case CMD_TWS_REMOTE_ADDR:
         log_info("event_CMD_TWS_REMOTE_ADDR\n");
         if (chargestore_set_tws_remote_info(chargestore_dev->packet, chargestore_dev->size) == false) {
-            //交换地址后,断开与手机连接,并删除所有连过的手机地址
+            //After exchanging addresses, disconnect from the mobile phone and delete all connected mobile phone addresses.
             user_send_cmd_prepare(USER_CTRL_DEL_ALL_REMOTE_INFO, 0, NULL);
             __this->ear_number = 2;
             sys_enter_soft_poweroff((void *)1);
@@ -441,7 +441,7 @@ int app_chargestore_event_handler(struct chargestore_event *chargestore_dev)
     case CMD_POWER_LEVEL_OPEN:
         log_info("event_CMD_POWER_LEVEL_OPEN\n");
 
-        //电压过低,不进响应开盖命令
+        //The voltage is too low and does not respond to the cover opening command.
 #if TCFG_SYS_LVD_EN
         if (get_vbat_need_shutdown() == TRUE) {
             log_info(" lowpower deal!\n");
@@ -449,7 +449,7 @@ int app_chargestore_event_handler(struct chargestore_event *chargestore_dev)
         }
 #endif
 
-        if (__this->cover_status) {//当前为开盖
+        if (__this->cover_status) {//Currently open
             if (__this->power_sync) {
                 if (chargestore_sync_chg_level() == 0) {
                     __this->power_sync = 0;
@@ -468,7 +468,7 @@ int app_chargestore_event_handler(struct chargestore_event *chargestore_dev)
         break;
     case CMD_POWER_LEVEL_CLOSE:
         log_info("event_CMD_POWER_LEVEL_CLOSE\n");
-        if (!__this->cover_status) {//当前为合盖
+        if (!__this->cover_status) {//Currently closed
             if (app != APP_IDLE_TASK) {
                 sys_enter_soft_poweroff((void *)1);
             }
@@ -476,7 +476,7 @@ int app_chargestore_event_handler(struct chargestore_event *chargestore_dev)
         break;
     case CMD_CLOSE_CID:
         log_info("event_CMD_CLOSE_CID\n");
-        if (!__this->cover_status) {//当前为合盖
+        if (!__this->cover_status) {//Currently closed
 #if (TCFG_BLE_DEMO_SELECT == DEF_BLE_DEMO_ADV)
             if ((__this->bt_init_ok) && (tws_api_get_role() == TWS_ROLE_MASTER))  {
                 bt_ble_icon_close(1);
@@ -516,9 +516,9 @@ u8 chargestore_get_vbat_percent(void)
 {
     u8 power;
 #if CONFIG_DISPLAY_DETAIL_BAT
-    power = get_vbat_percent();//显示个位数的电量
+    power = get_vbat_percent();//Display single-digit battery level
 #else
-    power = get_self_battery_level() * 10 + 10; //显示10%~100%
+    power = get_self_battery_level() * 10 + 10; //Display 10%~100%
 #endif
 
 #if TCFG_CHARGE_ENABLE
@@ -538,7 +538,7 @@ void chargestore_set_power_status(u8 *buf, u8 len)
 {
     __this->version = buf[0] & 0x0f;
     __this->chip_type = (buf[0] >> 4) & 0x0f;
-    //f95可能传一个大于100的电量
+    //F95 may transmit a power greater than 100
     if ((buf[1] & 0x7f) > 100) {
         __this->power_level = (buf[1] & 0x80) | 100;
     } else {
@@ -623,7 +623,7 @@ void app_chargestore_testbox_sub_cmd_handle(u8 *buf, u8 len)
 
     case CMD_BOX_ENTER_DUT:
         log_info("enter dut\n");
-        if (!get_total_connect_dev()) { //未连接手机
+        if (!get_total_connect_dev()) { //Phone not connected
             extern void bredr_set_dut_enble(u8 en, u8 phone);
             bredr_set_dut_enble(1, 1);
         }
@@ -644,7 +644,7 @@ void app_chargestore_data_deal(u8 *buf, u8 len)
 {
     //u8 send_buf[30];
     /* log_info_hexdump(buf, len); */
-#if TCFG_CHARGESTORE_ENABLE//有通信则关机定时器删掉
+#if TCFG_CHARGESTORE_ENABLE//If there is communication, the shutdown timer will be deleted.
     chargestore_shutdown_reset();
 #endif
     send_buf[0] = buf[0];
@@ -785,7 +785,7 @@ void app_chargestore_data_deal(u8 *buf, u8 len)
         send_buf[1] = chargestore_get_vbat_percent();
         send_buf[2] = chargestore_get_det_level(__this->chip_type);
         chargestore_api_write(send_buf, 3);
-        //切模式过程中不发送消息,防止堆满消息
+        //No messages are sent during mode switching to prevent messages from being full
         if (__this->switch2bt == 0) {
             chargestore_event_to_user(NULL, DEVICE_EVENT_CHARGE_STORE, CMD_POWER_LEVEL_OPEN, 0);
         }

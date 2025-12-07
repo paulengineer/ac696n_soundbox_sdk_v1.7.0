@@ -20,7 +20,7 @@ extern u32 audio_output_channel_num(void);
 //////////////////////////////////////////////////////////////////////////////
 struct audio_dec_app_audio_state_hdl {
     struct audio_mixer 			*p_mixer;
-    u32 dec_mix : 1;	// 1:叠加模式
+    u32 dec_mix : 1;	// 1: Overlay mode
     u32 flag;
 };
 
@@ -47,10 +47,10 @@ static struct audio_stream_entry *audio_dec_app_entries[2] = {NULL};
 //////////////////////////////////////////////////////////////////////////////
 
 /*----------------------------------------------------------------------------*/
-/**@brief    解码创建参数初始化
-   @param    *dec: 解码句柄
-   @return   0-正常
-   @note     弱函数重定义
+/**@brief decoding creation parameter initialization
+   @param *dec: decoding handle
+   @return 0-normal
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int audio_dec_app_create_param_init(struct audio_dec_app_hdl *dec)
@@ -83,10 +83,10 @@ int audio_dec_app_create_param_init(struct audio_dec_app_hdl *dec)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码创建参数初始化
-   @param    *file_dec: 文件解码句柄
-   @return   0-正常
-   @note     弱函数重定义
+/**@brief file decoding creation parameter initialization
+   @param *file_dec: file decoding handle
+   @return 0-normal
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int audio_dec_file_app_create_param_init(struct audio_dec_file_app_hdl *file_dec)
@@ -96,10 +96,10 @@ int audio_dec_file_app_create_param_init(struct audio_dec_file_app_hdl *file_dec
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    解码输出状态设置
-   @param    *dec: 解码句柄
-   @param    flag: 解码标签
-   @return   0-正常
+/**@brief decoding output status setting
+   @param *dec: decoding handle
+   @param flag: decode tag
+   @return 0-normal
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -128,9 +128,9 @@ int audio_dec_app_audio_state_switch(struct audio_dec_app_hdl *dec, u32 flag)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    解码输出状态退出
-   @param    *p_aud_state: 输出状态
-   @return   0-正常
+/**@brief decoding output status exit
+   @param *p_aud_state: output status
+   @return 0-normal
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -154,10 +154,10 @@ int audio_dec_app_audio_state_exit(struct audio_dec_app_audio_state_hdl *p_aud_s
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码初始化完成
-   @param    *file_dec: 文件解码句柄
-   @return   0-正常
-   @note     弱函数重定义
+/**@brief File decoding initialization completed
+   @param *file_dec: file decoding handle
+   @return 0-normal
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int audio_dec_file_app_init_ok(struct audio_dec_file_app_hdl *file_dec)
@@ -167,10 +167,10 @@ int audio_dec_file_app_init_ok(struct audio_dec_file_app_hdl *file_dec)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    文件解码结束
-   @param    *file_dec: 文件解码句柄
-   @return   0-正常
-   @note     弱函数重定义
+/**@brief File decoding ends
+   @param *file_dec: file decoding handle
+   @return 0-normal
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int audio_dec_file_app_play_end(struct audio_dec_file_app_hdl *file_dec)
@@ -185,10 +185,10 @@ int audio_dec_file_app_play_end(struct audio_dec_file_app_hdl *file_dec)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    正弦波解码初始化完成
-   @param    *sine_dec: 正弦波解码句柄
-   @return   0-正常
-   @note     弱函数重定义
+/**@brief Sine wave decoding initialization completed
+   @param *sine_dec: sine wave decoding handle
+   @return 0-normal
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int audio_dec_sine_app_init_ok(struct audio_dec_sine_app_hdl *sine_dec)
@@ -197,10 +197,10 @@ int audio_dec_sine_app_init_ok(struct audio_dec_sine_app_hdl *sine_dec)
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    正弦波解码结束
-   @param    *sine_dec: 正弦波解码句柄
-   @return   0-正常
-   @note     弱函数重定义
+/**@brief Sine wave decoding ends
+   @param *sine_dec: sine wave decoding handle
+   @return 0-normal
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int audio_dec_sine_app_play_end(struct audio_dec_sine_app_hdl *sine_dec)
@@ -253,13 +253,13 @@ static const struct audio_sin_param sine_test[] = {
     {200 << 9, 4000, 0, 100},
 };
 static const struct audio_sin_param sine_test1[] = {
-    {450 << 9, 24960, 1, 16.667 * 512},
+    {450 << 9, 24960, 1, 16.667 *512},
     {0, 16000, 0, 100},
 };
 void audio_dec_sine_test(void)
 {
     struct audio_dec_sine_app_hdl *hdl;
-    /* hdl = audio_dec_sine_app_create(SDFILE_RES_ROOT_PATH"tone/vol_max.sin", 1); */
+    /*hdl = audio_dec_sine_app_create(SDFILE_RES_ROOT_PATH"tone/vol_max.sin", 1); */
     hdl = audio_dec_sine_app_create_by_parm(sine_test1, ARRAY_SIZE(sine_test1), 1);
     if (hdl) {
         audio_dec_sine_app_open(hdl);
@@ -269,22 +269,22 @@ void audio_dec_sine_test(void)
     if (hdl) {
         audio_dec_sine_app_open(hdl);
     }
-    /* os_time_dly(300); */
+    /*os_time_dly(300); */
 }
 
 void audio_dec_usb_file_test(void)
 {
     tone_play_stop();
-    clk_set("sys", 192 * 1000000L);
+    clk_set("sys", 192 *1000000L);
 
     struct audio_dec_file_app_hdl *hdl;
-    /* hdl = audio_dec_file_app_create("storage/udisk/C/1.mp3", 1); */
+    /*hdl = audio_dec_file_app_create("storage/udisk/C/1.mp3", 1); */
     hdl = audio_dec_file_app_create("storage/udisk/C/1.wav", 1);
     if (hdl) {
         audio_dec_file_app_open(hdl);
     }
     os_time_dly(2);
-    /* hdl = audio_dec_file_app_create("storage/udisk/C/2.mp3", 1); */
+    /*hdl = audio_dec_file_app_create("storage/udisk/C/2.mp3", 1); */
     hdl = audio_dec_file_app_create("storage/udisk/C/2.wav", 1);
     if (hdl) {
         audio_dec_file_app_open(hdl);
@@ -292,6 +292,6 @@ void audio_dec_usb_file_test(void)
     os_time_dly(300);
 }
 
-#endif /*test*/
+#endif /*Test*/
 
 

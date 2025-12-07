@@ -17,10 +17,10 @@ enum {
 
 
 typedef struct __BFILT_FUNC_API_ {
-    int (*needbuf)();           //开了3个的空间
+    int (*needbuf)();           //Opened 3 spaces
     int (*open)(void *ptr);
-    int (*init)(void *ptr, int freq, int bw, int filt_type, int samplerate, int filtNUM); //滤波器中心频率，带宽，滤波器类型,第几个滤波
-    int (*cal_coef)(void *ptr, int *filtTab, int gain, int filtNUM);   //传入增益，计算到的滤波器表
+    int (*init)(void *ptr, int freq, int bw, int filt_type, int samplerate, int filtNUM); //Filter center frequency, bandwidth, filter type, filter number
+    int (*cal_coef)(void *ptr, int *filtTab, int gain, int filtNUM);   //Pass in the gain and calculate the filter table
     void (*run)(void *ptr, short *data, int len);
 } BFILT_FUNC_API;
 

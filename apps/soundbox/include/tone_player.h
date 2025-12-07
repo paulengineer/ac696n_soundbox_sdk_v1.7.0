@@ -1,12 +1,12 @@
 /*
  ****************************************************************
- *File : tone_player.h
- *Note : 当使用某一格式的解码作为提示音时，该格式不能使用overlay,
- *     可以在sdk_ld.c中或者编译生成的sdk.map中检查一下是否有overlay，
- *     例如使用mp3作为提示音，在sdk.map中查看overlay_mp3，如果其中有mem数据，
- *     可以在lib_media_config.c中把config_mp3_dec_use_malloc置1，
- *     如果是其中有代码，则需要在sdk_ld.c中把对应代码段放入.text段中
- *       另外，如果是用作叠加的提示音，不要使用msbc等蓝牙用的音频（有冲突）
+ *File: tone_player.h
+ *Note: When using the decoding of a certain format as the prompt sound, the format cannot use overlay.
+ *You can check whether there is an overlay in sdk_ld.c or the compiled sdk.map.
+ *For example, use mp3 as the prompt sound, check overlay_mp3 in sdk.map, if there is mem data in it,
+ *You can set config_mp3_dec_use_malloc to 1 in lib_media_config.c,
+ *If there is code in it, you need to put the corresponding code segment into the .text segment in sdk_ld.c
+ *In addition, if it is used as a superimposed prompt sound, do not use Bluetooth audio such as msbc (there is conflict)
  ****************************************************************
  */
 #ifndef _TONE_PLAYER_
@@ -18,10 +18,10 @@
 
 #if TCFG_NOR_FS && (TCFG_VIRFAT_FLASH_ENABLE == 0)
 #define NOR_FLASH_RES_ROOT_PATH	 "storage/res_nor/C/"
-#define TONE_RES_ROOT_PATH		 NOR_FLASH_RES_ROOT_PATH    //内置flash提示音根路径
+#define TONE_RES_ROOT_PATH		 NOR_FLASH_RES_ROOT_PATH    //Built-in flash prompt root path
 #else
-#define TONE_RES_ROOT_PATH		 SDFILE_RES_ROOT_PATH   	//内置flash提示音根路径
-#endif//TCFG_NOR_FS
+#define TONE_RES_ROOT_PATH		 SDFILE_RES_ROOT_PATH   	//Built-in flash prompt root path
+#endif//Tcfg nor fs
 
 
 #define TONE_STOP       0
@@ -162,45 +162,45 @@ int tone_play_by_path(const char *name, u8 preemption);
 
 int tone_dec_wait_stop(u32 timeout_ms);
 int tone_play_pp(void);
-// 按序列号播放提示音
-int tone_play_with_callback_by_index(u8 index, // 序列号
-                                     u8 preemption, // 打断标记
-                                     void (*evt_handler)(void *priv, int flag), // 事件回调接口 //flag: 0正常关闭，1被打断关闭
-                                     void *evt_priv // 事件回调私有句柄
+// Play prompt tone by serial number
+int tone_play_with_callback_by_index(u8 index, // serial number
+                                     u8 preemption, // break mark
+                                     void (*evt_handler)(void *priv, int flag), // Event callback interface //flag: 0 for normal shutdown, 1 for interruption and shutdown
+                                     void *evt_priv // Event callback private handle
                                     );
 
-// 按名字播放提示音
-int tone_play_with_callback_by_name(char *name, // 带有路径的文件名
-                                    u8 preemption, // 打断标记
-                                    void (*evt_handler)(void *priv, int flag), // 事件回调接口 //flag: 0正常关闭，1被打断关闭
-                                    void *evt_priv // 事件回调私有句柄
+// Play tone by name
+int tone_play_with_callback_by_name(char *name, // filename with path
+                                    u8 preemption, // break mark
+                                    void (*evt_handler)(void *priv, int flag), // Event callback interface //flag: 0 for normal shutdown, 1 for interruption and shutdown
+                                    void *evt_priv // Event callback private handle
                                    );
 
-// 按列表播放提示音
-int tone_play_with_callback_by_list(const char **list, // 文件名列表
-                                    u8 preemption, // 打断标记
-                                    void (*evt_handler)(void *priv, int flag), // 事件回调接口 //flag: 0正常关闭，1被打断关闭
-                                    void *evt_priv // 事件回调私有句柄
+// Play tones by list
+int tone_play_with_callback_by_list(const char **list, // file name list
+                                    u8 preemption, // break mark
+                                    void (*evt_handler)(void *priv, int flag), // Event callback interface //flag: 0 for normal shutdown, 1 for interruption and shutdown
+                                    void *evt_priv // Event callback private handle
                                    );
 
-// 按键提示音初始化
+// Key tone beep initialization
 int audio_key_tone_init(void);
-// 注销按键提示音播放
+// Logout key tone playback
 void audio_key_tone_destroy(void);
 
-// 播放正弦波数组
+// Play an array of sine waves
 int audio_key_tone_play_sin(struct audio_sin_param *sin, u8 sin_num, u8 preemption);
-// 播放文件
+// play file
 int audio_key_tone_play_name(const char *name, u8 preemption);
-// 按序号播放文件 // 使用key_tone_index[]数组
+// Play files by serial number //use key_tone_index[] array
 int audio_key_tone_play_index(u8 index, u8 preemption);
-// 按键提示音播放 // 默认播放数组中第一个
+// Key tone playback //default plays the first one in the array
 void audio_key_tone_play(void);
 
-// 检测按键提示音是否在播放
+// Check whether the key tone is playing
 int audio_key_tone_is_play(void);
 
-// 设置按键提示音的音量
+// Set the volume of the key tone
 void audio_key_tone_digvol_set(u8 volume);
 
 

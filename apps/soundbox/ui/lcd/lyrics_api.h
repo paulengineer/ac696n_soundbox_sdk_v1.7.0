@@ -4,29 +4,29 @@
 #include "ui/lyrics.h"
 #include "ui/ui.h"
 
-///<保存歌词时间标签到flash, 可以解决较长歌词文件不兼容问题,要使能该功能，需要做以下几点：
-//1、配置isd_tools.cfg文件(参考vm区间分配, LRIF_LEN 默认设置为64K)
+///<Save lyrics time tags to flash, which can solve the incompatibility problem of longer lyrics files. To enable this function, you need to do the following:
+//1. Configure the isd_tools.cfg file (refer to vm interval allocation, LRIF_LEN is set to 64K by default)
 //		LRIF_ADDR=AUTO;
 //		LRIF_LEN=0x10000;
 //		LRIF_OPT=1;
-//2、使能LRC_ENABLE_SAVE_LABEL_TO_FLASH
-//3、配置时间标签临时缓存buf大小LABEL_TEMP_BUF_LEN(2048表示可以解释最长包含1024个时间标签的歌词文件)
-//注意：如果flash空间不够， 只能不是能LRC_ENABLE_SAVE_LABEL_TO_FLASH,但是不兼容长歌词文件
-#define LRC_ENABLE_SAVE_LABEL_TO_FLASH		1  //是否使能保存歌词时间标签到flash， 1：保存， 0：不保存
+//2. Enable LRC_ENABLE_SAVE_LABEL_TO_FLASH
+//3. Configure the time tag temporary cache buf size LABEL_TEMP_BUF_LEN (2048 means that a lyric file containing a maximum of 1024 time tags can be interpreted)
+//Note: If the flash space is not enough, LRC_ENABLE_SAVE_LABEL_TO_FLASH cannot be used, but it is not compatible with long lyrics files.
+#define LRC_ENABLE_SAVE_LABEL_TO_FLASH		1  //Whether to enable saving lyrics time tags to flash, 1: Save, 0: Do not save
 
 
-//宏定义区
+//Macro definition area
 #define LRC_DISPLAY_TEXT_ID   DVcTxt1_11
 #define LRC_DISPLAY_TEXT_LEN   32
 
-#define  ONCE_READ_LENGTH     ALIGN_4BYTE(128)   ///<涉及内存对齐问题，值最好是4的倍数(最大允许值为255)
-#define  ONCE_DIS_LENGTH      ALIGN_4BYTE(64)    ///显示歌词的缓存长度
-#define  LABEL_TEMP_BUF_LEN   ALIGN_4BYTE(2048)  ///暂用2K缓存时间标签
+#define  ONCE_READ_LENGTH     ALIGN_4BYTE(128)   ///<Involves memory alignment issues, the best value is a multiple of 4 (the maximum allowed value is 255)
+#define  ONCE_DIS_LENGTH      ALIGN_4BYTE(64)    ///Display cache length of lyrics
+#define  LABEL_TEMP_BUF_LEN   ALIGN_4BYTE(2048)  ///Temporarily use 2k cache time tags
 
 
 #if(CONFIG_UI_STYLE == STYLE_JL_SOUNDBOX)
-#define LRC_TEXT_ID_FIR  MUSIC_FILE             //根据实际文本框的ID号修改
-#define LRC_TEXT_ID_SEC  MUSIC_LYRICS 			//根据实际文本框的ID号修改
+#define LRC_TEXT_ID_FIR  MUSIC_FILE             //Modify based on the id number of the actual text box
+#define LRC_TEXT_ID_SEC  MUSIC_LYRICS 			//Modify based on the id number of the actual text box
 #endif
 
 extern int lrc_init(void);

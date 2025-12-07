@@ -13,14 +13,14 @@
 #endif
 
 
-///---sdp service record profile- 用户选择支持协议--///
+///---sdp service record profile-User selects support protocol--///
 #if (BT_FOR_APP_EN || APP_ONLINE_DEBUG || AI_APP_PROTOCOL)
 #undef USER_SUPPORT_PROFILE_SPP
 #define USER_SUPPORT_PROFILE_SPP    1
 #endif
 
-//ble demo的例子
-#define DEF_BLE_DEMO_NULL                 0 //ble 没有使能
+//ble demo example
+#define DEF_BLE_DEMO_NULL                 0 //ble is not enabled
 #define DEF_BLE_DEMO_ADV                  1 //only adv,can't connect
 #define DEF_BLE_DEMO_TRANS_DATA           2 //
 #define DEF_BLE_DEMO_RCSP_DEMO            4 //
@@ -30,7 +30,7 @@
 #define DEF_BLE_DEMO_MULTI                11 //
 #define DEF_BLE_DEMO_TUYA                 12 //
 
-//配置选择的demo
+//Configure selected demo
 #if TCFG_USER_BLE_ENABLE
 
 #if (SMART_BOX_EN | RCSP_BTMATE_EN)
@@ -67,7 +67,7 @@
 #define TCFG_BLE_DEMO_SELECT          DEF_BLE_DEMO_NULL//ble is closed
 #endif
 
-//配对加密使能
+//Pairing encryption enabled
 #define TCFG_BLE_SECURITY_EN          config_le_sm_support_enable
 
 

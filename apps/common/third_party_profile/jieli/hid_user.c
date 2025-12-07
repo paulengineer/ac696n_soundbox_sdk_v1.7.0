@@ -48,8 +48,8 @@ int hid_timer_id = 0;
 
 int edr_hid_timer_handle = 0;
 
-#define HID_SEND_MAX_SIZE   (16) //描述符数据包的长度
-/* static u8  edr_hid_one_packet[HID_SEND_MAX_SIZE]; */
+#define HID_SEND_MAX_SIZE   (16) //Descriptor packet length
+/* static u8 edr_hid_one_packet[HID_SEND_MAX_SIZE]; */
 /* static volatile u16 edr_send_packet_len = 0; */
 static volatile u8  bt_send_busy = 0;
 void (*user_led_status_callback)(u8 *buffer, u16 size) = NULL;
@@ -95,11 +95,11 @@ static void edr_bt_evnet_post(u32 arg_type, u8 priv_event, u8 *args, u32 value)
 }
 
 /* enum { */
-/* REMOTE_DEV_UNKNOWN  = 0, */
-/* REMOTE_DEV_ANDROID		, */
-/* REMOTE_DEV_IOS			, */
+/* REMOTE_DEV_UNKNOWN = 0, */
+/* REMOTE_DEV_ANDROID, */
+/* REMOTE_DEV_IOS, */
 /* }; */
-//参考识别手机系统
+//Reference identification mobile phone system
 void sdp_callback_remote_type(u8 remote_type)
 {
     log_info("edr_hid:remote_type= %d\n", remote_type);
@@ -516,18 +516,18 @@ static void user_hid_sdp_init(const u8 *hid_descriptor, u16 size)
 void user_hid_descriptor_init(void)
 {
 
-    //__change_hci_class_type(0x240418);  /*需要更换手机显示图标的可以自己改成以前的值*/
+    //__change_hci_class_type(0x240418); /*If you need to change the mobile phone display icon, you can change it to the previous value*/
     user_hid_init();
     user_hid_sdp_init(use_hid_descriptor, sizeof(use_hid_descriptor));
 }
 
-//用户修改成自定义的描述符说明
-//1、在void bredr_handle_register();中调用user_hid_descriptor_init;
-//2、user_hid_sdp_init换成自己的表
-//3、文件上方HID_CHANGE_DESCRIPTOR定义为1
-//4、在bt_profile_config.c文件中extern sdp_make_hid_service_data数组，
-//  把sdp_hid_service_data替换为sdp_make_hid_service_data.
-//5、把const u8 hid_conn_depend_on_dev_company的值置0;
+//User modified to custom descriptor description
+//1. Call user_hid_descriptor_init in void bredr_handle_register();
+//2. Replace user_hid_sdp_init with your own table
+//3. HID_CHANGE_DESCRIPTOR above the file is defined as 1
+//4. Extern sdp_make_hid_service_data array in the bt_profile_config.c file,
+//  Replace sdp_hid_service_data with sdp_make_hid_service_data.
+//5. Set the value of const u8 hid_conn_depend_on_dev_company to 0;
 #endif
 
 #endif

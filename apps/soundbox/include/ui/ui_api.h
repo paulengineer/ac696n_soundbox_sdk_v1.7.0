@@ -13,11 +13,11 @@
 enum ui_devices_type {
     LED_7,
     LCD_SEG3X9,
-    TFT_LCD,//彩屏
-    DOT_LCD,//点阵屏
+    TFT_LCD,//color screen
+    DOT_LCD,//dot matrix screen
 };
 
-//板级配置数据结构
+//Board level configuration data structure
 struct ui_devices_cfg {
     enum ui_devices_type type;
     void *private_data;
@@ -34,13 +34,13 @@ struct touch_event {
 //led7 api
 extern int  led7_ui_init(const struct ui_devices_cfg *ui_cfg);
 extern void ui_set_main_menu(enum ui_menu_main menu);
-extern void ui_menu_reflash(u8 break_in);//break_in 是否打断显示,例如显示设置过程中需要刷新新界面。是是否打断设置界面显示
+extern void ui_menu_reflash(u8 break_in);//break_in Whether to interrupt the display, for example, the new interface needs to be refreshed during the display setting process. Whether to interrupt the setting interface display
 extern u8   ui_get_app_menu(u8);
 extern void ui_set_led(u8 app_menu, u8 on, u8 phase, u16 highlight, u16 period);
-extern void ui_set_auto_reflash(u32 msec);//自动刷新主页
+extern void ui_set_auto_reflash(u32 msec);//Automatically refresh home page
 extern void ui_close_main_menu();
 extern void ui_set_tmp_menu(u8 app_menu, u16 ret_time, s32 arg, void (*timeout_cb)(u8 menu));
-extern void ui_common(void *hd, void *private, u8 menu, u32 arg);//公共显示
+extern void ui_common(void *hd, void *private, u8 menu, u32 arg);//public display
 
 
 //lcd api
@@ -73,7 +73,7 @@ extern int ui_simple_key_msg_post(int, int);
 //                        			UI API                    			   		   //
 //=================================================================================//
 #if (TCFG_UI_ENABLE)
-#if(CONFIG_UI_STYLE == STYLE_JL_LED7)//led7 显示
+#if(CONFIG_UI_STYLE == STYLE_JL_LED7)//led7 display
 #define UI_INIT(a)             led7_ui_init(a)
 #define UI_SHOW_WINDOW(a)      ui_set_main_menu(a)
 #define UI_HIDE_WINDOW(...)    ui_close_main_menu()
@@ -86,7 +86,7 @@ extern int ui_simple_key_msg_post(int, int);
 #define UI_KEY_MSG_POST(...)
 
 
-#elif(CONFIG_UI_STYLE == STYLE_UI_SIMPLE)//去框架显示显示
+#elif(CONFIG_UI_STYLE == STYLE_UI_SIMPLE)//go to frame display display
 
 #define UI_INIT(a)            lcd_ui_init(a)
 #define UI_SHOW_WINDOW(...)
@@ -116,7 +116,7 @@ extern int ui_simple_key_msg_post(int, int);
 
 #else
 
-//common api  lcd屏和led7 通用api
+//common api lcd screen and led7 common api
 #define UI_INIT(...)
 #define UI_SHOW_WINDOW(...)
 #define UI_HIDE_WINDOW(...)

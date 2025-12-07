@@ -5,14 +5,14 @@
 #include "system/event.h"
 
 enum {
-    TWS_CHANNEL_LEFT = 1, //左耳
-    TWS_CHANNEL_RIGHT, //右耳
+    TWS_CHANNEL_LEFT = 1, //left ear
+    TWS_CHANNEL_RIGHT, //right ear
 };
 
 enum {
-    TWS_DEL_TWS_ADDR = 1, //删除对箱地址
-    TWS_DEL_PHONE_ADDR,//删除手机地址
-    TWS_DEL_ALL_ADDR,//删除手机与对箱地址
+    TWS_DEL_TWS_ADDR = 1, //Delete the pairing address
+    TWS_DEL_PHONE_ADDR,//Delete mobile phone address
+    TWS_DEL_ALL_ADDR,//Delete mobile phone and box address
 };
 
 struct _CHARGE_STORE_INFO {
@@ -44,4 +44,4 @@ extern void chargestore_set_phone_connect(void);
 extern u8 chargestore_check_going_to_poweroff(void);
 extern void chargestore_shutdown_reset(void);
 
-#endif    //_APP_CHARGESTORE_H_
+#endif    //App chargestore h

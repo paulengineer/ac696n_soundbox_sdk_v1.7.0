@@ -1,10 +1,10 @@
 /*
  ****************************************************************
- *							AUDIO_ADC_DEMO
- * File  : audio_adc_demo.c
- * By    :
- * Notes :Audio_ADC使用demo，请不要修改本demo，如有需求，请拷贝副
- *		  本，自行修改
+ *AUDIO_ADC_DEMO
+ *File: audio_adc_demo.c
+ *By :
+ *Notes: Audio_ADC uses demo. Please do not modify this demo. If necessary, please copy
+ *This version can be modified by yourself
  ****************************************************************
  */
 #include "asm/includes.h"
@@ -12,13 +12,13 @@
 #include "system/includes.h"
 #include "audio_config.h"
 
-/*AUDIO_ADC采样参数输出到DAC配置(调试使用)*/
+/*Audio adc sampling parameters are output to the dac configuration (used for debugging)*/
 #define LADC_2_DAC_ENABLE	1
 
-/*AUDIO_ADC采样参数配置*/
-#define LADC_BUF_NUM        2 	/*adc采样buf数*/
-#define LADC_CH_NUM         1 	/*adc采样通道数*/
-#define LADC_IRQ_POINTS     256	/*adc采样buf长度，即多少点起一次中断*/
+/*Audio adc sampling parameter configuration*/
+#define LADC_BUF_NUM        2 	/*Adc sampling buf number*/
+#define LADC_CH_NUM         1 	/*Adc sampling channel number*/
+#define LADC_IRQ_POINTS     256	/*Adc sampling buf length, that is, how many points should an interrupt occur?*/
 #define LADC_BUFS_SIZE      (LADC_CH_NUM * LADC_BUF_NUM * LADC_IRQ_POINTS)
 
 struct ladc_demo {
@@ -31,7 +31,7 @@ static struct ladc_demo *ladc = NULL;
 
 extern struct audio_adc_hdl adc_hdl;
 
-/*audio_adc采样数据输出回调*/
+/*Audio adc sampling data output callback*/
 static void audio_adc_demo_output(void *priv, s16 *data, int len)
 {
     struct audio_adc_hdl *hdl = priv;
@@ -43,7 +43,7 @@ static void audio_adc_demo_output(void *priv, s16 *data, int len)
     //printf("hdl:%x,data:%x,len:%d,ch:%d\n",hdl,data,len,hdl->channel);
 
 #if LADC_2_DAC_ENABLE
-#if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_LR)//双声道数据结构
+#if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_LR)//binaural data structure
     for (int i = 0; i < (len / 2); i++) {
         ladc->temp_buf[i * 2] = data[i];
         ladc->temp_buf[i * 2 + 1] = data[i];
@@ -52,7 +52,7 @@ static void audio_adc_demo_output(void *priv, s16 *data, int len)
     if (wlen != (len * 2)) {
         //printf("wlen:%d-%d",wlen,len * 2);
     }
-#else //单声道数据结构
+#else //Mono data structure
     int wlen = app_audio_output_write(data, len * hdl->channel);
     if (wlen != len) {
         //printf("wlen:%d-%d",wlen,len);
@@ -71,8 +71,8 @@ REGISTER_LP_TARGET(mic_demo_lp_target) = {
 };
 
 /*
- *Audio_ADC使用demo以及测试手段
- *通过注册回调函数，可以获取ADC采样数据
+ *Audio_ADC uses demo and testing methods
+ *By registering a callback function, you can obtain ADC sampling data
  */
 void audio_adc_open_demo(void)
 {
@@ -92,14 +92,14 @@ SFR(JL_ANA->ADA_CON0, 6, 5, 0);
         audio_adc_mic_set_sample_rate(&ladc->mic_ch, sr);
         audio_adc_mic_set_gain(&ladc->mic_ch, gain);
         audio_adc_mic_set_buffs(&ladc->mic_ch, ladc->adc_buf, LADC_IRQ_POINTS * 2, LADC_BUF_NUM);
-        /*注册ADC采样回调函数*/
+        /*Register adc sampling callback function*/
         ladc->adc_output.handler = audio_adc_demo_output;
-        /*传给回调函数的私有参数*/
+        /*Private parameters passed to the callback function*/
         ladc->adc_output.priv = &adc_hdl;
         audio_adc_add_output_handler(&adc_hdl, &ladc->adc_output);
         audio_adc_mic_start(&ladc->mic_ch);
 
-        /*可以通过把ADC采样数据推到DAC进行播放，直观判定数据是否初步正常*/
+        /*You can push the adc sampling data to the dac for playback, and intuitively determine whether the data is initially normal.*/
 #if LADC_2_DAC_ENABLE
         app_audio_output_samplerate_set(sr);
         app_audio_output_start();
@@ -122,10 +122,10 @@ void audio_adc_demo_close(void)
 /********************************************************/
 
 
-/*AUDIO_ADC采样参数配置*/
-#define LADC_LINEIN_BUF_NUM        2 	/*adc采样buf数*/
-#define LADC_LINEIN_CH_NUM         2 	/*adc采样通道数*/
-#define LADC_LINEIN_IRQ_POINTS     256	/*adc采样buf长度，即多少点起一次中断*/
+/*Audio adc sampling parameter configuration*/
+#define LADC_LINEIN_BUF_NUM        2 	/*Adc sampling buf number*/
+#define LADC_LINEIN_CH_NUM         2 	/*Adc sampling channel number*/
+#define LADC_LINEIN_IRQ_POINTS     256	/*Adc sampling buf length, that is, how many points should an interrupt occur?*/
 #define LADC_LINEIN_BUFS_SIZE      (LADC_LINEIN_CH_NUM * LADC_LINEIN_BUF_NUM * LADC_LINEIN_IRQ_POINTS)
 
 struct ladc_linein_demo {
@@ -136,7 +136,7 @@ struct ladc_linein_demo {
 };
 static struct ladc_linein_demo *ladc_linein_hdl = NULL;
 
-/*audio_adc采样数据输出回调*/
+/*Audio adc sampling data output callback*/
 static void audio_linein_output(void *priv, s16 *data, int len)
 {
     struct audio_adc_hdl *hdl = priv;
@@ -148,7 +148,7 @@ static void audio_linein_output(void *priv, s16 *data, int len)
     /* printf("hdl:%x,data:%x,len:%d,ch:%d\n",hdl,data,len,hdl->channel); */
 
 #if LADC_2_DAC_ENABLE
-#if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_LR)//双声道数据结构
+#if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_LR)//binaural data structure
     if (hdl->channel == 1) {
         for (int i = 0; i < (len / 2); i++) {
             ladc_linein_hdl->temp_buf[i * 2] = data[i];
@@ -165,7 +165,7 @@ static void audio_linein_output(void *priv, s16 *data, int len)
         }
 
     }
-#else //单声道数据结构
+#else //Mono data structure
     if (hdl->channel == 1) {
         int wlen = app_audio_output_write(data, len * hdl->channel);
         if (wlen != len) {
@@ -210,14 +210,14 @@ JL_ANA->ADA_CON0 |= BIT(5);
         audio_adc_linein_set_sample_rate(&ladc_linein_hdl->linein_ch, sr);
         audio_adc_linein_set_gain(&ladc_linein_hdl->linein_ch, gain);
         audio_adc_set_buffs(&ladc_linein_hdl->linein_ch, ladc_linein_hdl->adc_buf, LADC_LINEIN_IRQ_POINTS * 2, LADC_LINEIN_BUF_NUM);
-        /*注册ADC采样回调函数*/
+        /*Register adc sampling callback function*/
         ladc_linein_hdl->adc_output.handler = audio_linein_output;
-        /*传给回调函数的私有参数*/
+        /*Private parameters passed to the callback function*/
         ladc_linein_hdl->adc_output.priv = &adc_hdl;
         audio_adc_add_output_handler(&adc_hdl, &ladc_linein_hdl->adc_output);
         audio_adc_linein_start(&ladc_linein_hdl->linein_ch);
 
-        /*可以通过把ADC采样数据推到DAC进行播放，直观判定数据是否初步正常*/
+        /*You can push the adc sampling data to the dac for playback, and intuitively determine whether the data is initially normal.*/
 #if LADC_2_DAC_ENABLE
         app_audio_output_samplerate_set(sr);
         app_audio_output_start();

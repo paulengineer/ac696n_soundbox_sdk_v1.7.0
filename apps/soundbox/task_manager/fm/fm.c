@@ -27,16 +27,16 @@
 #include "debug.h"
 
 /*************************************************************
-   此文件函数主要是fm模式按键处理和事件处理
+   This file function is mainly fm mode key processing and event processing
 
 	void app_fm_task()
-   fm模式主函数
+   fm mode main function
 
 	static int fm_event_handler(struct sys_event *event)
-   fm系统事件所有处理入口
+   All processing entrances for fm system events
 
 	static void fm_app_unint(void)
-	fm模式退出
+	fm mode exit
 
 **************************************************************/
 
@@ -53,10 +53,10 @@ u8 *get_vm_spi_code_run_addr()
     return vm_spi_code_run_addr;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    fm按键消息入口
-   @param    无
-   @return   1、消息已经处理，不需要发送到common  0、消息发送到common处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief fm key message entry
+   @param None
+   @return 1. The message has been processed and does not need to be sent to common 0. The message is sent to common for processing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -87,28 +87,28 @@ static int fm_key_event_opr(struct sys_event *event)
         log_info("KEY_TEST_DEMO_1 = %d \n", key_value); //test demo
         break;
 
-    case KEY_MUSIC_PP://暂停播放
-        /* app_task_put_key_msg(KEY_TEST_DEMO_0,1234);  //test demo// */
+    case KEY_MUSIC_PP://Pause playback
+        /* app_task_put_key_msg(KEY_TEST_DEMO_0,1234); //test demo// */
         fm_volume_pp();
         break;
-    case  KEY_FM_SCAN_ALL://全自动搜台
-    case  KEY_FM_SCAN_ALL_DOWN://全自动搜台
-    case  KEY_FM_SCAN_ALL_UP://全自动搜台
+    case  KEY_FM_SCAN_ALL://Fully automatic channel search
+    case  KEY_FM_SCAN_ALL_DOWN://Fully automatic channel search
+    case  KEY_FM_SCAN_ALL_UP://Fully automatic channel search
         fm_scan_all();
         break;
     case  KEY_FM_SCAN_DOWN:
-        fm_scan_down();//半自动搜台
+        fm_scan_down();//Semi-automatic channel search
         break;
     case  KEY_FM_SCAN_UP:
-        fm_scan_up();//半自动搜台
+        fm_scan_up();//Semi-automatic channel search
         break;
-    case  KEY_FM_PREV_STATION://下一台
+    case  KEY_FM_PREV_STATION://Next one
         fm_prev_station();
         break;
     case  KEY_FM_NEXT_STATION:
         fm_next_station();
         break;
-    case  KEY_FM_PREV_FREQ://下一个频率
+    case  KEY_FM_PREV_FREQ://next frequency
         fm_prev_freq();
         break;
     case  KEY_FM_NEXT_FREQ:
@@ -140,10 +140,10 @@ static int fm_key_event_opr(struct sys_event *event)
 
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    fm 模式活跃状态 所有消息入口
-   @param    无
-   @return   1、当前消息已经处理，不需要发送comomon 0、当前消息不是fm处理的，发送到common统一处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief fm mode active status all message entries
+   @param None
+   @return 1. The current message has been processed and there is no need to send comomon. 0. The current message is not processed by fm. It is sent to common for unified processing.
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -182,8 +182,8 @@ extern u8 __movable_region2_start[];
 extern u8 __movable_region3_start[];
 extern u8 __movable_region4_start[];
 extern u8 __fm_overlay_movable_saddr[];
-static u32 *start_of_region_fm = NULL; // 记录当前代码所在区域的起始地址
-static u32 *start_of_region_spi = NULL; // 记录当前代码所在区域的起始地址
+static u32 *start_of_region_fm = NULL; // Record the starting address of the area where the current code is located
+static u32 *start_of_region_spi = NULL; // Record the starting address of the area where the current code is located
 
 static void fm_app_init(void)
 {
@@ -221,20 +221,20 @@ static void fm_app_init(void)
     ui_update_status(STATUS_FM_MODE);
     clock_idle(FM_IDLE_CLOCK);
     fm_manage_init();//
-    fm_api_init();//设置频率信息
+    fm_api_init();//Set frequency information
 }
 
 
 static void fm_app_start(void)
 {
-    fm_manage_start();//收音出声
+    fm_manage_start();//Radio aloud
 }
 
 static void fm_app_uninit(void)
 {
     fm_api_release();
     fm_manage_close();
-    /* tone_play_stop(); */
+    /* Tone play stop(); */
     tone_play_stop_by_path(tone_table[IDEX_TONE_FM]);
     fm_idle_flag = 1;
 #if TCFG_CODE_RUN_RAM_FM_MODE
@@ -270,7 +270,7 @@ static void  fm_tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_FM:
-        ///提示音播放结束， 启动播放器播放
+        ///When the prompt tone ends, start the player to play.
         fm_app_start();
         break;
     default:
@@ -278,10 +278,10 @@ static void  fm_tone_play_end_callback(void *priv, int flag)
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    fm主任务
-   @param    无
-   @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief fm main task
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -290,10 +290,10 @@ int fm_close_bt()
 {
     int flag;
     int msg[32];
-    //fm和蓝牙共用模拟，后台时需要进入的时候关闭蓝牙
+    //Fm and Bluetooth share the same simulation. Turn off Bluetooth when you need to enter in the background.
     flag = bt_background_close_bt_hardward(1);
     if (flag != 0) {
-        //搞个消息获取驱动sys timer的执行
+        //Make a message to obtain the execution of the driver sys timer
         app_task_get_msg(msg, ARRAY_SIZE(msg), 1);
     }
     return flag;
@@ -302,7 +302,7 @@ void app_fm_task()
 {
     int msg[32];
     /*
-    //fm和蓝牙共用模拟的时候，蓝牙后台时需要进入FM的时候关闭蓝牙,谁需要自己打开用
+    //When FM and Bluetooth share simulation, Bluetooth needs to be turned off when entering FM in the background. Who needs to turn it on by themselves?
     if (fm_close_bt() != 0) {
         return;
     }*/
@@ -310,7 +310,7 @@ void app_fm_task()
 #if TCFG_DEC2TWS_ENABLE
     extern void set_tws_background_connected_flag(u8 flag);
     extern u8 get_tws_background_connected_flag();
-    if (get_tws_background_connected_flag()) { //不播放提示音
+    if (get_tws_background_connected_flag()) { //Don't play the tone
         fm_app_start();
         set_tws_background_connected_flag(0);
     } else
@@ -319,7 +319,7 @@ void app_fm_task()
         tone_play_with_callback_by_name(tone_table[IDEX_TONE_FM], 1, fm_tone_play_end_callback, (void *)IDEX_TONE_FM);
     }
 //    if (err) {
-//        ///提示音播放失败，直接启动播放
+//        ///If the prompt tone fails to play, start playing directly.
 //        fm_app_start();
 //    }
 
@@ -329,7 +329,7 @@ void app_fm_task()
         switch (msg[0]) {
         case APP_MSG_SYS_EVENT:
             if (fm_event_handler((struct sys_event *)(&msg[1])) == false) {
-                app_default_event_deal((struct sys_event *)(&msg[1]));    //由common统一处理
+                app_default_event_deal((struct sys_event *)(&msg[1]));    //Processed uniformly by common
             }
             break;
         default:

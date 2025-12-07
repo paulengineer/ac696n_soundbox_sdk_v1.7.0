@@ -27,7 +27,7 @@ void vol_sys_tab_init(void)
     u8 max_vol = get_max_sys_vol();
     vol_sys_tab[0] = 0;
 
-    //最大音量<16，补最大值
+    //Maximum volume <16, fill in the maximum value
     if (max_vol <= 16) {
         for (i = 1; i <= max_vol; i++) {
             vol_sys_tab[i] = i;
@@ -36,13 +36,13 @@ void vol_sys_tab_init(void)
             vol_sys_tab[i] = max_vol;
         }
     } else {
-        u8 j = max_vol - 16;
+        u8 j = max_vol -16;
         u8 k = 1;
         for (i = 1; i <= max_vol; i++) {
-            /* g_printf("i=%d j=%d  k=%d",i,j,k); */
+            /*g_printf("i=%d j=%d k=%d",i,j,k); */
             if (i % 2) {
             } else {
-                //忽略多余的级数
+                //Ignore redundant series
                 if (j > 0) {
                     j--;
                     continue;
@@ -64,10 +64,10 @@ void vol_sys_tab_init(void)
         g_printf("[%d]:%d ", i, vol_sys_tab[i]);
     }
 #endif
-#endif //BT_SUPPORT_MUSIC_VOL_SYNC
+#endif //Bt support music vol sync
 }
 
-//注册给库的回调函数，用户手机设置设备音量
+//The callback function registered to the library, the user's mobile phone sets the device volume
 void set_music_device_volume(int volume)
 {
 #if BT_SUPPORT_MUSIC_VOL_SYNC
@@ -76,17 +76,17 @@ void set_music_device_volume(int volume)
 #if (TCFG_DEC2TWS_ENABLE)
     extern u8 get_a2dp_start_flag();
     extern u8 is_tws_all_in_bt();
-    if (!is_tws_all_in_bt() && !get_a2dp_start_flag()) { //get_a2dp_start_flag为了防止后台模式时手机播放音乐回到蓝牙模式后音量同步被过滤掉
+    if (!is_tws_all_in_bt() && !get_a2dp_start_flag()) { //Get a2dp start flag in order to prevent the volume synchronization from being filtered out after the phone plays music in background mode and returns to Bluetooth mode.
         return;
     }
 #endif
 
-    //音量同步最大是127，请计数比例
+    //The maximum volume synchronization is 127, please count the ratio
     if (volume > 127) {
         /*log_info("vol %d invalid\n",  volume);*/
 #if TCFG_VOL_RESET_WHEN_NO_SUPPORT_VOL_SYNC
-        /*不支持音量同步的设备，默认设置到最大值，可以根据实际需要进行修改。
-         注意如果不是最大值，设备又没有按键可以调音量到最大，则输出也就达不到最大*/
+        /*For devices that do not support volume synchronization, the default setting is the maximum value, which can be modified according to actual needs.
+         Caution If it is not the maximum value and the device does not have a button to adjust the volume to the maximum, the output will not reach the maximum*/
         music_volume = get_max_sys_vol();
         log_i("unsupport vol_sync,reset vol:%d\n", music_volume);
         app_audio_set_volume(APP_AUDIO_STATE_MUSIC, music_volume, 1);
@@ -98,7 +98,7 @@ void set_music_device_volume(int volume)
         app_var.music_volume = vol_sys_tab[(volume + 1) / 8];
         return;
     }
-    /* s16 music_volume = (volume * get_max_sys_vol() / 127); */
+    /* s16 music_volume = (volume *get_max_sys_vol() /127); */
 
     music_volume = vol_sys_tab[(volume + 1) / 8];
     app_var.opid_play_vol_sync = vol_sync_tab[(volume + 1) / 8];
@@ -108,12 +108,12 @@ void set_music_device_volume(int volume)
 #endif
 }
 
-//注册给库的回调函数，用于手机获取当前设备音量
+//Callback function registered to the library, used for mobile phones to obtain the current device volume
 int phone_get_device_vol(void)
 {
-    //音量同步最大是127，请计数比例
+    //The maximum volume synchronization is 127, please count the ratio
 #if 0
-    return (app_var.sys_vol_l * get_max_sys_vol() / 127) ;
+    return (app_var.sys_vol_l *get_max_sys_vol() /127) ;
 #else
     return app_var.opid_play_vol_sync;
 #endif

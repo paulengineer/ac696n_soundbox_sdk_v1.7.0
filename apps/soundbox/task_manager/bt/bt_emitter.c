@@ -1,17 +1,17 @@
 
 /*************************************************************
 
-             此文件函数主要是蓝牙发射器接口处理
+             This file function is mainly for Bluetooth transmitter interface processing
 
-1、关于AG对讲功能使用说明：
-   发射器需要通过user_emitter_cmd_prepare接口来给接收器发送命令,例如：
-   (1)发射器主动发起通话
+1. Instructions for using the AG intercom function:
+   The emitter needs to send commands to the receiver through the user_emitter_cmd_prepare interface, for example:
+   (1) The transmitter actively initiates a call
    user_emitter_cmd_prepare(USER_CTRL_HFP_CALL_LAST_NO, 0, NULL)
 
-   (2)发射器主动关断通话
+   (2) The transmitter actively shuts down the call
    user_emitter_cmd_prepare(USER_CTRL_HFP_CALL_HANGUP, 0, NULL)
 
-   (3)接收器来电接听
+   (3) Receiver answers incoming calls
    user_emitter_cmd_prepare(USER_CTRL_HFP_CALL_ANSWER, 0, NULL)
 
 **************************************************************/
@@ -106,7 +106,7 @@ void bt_emitter_audio_set_mute(u8 mute)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    音频数据清0
+/**@brief Audio data is cleared to 0
    @param
    @return
    @note
@@ -120,9 +120,9 @@ int audio_data_set_zero(struct audio_stream_entry *entry,  struct audio_data_fra
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射发起搜索设备
-   @param    无
-   @return   无
+/**@brief Bluetooth launch initiates search device
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -142,7 +142,7 @@ void bt_search_device(void)
 
     read_name_start = 0;
     bt_search_busy = 1;
-    u8 inquiry_length = 20;   // inquiry_length * 1.28s
+    u8 inquiry_length = 20;   // inquiry_length *1.28s
     user_send_cmd_prepare(USER_CTRL_SEARCH_DEVICE, 1, &inquiry_length);
     /* log_info("bt_search_start >>>>>>>>>>>>>>>>>>>>>>>\n"); */
 }
@@ -161,9 +161,9 @@ u8 bt_search_status()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射 提供按键切换发射器或者是音箱功能
-   @param    无
-   @return   无
+/**@brief Bluetooth transmitter provides button switching transmitter or speaker function
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -208,7 +208,7 @@ void emitter_bt_connect(u8 *mac)
     }
 
 
-    ////断开链接
+    ////Broken link
     if (get_curr_channel_state() != 0) {
         user_send_cmd_prepare(USER_CTRL_POWER_OFF, 0, NULL);
     } else {
@@ -240,7 +240,7 @@ void bt_emitter_start_search_device()
         os_time_dly(10);
     }
 
-    ////断开链接
+    ////Broken link
     if (get_curr_channel_state() != 0) {
         user_send_cmd_prepare(USER_CTRL_POWER_OFF, 0, NULL);
     } else {
@@ -255,15 +255,15 @@ void bt_emitter_start_search_device()
         os_time_dly(10);
     }
 
-    ////关闭可发现可链接
+    ////Close discoverable linkable
     user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_DISABLE, 0, NULL);
     user_send_cmd_prepare(USER_CTRL_WRITE_CONN_DISABLE, 0, NULL);
-    ////切换样机状态
+    ////Switch prototype status
     bt_search_device();
 
 }
 
-////回链耳机音箱
+////Link back headphone speaker
 u8 connect_last_sink_device_from_vm()
 {
     bd_addr_t mac_addr;
@@ -279,7 +279,7 @@ u8 connect_last_sink_device_from_vm()
     return flag;
 }
 
-////回链手机
+////Link back to mobile phone
 u8 connect_last_source_device_from_vm()
 {
     bd_addr_t mac_addr;
@@ -296,22 +296,22 @@ u8 connect_last_source_device_from_vm()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射 提供按键切换发射器或者是音箱功能
-   @param    1:发射    0：接收
-   @return   无
+/**@brief Bluetooth transmitter provides button switching transmitter or speaker function
+   @param 1: transmit 0: receive
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
 void emitter_or_receiver_switch(u8 flag)
 {
-    /* log_info("===emitter_or_receiver_switch %d %x\n", flag, hci_standard_connect_check()); */
-    /*如果上一次操作记录跟传进来的参数一致，则不操作*/
+    /* log_info("====emitter_or_receiver_switch %d %x\n", flag, hci_standard_connect_check()); */
+    /*If the last operation record is consistent with the parameters passed in, no operation will be performed.*/
     if (bt_user_priv_var.emitter_or_receiver == flag) {
         return ;
     }
     while (hci_standard_connect_check() == 0x80) {
         //wait profile connect ok;
-        if (bt_user_priv_var.emitter_or_receiver == BT_EMITTER_EN) {   ///蓝牙发射器
+        if (bt_user_priv_var.emitter_or_receiver == BT_EMITTER_EN) {   ///bluetooth transmitter
             r_printf("cur_ch:0x%x", get_emitter_curr_channel_state());
             if (get_emitter_curr_channel_state()) {
                 break;
@@ -325,7 +325,7 @@ void emitter_or_receiver_switch(u8 flag)
         os_time_dly(10);
     }
 
-    ////断开链接
+    ////Broken link
     if ((get_curr_channel_state() != 0) || (get_emitter_curr_channel_state() != 0)) {
         user_send_cmd_prepare(USER_CTRL_POWER_OFF, 0, NULL);
     } else {
@@ -342,12 +342,12 @@ void emitter_or_receiver_switch(u8 flag)
 
     /* g_printf("===wait to switch to mode %d\n", flag); */
     bt_user_priv_var.emitter_or_receiver = flag;
-    if (flag == BT_EMITTER_EN) {   ///蓝牙发射器
+    if (flag == BT_EMITTER_EN) {   ///bluetooth transmitter
         bredr_bulk_change(0);
-        ////关闭可发现可链接
+        ////Close discoverable linkable
         user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_DISABLE, 0, NULL);
         user_send_cmd_prepare(USER_CTRL_WRITE_CONN_DISABLE, 0, NULL);
-        ////切换样机状态
+        ////Switch prototype status
         __set_emitter_enable_flag(1);
         a2dp_source_init(NULL, 0, 1);
 #if (USER_SUPPORT_PROFILE_HFP_AG==1)
@@ -356,16 +356,16 @@ void emitter_or_receiver_switch(u8 flag)
 #if TCFG_VIRTUAL_FAST_CONNECT_FOR_EMITTER
         bt_virtual_fast_connect_poweron(BT_EMITTER_EN);
 #else
-        ////开启搜索设备
+        ////Turn on search device
         if (connect_last_device_from_vm()) {
             log_info("start connect device vm addr\n");
         } else {
             bt_search_device();
         }
 #endif
-    } else if (flag == BT_RECEIVER_EN) {  ///蓝牙接收
+    } else if (flag == BT_RECEIVER_EN) {  ///Bluetooth reception
         bredr_bulk_change(1);
-        ////切换样机状态
+        ////Switch prototype status
         __set_emitter_enable_flag(0);
         emitter_media_source(NULL, 1, 0);
         hci_cancel_inquiry();
@@ -373,7 +373,7 @@ void emitter_or_receiver_switch(u8 flag)
 #if (USER_SUPPORT_PROFILE_HFP_AG==1)
         hfp_ag_buf_init(NULL, 0, 0);
 #endif
-        ////开启可发现可链接
+        ////Turn on discoverable and linkable
         /*if (connect_last_device_from_vm()) {
             log_info("start connect vm addr phone \n");
         } else {
@@ -394,9 +394,9 @@ void bt_emitter_receiver_sw()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射变量初始化
-   @param    无
-   @return   无
+/**@brief Bluetooth transmission variable initialization
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -411,11 +411,11 @@ void bt_emitter_init()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射搜索设备没有名字的设备，放进需要获取名字链表
-   @param    status : 获取成功     0：获取失败
-  			 addr:设备地址
-		     name：设备名字
-   @return   无
+/**@brief Bluetooth transmitter search device does not have a name, put it into the list that needs to get the name
+   @param status: Acquisition successful 0: Acquisition failed
+  			 addr: device address
+		     name: device name
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -469,9 +469,9 @@ __find_next:
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射停止搜索
-   @param    无
-   @return   无
+/**@brief Bluetooth transmitter stops searching
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -516,15 +516,15 @@ void emitter_search_stop(u8 result)
 
 #if (SEARCH_LIMITED_MODE == SEARCH_BD_ADDR_LIMITED)
 u8 bd_addr_filt[][6] = {
-    {0x8E, 0xA7, 0xCA, 0x0A, 0x5E, 0xC8}, /*S10_H*/
-    {0xA7, 0xDD, 0x05, 0xDD, 0x1F, 0x00}, /*ST-001*/
+    {0x8E, 0xA7, 0xCA, 0x0A, 0x5E, 0xC8}, /*S10 h*/
+    {0xA7, 0xDD, 0x05, 0xDD, 0x1F, 0x00}, /*St 001*/
     {0xE9, 0x73, 0x13, 0xC0, 0x1F, 0x00}, /*HBS 730*/
     {0x38, 0x7C, 0x78, 0x1C, 0xFC, 0x02}, /*Bluetooth*/
 };
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射搜索通过地址过滤
-   @param    无
-   @return   无
+/**@brief Bluetooth transmit search filtered by address
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -554,8 +554,8 @@ u8 bd_name_filt[][32] = {
     "I7-TWS",/*ZKLX*/
     "TWS-i7",/*ZKLX*/
     "I9",/*ZKLX*/
-    "小米小钢炮蓝牙音箱",/*XiaoMi*/
-    "小米蓝牙音箱",/*XiaoMi*/
+    "Xiaomi Xiaogangpao Bluetooth Speaker",/*XiaoMi*/
+    "Xiaomi Bluetooth Speaker",/*XiaoMi*/
     "XMFHZ02",/*XiaoMi*/
     "JBL GO 2",
     "i7mini",/*JL tws AC690x*/
@@ -612,9 +612,9 @@ u8 bd_spp_name_filt[20][30] = {
 
 extern const char *bt_get_emitter_connect_name();
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射搜索通过名字过滤
-   @param    无
-   @return   无
+/**@brief Bluetooth transmitter search filtered by name
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -638,17 +638,17 @@ u8 search_bd_name_filt(char *data, u8 len, u32 dev_class, char rssi)
     printf("tar name:%s,len:%d\n", get_edr_name(), strlen(get_edr_name()));
     targe_name = (char *)get_edr_name();
 #if 1
-//不区分大小写
+//Not case sensitive
     for (i = 0; i < len; i++) {
         char_a = bd_name[i];
         char_b = targe_name[i];
         if ('A' <= char_a && char_a <= 'Z') {
-            char_a += 32;    //转换成小写
+            char_a += 32;    //Convert to lowercase
         }
         if ('A' <= char_b && char_b <= 'Z') {
-            char_b += 32;    //转换成小写
+            char_b += 32;    //Convert to lowercase
         }
-        //printf("{%d-%d}",char_a,char_b);
+        //Printf("{%d %d}",char a,char b);
         if (char_a != char_b) {
             return FALSE;
         }
@@ -656,7 +656,7 @@ u8 search_bd_name_filt(char *data, u8 len, u32 dev_class, char rssi)
     log_info("\n*****find dev ok******\n");
     return TRUE;
 #else
-//区分大小写
+//case sensitive
     if (memcmp(data, bt_get_emitter_connect_name(), len) == 0) {
         log_info("\n*****find dev ok******\n");
         return TRUE;
@@ -687,18 +687,18 @@ u8 search_bd_name_filt(char *data, u8 len, u32 dev_class, char rssi)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射搜索结果回调处理
-   @param    name : 设备名字
-			 name_len: 设备名字长度
-			 addr:   设备地址
-			 dev_class: 设备类型
-			 rssi:   设备信号强度
-   @return   无
+/**@brief Bluetooth launch search result callback processing
+   @param name: device name
+			 name_len: device name length
+			 addr: device address
+			 dev_class: device type
+			 rssi: device signal strength
+   @return None
    @note
- 			蓝牙设备搜索结果，可以做名字/地址过滤，也可以保存搜到的所有设备
- 			在选择一个进行连接，获取其他你想要的操作。
- 			返回TRUE，表示搜到指定的想要的设备，搜索结束，直接连接当前设备
- 			返回FALSE，则继续搜索，直到搜索完成或者超时
+ 			Bluetooth device search results can be filtered by name/address, or all found devices can be saved.
+ 			Select one to connect and get other operations you want.
+ 			Returns TRUE, indicating that the specified desired device has been found, the search is completed, and the current device is directly connected.
+ 			If FALSE is returned, the search will continue until the search is completed or times out.
 */
 /*----------------------------------------------------------------------------*/
 u8 emitter_search_result(char *name, u8 name_len, u8 *addr, u32 dev_class, char rssi)
@@ -728,7 +728,7 @@ u8 emitter_search_result(char *name, u8 name_len, u8 *addr, u32 dev_class, char 
 #endif
 
 #if TCFG_SPI_LCD_ENABLE
-    /* void bt_menu_list_add(u8 * name, u8 * mac, u8 rssi); */
+    /* void bt_menu_list_add(u8 *name, u8 *mac, u8 rssi); */
     /* bt_menu_list_add(name, addr, rssi); */
     log_info("name:%s,len:%d,class %x ,rssi %d\n", name, name_len, dev_class, rssi);
     return false;
@@ -744,7 +744,7 @@ u8 emitter_search_result(char *name, u8 name_len, u8 *addr, u32 dev_class, char 
 #endif
 
 #if (SEARCH_LIMITED_MODE == SEARCH_CUSTOM_LIMITED)
-    /*以下为搜索结果自定义处理*/
+    /*The following is the custom processing of search results*/
     char bt_name[63] = {0};
     u8 len;
     if (name_len == 0) {
@@ -766,7 +766,7 @@ u8 emitter_search_result(char *name, u8 name_len, u8 *addr, u32 dev_class, char 
 #endif
 
 #if (SEARCH_LIMITED_MODE == SEARCH_NULL_LIMITED)
-    /*没有指定限制，则搜到什么就连接什么*/
+    /*If there is no specified limit, whatever is found will be connected.*/
     return TRUE;
 #endif
 }
@@ -783,13 +783,13 @@ typedef enum {
 } AVCTP_CMD_TYPE;
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射接收到设备按键消息
-   @param    cmd:按键命令
-   @return   无
+/**@brief Bluetooth transmits and receives device key message
+   @param cmd: key command
+   @return None
    @note
- 			发射器收到接收器发过来的控制命令处理
- 			根据实际需求可以在收到控制命令之后做相应的处理
- 			蓝牙库里面定义的是weak函数，直接再定义一个同名可获取信息
+ 			The transmitter receives the control command sent by the receiver and processes it.
+ 			According to actual needs, corresponding processing can be done after receiving the control command.
+ 			The weak function is defined in the Bluetooth library. You can directly define another one with the same name to obtain information.
 */
 /*----------------------------------------------------------------------------*/
 void emitter_rx_avctp_opid_deal(u8 cmd, u8 id)
@@ -807,11 +807,11 @@ void emitter_rx_avctp_opid_deal(u8 cmd, u8 id)
     case AVCTP_OPID_PAUSE:
     case AVCTP_OPID_STOP:
         log_info("AVCTP_OPID_PAUSE\n");
-        /* bt_emitter_pp(0); */
+        /* Bt emitter pp(0); */
         app_task_put_key_msg(KEY_MUSIC_PP, 0);
         break;
     case AVCTP_OPID_PLAY:
-        /* bt_emitter_pp(1); */
+        /* Bt emitter pp(1); */
         app_task_put_key_msg(KEY_MUSIC_PP, 0);
         log_info("AVCTP_OPID_PP\n");
         break;
@@ -830,9 +830,9 @@ void emitter_rx_avctp_opid_deal(u8 cmd, u8 id)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射接收设备同步音量
-   @param    vol:接收到设备同步音量
-   @return   无
+/**@brief Bluetooth transmitting and receiving device synchronization volume
+   @param vol: Received device synchronization volume
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -844,12 +844,12 @@ void emitter_rx_vol_change(u8 vol)
 typedef struct _EMITTER_INFO {
     volatile u8 role;
     u8 media_source;
-    u8 source_record;/*统计当前有多少设备可用*/
+    u8 source_record;/*Count how many devices are currently available*/
     u8 reserve;
 } EMITTER_INFO_T;
 
 EMITTER_INFO_T emitter_info = {
-    .role = 0/*EMITTER_ROLE_SLAVE*/,
+    .role = 0/*Emitter role slave*/,
 };
 
 void emitter_open(u8 source)
@@ -869,9 +869,9 @@ void emitter_close(u8 source)
     }
     emitter_info.source_record &= ~source;
     if (emitter_info.media_source == source) {
-        emitter_info.media_source = 0/*EMITTER_SOURCE_NULL*/;
+        emitter_info.media_source = 0/*Emitter source null*/;
         __emitter_send_media_toggle(NULL, 0);
-        //emitter_media_source_next();
+        //Emitter media source next();
     }
     while (bt_emitter_stu_get()) {
         os_time_dly(2);
@@ -879,17 +879,17 @@ void emitter_close(u8 source)
     }
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射接收设备同步音量
-   @param    source: 高级音频角色  1：source  0：sink
-  			 en:关闭source
-   @return   无
+/**@brief Bluetooth transmitting and receiving device synchronization volume
+   @param source: Advanced audio role 1: source 0: sink
+  			 en: close source
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
 void emitter_media_source(u8 *addr, u8 source, u8 en)
 {
     if (en) {
-        /*关闭当前的source通道*/
+        /*Close the current source channel*/
         //emitter_media_source_close(emitter_info.media_source);
         if ((true != app_check_curr_task(APP_MUSIC_TASK))) {
             app_task_switch_to(APP_MUSIC_TASK);
@@ -911,9 +911,9 @@ void emitter_media_source(u8 *addr, u8 source, u8 en)
         }
         emitter_info.source_record &= ~source;
         if (emitter_info.media_source == source) {
-            emitter_info.media_source = 0/*EMITTER_SOURCE_NULL*/;
+            emitter_info.media_source = 0/*Emitter source null*/;
             __emitter_send_media_toggle(NULL, 0);
-            //emitter_media_source_next();
+            //Emitter media source next();
         }
         if ((true == app_check_curr_task(APP_MUSIC_TASK))) {
             app_task_switch_to(APP_BT_TASK);
@@ -926,7 +926,7 @@ void emitter_media_source(u8 *addr, u8 source, u8 en)
 
 u8 bt_emitter_stu_get(void)
 {
-    return audio_sbc_enc_is_work();//bt_emitter_on;
+    return audio_sbc_enc_is_work();//Bt emitter on;
 }
 u8 bt_emitter_stu_set(u8 *addr, u8 on)
 {
@@ -952,7 +952,7 @@ u8 bt_emitter_pp(u8 pp)
         return 0;
     }
     if (get_total_connect_dev() == 0) {
-        //如果没有连接就启动一下搜索
+        //If there is no connection, start a search
         /* bt_search_device(); */
         return 0;
     }
@@ -983,12 +983,12 @@ u8 bt_emitter_stu_sw(void)
 #define BT_EMITTER_PCM_BUF_LEN			(3*1024)
 
 struct bt_emitter_mic_dec_hdl {
-    struct audio_stream *stream;	// 音频流
-    struct pcm_decoder pcm_dec;		// pcm解码句柄
-    struct audio_res_wait wait;		// 资源等待句柄
-    struct audio_mixer_ch mix_ch;	// 叠加句柄
-    u32 id;				// 唯一标识符，随机值
-    u32 start : 1;		// 正在解码
+    struct audio_stream *stream;	// audio stream
+    struct pcm_decoder pcm_dec;		// Pcm decoding handle
+    struct audio_res_wait wait;		// resource wait handle
+    struct audio_mixer_ch mix_ch;	// overlay handle
+    u32 id;				// Unique identifier, random value
+    u32 start : 1;		// Decoding
     u32 mic_start : 1;
     struct audio_adc_output_hdl adc_output;
     struct adc_mic_ch mic_ch;
@@ -997,8 +997,8 @@ struct bt_emitter_mic_dec_hdl {
     cbuffer_t cbuf;
     u32 lost;
     u32 cbuf_use_max;
-    u8 skip_cnt; //用来丢掉刚开mic时的前几包异常数据
-    void *p_howling_hdl; //啸叫抑制句柄
+    u8 skip_cnt; //Used to discard the first few packets of abnormal data when the mic is first turned on.
+    void *p_howling_hdl; //Howling suppression handle
 };
 
 static struct bt_emitter_mic_dec_hdl *bt_emitter_mic_dec = NULL;
@@ -1105,7 +1105,7 @@ int bt_emitter_mic_dec_start()
 #if HOWLING_ENABLE
     dec->p_howling_hdl = open_howling(NULL, dec->pcm_dec.sample_rate, 0, 1);
 #endif
-    // 打开mic驱动
+    // Open mic driver
     audio_adc_mic_open(&dec->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
     extern struct adc_platform_data adc_data;
 if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
@@ -1131,7 +1131,7 @@ SFR(JL_ANA->ADA_CON0, 6, 5, 0);
     pcm_decoder_set_event_handler(&dec->pcm_dec, bt_emitter_mic_dec_event_handler, dec->id);
     pcm_decoder_set_read_data(&dec->pcm_dec, bt_emitter_mic_dec_read, dec);
 
-    // 设置叠加功能
+    // Set up overlay functionality
     audio_mixer_ch_open_head(&dec->mix_ch, p_mixer);
     struct audio_mixer_ch_sync_info info = {0};
     info.priv = dec;
@@ -1139,7 +1139,7 @@ SFR(JL_ANA->ADA_CON0, 6, 5, 0);
     info.get_size = bt_emitter_mic_dec_size;
     audio_mixer_ch_set_sync(&dec->mix_ch, &info, 1, 1);
 
-    // 数据流串联
+    // Data stream concatenation
     struct audio_stream_entry *entries[8] = {NULL};
     u8 entry_cnt = 0;
     entries[entry_cnt++] = &dec->pcm_dec.decoder.entry;
@@ -1204,10 +1204,10 @@ static int bt_emitter_mic_wait_res_handler(struct audio_res_wait *wait, int even
     int err = 0;
     log_i("bt_emitter_mic_wait_res_handler, event:%d\n", event);
     if (event == AUDIO_RES_GET) {
-        // 启动解码
+        // Start decoding
         err = bt_emitter_mic_dec_start();
     } else if (event == AUDIO_RES_PUT) {
-        // 被打断
+        // interrupted
         __bt_emitter_mic_dec_close();
     }
 
@@ -1274,7 +1274,7 @@ void audio_sbc_enc_close_enter(void)
 {
     bt_emitter_mic_close();
 }
-//pin code 轮询功能
+//pin code polling function
 const char pin_code_list[10][4] = {
     {'0', '0', '0', '0'},
     {'1', '2', '3', '4'},
@@ -1289,9 +1289,9 @@ const char pin_code_list[10][4] = {
 };
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射链接pincode 轮询
-   @param    无
-   @return   无
+/**@brief Bluetooth transmit link pincode polling
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1303,12 +1303,12 @@ const char *bt_get_emitter_pin_code(u8 flag)
         //reset index
         index_flag = 0;
     } else if (flag == 2) {
-        //查询是否要开始继续回连尝试pin code。
+        //Check whether you want to start continuing to connect back to try the pin code.
         if (index_flag >= pincode_num) {
-            //之前已经遍历完了
+            //It has been traversed before
             return NULL;
         } else {
-            index_flag++; //准备使用下一个
+            index_flag++; //Ready to use next
         }
     } else {
         log_debug("get pin code index %d\n", index_flag);
@@ -1318,10 +1318,10 @@ const char *bt_get_emitter_pin_code(u8 flag)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射链接保存远端设备名字
-   @param    addr:远端设备地址
-			 name:远端设备名字
-   @return   无
+/**@brief Bluetooth transmit link saves the name of the remote device
+   @param addr: remote device address
+			 name: remote device name
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1355,9 +1355,9 @@ void emitter_save_remote_name(u8 *addr, u8 *name)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射通过地址来获取设备名字
-   @param    addr:远端设备地址
-   @return   无
+/**@brief Bluetooth transmitter obtains the device name through the address
+   @param addr: remote device address
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1383,9 +1383,9 @@ u8 *emitter_get_remote_name(u8 *addr)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射通过地址来删除vm的设备名字
-   @param    addr:远端设备地址
-   @return   无
+/**@brief Bluetooth transmitter deletes the device name of the vm through the address
+   @param addr: remote device address
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1413,9 +1413,9 @@ static bd_addr_t remote_addr[20];
 extern u8 restore_remote_device_info_opt(bd_addr_t *mac_addr, u8 conn_device_num, u8 id);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙发射获取vm设备记忆
-   @param    无
-   @return   无
+/**@brief Bluetooth launch to obtain vm device memory
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1430,7 +1430,7 @@ void emitter_get_vm_device()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙  开关ag_a2dp
+/**@brief Bluetooth switch ag_a2dp
    @param
    @return
    @note
@@ -1448,7 +1448,7 @@ void bredr_ag_a2dp_open_and_close()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙  开关ag_hfp
+/**@brief Bluetooth switch ag_hfp
    @param
    @return
    @note

@@ -19,10 +19,10 @@ struct __mic_effect_parm {
 };
 
 struct __effect_dodge_parm {
-    u32 dodge_in_thread;//触发闪避的能量阈值
-    u32 dodge_in_time_ms;//能量值持续大于dodge_in_thread 就触发闪避
-    u32 dodge_out_thread;//退出闪避的能量阈值
-    u32 dodge_out_time_ms;//能量值持续小于dodge_out_thread 就退出闪避
+    u32 dodge_in_thread;//Energy threshold that triggers dodge
+    u32 dodge_in_time_ms;//If the energy value continues to be greater than dodge_in_thread, dodge will be triggered.
+    u32 dodge_out_thread;//Energy threshold for exiting dodge
+    u32 dodge_out_time_ms;//If the energy value continues to be less than dodge_out_thread, exit dodge.
 };
 
 

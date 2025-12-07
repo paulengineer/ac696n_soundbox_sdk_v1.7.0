@@ -36,7 +36,7 @@ enum {
 #define DEEP_SLEEP_EN                       BIT(1)
 #define DSLEEP_SAVE_BEFORE_ENTER_MS         1
 #define DSLEEP_RECOVER_AFTER_EXIT_MS        10
-#define DEEP_SLEEP_TIMEOUT_MIN_US           (60*625L)  //间隔至少要60slot以上才进入power off
+#define DEEP_SLEEP_TIMEOUT_MIN_US           (60*625L)  //The interval must be at least 60 slots before entering power off.
 
 #define SLEEP_TICKS_UNIT                    (10*1000L) //
 #define DEEP_SLEEP_TICKS_UNIT               (20*1000L) //
@@ -92,7 +92,7 @@ struct low_power_param {
     u8 vddiow_lev;
     u8 pd_wdvdd_lev;
     u8 vddio_keep;
-    u8 vdc13_keep; //如果进入低功耗时哒哒声，可以将该标志置1。该位置1时，会同时keep住vddio，单耳功耗会大100ua左右，对耳会大200ua左右。(哒哒声是由于电容的效应导致的)
+    u8 vdc13_keep; //If there is a clicking sound when entering low power, this flag can be set to 1. When the position is 1, vddio will be kept at the same time, the power consumption of one ear will be about 100ua greater, and the opposite ear will be about 200ua greater. (The rattling sound is caused by the effect of capacitance)
 
     u32 osc_delay_us;
     u8  virtual_rtc;

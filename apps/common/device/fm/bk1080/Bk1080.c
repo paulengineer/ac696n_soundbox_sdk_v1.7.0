@@ -1,9 +1,9 @@
 /*--------------------------------------------------------------------------*/
-/**@file     bk1080.c
-   @brief    BK1080收音底层驱动
+/**@file bk1080.c
+   @brief BK1080 radio bottom driver
    @details
    @author
-   @date   2011-3-30
+   @date 2011-3-30
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -25,16 +25,16 @@ extern void delay_2ms(int cnt);
 static struct _fm_dev_info *fm_dev_info;
 
 /**
-*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ 必看 @@@@@@@@@@@@@@@@@@@@@@@@@@@
-*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ 必看 @@@@@@@@@@@@@@@@@@@@@@@@@@@
+*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ Must-see @@@@@@@@@@@@@@@@@@@@@@@@
+*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ Must-see @@@@@@@@@@@@@@@@@@@@@@@@
 *
-*BK1080H可以使用外部晶振
+*BK1080H can use external crystal oscillator
 *
-*BK1080E不能使用外部晶振，因此主控需要提供一个时钟
-*BK1080E需要的时钟范围是：32.768kHz~38.4MHz
-*可以通过以下bk1080e_set_clk函数让主控在PA0输出一个24MHz的时钟
-*该函数使用时加到int fm_dev_init(void *_data)函数的第一行
-*该时钟及输出的IO口可配置，如需要可联系原厂提供帮助
+*BK1080E cannot use an external crystal oscillator, so the master needs to provide a clock
+*The clock range required by BK1080E is: 32.768kHz~38.4MHz
+*You can use the following bk1080e_set_clk function to let the master control output a 24MHz clock on PA0
+*When using this function, add it to the first line of the int fm_dev_init(void *_data) function
+*The clock and output IO port are configurable. If necessary, please contact the original manufacturer for help.
 *
 */
 /* void bk1080e_set_clk(void){ */
@@ -94,7 +94,7 @@ const u16 HW_Reg[]=
 const u16 HW_Reg[] = {
     0x0800,
     0x8010,
-#if XTAL_CLOCK	//reg2
+#if XTAL_CLOCK	//Reg2
     0x0112,	//for internal crystal clock
 #else
     0x0142,	//for extern clock, system mute
@@ -111,7 +111,7 @@ const u16 HW_Reg[] = {
     0x00CE,
     0x0000,
     0x0000,
-    0x0010,		//reg15
+    0x0010,		//Reg15
     0x1000,
     0x0000,
     0xFF13,
@@ -127,7 +127,7 @@ const u16 HW_Reg[] = {
     0xD81C,
     0x503A,
     0xF0EA,
-    0x0030,	//reg31
+    0x0030,	//Reg31
     0x0002,
     0x0000,
 };
@@ -216,10 +216,10 @@ __gdend:
 #define app_IIC_readn bk1080_iic_readn
 
 /*----------------------------------------------------------------------------*/
-/**@brief    BK1080读寄存器函数
-   @param    num 需要的数目
-   @return   无
-   @note     void BEKEN_I2c_Read(u8 reg,u8 *pBuf,u8 num)
+/**@brief BK1080 read register function
+   @param num required number
+   @return None
+   @note void BEKEN_I2c_Read(u8 reg,u8 *pBuf,u8 num)
 */
 /*----------------------------------------------------------------------------*/
 static void BEKEN_I2c_Read(u8 reg, u8 *pBuf, u8 num)
@@ -230,10 +230,10 @@ static void BEKEN_I2c_Read(u8 reg, u8 *pBuf, u8 num)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    BK1080读寄存器函数
-   @param    num 需要的数目
-   @return   无
-   @note     void BEKEN_I2c_Write(u8 reg,u8 *pBuf,u8 num)
+/**@brief BK1080 read register function
+   @param num required number
+   @return None
+   @note void BEKEN_I2c_Write(u8 reg,u8 *pBuf,u8 num)
 */
 /*----------------------------------------------------------------------------*/
 static void BEKEN_I2c_Write(u8 reg, u8 *pBuf, u8 num)
@@ -243,10 +243,10 @@ static void BEKEN_I2c_Write(u8 reg, u8 *pBuf, u8 num)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    BK1080 初始化
-   @param    无
-   @return   无
-   @note     void init_BK1080(void)
+/**@brief BK1080 initialization
+   @param None
+   @return None
+   @note void init_BK1080(void)
 */
 /*----------------------------------------------------------------------------*/
 void bk1080_init(void *priv)
@@ -275,10 +275,10 @@ void bk1080_init(void *priv)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置一个频点 BK1080
-   @param    curFreq：设置频点
-   @return   无
-   @note     void bk1080_setfreq(u16 curFreq)
+/**@brief Set a frequency point BK1080
+   @param curFreq: set frequency point
+   @return None
+   @note void bk1080_setfreq(u16 curFreq)
 */
 /*----------------------------------------------------------------------------*/
 void bk1080_setfreq(u16 curFreq)
@@ -296,10 +296,10 @@ void bk1080_setfreq(u16 curFreq)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置一个频点BK1080
-   @param    fre 频点  875~1080
-   @return   1：当前频点有台，0：当前频点无台
-   @note     bool bk1080_set_fre(u16 freq)
+/**@brief Set a frequency point BK1080
+   @param fre frequency 875~1080
+   @return 1: There is a station at the current frequency, 0: There is no station at the current frequency
+   @note bool bk1080_set_fre(u16 freq)
 */
 /*----------------------------------------------------------------------------*/
 bool bk1080_set_fre(void *priv, u16 freq)
@@ -310,7 +310,7 @@ bool bk1080_set_fre(void *priv, u16 freq)
     u16 cur_freq_deviation;
 
     bk1080_setfreq(freq);
-    delay_n10ms(4);		//延时时间>=30ms
+    delay_n10ms(4);		//Delay time>=30ms
 
 ///////////////////////////////////////////////////////////////////
 //new added 2009-05-30
@@ -329,20 +329,20 @@ bool bk1080_set_fre(void *priv, u16 freq)
         return 0;
     }
 
-    if (temp[3] < 8) { //RSSI<10   //搜台较少可减少该值，假台较多可增大该值    //8
+    if (temp[3] < 8) { //RSSI<10 //If you search for fewer stations, you can reduce this value; if you have more false stations, you can increase this value //8
         last_tuned_freq = freq;			//save last tuned freqency
         g_last_freq_deviation_value = cur_freq_deviation;
         return 0;
     }
 
-    if ((temp[1] & 0x0f) < 2) { //SNR<2 //搜台较少可减少该值，假台较多可增大该值
+    if ((temp[1] & 0x0f) < 2) { //SNR<2 //If you search for fewer stations, you can reduce this value; if you search for more false stations, you can increase this value.
         last_tuned_freq = freq;			//save last tuned freqency
         g_last_freq_deviation_value = cur_freq_deviation;
         return 0;
     }
 /////////////////////////////////////////////////////////////////////////
 //add frequency devation check
-    if ((cur_freq_deviation >= 192) && (cur_freq_deviation <= (0xfff - 192))) { //0x64 //搜台较少可减少该值，假台较多可增大该值
+    if ((cur_freq_deviation >= 192) && (cur_freq_deviation <= (0xfff - 192))) { //0x64 //If you search for fewer stations, you can reduce this value; if you have more false stations, you can increase this value.
         last_tuned_freq = freq;			//save last tuned freqency
         g_last_freq_deviation_value = cur_freq_deviation;
 
@@ -358,21 +358,21 @@ bool bk1080_set_fre(void *priv, u16 freq)
             return 0;
         }
 
-        if (g_last_freq_deviation_value < 150) { //搜台较少可减少该值，假台较多可增大该值
+        if (g_last_freq_deviation_value < 150) { //If you search for fewer stations, you can reduce this value; if you search for more false stations, you can increase this value.
             last_tuned_freq = freq;		//save last tuned freqency
             g_last_freq_deviation_value = cur_freq_deviation;
             return 0;
         }
     }
 
-    if ((freq >= 875) && ((last_tuned_freq - freq) == 1)) { //start_freq)&&( (last_tuned_freq - freq)==1) )
+    if ((freq >= 875) && ((last_tuned_freq - freq) == 1)) { //start_freq)&&( (last_tuned_freq -freq)==1) )
         if ((g_last_freq_deviation_value & 0x800) == 0) {
             last_tuned_freq = freq;		//save last tuned freqency
             g_last_freq_deviation_value = cur_freq_deviation;
             return 0;
         }
 
-        if (g_last_freq_deviation_value > (0xfff - 150)) { //搜台较少可减少该值，假台较多可增大该值
+        if (g_last_freq_deviation_value > (0xfff - 150)) { //If you search for fewer stations, you can reduce this value; if you search for more false stations, you can increase this value.
             last_tuned_freq = freq;		//save last tuned freqency
             g_last_freq_deviation_value = cur_freq_deviation;
             return 0;
@@ -387,10 +387,10 @@ bool bk1080_set_fre(void *priv, u16 freq)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭 BK1080的电源
-   @param    无
-   @return   无
-   @note     void BK1080_PowerDown(void)
+/**@brief Turn off the power of BK1080
+   @param None
+   @return None
+   @note void BK1080_PowerDown(void)
 */
 /*----------------------------------------------------------------------------*/
 void bk1080_powerdown(void *priv)
@@ -405,10 +405,10 @@ void bk1080_powerdown(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    FM 模块静音控制
-   @param    dir：1-mute 0-unmute
-   @return   无
-   @note     void BK1080_mute(dir)
+/**@brief FM module mute control
+   @param dir：1-mute 0-unmute
+   @return None
+   @note void BK1080_mute(dir)
 */
 /*----------------------------------------------------------------------------*/
 void bk1080_mute(void *priv, u8 flag)
@@ -417,7 +417,7 @@ void bk1080_mute(void *priv, u8 flag)
 
     BEKEN_I2c_Read(2, TmpData8, 2);
     if (flag) {
-        TmpData8[0] |= 0x40;    //mute
+        TmpData8[0] |= 0x40;    //Mute
     } else {
         TmpData8[0] &= 0xbf;
     }
@@ -426,10 +426,10 @@ void bk1080_mute(void *priv, u8 flag)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   FM模块检测，获取BK1080 模块ID
-   @param   无
-   @return  检测到BK1080模块返回1，否则返回0
-   @note    bool BK1080_Read_ID(void)
+/**@brief FM module detection, obtain BK1080 module ID
+   @param None
+   @return Returns 1 if the BK1080 module is detected, otherwise returns 0
+   @note bool BK1080_Read_ID(void)
 */
 /*----------------------------------------------------------------------------*/
 bool bk1080_read_id(void *priv)

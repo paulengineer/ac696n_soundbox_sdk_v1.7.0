@@ -35,10 +35,10 @@ enum {
     COMMON_EVENT_BLE_REMOTE_TYPE,
 };
 
-extern const int config_le_hci_connection_num;//支持同时连接个数
-extern const int config_le_sm_support_enable; //是否支持加密配对
-extern const int config_le_gatt_server_num;   //支持server角色个数
-extern const int config_le_gatt_client_num;   //支持client角色个数
+extern const int config_le_hci_connection_num;//Number of simultaneous connections supported
+extern const int config_le_sm_support_enable; //Whether to support encrypted pairing
+extern const int config_le_gatt_server_num;   //Number of supported server roles
+extern const int config_le_gatt_client_num;   //Number of supported client roles
 
 extern uint16_t little_endian_read_16(const uint8_t *buffer, int pos);
 extern uint32_t little_endian_read_24(const uint8_t *buffer, int pos);
@@ -94,12 +94,12 @@ enum {
 };
 
 /*
-参数 bt_tx_power 挡位: 功率 dbm ,超过等级默认为最高档
-BD29: rang(0~8)  {-18.3,  -14.6,  -12.1, -8.5,  -6.0,  -4.1,  -1.1,  +1.1,  +4.0, +6.1}
-BD19: rang(0~10) {-17.6,  -14.0,  -11.5, -9.6,  -6.6,  -4.4,  -0.79, -1.12, +3.8, +5.65, +8.04}
-BR23: rang(0~9)  {-15.7,  -12.5,  -10.0, -6.6,  -4.4,  -2.5,  -0.1,  +2.1,  +4.6, +6.4}
-BR25: rang(0~9)  {-15.7,  -12.5,  -10.0, -6.6,  -4.4,  -2.5,  -0.1,  +2.1,  +4.6, +6.4}
-BR30: rang(0~8)  {-17.48, -11.46, -7.96, -3.59, -0.79, +1.12, +3.8,  +6.5,  +8.44}
+Parameter bt_tx_power gear: power dbm, exceeding the level defaults to the highest gear
+BD29: rang(0~8) {-18.3, -14.6, -12.1, -8.5, -6.0, -4.1, -1.1, +1.1, +4.0, +6.1}
+BD19: rang(0~10) {-17.6, -14.0, -11.5, -9.6, -6.6, -4.4, -0.79, -1.12, +3.8, +5.65, +8.04}
+BR23: rang(0~9) {-15.7, -12.5, -10.0, -6.6, -4.4, -2.5, -0.1, +2.1, +4.6, +6.4}
+BR25: rang(0~9) {-15.7, -12.5, -10.0, -6.6, -4.4, -2.5, -0.1, +2.1, +4.6, +6.4}
+BR30: rang(0~8) {-17.48, -11.46, -7.96, -3.59, -0.79, +1.12, +3.8, +6.5, +8.44}
 */
 void bt_max_pwr_set(u8 pwr, u8 pg_pwr, u8 iq_pwr, u8 ble_pwr);
 

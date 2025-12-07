@@ -54,12 +54,12 @@ void deal_adv_setting_gain_time_stamp(void)
 #endif
 }
 
-// 1、写入VM
+// 1. Write to vm
 static void update_time_stamp_vm_value(u32 time_stamp)
 {
     syscfg_write(CFG_RCSP_ADV_TIME_STAMP, (u8 *)&time_stamp, 4);
 }
-// 2、同步对端
+// 2. Sync peer
 static void adv_time_stamp_sync(u32 time_stamp)
 {
 #if TCFG_USER_TWS_ENABLE

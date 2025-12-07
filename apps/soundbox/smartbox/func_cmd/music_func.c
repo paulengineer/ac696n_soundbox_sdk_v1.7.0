@@ -47,7 +47,7 @@ const u8 smartbox_repeat_mode_remap[] = {
 
 #define SMARTBOX_MUSIC_FILE_NAME_MAX_LIMIT			(128)
 
-// 本文件内用到
+// used in this document
 static u8 music_func_add_one_attr_ex(u8 *buf, u16 max_len, u8 offset, u8 type, u8 *data, u8 size, u8 att_size)
 {
     if (offset + size + 2 > max_len) {
@@ -60,7 +60,7 @@ static u8 music_func_add_one_attr_ex(u8 *buf, u16 max_len, u8 offset, u8 type, u
     return size + 2;
 }
 
-// 本文件内用到
+// used in this document
 static u8 mucis_func_add_one_attr_continue(u8 *buf, u16 max_len, u8 offset, u8 type, u8 *data, u8 size)
 {
     if ((offset + size) > max_len) {
@@ -79,7 +79,7 @@ u32 music_func_get(void *priv, u8 *buf, u16 buf_size, u32 mask)
     if (app != APP_MUSIC_TASK) {
         return 0;
     }
-    ///获取当前播放状态
+    ///Get the current playback status
     struct smartbox *smart = (struct smartbox *) priv;
     FILE *file = music_player_get_file_hdl();
     if (file == NULL) {
@@ -88,7 +88,7 @@ u32 music_func_get(void *priv, u8 *buf, u16 buf_size, u32 mask)
     }
 
     if (mask & BIT(MUSIC_INFO_ATTR_STATUS)) {
-        /* printf("MUSIC_INFO_ATTR_STATUS\n"); */
+        /* Printf("music info attr status\n"); */
         struct _MUSIC_STATUS_info music_info;
         music_info.status = music_player_get_play_status();
         music_info.cur_time = app_htonl(music_player_get_dec_cur_time());
@@ -108,7 +108,7 @@ u32 music_func_get(void *priv, u8 *buf, u16 buf_size, u32 mask)
     }
 
     if (mask & BIT(MUSIC_INFO_ATTR_FILE_NAME)) {
-        /* printf("MUSIC_INFO_ATTR_FILE_NAME\n"); */
+        /* Printf("music info attr file name\n"); */
         u8 *lfn_buf = zalloc(512);
         if (lfn_buf) {
             int lfn_len = fget_name(file, lfn_buf, 512);
@@ -116,8 +116,8 @@ u32 music_func_get(void *priv, u8 *buf, u16 buf_size, u32 mask)
             struct vfs_attr tmp_attr = {0};
             fget_attrs(file, &tmp_attr);
             u32 clust = app_htonl(tmp_attr.sclust);
-            /* u32 clust = tmp_attr.sclust; */
-            /* printf("clust %x\n", clust); */
+            /* u32 ear = tmp_attr.sclust; */
+            /* Printf ("ear %x \ n", ear); */
             u8 code_type = 1;
             u8 *tmp_buf = lfn_buf;
             if (lfn_buf[0] == '\\' && lfn_buf[1] == 'U') {
@@ -134,7 +134,7 @@ u32 music_func_get(void *priv, u8 *buf, u16 buf_size, u32 mask)
     }
 
     if (mask & BIT(MUSIC_INFO_ATTR_FILE_PLAY_MODE)) {
-        /* printf("MUSIC_INFO_ATTR_FILE_PLAY_MODE\n"); */
+        /* Printf("music info attr file play mode\n"); */
         u8 play_mode = music_player_get_repeat_mode();
         /* printf("play_mode = %d\n", play_mode); */
         play_mode = smartbox_repeat_mode_remap[play_mode];

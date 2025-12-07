@@ -44,7 +44,7 @@ struct gsensor_platform_data {
 
 typedef struct {
     u8   iic_hdl;
-    u8   iic_delay;                 //这个延时并非影响iic的时钟频率，而是2Byte数据之间的延时
+    u8   iic_delay;                 //This delay does not affect the clock frequency of the iic, but the delay between 2 byte data
     u8   ctl_flag;
     int  init_flag;
     int  check_cnt;

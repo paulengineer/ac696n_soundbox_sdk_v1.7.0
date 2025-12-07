@@ -138,15 +138,15 @@ inline static u8 __get_max_msd_dev()
     u8 cnt = 0;
 #if (!TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0 && TCFG_SD0_ENABLE)\
     ||(TCFG_SD0_ENABLE && TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0 && TCFG_DM_MULTIPLEX_WITH_SD_PORT != 0)
-    //没有复用时候判断 sd开关
-    //复用时候判断是否参与复用
+    //Determine the sd switch when there is no reuse
+    //Determine whether to participate in reuse during reuse
     cnt++;
 #endif
 
 #if (!TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0 && TCFG_SD1_ENABLE)\
      ||(TCFG_SD1_ENABLE && TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0 && TCFG_DM_MULTIPLEX_WITH_SD_PORT != 1)
-    //没有复用时候判断 sd开关
-    //复用时候判断是否参与复用
+    //Determine the sd switch when there is no reuse
+    //Determine whether to participate in reuse during reuse
     cnt++;
 #endif
 
@@ -181,18 +181,18 @@ static void msd_wakeup(struct usb_device_t *usb_device, u32 ep)
 }
 static u8 get_cardreader_popup(u32 lun)
 {
-    return msd_handle->info.bDisk_popup[lun];//弹出
+    return msd_handle->info.bDisk_popup[lun];//pop up
 }
 static void set_cardreader_popup(u32 lun, u8 status)
 {
     if (msd_handle->info.dev_handle[lun] != NULL) {
-        msd_handle->info.bDisk_popup[lun] = status;//弹出
+        msd_handle->info.bDisk_popup[lun] = status;//pop up
     }
 }
 static void recover_set_cardreader_popup(u32 lun)
 {
     if (msd_handle->info.dev_handle[lun] != NULL) {
-        msd_handle->info.bDisk_popup[lun] = 0;//未弹出
+        msd_handle->info.bDisk_popup[lun] = 0;//Did not pop up
     }
 }
 static void msd_endpoint_init(struct usb_device_t *usb_device, u32 itf)
@@ -380,7 +380,7 @@ static void inquiry(const struct usb_device_t *usb_device)
 {
     u32 err;
     u32 len = min(msd_handle->csw.uCSWDataResidue, sizeof(SCSIInquiryData));
-    u32 scsiinquirydata[sizeof(SCSIInquiryData) / 4]; //usb dma 不能访问code区域
+    u32 scsiinquirydata[sizeof(SCSIInquiryData) / 4]; //usb dma cannot access code area
     memcpy(scsiinquirydata, SCSIInquiryData, sizeof(SCSIInquiryData));
     err = msd_mcu2usb(usb_device, scsiinquirydata, len);
     if (err == 0) {

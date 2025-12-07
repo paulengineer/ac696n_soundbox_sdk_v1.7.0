@@ -18,7 +18,7 @@ typedef struct  _RS_STUCT_API_ {
     unsigned int(*need_buf)();
     void (*open)(unsigned int *ptr, RS_PARA_STRUCT *rs_para);
     void (*set_sr)(unsigned int *ptr, int newsrI);
-    int(*run)(unsigned int *ptr, short *inbuf, int len, short *obuf);  //len是n个点，返回n个点
+    int(*run)(unsigned int *ptr, short *inbuf, int len, short *obuf);  //Len is n points, returns n points
 } RS_STUCT_API;
 
 RS_STUCT_API *get_rs16_context();

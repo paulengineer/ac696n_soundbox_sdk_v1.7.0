@@ -148,7 +148,7 @@ int usb_audio_parser(struct usb_host_device *host_dev, u8 interface_num, const u
                 as_t = &usb_if->dev.audio->as[as_interface->bAlternateSetting - 1];
                 as_t->bNumEndpoints = as_interface->bNumEndpoints;
                 pBuf += (USB_DT_INTERFACE_SIZE + UAC_DT_AS_HEADER_SIZE);
-                //解析format
+                //parse format
                 struct uac_format_type_i_discrete_descriptor *uac_format_desc = (struct uac_format_type_i_discrete_descriptor *)pBuf;
                 if (uac_format_desc->bDescriptorSubtype == UAC_FORMAT_TYPE) {
                     as_t->bFormatType = uac_format_desc->bFormatType;
@@ -236,7 +236,7 @@ static struct audio_device_t *__find_headphone_interface(const struct usb_host_d
 }
 static u32 play_vol_convert(u16 v)
 {
-    //固定音量表,更换声卡需要修改音量表
+    //Fixed volume meter, changing the sound card requires modifying the volume meter
     const u16 vol_table[] = {
         //0-100
         0xd300, //0
@@ -321,7 +321,7 @@ static void usb_audio_tx_isr(struct usb_host_device *host_dev, u32 ep)
 #ifdef USB_AUDIO_PLAY_TEST
     //For Test
     int tx_len = 0;
-#if 1 // 单声道双声道输出
+#if 1 // Mono and two-channel output
     s16 buf[240 / 2];
     for (u8 i = 0, j = 0; i < 240 / 2; i += 2) {
         buf[i] = sin_48k[j];
@@ -332,7 +332,7 @@ static void usb_audio_tx_isr(struct usb_host_device *host_dev, u32 ep)
         }
     }
 #else
-    //单声道直接输出
+    //Mono direct output
     u8 buf[248];
     do {
         memcpy(&buf[tx_len], sin_48k, sizeof(sin_48k));
@@ -363,7 +363,7 @@ static void usb_audio_tx_isr(struct usb_host_device *host_dev, u32 ep)
         u8 *play_buf = __this->player.usb_audio_play_buf2;
         if (channel == 2) {
             if (__this->player.src_channel == 1) {
-                //源数据是单声道数据,转双声道输出
+                //The source data is monophonic data, converted to binaural output
                 int j = 0;
                 for (u8 i = 0; i < ep_max_packet_size; i += 4) {
                     //left
@@ -378,7 +378,7 @@ static void usb_audio_tx_isr(struct usb_host_device *host_dev, u32 ep)
                 usb_audio_tx_len += j;
                 usb_h_ep_write_async(usb_id, ep, ep_max_packet_size, as_t->ep, send_buf, ep_max_packet_size, USB_ENDPOINT_XFER_ISOC, 0);
             } else if (__this->player.src_channel == 2) {
-                //源数据是双声道数据,直接双声道输出
+                //The source data is binaural data and is directly output in binaural
                 usb_h_ep_write_async(usb_id, ep, ep_max_packet_size, as_t->ep, play_buf + usb_audio_tx_len, ep_max_packet_size, USB_ENDPOINT_XFER_ISOC, 0);
                 usb_audio_tx_len += ep_max_packet_size;
             }
@@ -431,18 +431,18 @@ void audio_play_task(void *p)
         __this->player.send_buf = NULL;
     }
     __this->player.send_buf = zalloc(ep_max_packet_size);
-    u32 usb_audio_buf_size = ep_max_packet_size * 5; //预留5个包的缓存
+    u32 usb_audio_buf_size = ep_max_packet_size * 5; //Reserve cache for 5 packages
 
     /* sys_timer_add(host_dev,set_vol_test,5000); */
     os_sem_create(&__this->player.sem, 0);
     u32 host_ep = as_t->host_ep;
     __this->player.play_state = AUDIO_PLAY_START;
-    //分配双缓存
-    // 一个缓存保存读卡的数据,一个用于usb发送
+    //Allocate double buffer
+    // One cache saves card reading data, and one is used for USB sending.
     if (!__this->player.usb_audio_play_buf) {
         __this->player.usb_audio_play_buf = zalloc(usb_audio_buf_size);
         cbuf_init(&__this->player.usb_audio_play_cbuf, __this->player.usb_audio_play_buf, usb_audio_buf_size);
-        usb_h_ep_write_async(usb_id, host_ep, ep_max_packet_size, as_t->ep, NULL, ep_max_packet_size, USB_ENDPOINT_XFER_ISOC, 1); //启动iso传输
+        usb_h_ep_write_async(usb_id, host_ep, ep_max_packet_size, as_t->ep, NULL, ep_max_packet_size, USB_ENDPOINT_XFER_ISOC, 1); //Start iso transfer
     }
     if (!__this->player.usb_audio_play_buf2) {
         __this->player.usb_audio_play_buf2 = zalloc(usb_audio_buf_size);
@@ -501,12 +501,12 @@ void usb_audio_start_play(const usb_dev usb_id, u8 channel, u8 bit_reso, u32 sam
     }
 
     __this->usb_id = usb_id;
-    //端点分配
+    //endpoint assignment
     u32 host_ep = usb_get_ep_num(usb_id, USB_DIR_OUT, USB_ENDPOINT_XFER_ISOC);
     ASSERT(host_ep != -1, "ep not enough");
 
-    __this->player.Cur_AlternateSetting = find_alternatesetting; //选择Alternatesetting
-    __this->player.sample_rate = sample_rate;   //选择采样率
+    __this->player.Cur_AlternateSetting = find_alternatesetting; //Select alternate setting
+    __this->player.sample_rate = sample_rate;   //Select sample rate
     __this->player.src_channel = channel;
     as_t = &audio->as[find_alternatesetting - 1];
     u8 target_ep = as_t->ep;
@@ -514,8 +514,8 @@ void usb_audio_start_play(const usb_dev usb_id, u8 channel, u8 bit_reso, u32 sam
     as_t->host_ep = host_ep;
 
     usb_set_interface(host_dev, audio->interface_num, find_alternatesetting); //interface   Alternatesetting
-    usb_audio_sampling_frequency_control(host_dev, target_ep, sample_rate);//设置采样率
-    //设置音量
+    usb_audio_sampling_frequency_control(host_dev, target_ep, sample_rate);//Set sampling rate
+    //Set volume
     /* usb_audio_volume_control(host_dev, 6, 1, vol_convert(5)); */
     /* usb_audio_volume_control(host_dev, 6, 2, vol_convert(5)); */
 
@@ -559,13 +559,13 @@ void usb_audio_resume_play(void)
     struct audio_device_t *audio = __find_headphone_interface(host_dev);
     struct audio_streaming_t *as_t = &audio->as[__this->player.Cur_AlternateSetting - 1];
     __this->player.play_state = AUDIO_PLAY_START;
-    usb_h_ep_write_async(__this->usb_id, as_t->host_ep, as_t->ep_max_packet_size, as_t->ep, NULL, as_t->ep_max_packet_size, USB_ENDPOINT_XFER_ISOC, 1); //重新启动传输
+    usb_h_ep_write_async(__this->usb_id, as_t->host_ep, as_t->ep_max_packet_size, as_t->ep, NULL, as_t->ep_max_packet_size, USB_ENDPOINT_XFER_ISOC, 1); //Restart transfer
 }
 
 
 static u32 record_vol_convert(u16 v)
 {
-    //固定音量表,更换声卡需要修改音量表
+    //Fixed volume meter, changing the sound card requires modifying the volume meter
     const u16 vol_table[] = {
         //0-100
         0xf400,
@@ -639,7 +639,7 @@ static void usb_audio_rx_isr(struct usb_host_device *host_dev, u32 ep)
         /* return; */
     }
 
-    usb_h_ep_read_async(usb_id, ep, as_t->ep, NULL, 0, USB_ENDPOINT_XFER_ISOC, 1); //触发下一个接收中断
+    usb_h_ep_read_async(usb_id, ep, as_t->ep, NULL, 0, USB_ENDPOINT_XFER_ISOC, 1); //Trigger next receive interrupt
 }
 void audio_record_task(void *p)
 {
@@ -660,8 +660,8 @@ void audio_record_task(void *p)
 
     u32 host_ep = as_t->host_ep;
     u8 target_ep = as_t->ep;
-    //分配双缓存
-    // 一个缓存写卡的数据,一个用于usb接收
+    //Allocate double buffer
+    // One caches the data written to the card, and the other is used for USB reception.
     if (!__this->microphone.usb_audio_record_buf) {
         __this->microphone.usb_audio_record_buf = zalloc(usb_audio_buf_size);
         cbuf_init(&__this->microphone.usb_audio_record_cbuf, __this->microphone.usb_audio_record_buf, usb_audio_buf_size);
@@ -671,7 +671,7 @@ void audio_record_task(void *p)
         __this->microphone.usb_audio_record_buf2 = zalloc(usb_audio_buf_size);
     }
 
-    usb_h_ep_read_async(usb_id, host_ep, target_ep, NULL, 0, USB_ENDPOINT_XFER_ISOC, 1); //启动iso
+    usb_h_ep_read_async(usb_id, host_ep, target_ep, NULL, 0, USB_ENDPOINT_XFER_ISOC, 1); //start iso
     while (1) {
         ret = __os_taskq_pend(msg, ARRAY_SIZE(msg), portMAX_DELAY);
         if (ret == OS_TASKQ) {
@@ -715,22 +715,22 @@ void usb_audio_start_record(const usb_dev usb_id, u8 bit_reso, u32 sample_rate)
         log_e("can not find Alternatesetting,please check bit_reso and sample_rate\n");
         return;
     }
-    //端点分配
+    //endpoint assignment
     u32 host_ep = usb_get_ep_num(usb_id, USB_DIR_IN, USB_ENDPOINT_XFER_ISOC);
     ASSERT(host_ep != -1, "ep not enough");
     __this->usb_id = usb_id;
     host_ep = host_ep | USB_DIR_IN;
 
-    __this->microphone.Cur_AlternateSetting = find_alternatesetting; //选择Alternatesetting
-    __this->microphone.sample_rate = sample_rate;   //选择采样率
+    __this->microphone.Cur_AlternateSetting = find_alternatesetting; //Select alternate setting
+    __this->microphone.sample_rate = sample_rate;   //Select sample rate
     as_t = &audio->as[find_alternatesetting - 1];
     u8 target_ep = as_t->ep;
     u8 ep_interval = as_t->ep_Interval;
     as_t->host_ep = host_ep;
 
     usb_set_interface(host_dev, audio->interface_num, find_alternatesetting); //interface 1  Alternatesetting 1
-    usb_audio_sampling_frequency_control(host_dev, target_ep, sample_rate);//设置采样率
-    //设置音量
+    usb_audio_sampling_frequency_control(host_dev, target_ep, sample_rate);//Set sampling rate
+    //Set volume
     /* usb_audio_volume_control(host_dev, 6, 1, vol_convert(5)); */
     /* usb_audio_volume_control(host_dev, 6, 2, vol_convert(5)); */
     log_info("D2H ep: %x --> %x", target_ep, host_ep);
@@ -768,13 +768,13 @@ void usb_audio_resume_record(void)
     struct audio_device_t *audio = __find_microphone_interface(host_dev);
     struct audio_streaming_t *as_t = &audio->as[__this->microphone.Cur_AlternateSetting - 1];
     __this->microphone.record_state = AUDIO_RECORD_START;
-    usb_h_ep_read_async(__this->usb_id, as_t->host_ep, as_t->ep, NULL, 0, USB_ENDPOINT_XFER_ISOC, 1); //重新启动接收
+    usb_h_ep_read_async(__this->usb_id, as_t->host_ep, as_t->ep, NULL, 0, USB_ENDPOINT_XFER_ISOC, 1); //Restart receiving
 }
 
 void usb_audio_start_process(u32 id)
 {
-    usb_audio_start_play(id, 1, 16, 48000); //开启headphone
-    usb_audio_start_record(id, 16, 48000); //开启microphone
+    usb_audio_start_play(id, 1, 16, 48000); //Turn on the headphone
+    usb_audio_start_record(id, 16, 48000); //Turn on the phone
 }
 void usb_audio_stop_process(u32 id)
 {

@@ -23,26 +23,26 @@ extern int ui_show_main(int id);
 extern void key_ui_takeover(u8 on);
 extern u16 dev_update_check(char *logo);
 /************************************************************
-                         电池控件事件
+                         Battery control events
  ************************************************************/
 
 static void battery_timer(void *priv)
 {
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
     int id = (int)(priv);
     static u8 percent = 0;
     static u8 percent_last = 0;
-    if (get_charge_online_flag()) { //充电时候图标动态效果
+    if (get_charge_online_flag()) { //Dynamic effect of icon during charging
         if (percent > get_vbat_percent()) {
             percent = 0;
         }
-        ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标
+        ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons
         percent += 20;
     } else {
 
         percent = get_vbat_percent();
         if (percent != percent_last) {
-            ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标,需要工具设置
+            ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons, tool settings are required
             percent_last = percent;
         }
 
@@ -53,13 +53,13 @@ static int battery_onchange(void *ctr, enum element_change_event e, void *arg)
 {
     struct ui_battery *battery = (struct ui_battery *)ctr;
     static u32 timer = 0;
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
 
     switch (e) {
     case ON_CHANGE_INIT:
         ui_battery_set_level(battery, get_vbat_percent(), incharge);
         if (!timer) {
-            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //传入的id就是BT_BAT
+            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //The incoming id is bt bat
         }
         break;
     case ON_CHANGE_FIRST_SHOW:
@@ -85,7 +85,7 @@ REGISTER_UI_EVENT_HANDLER(SYSTEM_BAT)
 
 
 /************************************************************
-                         系统设置
+                         System settings
  ************************************************************/
 
 
@@ -99,7 +99,7 @@ static int sys_mode_onchange(void *ctr, enum element_change_event e, void *arg)
         /* key_ui_takeover(1); */
         /* ui_register_msg_handler(ID_WINDOW_BT, ui_msg_handler); */
         /*
-          * 注册APP消息响应
+          *Register APP message response
           */
         break;
     case ON_CHANGE_RELEASE:
@@ -136,7 +136,7 @@ static int common_layout_onchange(void *ctr, enum element_change_event e, void *
 
 
 /************************************************************
-                         系统设置入口
+                         System settings entrance
  ************************************************************/
 static int system_enter_callback(void *ctr, struct element_key_event *e)
 {
@@ -162,7 +162,7 @@ static int system_enter_callback(void *ctr, struct element_key_event *e)
             break;
         case 4:
             UI_HIDE_CURR_WINDOW();
-            ui_show_main(-1);//显示上一个页面
+            ui_show_main(-1);//Show previous page
             break;
         }
         break;
@@ -181,7 +181,7 @@ REGISTER_UI_EVENT_HANDLER(SYSTEM_SET_LIST)
 
 
 /************************************************************
-                         系统菜单
+                         System menu
  ************************************************************/
 
 
@@ -211,12 +211,12 @@ static int system_menu_callback(void *ctr, struct element_key_event *e)
             return TRUE;
             break;
         case 1:
-            set_sys_info_reset();//只重置了背光时间,背光亮度,以及自动关机时间
-            set_backlight_time(0);//重置之后需要再设置背光时间为0，避免按按键后在app_key_event中响应背光时间为0事件导致立即关背光
+            set_sys_info_reset();//Only reset the backlight time, backlight brightness, and automatic shutdown time
+            set_backlight_time(0);//After resetting, you need to set the backlight time to 0 again to avoid turning off the backlight immediately in response to the backlight time being 0 event in the app key event after pressing the button.
             set_backlight_brightness(0);
             ui_hide(SYSTEM_M_LAYOUT);
             break;
-        case 2://分别去查找SD卡,U盘中是否有升级文件
+        case 2://Check the SD card and USB disk to see if there is an upgrade file.
             if (dev_manager_online_check_by_logo("sd0", 0) && update_status != UPDATA_READY) {
                 update_status = dev_update_check("sd0");
             }
@@ -253,10 +253,10 @@ REGISTER_UI_EVENT_HANDLER(SYSTEM_M_LIST)
 
 
 /************************************************************
-                        系统信息
+                        System information
 ************************************************************/
 /*
- * 版本号
+ *Version number
  */
 #define VERSION_LOG "20200522"
 #define SPACE_LOG   "1024 MB"
@@ -332,16 +332,16 @@ REGISTER_UI_EVENT_HANDLER(SYS_MSG_INFO_LIST)
 
 
 /************************************************************
-                         语言设置
+                         Language settings
  ************************************************************/
 
 /*
- * system语言设置
+ *system language settings
  */
 static const u8 table_system_language[] = {
-    Chinese_Simplified,  /* 简体中文 */
-    Chinese_Traditional, /* 繁体中文 */
-    English,             /* 英文 */
+    Chinese_Simplified,  /* Simplified Chinese */
+    Chinese_Traditional, /* Traditional Chinese */
+    English,             /* English */
 };
 
 
@@ -428,7 +428,7 @@ REGISTER_UI_EVENT_HANDLER(SYS_LANGUAGE)
 
 
 /************************************************************
-                         背光设置
+                         Backlight settings
  ************************************************************/
 
 static int  backlight_menu_enter_callback(void *ctr, struct element_key_event *e)
@@ -471,7 +471,7 @@ REGISTER_UI_EVENT_HANDLER(SYS_BACKLIGHT)
 
 
 /*
- * system屏幕保护设置
+ *system screen saver settings
  */
 
 
@@ -550,7 +550,7 @@ REGISTER_UI_EVENT_HANDLER(SYS_BACKLIGHT_TIME)
 
 
 /*
- * system屏幕亮度设置
+ *system screen brightness setting
  */
 
 
@@ -620,7 +620,7 @@ REGISTER_UI_EVENT_HANDLER(SYS_BACKLIGHT_VALUE)
 
 
 /************************************************************
-                         系统关机设置
+                         System shutdown settings
  ************************************************************/
 
 
@@ -672,7 +672,7 @@ REGISTER_UI_EVENT_HANDLER(SYSTEM_43)
 
 
 /*
- * system自动关机设置
+ *system automatic shutdown setting
  */
 static int power_menu_enter_callback(void *ctr, struct element_key_event *e)
 {
@@ -727,14 +727,14 @@ static const  struct grid_setting grid_function_table[] = {
     { LANGUAGE_MENU_LIST, 0, language_enter_callback},
     { POWER_MENU_LIST, 0, power_menu_enter_callback},
     { BACK_MENU_LIST, NULL},
-    { 0, NULL}, //必须要要0结束
+    { 0, NULL}, //Must end with 0
 };
 
 static const  struct grid_setting grid_function_table_1[] = {
     { SYS_BACKLIGHT_0, SYS_BACKLIGHT, backlight_menu_enter_callback},
     { SYS_BACKLIGHT_1, SYS_BACKLIGHT, backlight_menu_enter_callback},
     { SYS_BACKLIGHT_2, SYS_BACKLIGHT, backlight_menu_enter_callback},
-    { 0, NULL}, //必须要要0结束
+    { 0, NULL}, //Must end with 0
 };
 
 

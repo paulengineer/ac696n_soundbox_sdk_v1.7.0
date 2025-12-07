@@ -4,23 +4,23 @@
 
 
 #if defined(SOUND_TRACK_2_P_X_CH_CONFIG) &&SOUND_TRACK_2_P_X_CH_CONFIG && HIGH_GRADE_LOW_PASS_FILTER_EN
-LowPassParam_TOOL_SET  low_pass_parm[mode_add];//rl rr通道低通滤波器
+LowPassParam_TOOL_SET  low_pass_parm[mode_add];//rl rr channel low pass filter
 
-#define LOW_BASS_GLOBAL_GAIN_STEP   1//(0.2f)//低音总增益调节淡入淡出步进,范围(0.1f~1)
-#define LOW_BASS_NSOS               4  //多阶低通滤波器使能,4阶级IIR(最大配8)
-#define LOW_BASS_FREQ               (100)//低通滤波器的中心截止频率
+#define LOW_BASS_GLOBAL_GAIN_STEP   1//(0.2f)//bass total gain adjustment fade step, range (0.1f~1)
+#define LOW_BASS_NSOS               4  //Multi-order low-pass filter enabled, 4-stage IR (maximum configuration 8)
+#define LOW_BASS_FREQ               (100)//The center cutoff frequency of the low-pass filter
 
-#define LOW_BASS_THRESHOLD          (-0.5f)//低通滤波后的限幅器阈值,范围(-60~0)db
-#define LOW_BASS_DRC_PRE_EN         1  //(低通滤波前是否需要对数据先做一次衰减)
+#define LOW_BASS_THRESHOLD          (-0.5f)//Limiter threshold after low-pass filtering, range (60~0)db
+#define LOW_BASS_DRC_PRE_EN         1  //(Does the data need to be attenuated before low-pass filtering?)
 
 static float cur_L_global_gain = 0;
 static float cur_R_global_gain = 0;
 static u16 fade_tmr = 0;
 
-static const struct eq_seg_info low_bass_eq_tab[] = {//一段低通滤波器
+static const struct eq_seg_info low_bass_eq_tab[] = {//a low pass filter
     {0, EQ_IIR_TYPE_LOW_PASS, LOW_BASS_FREQ,   0, 0.7f}
 };
-static int your_eq_coeff_tab[2][5];//2段eq系数表的长度
+static int your_eq_coeff_tab[2][5];//The length of the 2-segment eq coefficient table
 static float low_bass_L_global_gain = 0;
 static float low_bass_R_global_gain = 0;
 int low_bass_eq_get_filter_info_demo(void *_eq, int sr, struct audio_eq_filter_info *info)
@@ -33,8 +33,8 @@ int low_bass_eq_get_filter_info_demo(void *_eq, int sr, struct audio_eq_filter_i
     struct audio_eq *eq = (struct audio_eq *)_eq;
     /* local_irq_disable(); */
     u16 is_bypass = low_pass_parm.is_bypass;
-    u16 center_freq = low_pass_parm.low_pass.fc;//中心截止频率
-    u16 nsos = low_pass_parm.low_pass.order;//阶数
+    u16 center_freq = low_pass_parm.low_pass.fc;//center cutoff frequency
+    u16 nsos = low_pass_parm.low_pass.order;//Order
     u16 nsection = 0;
     if (!is_bypass) {
         if (!center_freq) {
@@ -52,7 +52,7 @@ int low_bass_eq_get_filter_info_demo(void *_eq, int sr, struct audio_eq_filter_i
         if (!eq->eq_coeff_tab) {
             eq->eq_coeff_tab = zalloc(sizeof(int) * 5 * nsection);
         }
-        butterworth_lp_design(center_freq, sr, nsos, eq->eq_coeff_tab);//多阶低通滤波器运算,得出系数
+        butterworth_lp_design(center_freq, sr, nsos, eq->eq_coeff_tab);//Multi-order low-pass filter operation to obtain coefficients
     } else {
         nsection = 1;
         eq_get_AllpassCoeff(eq->eq_coeff_tab);
@@ -75,14 +75,14 @@ int low_bass_eq_get_filter_info_demo(void *_eq, int sr, struct audio_eq_filter_i
     local_irq_disable();
     u8 nsection = ARRAY_SIZE(low_bass_eq_tab);
     for (int i = 0; i < nsection; i++) {
-        eq_seg_design(&low_bass_eq_tab[i], sr, your_eq_coeff_tab[i]);//根据采样率对eq系数表，重计算，得出适用的系数表
+        eq_seg_design(&low_bass_eq_tab[i], sr, your_eq_coeff_tab[i]);//Recalculate the eq coefficient table according to the sampling rate to obtain the applicable coefficient table
     }
     local_irq_enable();
-    info->L_coeff = info->R_coeff = (void *)your_eq_coeff_tab;//系数指针赋值
+    info->L_coeff = info->R_coeff = (void *)your_eq_coeff_tab;//Coefficient pointer assignment
 #endif
     info->L_gain = cur_L_global_gain;
-    info->R_gain = cur_R_global_gain;//总增益填写，用户可修改（-20~20db）,注意大于0db存在失真风险
-    info->nsection = nsection;//eq段数，根据提供给的系数表来填写，例子是2
+    info->R_gain = cur_R_global_gain;//Fill in the total gain, which can be modified by the user (20~20db). Note that there is a risk of distortion if it is greater than 0db.
+    info->nsection = nsection;//The number of Eq segments is filled in according to the coefficient table provided. The example is 2.
 #endif//TCFG_EQ_ENABLE
     return 0;
 }
@@ -150,7 +150,7 @@ static void low_bass_eq_filter_info_update_demo(u32 eq_name)
         fade_tmr = sys_hi_timer_add(eq, global_gain_fade_run, 20);
     }
 #else
-    // 参数直接更新，dB 跳跃大时，会有哒哒音
+    // Parameters are updated directly. When the dB jump is large, there will be a clicking sound.
     cur_L_global_gain = low_bass_L_global_gain;
     cur_R_global_gain = low_bass_R_global_gain;
     local_irq_disable();
@@ -230,7 +230,7 @@ void global_gain_test(void *p)
 
 
 #if defined(SOUND_TRACK_2_P_X_CH_CONFIG) &&SOUND_TRACK_2_P_X_CH_CONFIG
-//left_righ_diff 0:左声道反相  1:右声道反相  2:不反相位
+//left_righ_diff 0: Left channel inversion 1: Right channel inversion 2: No phase inversion
 void pcm_dual_mix_to_dual_and_diff(void *out, void *in, u16 len, u8 left_righ_diff)
 {
     s16 *outbuf = out;
@@ -257,7 +257,7 @@ int stream_rl_rr_mix_data_handler(struct audio_stream_entry *entry,  struct audi
 {
     if (in->offset == 0) {
 #if (TWO_POINT_X_CH == TWO_POINT_ONE_CH)
-        pcm_dual_mix_to_dual_and_diff(in->data, in->data, in->data_len, 2);//左右叠加除2后，
+        pcm_dual_mix_to_dual_and_diff(in->data, in->data, in->data_len, 2);//After left and right superposition and division by 2,
 #endif
     }
     return in->data_len;

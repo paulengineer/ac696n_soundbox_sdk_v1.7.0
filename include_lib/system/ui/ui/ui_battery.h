@@ -22,8 +22,8 @@ struct ui_battery {
 };
 
 void ui_battery_enable();
-void ui_battery_level_change(int persent, int incharge);//改变所有电池控件
-int ui_battery_set_level_by_id(int id, int persent, int incharge);//修改指定id
-int ui_battery_set_level(struct ui_battery *battery, int persent, int incharge);//初始化使用
+void ui_battery_level_change(int persent, int incharge);//Change all battery controls
+int ui_battery_set_level_by_id(int id, int persent, int incharge);//Modify the specified id
+int ui_battery_set_level(struct ui_battery *battery, int persent, int incharge);//Initialization use
 
 #endif

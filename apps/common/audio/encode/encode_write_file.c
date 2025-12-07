@@ -48,7 +48,7 @@ void last_enc_file_codeing_type_save(u32 type)
 	enc_file_coding_type = type;
 }
 
-//获取最后录音文件的序号. 用于录音播放， -1表示无效
+//Get the serial number of the last recording file. Used for recording playback, -1 means invalid
 int last_enc_file_path_get(char path[64])
 {
 #if TCFG_NOR_REC || FLASH_INSIDE_REC_ENABLE
@@ -77,7 +77,7 @@ int last_enc_file_path_get(char path[64])
 #else
 
     char index_str[5] = {0};
-    char *logo = dev_manager_get_phy_logo(dev_manager_find_active(0));//最后活动设备
+    char *logo = dev_manager_get_phy_logo(dev_manager_find_active(0));//Last active device
     printf("enc file idex = %d, dev_path = %s\n", enc_file_index, dev_manager_get_root_path_by_logo(logo));
     if (enc_file_index != (u32) - 1) {
         index_str[0] = enc_file_index / 1000 + '0';
@@ -309,7 +309,7 @@ void *enc_write_file_open(char *logo, const char *folder, const char *filename)
         log_e("file create err ");
         goto _exit;
     }
-    enc_file_index = get_last_num(); //获取最后的数字
+    enc_file_index = get_last_num(); //Get the last number
 
     /* r_printf(">>>[test]:enc_file_index = %d\n", enc_file_index); */
     os_sem_create(&wfil->sem_task_run, 0);

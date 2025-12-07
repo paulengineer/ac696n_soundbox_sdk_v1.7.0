@@ -24,7 +24,7 @@ extern void key_ui_takeover(u8 on);
 extern void power_off_deal(struct sys_event *event, u8 step);
 
 /************************************************************
-                        linein模式主页窗口控件
+                        linein mode home window control
 ************************************************************/
 static int linein_mode_onchange(void *ctr, enum element_change_event e, void *arg)
 {
@@ -51,7 +51,7 @@ REGISTER_UI_EVENT_HANDLER(ID_WINDOW_LINEIN)
 };
 
 /************************************************************
-                         linein模式布局控件按键事件
+                         linein mode layout control key event
  ************************************************************/
 static void linein_ui_first_show()
 {
@@ -93,7 +93,7 @@ static int linein_layout_onkey(void *ctr, struct element_key_event *e)
         break;
     case KEY_OK:
         app_task_put_key_msg(KEY_MUSIC_PP, 0);
-        if (linein_get_status()) { //显示暂停开始图标
+        if (linein_get_status()) { //Show pause start icon
             ui_highlight_element_by_id(LINE_IN_STATUS);
         } else {
             ui_no_highlight_element_by_id(LINE_IN_STATUS);
@@ -129,7 +129,7 @@ REGISTER_UI_EVENT_HANDLER(LINE_IN_LAYOUT)
 };
 
 /************************************************************
-                         LINEIN模式主菜单列表按键事件
+                         LINEIN mode main menu list key event
  ************************************************************/
 
 static int linein_enter_callback(void *ctr, struct element_key_event *e)
@@ -164,7 +164,7 @@ REGISTER_UI_EVENT_HANDLER(LINE_IN_MENU_LIST)
 };
 
 /************************************************************
-                         LINEIN模式eq菜单列表按键事件
+                         LINEIN mode eq menu list key event
  ************************************************************/
 
 static const int eq_mode_pic[] = {
@@ -264,7 +264,7 @@ REGISTER_UI_EVENT_HANDLER(LINE_IN_EQ_MENU_LIST)
 };
 
 /************************************************************
-                         音量设置布局控件
+                         Volume setting layout control
  ************************************************************/
 static u16 vol_timer = 0;
 static void linein_vol_lay_timeout(void *p)
@@ -367,26 +367,26 @@ REGISTER_UI_EVENT_HANDLER(LINE_IN_VOL_LAYOUT)
 
 
 /************************************************************
-                         电池控件事件
+                         Battery control events
  ************************************************************/
 
 static void battery_timer(void *priv)
 {
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
     int id = (int)(priv);
     static u8 percent = 0;
     static u8 percent_last = 0;
-    if (1 || get_charge_online_flag()) { //充电时候图标动态效果,get_charge_online_flag()在内置充电的时候获取是否正在充电,外置充电根据电路来编写接口
+    if (1 || get_charge_online_flag()) { //The dynamic effect of the icon during charging, get charge online flag() gets whether charging is happening during built-in charging, and the external charging interface is written according to the circuit.
         if (percent > get_vbat_percent()) {
             percent = 0;
         }
-        ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标
+        ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons
         percent += 20;
     } else {
 
         percent = get_vbat_percent();
         if (percent != percent_last) {
-            ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标,需要工具设置
+            ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons, tool settings are required
             percent_last = percent;
         }
 
@@ -397,13 +397,13 @@ static int battery_onchange(void *ctr, enum element_change_event e, void *arg)
 {
     struct ui_battery *battery = (struct ui_battery *)ctr;
     static u32 timer = 0;
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
 
     switch (e) {
     case ON_CHANGE_INIT:
         ui_battery_set_level(battery, get_vbat_percent(), incharge);
         if (!timer) {
-            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //传入的id就是BT_BAT
+            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //The incoming id is bt bat
         }
         break;
     case ON_CHANGE_FIRST_SHOW:

@@ -84,28 +84,28 @@ typedef struct DEV_IO {
     s32(*write)(u8 *volatile buf, u32 addr, u32 len);
     s32(*ioctrl)(void *volatile parm, u32 cmd);
     s32(*power)(u32 mod);
-    s32(*detect)(); //设备状态检测
+    s32(*detect)(); //Equipment status detection
 
     struct dev_mutex *mutex;
     dev_type device_type;
 
-    void *private_data;//设备私有属性，用来提供额外接口或者存储一些设备的特性
+    void *private_data;//Device private attributes are used to provide additional interfaces or store some device characteristics.
 } dev_io_t;
 
 
 
-//设备状态：
+//Device status:
 typedef enum dev_sta {
-    DEV_OFFLINE  = 0, //--0	设备从在线切换到离线。
-    DEV_ONLINE = 1, //---1	设备从离线切换到在线。
-    DEV_HOLD = 2, //---2		其他值表示设备状态未改变。
+    DEV_OFFLINE  = 0, //0 The device switches from online to offline.
+    DEV_ONLINE = 1, //1 The device switches from offline to online.
+    DEV_HOLD = 2, //2 Other values ​​indicate that the device status has not changed.
 
-    DEV_POWER_ON = 0x10,	//		0x10 – 开机
-    DEV_POWER_OFF,		//		0x11 -关机
-    DEV_POWER_STANDBY, //    0x12 -待机
-    DEV_POWER_WAKEUP,	//	0x13- 唤醒
+    DEV_POWER_ON = 0x10,	//		0x10 – boot
+    DEV_POWER_OFF,		//		0x11 -Shutdown
+    DEV_POWER_STANDBY, //    0x12 -Standby
+    DEV_POWER_WAKEUP,	//	0x13-wake up
 } DEV_STA;
-//设备错误代码：
+//Device error code:
 typedef enum dev_err {
     DEV_ERR_NONE = 0,
     DEV_ERR_NOT_MOUNT,
@@ -113,7 +113,7 @@ typedef enum dev_err {
 
     DEV_ERR_UNKNOW_CLASS,
 
-    DEV_ERR_NOT_READY,//设备已经在线，但是没初始化完成
+    DEV_ERR_NOT_READY,//The device is online but has not been initialized.
     DEV_ERR_LUN,
 
     DEV_ERR_TIMEOUT,
@@ -151,17 +151,17 @@ typedef enum dev_err {
 
 
 #define DEV_GENERAL_MAGIC	0xe0
-//每个设备必须支持的命令
-#define DEV_GET_STATUS     		_IOR(DEV_GENERAL_MAGIC,0xe0,u32)	//获取设备状态，在线、离线、power_on、power_off、standby、……
-//设备不支持下面命令时返回 -ENOTTY
-#define DEV_GET_BLOCK_SIZE      _IOR(DEV_GENERAL_MAGIC,0xe1,u32)	//获取存储设备的块大小
-#define DEV_GET_BLOCK_NUM   	_IOR(DEV_GENERAL_MAGIC,0xe2,u32)	//获取存储设备的块总数
-#define DEV_GET_DEV_ID          _IOR(DEV_GENERAL_MAGIC,0xe3,u32)	//获取设备的ID。SD/TF 卡返回“sdtf”(0x73647466)
-#define DEV_SECTOR_ERASE        _IOW(DEV_GENERAL_MAGIC,0xe4,u32)    //设备页擦除
-#define DEV_BLOCK_ERASE         _IOW(DEV_GENERAL_MAGIC,0xe5,u32)    //设备块擦除
-#define DEV_CHIP_ERASE          _IOW(DEV_GENERAL_MAGIC,0xe6,u32)    //设备擦除
-#define DEV_GET_TYPE            _IOR(DEV_GENERAL_MAGIC,0xe7,u32)    //返回设备的dev_type
-#define DEV_CHECK_WPSTA         _IOR(DEV_GENERAL_MAGIC,0xe8,u32)    //检测设备写保护状态,当参数为-1的时候返回设备的写包含状态，0的时候解除写保护，1的时候加上写保护
+//Commands that each device must support
+#define DEV_GET_STATUS     		_IOR(DEV_GENERAL_MAGIC,0xe0,u32)	//Get device status, online, offline, power_on, power_off, standby,...
+//-ENOTTY is returned when the device does not support the following commands.
+#define DEV_GET_BLOCK_SIZE      _IOR(DEV_GENERAL_MAGIC,0xe1,u32)	//Get the block size of a storage device
+#define DEV_GET_BLOCK_NUM   	_IOR(DEV_GENERAL_MAGIC,0xe2,u32)	//Get the total number of blocks in a storage device
+#define DEV_GET_DEV_ID          _IOR(DEV_GENERAL_MAGIC,0xe3,u32)	//Get the ID of the device. SD/TF card returns "sdtf" (0x73647466)
+#define DEV_SECTOR_ERASE        _IOW(DEV_GENERAL_MAGIC,0xe4,u32)    //Device page wipe
+#define DEV_BLOCK_ERASE         _IOW(DEV_GENERAL_MAGIC,0xe5,u32)    //Device block erase
+#define DEV_CHIP_ERASE          _IOW(DEV_GENERAL_MAGIC,0xe6,u32)    //Device wipe
+#define DEV_GET_TYPE            _IOR(DEV_GENERAL_MAGIC,0xe7,u32)    //Returns the dev type of the device
+#define DEV_CHECK_WPSTA         _IOR(DEV_GENERAL_MAGIC,0xe8,u32)    //Detect the write protection status of the device. When the parameter is 1, it returns the write inclusion status of the device. When it is 0, it releases the write protection. When it is 1, it adds write protection.
 
 #define typecheck(type,x) \
     ({      type __dummy; \

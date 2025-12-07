@@ -1,10 +1,10 @@
 /*
  ****************************************************************************
- *							Audio FFT Demo
+ *Audio FFT Demo
  *
- *Description	: Audio FFT使用范例
- *Notes			: 本demo为开发测试范例，请不要修改该demo， 如有需求，请自行
- *				  复制再修改
+ *Description: Audio FFT usage example
+ *Notes: This demo is a development and testing example. Please do not modify the demo. If you need it, please do it yourself.
+ *Copy and modify
  ****************************************************************************
  */
 #include "generic/typedef.h"

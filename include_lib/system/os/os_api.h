@@ -74,16 +74,16 @@ void os_init_tick(int);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :创建任务
+ * @brief:Create task
  *
- * @Param task :任务回调函数
- * @Param p_arg :传递给任务回调函数的参数
- * @Param prio :任务的优先级
- * @Param stksize :任务的堆栈大小, 单位(u32)
- * @Param qsize :任务的queue大小，单位(byte)
- * @Param name :任务名
+ *@Param task: task callback function
+ *@Param p_arg: Parameters passed to the task callback function
+ *@Param prio: the priority of the task
+ *@Param stksize: task stack size, unit (u32)
+ *@Param qsize: Queue size of the task, unit (byte)
+ *@Param name: task name
  *
- * @Returns :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_task_create(void (*task)(void *p_arg),
@@ -96,42 +96,42 @@ int os_task_create(void (*task)(void *p_arg),
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :获取当前任务名
+ * @brief: Get the current task name
  *
- * @Returns   :当前任务名
+ *@Returns: current task name
  */
 /* ----------------------------------------------------------------------------*/
 const char *os_current_task();
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :删除任务
+ * @brief: Delete tasks
  *
- * @Param name :任务名
+ *@Param name: task name
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_task_del_req(const char *name);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :响应任务删除请求，标记资源已经释放，可以删除当前任
+ * @brief: In response to the task deletion request, the marked resource has been released and the current task can be deleted.
  *
- * @Param name: 任务名，任务自己可以用OS_TASK_SELF
+ *@Param name: task name, the task itself can use OS_TASK_SELF
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_task_del_res(const char *name);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :删除任务
+ * @brief: Delete tasks
  *
- * @Param name :任务名
+ *@Param name: task name
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_task_del(const char *name);
@@ -139,9 +139,9 @@ int os_task_del(const char *name);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :延时。中断函数或者关闭系统总中断的情况下不能调用此函数
+ * @brief: Delay. This function cannot be called when interrupting the function or turning off the system's total interrupt.
  *
- * @Param time_tick :延时时间
+ *@Param time_tick: delay time
  */
 /* ----------------------------------------------------------------------------*/
 void os_time_dly(int time_tick);
@@ -149,38 +149,38 @@ void os_time_dly(int time_tick);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :发送Q_USER类型taskq
+ * @brief:Send Q_USER type taskq
  *
- * @Param name :任务名
- * @Param argc :后面传入的参数的个数。发送的最大参数个数限制为8个int类型
+ *@Param name: task name
+ *@Param argc: The number of parameters passed in later. The maximum number of parameters sent is limited to 8 int types
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_taskq_post(const char *name, int argc, ...);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :非阻塞方式查询taskq
+ * @brief: Query taskq in a non-blocking way
  *
- * @Param argc :最大可获取的queue长度，单位(int)
- * @Param argv :存放queue的buf
+ *@Param argc: Maximum obtainable queue length, unit (int)
+ *@Param argv: The buf that stores the queue
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_taskq_accept(int argc, int *argv);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :阻塞方式获取taskq
+ * @brief: Obtain taskq in blocking way
  *
- * @Param fmt :保留，传NULL
- * @Param argv :存放queue的buf
- * @Param argc :最大可获取的queue长度，单位(int)
- * @Param tick :阻塞时长，0表示一直阻塞
+ *@Param fmt: reserved, pass NULL
+ *@Param argv: The buf that stores the queue
+ *@Param argc: Maximum obtainable queue length, unit (int)
+ *@Param tick: blocking duration, 0 means blocking all the time
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_taskq_pend(const char *fmt, int *argv, int argc);
@@ -191,14 +191,14 @@ int __os_taskq_pend(int *argv, int argc, int tick);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :发送指定类型的taskq
+ * @brief: Send taskq of specified type
  *
- * @Param name :任务名
- * @Param type :queue类型
- * @Param argc :后面传入的参数的个数
- * @Param argv
+ *@Param name: task name
+ *@Param type:queue type
+ *@Param argc: The number of parameters passed in later
+ *@Param argv
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_taskq_post_type(const char *name, int type, int argc, int *argv);
@@ -206,13 +206,13 @@ int os_taskq_post_type(const char *name, int type, int argc, int *argv);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :发送Q_MSG类型的taskq
+ * @brief: Send taskq of Q_MSG type
  *
- * @Param name :任务名
- * @Param argc :后面参数的个数
- * @Param ...
+ *@Param name: task name
+ *@Param argc: the number of following parameters
+ *@Param...
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_taskq_post_msg(const char *name, int argc, ...);
@@ -220,13 +220,13 @@ int os_taskq_post_msg(const char *name, int argc, ...);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :发送Q_EVENT类型的taskq
+ * @brief: Send taskq of Q_EVENT type
  *
- * @Param name :任务名
- * @Param argc :后面参数的个数
- * @Param ...
+ *@Param name: task name
+ *@Param argc: the number of following parameters
+ *@Param...
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_taskq_post_event(const char *name, int argc, ...);
@@ -234,12 +234,12 @@ int os_taskq_post_event(const char *name, int argc, ...);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :删除指定类型的taskq
+ * @brief: Delete the specified type of taskq
  *
- * @Param name :任务名
- * @Param type :taskq的类型
+ *@Param name: task name
+ *@Param type: type of taskq
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_taskq_del_type(const char *name, int type);
@@ -247,169 +247,169 @@ int os_taskq_del(const char *name, int type);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :清除所有taskq
+ * @brief: Clear all taskq
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_taskq_flush();
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :创建信号量
+ * @brief: Create a semaphore
  *
- * @Param sem:信号量
- * @Param int:初始计数值
+ *@Param sem: semaphore
+ *@Param int: initial count value
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_sem_create(OS_SEM *, int);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :非阻塞方式查询信号量
+ * @brief: Query the semaphore in a non-blocking way
  *
- * @Param sem :信号量
+ *@Param sem: semaphore
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_sem_accept(OS_SEM *);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :阻塞方式获取信号量
+ * @brief: Obtain the semaphore in blocking way
  *
- * @Param sem:信号量
- * @Param timeout:等待时长，0表示一直等待
+ *@Param sem: semaphore
+ *@Param timeout: waiting time, 0 means waiting forever
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_sem_pend(OS_SEM *, int timeout);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :发送信号量
+ * @brief: send semaphore
  *
- * @Param sem:信号量
+ *@Param sem: semaphore
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_sem_post(OS_SEM *);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :信号量删除
+ * @brief:Semaphore deletion
  *
- * @Param sem:信号量
- * @Param block:保留
+ *@Param sem: semaphore
+ *@Param block: reserved
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_sem_del(OS_SEM *, int block);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :信号量设置
+ * @brief: semaphore settings
  *
- * @Param sem:信号量
- * @Param cnt:计数值
+ *@Param sem: semaphore
+ *@Param cnt: count value
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_sem_set(OS_SEM *, u16 cnt);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :信号量类型是否queueQUEUE_TYPE_COUNTING_SEMAPHORE
+ * @brief: Whether the semaphore type is queueQUEUE_TYPE_COUNTING_SEMAPHORE
  *
- * @Param : true:信号量匹配, fail:信号量不匹配
+ *@Param: true: semaphore matches, fail: semaphore does not match
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_sem_valid(OS_SEM *);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :判断信号量是否可用
+ * @brief: Determine whether the semaphore is available
  *
- * @Param sem:信号量
+ *@Param sem: semaphore
  *
- * @Returns   :可用数量
+ *@Returns: available quantity
  */
 /* ----------------------------------------------------------------------------*/
 int os_sem_query(OS_SEM *);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :创建互斥量
+ * @brief: Create a mutex
  *
- * @Param mutex: 互斥量
+ *@Param mutex: mutex
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_mutex_create(OS_MUTEX *);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :非阻塞方式查询互斥量
+ * @brief: Query the mutex in a non-blocking way
  *
- * @Param mutex:互斥量
+ *@Param mutex:mutex
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_mutex_accept(OS_MUTEX *);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :阻塞方式查询互斥量
+ * @brief: Query mutex in blocking mode
  *
- * @Param mutex:互斥量
- * @Param timeout:等待时间，0表示一直等待
+ *@Param mutex:mutex
+ *@Param timeout: waiting time, 0 means waiting forever
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_mutex_pend(OS_MUTEX *, int timeout);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :发送斥量
+ * @brief: send an exclusive
  *
- * @Param mutex:互斥量
+ *@Param mutex:mutex
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_mutex_post(OS_MUTEX *);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :删除斥量
+ * @brief: delete the exclusive
  *
- * @Param mutex:互斥量
- * @Param block:保留
+ *@Param mutex:mutex
+ *@Param block: reserved
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_mutex_del(OS_MUTEX *, int block);
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief :互斥量类型是否queueQUEUE_TYPE_MUTEX
+ * @brief: Whether the mutex type is queueQUEUE_TYPE_MUTEX
  *
- * @Param : true:互斥量匹配, fail:互斥量不匹配
+ *@Param: true: mutex matches, fail: mutex does not match
  *
- * @Returns   :错误码
+ *@Returns: error code
  */
 /* ----------------------------------------------------------------------------*/
 int os_mutex_valid(OS_MUTEX *);

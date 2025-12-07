@@ -23,60 +23,60 @@
 #define PRINT_FUN_RETURN_INFO()  alarm_printf("func : %s, line : %d.\n", __FUNCTION__, __LINE__)
 
 /*************************************************************
-   此文件函数主要是rtc闹钟的实现代码
-   用户可以不主要关心实现，专心留意api调用
-   常用的api 有:
+   This file function is mainly the implementation code of rtc alarm clock
+   Users can not mainly care about implementation and focus on API calls.
+   Commonly used APIs include:
 
 u8 alarm_add(PT_ALARM p, u8 index);
-增加闹钟
+Add alarm clock
 
 void alarm_delete(u8 index);
-删除闹钟
+Delete alarm
 
 void rtc_update_time_api(struct sys_time *time)
-更新时间api(更新了时间必须调用该接口)
+Update time api (this interface must be called when the time is updated)
 
 u8 alarm_active_flag_get(void);
-闹钟到达的标志
+Alarm clock arrival sign
 
 u8 alarm_get_info(PT_ALARM p, u8 index)
-获取闹钟信息
+Get alarm information
 
 u8 alarm_get_active_index(void);
-获取当前激活使能的闹钟(可以理解为下一个会响的闹钟)
+Get the currently activated alarm clock (can be understood as the next alarm clock that will sound)
 
 
 u8 alarm_get_total(void)
-获取当前已经设备的闹钟数(包括关闭的闹钟)
+Get the number of alarm clocks currently on the device (including turned off alarm clocks)
 
 
 void rtc_calculate_next_few_day(struct sys_time *data_time,u8 days)
-获取今天星期几
+Get today's day of the week
 
 
 void alarm_name_set(u8 *p, u8 index, u8 len)
-设置闹钟名字
+Set alarm name
 
 
 u8 alarm_name_get(u8 *p, u8 index)
-获取闹钟名字
+Get alarm clock name
 **************************************************************/
 
 
 
 static volatile u8  g_alarm_active_flag = 0;
-static volatile u8  alarm_cur_active = 0;//当前在响的闹钟
+static volatile u8  alarm_cur_active = 0;//Alarm clock currently ringing
 
 
 
 typedef struct __alarm_map__ {
     u32 mask: 16;
 u32 map :
-    ((M_MAX_ALARM_NUMS + 7) / 8 * 8); //存储了闹钟数目信息（闹钟数）
+    ((M_MAX_ALARM_NUMS + 7) / 8 * 8); //Stored information on the number of alarm clocks (number of alarm clocks)
 u32 map_sw  :
-    ((M_MAX_ALARM_NUMS + 7) / 8 * 8); //存储闹钟的使能开关(闹钟开关)
+    ((M_MAX_ALARM_NUMS + 7) / 8 * 8); //Store the enable switch of the alarm clock (alarm clock switch)
 u32 active_map :
-    ((M_MAX_ALARM_NUMS + 7) / 8 * 8); //存储最后激活闹钟
+    ((M_MAX_ALARM_NUMS + 7) / 8 * 8); //Store last activated alarm
 } T_ALARM_MAP, *PT_ALARM_MAP;
 
 
@@ -94,7 +94,7 @@ T_ALARM_MAP alarm_map = {0};
 
 
 /*----------------------------------------------------------------------------*/
-/* debug 函数代码 */
+/* debug function code */
 /*----------------------------------------------------------------------------*/
 
 
@@ -118,7 +118,7 @@ void alarm_puts_time(struct sys_time *pTime)
 }
 
 /*----------------------------------------------------------------------------*/
-/* rtc 硬化相关代码*/
+/* rtc hardening related code*/
 /*----------------------------------------------------------------------------*/
 void *is_sys_time_online()
 {
@@ -126,7 +126,7 @@ void *is_sys_time_online()
 }
 
 
-static void get_sys_time(struct sys_time *time)//获取时间
+static void get_sys_time(struct sys_time *time)//Get time
 {
     if (!dev_handle) {
         return ;
@@ -134,7 +134,7 @@ static void get_sys_time(struct sys_time *time)//获取时间
     dev_ioctl(dev_handle, IOCTL_GET_SYS_TIME, (u32)time);
 }
 
-static void set_sys_time(struct sys_time *time)//设置时间
+static void set_sys_time(struct sys_time *time)//Set time
 {
     if (!dev_handle) {
         return ;
@@ -142,7 +142,7 @@ static void set_sys_time(struct sys_time *time)//设置时间
     dev_ioctl(dev_handle, IOCTL_SET_SYS_TIME, (u32)time);
 }
 
-void alarm_hw_set_sw(u8 sw)//闹钟开关
+void alarm_hw_set_sw(u8 sw)//alarm switch
 {
     /* printf("alarm sw : %d\n", sw); */
     if (!dev_handle) {
@@ -151,7 +151,7 @@ void alarm_hw_set_sw(u8 sw)//闹钟开关
     dev_ioctl(dev_handle, IOCTL_SET_ALARM_ENABLE, !!sw);
 }
 
-void alarm_hw_write_time(struct sys_time *time, u8 sw)//写闹钟寄存器
+void alarm_hw_write_time(struct sys_time *time, u8 sw)//Write alarm register
 {
     if (!dev_handle) {
         return ;
@@ -167,7 +167,7 @@ void alarm_hw_write_time(struct sys_time *time, u8 sw)//写闹钟寄存器
 
 
 /*----------------------------------------------------------------------------*/
-/* vm读写操作部分代码 */
+/* vm read and write operation part code */
 /*----------------------------------------------------------------------------*/
 
 static void alarm_vm_reset()
@@ -196,7 +196,7 @@ static void alarm_vm_reset()
 
 }
 
-//写闹钟map表
+//Write an alarm clock map
 static void alarm_vm_write_mask(PT_ALARM_MAP map)
 {
     int ret = 0;
@@ -215,7 +215,7 @@ static void alarm_vm_write_mask(PT_ALARM_MAP map)
     }
 }
 
-//获取闹钟所有信息
+//Get all information about alarm clock
 static void alarm_vm_read_info(PT_ALARM_MAP map)
 {
     PRINT_FUN();
@@ -254,7 +254,7 @@ static void alarm_vm_read_info(PT_ALARM_MAP map)
 }
 
 
-//更新闹钟信息
+//Update alarm information
 static void alarm_vm_write_info_by_index(PT_ALARM_MAP map, u8 index)
 {
     PRINT_FUN();
@@ -277,7 +277,7 @@ static void alarm_vm_write_info_by_index(PT_ALARM_MAP map, u8 index)
 
 
 /*----------------------------------------------------------------------------*/
-/*闹钟名字部分代码 */
+/*Alarm clock name part code */
 /*----------------------------------------------------------------------------*/
 static void alarm_vm_write_name(u8 *p, u8 index)
 {
@@ -369,13 +369,13 @@ u8 alarm_name_get(u8 *p, u8 index)
 
 
 /*----------------------------------------------------------------------------*/
-/*工具函数部分代码 */
+/*Tool function part code */
 /*----------------------------------------------------------------------------*/
 
 /*----------------------------------------------------------------------------*/
-/**@brief	月份换算为月天数
-   @param 	month，year
-   @return  月份天数
+/**@brief Convert month to number of days in month
+   @param month, year
+   @return days in month
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -389,8 +389,8 @@ u16 month_for_day(u8 month, u16 year)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief  计算未来几天的日期 days要小于29,防止跨两个月
-   @param  data_time--计算日期
+/**@brief Calculate the date of the next few days. The days must be less than 29 to prevent spanning two months.
+   @param data_time--calculate date
    @return none
    @note
 */
@@ -413,13 +413,13 @@ void rtc_calculate_next_few_day(struct sys_time *data_time, u8 days)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  日期转换为星期
-   @param  data_time--日期
-   @return 星期
+/**@brief Convert date to week
+   @param data_time--date
+   @return week
    @note
 */
 /*----------------------------------------------------------------------------*/
-//蔡勒（Zeller）公式：w=y+[y/4]+[c/4]-2c+[26x(m+1)/10]+d-1
+//Zeller's formula: w=y+[y/4]+[c/4]-2c+[26x(m+1)/10]+d-1
 u8 rtc_calculate_week_val(struct sys_time *data_time)
 {
     struct sys_time t_time;
@@ -455,10 +455,10 @@ static int __alarm_cmp_time_num(u32 num1, u32 num2)
 }
 
 /*
- *  函数功能 ：比较两个闹钟的时间
- *  函数形参 ：time1 - 闹钟1；time2 - 闹钟2
- *  返回值   ：0-两闹钟相等；1-闹钟1时间比对比闹钟2要晚；-1-闹钟1比对比闹钟2早 -2-比较出错
- *  备注     ：无
+ *Function: Compare the time of two alarm clocks
+ *Function parameters: time1 -alarm clock 1; time2 -alarm clock 2
+ *Return value: 0-the two alarm clocks are equal; 1-alarm clock 1 is later than the comparison alarm clock 2; -1-alarm clock 1 is earlier than the comparison alarm clock 2 -2-comparison error
+ *Remarks: None
  *
  * */
 static int alarm_cmp_time_member(struct sys_time *time1, struct sys_time *time2, TIME_MEMBER_ENUM type)
@@ -485,10 +485,10 @@ static int alarm_cmp_time_member(struct sys_time *time1, struct sys_time *time2,
 }
 
 /*
- *  函数功能 ：比较两个闹钟的时间
- *  函数形参 ：time1 - 闹钟1；time2 - 闹钟2
- *  返回值   ：0-两闹钟相等；1-闹钟1时间比对比闹钟2要晚；-1-闹钟1比对比闹钟2早 -2-比较出错
- *  备注     ：无
+ *Function: Compare the time of two alarm clocks
+ *Function parameters: time1 -alarm clock 1; time2 -alarm clock 2
+ *Return value: 0-the two alarm clocks are equal; 1-alarm clock 1 is later than the comparison alarm clock 2; -1-alarm clock 1 is earlier than the comparison alarm clock 2 -2-comparison error
+ *Remarks: None
  *
  * */
 static int alarm_cmp_time(struct sys_time *time1, struct sys_time *time2)
@@ -510,16 +510,16 @@ static int alarm_cmp_time(struct sys_time *time1, struct sys_time *time2)
 
 
 /*----------------------------------------------------------------------------*/
-/*核心部分代码 */
+/*Core code */
 /*----------------------------------------------------------------------------*/
 
 
 
 /*
-**  函数功能 ：根据闹钟的模式计算出实际时间
-**  函数形参 ：pTime-闹钟时间结构体；week-当下星期； mode-闹钟模式
-**  返回值   ：void
-**  备注     ：无
+**Function: Calculate the actual time based on the alarm clock mode
+**Function parameters: pTime-alarm clock time structure; week-the current week; mode-alarm clock mode
+**Return value: void
+**Remarks: None
 */
 
 static void __alarm_calc_time_by_week_mode(struct sys_time *pTime, u8 mode)
@@ -528,12 +528,12 @@ static void __alarm_calc_time_by_week_mode(struct sys_time *pTime, u8 mode)
     u8 i = 0;
     u8 alarm_week = 0;
     u8 tmp_mode = 0;
-    alarm_week = rtc_calculate_week_val(pTime);//alarm_week 可以理解为最近可以设置的闹钟（忽略week）
+    alarm_week = rtc_calculate_week_val(pTime);//alarm_week can be understood as the latest alarm clock that can be set (ignoring week)
     if (alarm_week == 0) {
-        alarm_week = 7;       //星期天写成7，方便对比计算
+        alarm_week = 7;       //Sunday is written as 7 for easy comparison and calculation.
     }
 
-    //查找当前可以设置闹钟日期最近的日期
+    //Find the most recent date that can be set as an alarm
     for (i = 1; i < 8; i++) {
         if (mode & BIT(i)) {
             if (i >= alarm_week) {
@@ -543,7 +543,7 @@ static void __alarm_calc_time_by_week_mode(struct sys_time *pTime, u8 mode)
         }
     }
 
-    if (i >= 8) {//翻越了星期的
+    if (i >= 8) {//Beyond the weeks
         for (i = 1; i < 8; i++) {
             if (mode & BIT(i)) {
                 tmp_mode = i;
@@ -555,10 +555,10 @@ static void __alarm_calc_time_by_week_mode(struct sys_time *pTime, u8 mode)
     if ((tmp_mode >= 1) && (tmp_mode < 8)) {
         if (tmp_mode > alarm_week) {
             alarm_printf("***a***\n");
-            //没有翻越星期
+            //No week crossing
             rtc_calculate_next_few_day(pTime, tmp_mode - alarm_week);
         } else if (tmp_mode < alarm_week) {
-            //翻越了星期
+            //past the week
             alarm_printf("***b***\n");
             rtc_calculate_next_few_day(pTime, 7 - (alarm_week - tmp_mode));
         }
@@ -572,10 +572,10 @@ static void __alarm_calc_time_by_week_mode(struct sys_time *pTime, u8 mode)
 
 
 /*
-**  函数功能 ：根据闹钟的时、分计算出它具体的时间（年、月、日、时、分、秒）
-**  函数形参 ：带有时、分和闹钟模式的时间结构体
-**  返回值   ：void
-**  备注     ：无
+**Function: Calculate the specific time (year, month, day, hour, minute, second) based on the hour and minute of the alarm clock
+**Function parameters: time structure with hours, minutes and alarm mode
+**Return value: void
+**Remarks: None
 */
 static void alarm_calc_real_time_by_index(struct sys_time *cTime, u8 index)
 {
@@ -597,7 +597,7 @@ static void alarm_calc_real_time_by_index(struct sys_time *cTime, u8 index)
     u32 c_tmp = ((cTime->hour & 0x1f) << 12) | ((cTime->min & 0x3f) << 6) | (cTime->sec & 0x3f);
     u32 p_tmp = ((pTime->hour & 0x1f) << 12) | ((pTime->min & 0x3f) << 6) | (pTime->sec & 0x3f);
 
-    if (p_tmp > c_tmp) { //时间未到
+    if (p_tmp > c_tmp) { //time has not come yet
 
         PRINT_FUN_RETURN_INFO();
         pTime->year  = cTime->year;
@@ -778,11 +778,11 @@ void alarm_update_info_after_isr(void)
     for (i = 0; i < M_MAX_ALARM_NUMS; i++) {
         if (alarm_map.active_map & BIT(i)) {
             if (alarm_tab[i].mode != 0) {
-                //闹钟不只响一次
-                //计算一次闹钟的时间
+                //The alarm clock rings more than once
+                //Calculate the time of an alarm
                 alarm_calc_real_time_by_index(&time, i);
             } else {
-                //闹钟只响一次
+                //The alarm clock only rings once
                 alarm_map.map_sw &= ~BIT(i);
                 alarm_tab[i].sw = 0;
                 alarm_vm_write_info_by_index(&alarm_map, i);
@@ -836,7 +836,7 @@ u8 alarm_add(PT_ALARM p, u8 index)
     alarm_tab[index].name_len   = p->name_len;
 
     get_sys_time(&current_time);
-    alarm_calc_real_time_by_index(&current_time, index);//根据当前时间和闹钟模式计算出最新闹钟时间
+    alarm_calc_real_time_by_index(&current_time, index);//Calculate the latest alarm time based on the current time and alarm mode
     local_irq_enable();
     __alarm_get_the_earliest();
     alarm_vm_write_info_by_index(&alarm_map, index);
@@ -905,8 +905,8 @@ void alarm_init()
 
     alarm_vm_read_info(&alarm_map);
 
-    if (!alarm_active_flag_get()) { //判断是否闹钟在响
-        alarm_update();//开机重新写入闹钟寄存器信息
+    if (!alarm_active_flag_get()) { //Determine whether the alarm clock is ringing
+        alarm_update();//Rewrite the alarm register information after power on
     } else {
         sys_timeout_add(NULL, alarm_check, 100);
     }

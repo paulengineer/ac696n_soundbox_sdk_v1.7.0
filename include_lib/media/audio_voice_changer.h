@@ -9,7 +9,7 @@ typedef struct _voice_changer_hdl {
     void *workbuf;
     VOICECHANGER_PARM parm;
 
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
     struct list_head hentry;                        //
     u32 sample_rate;
     u32 voice_changer_name;
@@ -17,28 +17,28 @@ typedef struct _voice_changer_hdl {
     u8 status;
 } voice_changer_hdl;
 /*
- * 获取变声模块默认参数；open时不传默认参数会使用内部默认参数
- * 仅用于获取初值。实时参数存放在open的返回句柄parm中
+ *Get the default parameters of the voice changing module; if the default parameters are not passed when opening, the internal default parameters will be used.
+ *Only used to get the initial value. Real-time parameters are stored in the return handle parm of open
  */
 extern VOICECHANGER_FUNC_API *get_voiceChanger_func_api();
 /*
- * 变声模块打开
+ *Open the voice changing module
  */
 voice_changer_hdl *audio_voice_changer_open(VOICECHANGER_PARM *param, u32 sample_rate, u32 voice_changer_name);
 /*
- * 变声模块关闭
+ *Voice changing module is closed
  */
 void audio_voice_changer_close(voice_changer_hdl *hdl);
 /*
- * 变声模块参数更新
+ *Voice changing module parameter update
  */
 void audio_voice_changer_update_parm(u32 voice_changer_name, VOICECHANGER_PARM *parm);
 /*
- * 变声模块数据处理
+ *Voice changing module data processing
  */
 int audio_voice_changer_run(voice_changer_hdl *hdl, s16 *indata, s16 *outdata, int len, u8 ch_num);
 /*
- * 变声模块暂停处理
+ *Voice changing module pause processing
  */
 void audio_voice_changer_bypass(u32 voice_changer_name, u32 bypass);
 #endif

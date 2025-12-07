@@ -7,16 +7,16 @@
 #include "usb_bulk_transfer.h"
 #include "usb/host/usb_host.h"
 
-#define UDISK_READ_AHEAD_ENABLE      1   //使能U盘预读功能
-#define UDISK_READ_AHEAD_BLOCK_NUM  16  //U盘预读扇区数量
+#define UDISK_READ_AHEAD_ENABLE      1   //Enable USB disk pre-reading function
+#define UDISK_READ_AHEAD_BLOCK_NUM  16  //Number of pre-read sectors in USB disk
 #define     check_usb_read_ahead(ret)    \
     if(ret < 0) {\
         log_error("func:%s,line:%d,lba:%d,ret:%d\n", __func__, __LINE__, lba, ret);\
         goto __exit;\
-    }   //检查函数返回值，0:正确    非0:错误
+    }   //Check the function return value, 0: correct, non-0: error
 
-/**@enum    usb_sta
-  * @brief  USB设备当前状态
+/**@enum usb_sta
+  *@brief USB device current status
   */
 typedef enum usb_sta {
     DEV_IDLE = 0,
@@ -60,8 +60,8 @@ struct mass_storage {
     u32 prev_lba;
 #if UDISK_READ_AHEAD_ENABLE
     u8 udisk_read_ahead_en;
-    u8 *udisk_read_ahead_buf; ///<U盘512byte大小BUFFER指针
-    u32 udisk_read_ahead_lba_last; ///<异步模式上一次地址
+    u8 *udisk_read_ahead_buf; ///<U disk 512byte size buffer pointer
+    u32 udisk_read_ahead_lba_last; ///<Last address in asynchronous mode
 #endif
 #if ENABLE_DISK_HOTPLUG
     u8 media_sta_cur;  //for card reader, card removable
@@ -72,8 +72,8 @@ struct mass_storage {
 };
 
 enum usb_async_mode {
-    BULK_ASYNC_MODE_EXIT = 0, //取消异步模式
-    BULK_ASYNC_MODE_SEM_PEND, //异步预读等待信号量
+    BULK_ASYNC_MODE_EXIT = 0, //Cancel asynchronous mode
+    BULK_ASYNC_MODE_SEM_PEND, //Asynchronous read-ahead wait for semaphore
 };
 
 #define MASS_LBA_INIT    (-2)

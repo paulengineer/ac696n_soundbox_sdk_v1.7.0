@@ -19,18 +19,18 @@ static LRC_FILE_IO lrc_file_io = {
 static OS_MUTEX	 mutex;
 
 /*----------------------------------------------------------------------------*/
-/**@brief 配置翻屏的速度
-   @param lrc_len--当前歌词长度，time_gap-与下一条歌词的间隔，
-   @param *roll_speed - 翻屏的速度 500ms unit
+/**@brief Configure the speed of scrolling
+   @param lrc_len--the length of the current lyrics, time_gap-the interval with the next lyric,
+   @param *roll_speed -scrolling speed 500ms unit
    @return
    @note
  */
 /*----------------------------------------------------------------------------*/
 void lrc_roll_speed_ctrl(u8 lrc_len, u32 time_gap, u8 *roll_speed)
 {
-    ///翻页滚动速度控制
+    ///Page turning scroll speed control
     ///printf("speed = %d,%d",lrc_len,time_gap);
-    ///DVcTxt1_11 显示长度为32 bytes
+    ///DVcTxt1_11 display length is 32 bytes
     if (lrc_len > (LRC_DISPLAY_TEXT_LEN * 2)) {
         *roll_speed = ((time_gap + 2) / 3) << 1;
     } else if (lrc_len > LRC_DISPLAY_TEXT_LEN) {
@@ -42,7 +42,7 @@ void lrc_roll_speed_ctrl(u8 lrc_len, u32 time_gap, u8 *roll_speed)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  清空显示区域
+/**@brief Clear the display area
    @param
    @return
    @note
@@ -55,9 +55,9 @@ void clr_lrc_disp_buff(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief 歌词模块初始化
+/**@brief Lyrics module initialization
    @param
-   @return 0--成功，非0 失败
+   @return 0--success, non-0 failure
    @note
  */
 /*----------------------------------------------------------------------------*/
@@ -93,7 +93,7 @@ int lrc_init(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief 歌词模块退出
+/**@brief Lyrics module exits
    @param
    @return
    @note
@@ -112,9 +112,9 @@ void lrc_exit(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief 搜索歌词，解析
+/**@brief Search lyrics and analyze
    @param
-   @return 0--成功，非0 失败
+   @return 0--success, non-0 failure
    @note
  */
 /*----------------------------------------------------------------------------*/
@@ -204,10 +204,10 @@ bool lrc_analysis_api(FILE *file, FILE **newFile)
     }
 }
 /*----------------------------------------------------------------------------*/
-/**@brief  歌词显示，默认显示两行
-   @param  lrc_show_flag:滚动显示标志 lrc_update:显示下一条歌词内容标志
-   @return true--成功
-   @note   可以根据xi需要修改该函数的实现方法
+/**@brief lyrics display, two lines are displayed by default
+   @param lrc_show_flag: scrolling display flag lrc_update: display next lyrics content flag
+   @return true--success
+   @note The implementation method of this function can be modified according to the needs of xi
  */
 /*----------------------------------------------------------------------------*/
 bool lrc_ui_show(int text_id, u8 encode_type, u8 *buf, int len, u8 lrc_show_flag, u8 lrc_update)

@@ -40,23 +40,23 @@
 #define IAP2_ACCESSORY_NAME             'D','o','c','k',' ','s','p','e','a','k','e','r','\0'
 #define IAP2_ACCESSORY_NAME_LEN         sizeof("Dock speaker")
 
-//ModelIdentifier(模式描述符)--can alter
+//ModelIdentifier(Schema descriptor)--can alter
 #define IAP2_ACCESSORY_MODEL_IDENTIFIER         'I','P','D','L','I','1','3','\0'
 #define IAP2_ACCESSORY_MODEL_IDENTIFIER_LEN     sizeof("IPDLI13")
 
-//Manufacturer(制造商)--can alter
+//Manufacturer--can alter
 #define IAP2_ACCESSORY_MANUFACTURER             'I',' ','w','a','n','t',' ','i','t','\0'
 #define IAP2_ACCESSORY_MANUFACTURER_LEN         sizeof("I want it")
 
-//SerialNumber(序列号)--can alter
+//SerialNumber(serial number)--can alter
 #define IAP2_ACCESSORY_SERIALNUMBER             'i','A','P',' ','I','n','t','e','r','f','a','c','e','\0'
 #define IAP2_ACCESSORY_SERIALNUMBER_LEN         sizeof("iAP Interface")
 
-//FirmwareVersion(固件版本)--can alter
+//FirmwareVersion (firmware version)--can alter
 #define IAP2_ACCESSORY_FIRMWARE_VER             '1','.','0','.','0','\0'
 #define IAP2_ACCESSORY_FIRMWARE_VER_LEN         sizeof("1.0.0")
 
-//HardwareVersion(硬件版本)--can alter
+//HardwareVersion (hardware version)--can alter
 #define IAP2_ACCESSORY_HARDWARE_VER             '1','.','0','.','0','\0'
 #define IAP2_ACCESSORY_HARDWARE_VER_LEN         sizeof("1.0.0")
 

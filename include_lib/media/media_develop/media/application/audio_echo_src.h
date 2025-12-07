@@ -5,10 +5,10 @@
 // #include "asm/howling_api.h"
 
 typedef struct _ECHO_SRC_API_STRUCT_ {
-    RS_PARA_STRUCT 	parm;  //参数
-    void			*ptr;    //运算buf指针
+    RS_PARA_STRUCT 	parm;  //parameter
+    void			*ptr;    //Arithmetic buf pointer
     RS_STUCT_API     *src_api;
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
     s16 *out_buf;
     int out_len;
     int process_len;

@@ -113,15 +113,15 @@ void cfg_private_erase(u32 addr, u32 len)
     u32 erase_addr = addr;
     u32 erase_size = 4096;
     u32 erase_cmd = IOCTL_ERASE_SECTOR;
-    //flash不同支持的最小擦除单位不同(page/sector)
-    //boot_info.vm.align == 1: 最小擦除单位page;
-    //boot_info.vm.align != 1: 最小擦除单位sector;
+    //Different flashes support different minimum erase units (page/sector)
+    //boot_info.vm.align == 1: minimum erasure unit page;
+    //boot_info.vm.align != 1: minimum erasure unit sector;
     if (boot_info.vm.align == 1) {
         erase_size = 256;
         erase_cmd = IOCTL_ERASE_PAGE;
     }
     while (erase_total_size) {
-        //擦除区域操作
+        //Erase area operation
         norflash_ioctl(NULL, erase_cmd, erase_addr);
         erase_addr += erase_size;
         erase_total_size -= erase_size;

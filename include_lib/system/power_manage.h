@@ -45,11 +45,11 @@ extern const struct sys_power_hal_ops sys_power_hal_ops_end[];
 
 void sys_power_early_init();
 /*
- * @brief 断电关机，不释放资源
+ *@brief Power off and shut down without releasing resources
  */
 void sys_power_poweroff(void *arg);
 /*
- * @brief 软关机，触发DEVICE_EVENT_POWER_SHUTDOWN事件，app捕获事件释放资源再调用sys_power_poweroff()
+ *@brief Soft shutdown triggers the DEVICE_EVENT_POWER_SHUTDOWN event. The app captures the event to release resources and then calls sys_power_poweroff()
  */
 void sys_power_shutdown();
 
@@ -69,9 +69,9 @@ int sys_power_is_charging();
 
 int sys_power_charger_online(void);
 /*
- * @brief 倒计时自动关机
- * @parm dly_secs 延时关机时间，赋值0为永不关机
- * @return none
+ *@brief Countdown to automatic shutdown
+ *@parm dly_secs Delayed shutdown time, assigning a value of 0 means never shutting down
+ *@return none
  */
 void sys_power_auto_shutdown_start(u32 dly_secs);
 void sys_power_auto_shutdown_pause();
@@ -83,16 +83,16 @@ void sys_power_auto_shutdown_stop();
 int sys_power_low_voltage(u32 voltage);
 
 /*
- * @brief 低电延时关机
- * @parm p_low_percent 低电电量百分比
- * @parm dly_secs 延时关机时间，赋值0为立即关机，赋值PWR_DELAY_INFINITE为永不关机
- * @return none
+ *@brief low power delay shutdown
+ *@parm p_low_percent low battery percentage
+ *@parm dly_secs Delayed shutdown time, assigning 0 means shutting down immediately, assigning PWR_DELAY_INFINITE means never shutting down
+ *@return none
  */
 void sys_power_low_voltage_shutdown(u32 voltage, u32 dly_secs);
 /*
- * @brief 插拔延时关机
- * @parm dly_secs 延时关机时间，赋值0为立即关机，赋值PWR_DELAY_INFINITE为永不关机
- * @return none
+ *@brief Plug and unplug delayed shutdown
+ *@parm dly_secs Delayed shutdown time, assigning 0 means shutting down immediately, assigning PWR_DELAY_INFINITE means never shutting down
+ *@return none
  */
 void sys_power_charger_off_shutdown(u32 dly_secs);
 

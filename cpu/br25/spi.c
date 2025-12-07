@@ -44,9 +44,9 @@
 #define spi_w_reg_dma_cnt(reg, cnt)         ((reg)->CNT = (cnt))
 
 
-#define SPI0_ENABLE   0   //是否使能SPI0，使能后需定义spi0_p_data
-#define SPI1_ENABLE   1   //是否使能SPI1，使能后需定义spi1_p_data
-#define SPI2_ENABLE   1   //是否使能SPI2，使能后需定义spi2_p_data
+#define SPI0_ENABLE   0   //Whether to enable sp i0, after enabling it, you need to define spi0 p data
+#define SPI1_ENABLE   1   //Whether to enable sp i1, after enabling it, you need to define spi1 p data
+#define SPI2_ENABLE   1   //Whether to enable sp i2, after enabling it, you need to define spi2 p data
 
 
 static const struct spi_io_mapping spi_io_map[SPI_MAX_HW_NUM] = {
@@ -286,10 +286,10 @@ static void spi_io_port_uninit(u8 port)
 }
 
 /*
- * @brief 设置波特率
- * @parm spi  spi句柄
- * @parm baud  波特率
- * @return 0 成功，< 0 失败
+ *@brief Set baud rate
+ *@parm spi spi handle
+ *@parm baud baud rate
+ *@return 0 success, < 0 failure
  */
 int spi_set_baud(spi_dev spi, u32 baud)
 {
@@ -309,9 +309,9 @@ int spi_set_baud(spi_dev spi, u32 baud)
 }
 
 /*
- * @brief 获取波特率
- * @parm spi  spi句柄
- * @return  波特率
+ *@brief Get the baud rate
+ *@parm spi spi handle
+ *@return baud rate
  */
 u32 spi_get_baud(spi_dev spi)
 {
@@ -338,10 +338,10 @@ static int __spi_wait_ok(spi_dev spi, u32 n)
 }
 
 /*
- * @brief 发送1个字节
- * @parm spi  spi句柄
- * @parm byte 发送的字节
- * @return 0 成功，< 0 失败
+ *@brief Send 1 byte
+ *@parm spi spi handle
+ *@parm byte sent byte
+ *@return 0 success, < 0 failure
  */
 int spi_send_byte(spi_dev spi, u8 byte)
 {
@@ -353,10 +353,10 @@ int spi_send_byte(spi_dev spi, u8 byte)
 }
 
 /*
- * @brief 发送1个字节，不等待pnd，用于中断
- * @parm spi  spi句柄
- * @parm byte 发送的字节
- * @return null
+ *@brief Send 1 byte, do not wait for pnd, used for interrupt
+ *@parm spi spi handle
+ *@parm byte sent byte
+ *@return null
  */
 void spi_send_byte_for_isr(spi_dev spi, u8 byte)
 {
@@ -367,10 +367,10 @@ void spi_send_byte_for_isr(spi_dev spi, u8 byte)
 }
 
 /*
- * @brief 接收1个字节
- * @parm spi  spi句柄
- * @parm err  返回错误信息，若err为非空指针，0 成功，< 0 失败，若为空指针，忽略
- * @return 接收的字节
+ *@brief receives 1 byte
+ *@parm spi spi handle
+ *@parm err returns error information. If err is a non-null pointer, 0 means success. < 0 means failure. If it is a null pointer, ignore it.
+ *@return received bytes
  */
 u8 spi_recv_byte(spi_dev spi, int *err)
 {
@@ -390,9 +390,9 @@ u8 spi_recv_byte(spi_dev spi, int *err)
 
 
 /*
- * @brief 接收1个字节，不等待pnd，用于中断
- * @parm spi  spi句柄
- * @return 接收的字节
+ *@brief receives 1 byte, does not wait for pnd, used for interrupt
+ *@parm spi spi handle
+ *@return received bytes
  */
 u8 spi_recv_byte_for_isr(spi_dev spi)
 {
@@ -403,11 +403,11 @@ u8 spi_recv_byte_for_isr(spi_dev spi)
 }
 
 /*
- * @brief 发送并接收1个字节，在8个时钟内完成，仅使用于SPI_MODE_BIDIR_1BIT
- * @parm spi  spi句柄
- * @parm byte  发送的字节
- * @parm err  返回错误信息，若err为非空指针，0 成功，< 0 失败，若为空指针，忽略
- * @return 接收的字节
+ *@brief Send and receive 1 byte, completed within 8 clocks, only used for SPI_MODE_BIDIR_1BIT
+ *@parm spi spi handle
+ *@parm byte sent byte
+ *@parm err returns error information. If err is a non-null pointer, 0 means success. < 0 means failure. If it is a null pointer, ignore it.
+ *@return received bytes
  */
 u8 spi_send_recv_byte(spi_dev spi, u8 byte, int *err)
 {
@@ -425,10 +425,10 @@ u8 spi_send_recv_byte(spi_dev spi, u8 byte, int *err)
 }
 
 /*
- * @brief 设置spi[单向/双向，位数]模式
- * @parm spi  spi句柄
- * @parm mode  模式
- * @return null
+ *@brief Set spi[unidirectional/bidirectional, number of bits] mode
+ *@parm spi spi handle
+ *@parm mode mode
+ *@return null
  */
 void spi_set_bit_mode(spi_dev spi, int mode)
 {
@@ -482,9 +482,9 @@ void spi_set_bit_mode(spi_dev spi, int mode)
 }
 
 /*
- * @brief 打开spi
- * @parm spi  spi句柄
- * @return 0 成功，< 0 失败
+ *@brief open spi
+ *@parm spi spi handle
+ *@return 0 success, < 0 failure
  */
 int spi_open(spi_dev spi)
 {
@@ -513,7 +513,7 @@ int spi_open(spi_dev spi)
         log_error("invalid spi baudrate");
         /* return 0; */
     }
-    spi_w_reg_buf(spi_regs[id], 0);//设定spi初始化后DO口默认电平为低
+    spi_w_reg_buf(spi_regs[id], 0);//Set the default level of the do port to low after spi initialization
     spi_enable(spi_regs[id]);
 
 #if 0
@@ -533,11 +533,11 @@ int spi_open(spi_dev spi)
 }
 
 /*
- * @brief spi dma接收
- * @parm spi  spi句柄
- * @parm buf  接收缓冲区基地址
- * @parm len  期望接收长度
- * @return 实际接收长度，< 0表示失败
+ *@brief spi dma receive
+ *@parm spi spi handle
+ *@parm buf receive buffer base address
+ *@parm len expected to receive length
+ *@return actual received length, < 0 indicates failure
  */
 int spi_dma_recv(spi_dev spi, void *buf, u32 len)
 {
@@ -555,11 +555,11 @@ int spi_dma_recv(spi_dev spi, void *buf, u32 len)
 }
 
 /*
- * @brief spi dma发送
- * @parm spi  spi句柄
- * @parm buf  发送缓冲区基地址
- * @parm len  期望发送长度
- * @return 实际发送长度，< 0表示失败
+ *@brief spi dma sent
+ *@parm spi spi handle
+ *@parm buf send buffer base address
+ *@parm len expected length to be sent
+ *@return The actual length sent, < 0 indicates failure
  */
 int spi_dma_send(spi_dev spi, const void *buf, u32 len)
 {
@@ -577,12 +577,12 @@ int spi_dma_send(spi_dev spi, const void *buf, u32 len)
 }
 
 /*
- * @brief spi 配置dma，不等待pnd，用于中断
- * @parm spi  spi句柄
- * @parm buf  缓冲区基地址
- * @parm len  期望长度
- * @parm rw  1 接收 / 0 发送
- * @return null
+ *@brief spi configures dma, does not wait for pnd, and is used for interrupts
+ *@parm spi spi handle
+ *@parm buf buffer base address
+ *@parm len expected length
+ *@parm rw 1 receive /0 send
+ *@return null
  */
 void spi_dma_set_addr_for_isr(spi_dev spi, void *buf, u32 len, u8 rw)
 {
@@ -595,10 +595,10 @@ void spi_dma_set_addr_for_isr(spi_dev spi, void *buf, u32 len, u8 rw)
 }
 
 /*
- * @brief 中断使能
- * @parm spi  spi句柄
- * @parm en  1 使能，0 失能
- * @return null
+ *@brief interrupt enable
+ *@parm spi spi handle
+ *@parm en 1 enables, 0 disables
+ *@return null
  */
 void spi_set_ie(spi_dev spi, u8 en)
 {
@@ -607,9 +607,9 @@ void spi_set_ie(spi_dev spi, u8 en)
 }
 
 /*
- * @brief 判断中断标志
- * @parm spi  spi句柄
- * @return 0 / 1
+ *@brief Determine the interrupt flag
+ *@parm spi spi handle
+ *@return 0 /1
  */
 u8 spi_get_pending(spi_dev spi)
 {
@@ -618,9 +618,9 @@ u8 spi_get_pending(spi_dev spi)
 }
 
 /*
- * @brief 清除中断标志
- * @parm spi  spi句柄
- * @return null
+ *@brief clear interrupt flag
+ *@parm spi spi handle
+ *@return null
  */
 void spi_clear_pending(spi_dev spi)
 {
@@ -629,9 +629,9 @@ void spi_clear_pending(spi_dev spi)
 }
 
 /*
- * @brief 关闭spi
- * @parm spi  spi句柄
- * @return null
+ *@brief close spi
+ *@parm spi spi handle
+ *@return null
  */
 void spi_close(spi_dev spi)
 {

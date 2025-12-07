@@ -2,7 +2,7 @@
 File: typedef.h
 Author:Juntham
 Discriptor:
-    数据类型重定义
+    Data type redefinition
 Version:
 Date：
 *************************************************************/

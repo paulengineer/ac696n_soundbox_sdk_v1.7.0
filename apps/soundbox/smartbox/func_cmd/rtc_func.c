@@ -33,7 +33,7 @@
 #define RTC_INFO_ATTR_RTC_ALRAM_RING_AUDITION  (6)
 #define RTC_INFO_ATTR_RTC_ALARM_EX			   (7)
 
-// 0是不停止
+// 0 means no stop
 #define SMARTBOX_ALARM_RING_MAX		2
 
 #pragma pack(1)
@@ -107,7 +107,7 @@ static const char *default_ringtone_table[] = {
 };
 
 static const char *default_ringtone_name_table[] = {
-    [ALARM_IDEX_TONE_NUM_0] 			= "提示音0",
+    [ALARM_IDEX_TONE_NUM_0] 			= "Beep 0",
     [ALARM_IDEX_TONE_NUM_1] 			= "1",
     [ALARM_IDEX_TONE_NUM_2] 			= "2",
     [ALARM_IDEX_TONE_NUM_3] 			= "3",
@@ -366,7 +366,7 @@ static u8 smart_rtc_ring_audition_prepare(void *priv, u8 *data, u16 len)
     g_ring_audition.ring_op = data[0];
     switch (g_ring_audition.ring_op) {
     case 0:
-        // 回到原来的模式
+        // Return to original mode
         if ((u8) - 1 != g_ring_audition.prev_app_mode) {
             smartbox_msg_post(USER_MSG_SMARTBOX_MODE_SWITCH, 2, (int)smart, g_ring_audition.prev_app_mode);
             g_ring_audition.prev_app_mode = -1;
@@ -378,10 +378,10 @@ static u8 smart_rtc_ring_audition_prepare(void *priv, u8 *data, u16 len)
         g_ring_audition.ring_type = data[1];
         g_ring_audition.ring_dev = data[2];
         g_ring_audition.ring_clust = READ_BIG_U32(data + 3);
-        // 进入rtc模式
+        // Enter rtc mode
         if (RTC_FUNCTION != smart->cur_app_mode) {
             g_ring_audition.prev_app_mode = smart->cur_app_mode;
-            // 切换rtc模式
+            // Switch rtc mode
             smartbox_msg_post(USER_MSG_SMARTBOX_MODE_SWITCH, 2, (int)smart, RTC_FUNCTION_MASK);
         } else {
             smart_rtc_ring_audition_deal(&g_ring_audition);
@@ -455,7 +455,7 @@ u16 rtc_func_get_ex(void *priv, u8 *buf, u16 buf_size, u8 mask)
     u8 index = 0;
     T_ALARM_APP_DATA_EX data = {0};
     data.len = 0x04;
-    data.count |= 0x81;//可设置
+    data.count |= 0x81;//Can be set
     data.interval |= 0x85;
     data.alarmTime |= 0x85;
     u16 size = sizeof(data);
@@ -483,7 +483,7 @@ static u8 smart_rtc_alarm_extra_data_get(u8 *p, u8 index, u8 is_conversion)
     u8 offset = 0;
     T_ALARM_APP_EXTRA_DATA data = {0};
     if (sizeof(data) != syscfg_read(VM_ALARM_RING_NAME_0 + index, &data, sizeof(data))) {
-        // 默认数据
+        // Default data
         data.type = 0;
         data.dev = 0;
         data.clust = 0;
@@ -678,7 +678,7 @@ static void ring_play_ex(u8 index)
 {
     T_ALARM_APP_DATA_EX data = {0};
     data.len = 0x04;
-    data.count |= 0x80;//可设置
+    data.count |= 0x80;//Can be set
     data.interval |= 0x80;
     data.alarmTime |= 0x80;
     u16 size = sizeof(data);
@@ -699,7 +699,7 @@ static void ring_play_ex(u8 index)
         alarm_stop();
         return;
     }
-    if (flag == alarmTime * 3) { //闹铃结束
+    if (flag == alarmTime * 3) { //Alarm ends
         flag = 0;
         count--;
         printf("count==================================================%d", count);
@@ -721,7 +721,7 @@ static void ring_play_ex(u8 index)
 
 u8 rtc_app_alarm_ring_play(u8 alarm_state)
 {
-    // 防止g_ring_audition成为临界资源，所以定义多一个局部变量
+    // To prevent g ring audition from becoming a critical resource, define one more local variable
     static T_ALARM_APP_RING_AUDITION ringing_info = {0};
     u8 active_flag = m_func_alarm_get_active_index();
     u8 index;
@@ -754,9 +754,9 @@ u8 rtc_app_alarm_ring_play(u8 alarm_state)
 
     if (index < 5) {
         if (0 == ringing_info.prev_app_mode) {
-            // 响铃会进入始终模式，这个时全局变量prev_app_mode应该清除
+            // The bell will enter the always mode. At this time, the global variable prev app mode should be cleared.
             g_ring_audition.prev_app_mode = -1;
-            // 暂停正在播放的提示音或设备音乐
+            // Pause a playing tone or device music
             g_ring_audition.ring_op = 0;
             smart_rtc_ring_audition_deal(&g_ring_audition);
 
@@ -778,7 +778,7 @@ u8 rtc_app_alarm_ring_play(u8 alarm_state)
 
         if (ringing_info.ring_type) {
             if (!music_player_get_play_status()) {
-                // 播放设备音乐
+                // Play device music
                 printf("ringing............................\n");
                 smartbox_rtc_play_dev_ring(&ringing_info);
             }

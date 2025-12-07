@@ -10,8 +10,8 @@ struct code_type {
     u32 size;
 };
 
-////用于区分 overlay code 和 bss
-/*此处不使用这种用法，直接在overlay段中使用LONG(0xFFFFFFFF),避免印代码被优化掉，导致的坑*/
+////Used to distinguish overlay code and bss
+/*This usage is not used here. Use LONG(0xFFFFFFFF) directly in the overlay section to avoid pitfalls caused by the code being optimized.*/
 /* u32 aec_bss_id sec(.aec_bss_id) = 0xffffffff; */
 /* u32 fm_bss_id sec(.fm_bss_id) = 0xffffffff; */
 /* #ifdef CONFIG_MP3_WMA_LIB_SPECIAL */

@@ -7,166 +7,166 @@
 
 
 
-///***注意：该文件的枚举与库编译密切相关，主要是给用户提供调用所用。用户不能自己在中间添加值。*/
+///***Note: The enumeration of this file is closely related to library compilation, and is mainly provided for users to call. Users cannot add values ​​in between themselves. */
 ////----user (command) codes----////
 typedef enum {
     /*
-    使用user_send_cmd_prepare(USER_CMD_TYPE cmd,u16 param_len,u8 *param)发送命令
-    //返回0表支持参数个数正确，返回1表不支持，2是参数错误
-    要三个参数，没参数说明的命令参数param_len传0，param传NULL
-    例子A、USER_CTRL_HFP_CALL_SET_VOLUME命令需要1个参数的使用例子：
+    Use user_send_cmd_prepare(USER_CMD_TYPE cmd,u16 param_len,u8 *param) to send commands
+    //Returning 0 means the number of supported parameters is correct, returning 1 means not supporting it, and 2 means the parameters are wrong.
+    Three parameters are required. For command parameters without parameter description, pass 0 for param_len and NULL for param.
+    Example A. USER_CTRL_HFP_CALL_SET_VOLUME command requires 1 parameter:
     u8 vol = 8;
     user_send_cmd_prepare(USER_CTRL_HFP_CALL_SET_VOLUME,1, &vol);
 
-    例子B、USER_CTRL_DIAL_NUMBER 参数要用数组先存起来，param_len是号码长度，param可传参数数组指针，
-    user_val->income_phone_num已经存好号码
+    Example B. USER_CTRL_DIAL_NUMBER parameters must be stored in an array first. param_len is the length of the number. param can pass the parameter array pointer.
+    user_val->income_phone_num has saved the number
     user_send_cmd_prepare(USER_CTRL_DIAL_NUMBER,user_val->phone_num_len,user_val->income_phone_num);
 
     */
 
-    //链路操作部分
-    //回连,使用的是VM的地址，一般按键操作不使用该接口
+    //link operation section
+    //Backconnect uses the address of the VM. Generally, this interface is not used for key operations.
     USER_CTRL_START_CONNECTION,
-    //通过地址去连接，如果知道地址想去连接使用该接口
+    //Connect by address. If you know the address and want to connect, use this interface.
     USER_CTRL_START_CONNEC_VIA_ADDR,
-    //通过指定地址手动回连，该地址是最后一个断开设备的地址
+    //Manually connect back by specifying the address, which is the address of the last disconnected device
     USER_CTRL_START_CONNEC_VIA_ADDR_MANUALLY,
-    //通过地址去连接spp，如果知道地址想去连接使用该接口
+    //Use the address to connect to spp. If you know the address and want to connect, use this interface.
     USER_CTRL_START_CONNEC_SPP_VIA_ADDR,
 
-    //断开连接，断开当前所有蓝牙连接
+    //Disconnect, disconnect all current Bluetooth connections
     USER_CTRL_DISCONNECTION_HCI,
 
-    //取消链接
+    //Unlink
     USER_CTRL_CONNECTION_CANCEL,
 
-    //读取远端名字
+    //Read the remote name
     USER_CTRL_READ_REMOTE_NAME,
-    //连接或断开SCO或esco,选择这个命令会自动判断要断开还是连接sco
+    //Connect or disconnect sco or esco. Selecting this command will automatically determine whether to disconnect or connect sco.
     USER_CTRL_PAUSE_MUSIC,
-    //连接或断开SCO或esco,选择这个命令会自动判断要断开还是连接sco
+    //Connect or disconnect sco or esco. Selecting this command will automatically determine whether to disconnect or connect sco.
     USER_CTRL_SCO_LINK,
-    //连接SCO或esco
+    //Connect sco or esco
     USER_CTRL_CONN_SCO,
-    //断开sco或esco
+    //Disconnect sco or esco
     USER_CTRL_DISCONN_SCO,
-    //断开SDP，一般按键操作不使用该接口
+    //Disconnect sdp. This interface is not used for general key operations.
     USER_CTRL_DISCONN_SDP_MASTER,
 
-    //关闭蓝牙可发现
+    //Turn off Bluetooth to discover
     USER_CTRL_WRITE_SCAN_DISABLE,
-    //打开蓝牙可发现
+    //Turn on Bluetooth to discover
     USER_CTRL_WRITE_SCAN_ENABLE,
-//   USER_CTRL_WRITE_SCAN_ENABLE_KEY   ,
-    //关闭蓝牙可连接
+//   USER_CTRL_WRITE_SCAN_ENABLE_KEY ,
+    //Turn off Bluetooth to connect
     USER_CTRL_WRITE_CONN_DISABLE,
-    //打开蓝牙可连接
+    //Turn on Bluetooth to connect
     USER_CTRL_WRITE_CONN_ENABLE,
-    //  USER_CTRL_WRITE_CONN_ENABLE_KEY     ,
-    //控制蓝牙搜索，需要搜索附件设备做功能的连续说明情况在补充完善功能
+    //  USER_CTRL_WRITE_CONN_ENABLE_KEY ,
+    //To control Bluetooth search, you need to search for accessory devices to do the function. The continuous explanation is supplementing and improving the function.
     USER_CTRL_SEARCH_DEVICE,
-    //取消搜索
+    //Cancel search
     USER_CTRL_INQUIRY_CANCEL,
-    //取消配对
+    //Unpair
     USER_CTRL_PAGE_CANCEL,
-    ///进入sniff模式，一般按键操作不使用该接口
+    ///Enter sniff mode. This interface is not used for general key operations.
     USER_CTRL_SNIFF_IN,
     USER_CTRL_SNIFF_EXIT,
     USER_CTRL_ALL_SNIFF_EXIT,
 
-    //hfp链路部分
-    //控制打电话音量，注意可能有些手机进度条有变化音量大小没变化，同步要设置样机DAC音量
-    /*跟电话音量操作有关的操作最终都执行回调函数call_vol_change*/
+    //hfp link part
+    //Control the volume of the phone call. Note that the progress bar of some mobile phones may change but the volume does not change. You need to set the prototype DAC volume for synchronization.
+    /*Operations related to phone volume operations ultimately execute the callback function call_vol_change*/
     USER_CTRL_HFP_CMD_BEGIN,
-    USER_CTRL_HFP_CALL_VOLUME_UP,       /*音量加1，手机可以同步显示*/
-    USER_CTRL_HFP_CALL_VOLUME_DOWN,      /*音量减1，手机可以同步显示*/
-    USER_CTRL_HFP_CALL_SET_VOLUME,   /*设置固定值，手机可以同步显示，需要传1个音量值*/
-    USER_CTRL_HFP_CALL_GET_VOLUME,  /*获取音量，默认从call_vol_change返回*/
+    USER_CTRL_HFP_CALL_VOLUME_UP,       /*Increase the volume by 1, and the phone can display it simultaneously*/
+    USER_CTRL_HFP_CALL_VOLUME_DOWN,      /*Decrease the volume by 1, and the phone can display it simultaneously*/
+    USER_CTRL_HFP_CALL_SET_VOLUME,   /*Set a fixed value, the mobile phone can display it synchronously, and you need to transmit a volume value*/
+    USER_CTRL_HFP_CALL_GET_VOLUME,  /*Get the volume, returned from call vol change by default*/
 
-    //来电接听电话
+    //Incoming call answer call
     USER_CTRL_HFP_CALL_ANSWER,
-    //挂断电话
+    //hang up the phone
     USER_CTRL_HFP_CALL_HANGUP,
-    //回拨上一个打出电话
+    //Call back last outgoing call
     USER_CTRL_HFP_CALL_LAST_NO,
-    //获取当前通话电话号码
+    //Get current call phone number
     USER_CTRL_HFP_CALL_CURRENT,
-    //通话过程中根据提示输入控制
-    /*例子
+    //Follow the prompts to input controls during a call
+    /*Example
     char num = '1';
     user_send_cmd_prepare(USER_CTRL_HFP_DTMF_TONES,1,(u8 *)&num);
     */
-    //发送打电话时的信号选择DTMF tones ,有一个参数，参数支持{0-9, *, #, A, B, C, D}
+    //Select DTMF tones as the signal when sending a call. There is a parameter. The parameter supports {0-9, *, #, A, B, C, D}.
     USER_CTRL_HFP_DTMF_TONES,
-    //根据电话号码拨号
-    /**USER_CTRL_DIAL_NUMBER命令有参数，参数要用数组先存起来，
-    param_len是号码长度，param可传参数数组指针*/
+    //Dial by phone number
+    /*The *USER_CTRL_DIAL_NUMBER command has parameters. The parameters must be saved in an array first.
+    param_len is the length of the number, param can pass the parameter array pointer*/
     USER_CTRL_DIAL_NUMBER,
-    //发送电量  /**要连接上HFP才有用*/
+    //Send power /**Only useful when connected to HFP*/
     USER_CTRL_SEND_BATTERY,
-    //*控制siri状态*//*可以注册回调函数获取返回值*/
+    //*Control Siri status*//*You can register a callback function to get the return value*/
     USER_CTRL_HFP_GET_SIRI_STATUS,
-    //*开启siri*/
+    //*turn on siri*/
     USER_CTRL_HFP_GET_SIRI_OPEN,
-    //*关闭siri,一般说完话好像自动关闭了,如果要提前终止可调用*/
+    //*Close Siri. Generally, it seems to close automatically after speaking. If you want to terminate it early, you can call it*/
     USER_CTRL_HFP_GET_SIRI_CLOSE,
-    /*获取手机的日期和时间，苹果可以，一般安卓机好像都不行*/
+    /*Obtaining the date and time of a mobile phone is possible with Apple, but not with Android phones.*/
     USER_CTRL_HFP_GET_PHONE_DATE_TIME,
     USER_CTRL_HFP_CMD_SEND_BIA,
-    /*获取手机厂商的命令 */
+    /*Get commands from mobile phone manufacturers */
     USER_CTRL_HFP_CMD_GET_MANUFACTURER,
-    /*更新当前的电量给手机*/
+    /*Update current battery level to mobile phone*/
     USER_CTRL_HFP_CMD_UPDATE_BATTARY,
-    //三方通话操作
-    //应答
-    USER_CTRL_HFP_THREE_WAY_ANSWER1,     //挂断当前去听另一个（未接听或者在保留状态都可以）
-    USER_CTRL_HFP_THREE_WAY_ANSWER2,     //保留当前去接听, 或者用于两个通话的切换
+    //Three-way call operation
+    //reply
+    USER_CTRL_HFP_THREE_WAY_ANSWER1,     //Hang up and listen to another one (either not answering or on hold)
+    USER_CTRL_HFP_THREE_WAY_ANSWER2,     //Keep the current call to answer, or use it to switch between two calls
     USER_CTRL_HFP_THREE_WAY_ANSWER1X,
     USER_CTRL_HFP_THREE_WAY_ANSWER2X,
     USER_CTRL_HFP_THREE_WAY_ANSWER3,
-    //拒听
-    USER_CTRL_HFP_THREE_WAY_REJECT,           //拒绝后台来电
-    USER_CTRL_HFP_DISCONNECT,                   //断开HFP连接
+    //refuse to listen
+    USER_CTRL_HFP_THREE_WAY_REJECT,           //Reject background calls
+    USER_CTRL_HFP_DISCONNECT,                   //Disconnect hfp
     USER_CTRL_HFP_CMD_END,
 
-    //音乐控制部分
+    //music control section
     USER_CTRL_AVCTP_CMD_BEGIN,
-    //音乐播放
+    //music playback
     USER_CTRL_AVCTP_OPID_PLAY,
-    //音乐暂停
+    //Music paused
     USER_CTRL_AVCTP_OPID_PAUSE,
-    //音乐停止
+    //music stops
     USER_CTRL_AVCTP_OPID_STOP,
-    //音乐下一首
+    //Music next
     USER_CTRL_AVCTP_OPID_NEXT,
-    //音乐上一首
+    //Previous music
     USER_CTRL_AVCTP_OPID_PREV,
-    //音乐快进
+    //music fast forward
     USER_CTRL_AVCTP_OPID_FORWARD,
-    //音乐快退
+    //music rewind
     USER_CTRL_AVCTP_OPID_REWIND,
-    //音乐循环模式
+    //music loop mode
     USER_CTRL_AVCTP_OPID_REPEAT_MODE,
     USER_CTRL_AVCTP_OPID_SHUFFLE_MODE,
-    //获取播放歌曲总时间和当前时间接口
+    //Get the total time and current time of playing a song
     USER_CTRL_AVCTP_OPID_GET_PLAY_TIME,
 
-    //同步音量接口
+    //Synchronized volume interface
     USER_CTRL_AVCTP_OPID_SEND_VOL,
-//    //AVCTP断开，是音乐控制链路，一般不使用
+//    //Avctp is disconnected, which is the music control link and is generally not used.
     USER_CTRL_AVCTP_DISCONNECT,
-//    //AVCTP连接，是音乐控制链路，一般不使用
+//    //Avctp connection is a music control link and is generally not used.
     USER_CTRL_AVCTP_CONN,
 
     USER_CTRL_AVCTP_CMD_END,
 
-    //高级音频部分
+    //Advanced audio section
     USER_CTRL_A2DP_CMD_BEGIN,
-    //有判断条件的，回连过程连接高级音频，避免手机连也自动发起连接，一般按键操作不使用该接口
+    //If there are judgment conditions, connect the advanced audio during the reconnection process to prevent the mobile phone from automatically initiating the connection. Generally, this interface is not used for key operations.
     USER_CTRL_AUTO_CONN_A2DP,
-    //连接高级音频，回来最后一个断开设备的地址
+    //Connect Advanced Audio and return the address of the last disconnected device
     USER_CTRL_CONN_A2DP,
-    //断开高级音频，只断开高级音频链路，如果有电话还会保留
+    //Disconnect Advanced Audio. Only the Advanced Audio link is disconnected. If there is a call, it will be retained.
     USER_CTRL_DISCONN_A2DP,
     //maybe BQB test will use
     USER_CTRL_A2DP_CMD_START					,
@@ -175,21 +175,21 @@ typedef enum {
     USER_CTRL_A2DP_CMD_GET_CONFIGURATION		,
     USER_CTRL_A2DP_CMD_ABORT					,
     USER_CTRL_A2DP_CMD_END,
-    //蓝牙关闭
+    //Bluetooth off
     USER_CTRL_POWER_OFF,
-    //蓝牙开启
+    //Bluetooth on
     USER_CTRL_POWER_ON,
-    ///*hid操作定义*/
+    ///*hid operation definition*/
     USER_CTRL_HID_CMD_BEGIN,
-    //按键连接
+    //Button connection
     USER_CTRL_HID_CONN,
-//    //只发一个按键，安卓手机使用
+//    //Only one button is sent, used by Android phones
     USER_CTRL_HID_ANDROID,
-    //只发一个按键，苹果和部分安卓手机适用
+    //Only one button is sent, applicable to Apple and some Android phones
     USER_CTRL_HID_IOS,
-//    //发两个拍照按键
+//    //Send two photo buttons
     USER_CTRL_HID_BOTH,
-    //HID断开
+    //Hid disconnected
     USER_CTRL_HID_DISCONNECT,
     //Home Key,apply to IOS and Android
     USER_CTRL_HID_HOME				,
@@ -208,18 +208,18 @@ typedef enum {
 
     USER_CTRL_HID_CMD_END,
 
-    /*对箱操作命令*/
+    /*Box operation command*/
     USER_CTRL_TWS_CMD_BEGIN,
     USER_CTRL_SYNC_TRAIN,
     USER_CTRL_SYNC_TRAIN_SCAN,
     USER_CTRL_MONITOR,
     USER_CTRL_TWS_CONNEC_VIA_ADDR,
     USER_CTRL_TWS_COTROL_CDM,
-    //清除对箱连接信息
+    //Clear box connection information
     USER_CTRL_TWS_CLEAR_INFO,
-    //断开对箱连接
+    //Disconnect the pair box
     USER_CTRL_TWS_DISCONNECTION_HCI,
-    //发起对箱连接
+    //Initiate pair box connection
     USER_CTRL_TWS_START_CONNECTION,
     USER_CTRL_TWS_SYNC_CDM,
     USER_CTRL_TWS_SYNC_SBC_CDM,
@@ -231,12 +231,12 @@ typedef enum {
     USER_CTRL_TWS_LINEIN_CLOSE,
     USER_CTRL_TWS_CMD_END,
 
-    ///蓝牙串口发送命令
+    ///Bluetooth serial port sends command
     USER_CTRL_SPP_CMD_BEGIN,
-    /**USER_CTRL_SPP_SEND_DATA命令有参数，参数会先存起来，
-    param_len是数据长度，param发送数据指针
-    返回0,表示准备成功，会PENDing发完才返回
-    3表示上一包数据没发完，*/
+    /*The *USER_CTRL_SPP_SEND_DATA command has parameters, and the parameters will be saved first.
+    param_len is the data length, param sends the data pointer
+    Returns 0, indicating successful preparation, and will return after PENDing is sent.
+    3 surface Indicates that the last packet of data has not been sent, */
     USER_CTRL_SPP_SEND_DATA, //len <= 512
     USER_CTRL_SPP_TRY_SEND_DATA,//
     USER_CTRL_SPP_UPDATA_DATA,
@@ -245,13 +245,13 @@ typedef enum {
     USER_CTRL_SPP_CMD_END,
 
 
-///pbg发送命令
+///Pbg send command
     USER_CTRL_PBG_CMD_BEGIN,
     USER_CTRL_PBG_SEND_DATA,//len <= 512
     USER_CTRL_PBG_TRY_SEND_DATA,//
     USER_CTRL_PBG_CMD_END,
 
-///adt 发送命令
+///adt send command
     USER_CTRL_ADT_CMD_BEGIN,
     USER_CTRL_ADT_CONNECT,
     USER_CTRL_ADT_KEY_MIC_OPEN,
@@ -259,22 +259,22 @@ typedef enum {
     USER_CTRL_ADT_TRY_SEND_DATA,//
     USER_CTRL_ADT_CMD_END,
 
-    ///蓝牙电话本功能发送命令
+    ///Bluetooth phonebook function sends commands
     USER_CTRL_PBAP_CMD_BEGIN,
-    //电话本功能读取通话记录的前n条
+    //The phone book function reads the first n items of call records
     USER_CTRL_PBAP_READ_PART,
-    //电话本功能读全部记录
+    //Phone book function reads all records
     USER_CTRL_PBAP_READ_ALL,
-    //电话本功能中断读取记录
+    //Phone book function interrupts reading records
     USER_CTRL_PBAP_STOP_READING,
 
     USER_CTRL_PBAP_CMD_END,
 
 
-    //蓝牙其他操作
-//    //删除最新的一个设备记忆
-//    USER_CTRL_DEL_LAST_REMOTE_INFO   ,
-//    //删除所有设备记忆
+    //Other Bluetooth operations
+//    //Delete the latest device memory
+//    USER_CTRL_DEL_LAST_REMOTE_INFO ,
+//    //Erase all device memories
     USER_CTRL_DEL_ALL_REMOTE_INFO,
     USER_CTRL_TEST_KEY,
     USER_CTRL_SEND_USER_INFO,
@@ -295,79 +295,79 @@ typedef enum {
 } USER_CMD_TYPE;
 
 
-////----反馈给客户使用的状态----////
+////Feedback to customers about usage status ////
 typedef enum {
-    /*下面是一些即时反馈的状态，无法重复获取的状态*/
-    BT_STATUS_POWER_ON   = 1,   /*上电*/
+    /*The following are some instant feedback statuses that cannot be obtained repeatedly.*/
+    BT_STATUS_POWER_ON   = 1,   /*Power on*/
     BT_STATUS_POWER_OFF  = 2,
-    BT_STATUS_INIT_OK,          /*初始化完成*/
-    BT_STATUS_EXIT_OK,          /*蓝牙退出完成*/
-    BT_STATUS_START_CONNECTED,        /*开始连接*/
-    BT_STATUS_FIRST_CONNECTED,        /*连接成功*/
-    BT_STATUS_SECOND_CONNECTED,        /*连接成功*/
-    BT_STATUS_ENCRY_COMPLETE,        /*加密完成*/
-    BT_STATUS_FIRST_DISCONNECT,       /*断开连接*/
-    BT_STATUS_SECOND_DISCONNECT,        /*断开连接*/
-    BT_STATUS_PHONE_INCOME,     /*来电*/
-    BT_STATUS_PHONE_NUMBER,     /*来电话号码*/
-    BT_STATUS_PHONE_MANUFACTURER,     /*获取手机的厂商*/
+    BT_STATUS_INIT_OK,          /*Initialization completed*/
+    BT_STATUS_EXIT_OK,          /*Bluetooth exit completed*/
+    BT_STATUS_START_CONNECTED,        /*Start connecting*/
+    BT_STATUS_FIRST_CONNECTED,        /*Connection successful*/
+    BT_STATUS_SECOND_CONNECTED,        /*Connection successful*/
+    BT_STATUS_ENCRY_COMPLETE,        /*Encryption completed*/
+    BT_STATUS_FIRST_DISCONNECT,       /*Disconnect*/
+    BT_STATUS_SECOND_DISCONNECT,        /*Disconnect*/
+    BT_STATUS_PHONE_INCOME,     /*incoming call*/
+    BT_STATUS_PHONE_NUMBER,     /*Incoming phone number*/
+    BT_STATUS_PHONE_MANUFACTURER,     /*Get the phone manufacturer*/
 
-    BT_STATUS_PHONE_OUT,        /*打出电话*/
-    BT_STATUS_PHONE_ACTIVE,     /*接通电话*/
-    BT_STATUS_PHONE_HANGUP,     /*挂断电话*/
-    BT_STATUS_BEGIN_AUTO_CON,   /*发起回连*/
-    BT_STATUS_MUSIC_SOUND_COME, /*库中加入auto mute判断音乐播放开始*/
-    BT_STATUS_MUSIC_SOUND_GO,   /*库中加入auto mute判断音乐播放暂停*/
-    BT_STATUS_RESUME,           /*后台有效，手动切回蓝牙*/
-    BT_STATUS_RESUME_BTSTACK,   /*后台有效，后台时来电切回蓝牙*/
-    BT_STATUS_SUSPEND,          /*蓝牙挂起，退出蓝牙*/
-    BT_STATUS_LAST_CALL_TYPE_CHANGE,    /*最后拨打电话的类型，只区分打入和打出两种状态*/
+    BT_STATUS_PHONE_OUT,        /*Make a call*/
+    BT_STATUS_PHONE_ACTIVE,     /*Answer the call*/
+    BT_STATUS_PHONE_HANGUP,     /*hang up the phone*/
+    BT_STATUS_BEGIN_AUTO_CON,   /*Initiate a return connection*/
+    BT_STATUS_MUSIC_SOUND_COME, /*Add auto mute to the library to determine when music playback starts*/
+    BT_STATUS_MUSIC_SOUND_GO,   /*Add auto mute to the library to determine when music playback is paused*/
+    BT_STATUS_RESUME,           /*Valid in the background, manually switch back to Bluetooth*/
+    BT_STATUS_RESUME_BTSTACK,   /*Valid in the background, switch back to Bluetooth when incoming calls are in the background*/
+    BT_STATUS_SUSPEND,          /*Bluetooth hangs, exit Bluetooth*/
+    BT_STATUS_LAST_CALL_TYPE_CHANGE,    /*The type of the last call made, only distinguishing between incoming and outgoing states*/
 
-    BT_STATUS_CALL_VOL_CHANGE,     /*通话过程中设置音量会产生这个状态变化*/
-    BT_STATUS_SCO_STATUS_CHANGE,    /*当esco/sco连接或者断开时会产生这个状态变化*/
-    BT_STATUS_CONNECT_WITHOUT_LINKKEY,   /*判断是首次连接还是配对后的连接，主要依据要不要简易配对或者pin code*/
-    BT_STATUS_PHONE_BATTERY_CHANGE,     /*电话电量变化，该状态仅6个等级，0-5*/
-    BT_STATUS_RECONNECT_LINKKEY_LOST,     /*回连时发现linkkey丢失了，即手机取消配对了*/
-    BT_STATUS_RECONN_OR_CONN,       /*回连成功还是被连接*/
-    BT_STATUS_BT_TEST_BOX_CMD,              /*蓝牙收到测试盒消息。1-升级，2-fast test*/
+    BT_STATUS_CALL_VOL_CHANGE,     /*Setting the volume during a call will cause this status change*/
+    BT_STATUS_SCO_STATUS_CHANGE,    /*This status change occurs when esco/sco is connected or disconnected*/
+    BT_STATUS_CONNECT_WITHOUT_LINKKEY,   /*Determining whether it is the first connection or the connection after pairing mainly depends on whether simple pairing or pin code is required.*/
+    BT_STATUS_PHONE_BATTERY_CHANGE,     /*The phone's battery level changes. This status has only 6 levels, 0 5*/
+    BT_STATUS_RECONNECT_LINKKEY_LOST,     /*When reconnecting, I found that the linkkey was lost, that is, the phone was unpaired.*/
+    BT_STATUS_RECONN_OR_CONN,       /*Is the connection successful or is it connected?*/
+    BT_STATUS_BT_TEST_BOX_CMD,              /*Bluetooth received test box message. 1-upgrade, 2-fast test*/
     BT_STATUS_BT_TWS_CONNECT_CMD,
     BT_STATUS_SNIFF_STATE_UPDATE,              /*SNIFF STATE UPDATE*/
-    BT_STATUS_TONE_BY_FILE_NAME, /*直接使用文件名播放提示音*/
+    BT_STATUS_TONE_BY_FILE_NAME, /*Play the prompt sound directly using the file name*/
 
-    BT_STATUS_PHONE_DATE_AND_TIME,   /*获取到手机的时间和日期，注意会有兼容性问题*/
+    BT_STATUS_PHONE_DATE_AND_TIME,   /*Obtain the time and date of the mobile phone. Please note that there may be compatibility issues.*/
     BT_STATUS_INBAND_RINGTONE,
     BT_STATUS_VOICE_RECOGNITION,
-    BT_STATUS_AVRCP_INCOME_OPID,     /*收到远端设备发过来的AVRCP命令*/
+    BT_STATUS_AVRCP_INCOME_OPID,     /*Receive the avrcp command sent from the remote device*/
     BT_STATUS_HFP_SERVICE_LEVEL_CONNECTION_OK,
     BT_STATUS_CONN_A2DP_CH,
     BT_STATUS_CONN_HFP_CH,
     BT_STATUS_INQUIRY_TIMEOUT,
-    /*下面是1个持续的状态，是get_stereo_bt_connect_status获取*/
+    /*The following is a continuous status, which is get stereo bt connect status.*/
 
-    /*下面是6个持续的状态，是get_bt_connect_status()获取*/
-    BT_STATUS_INITING,          /*正在初始化*/
-    BT_STATUS_WAITINT_CONN,     /*等待连接*/
-    BT_STATUS_AUTO_CONNECTINT,  /*正在回连*/
-    BT_STATUS_CONNECTING,       /*已连接，没有电话和音乐在活动*/
-    BT_STATUS_TAKEING_PHONE,    /*正在电话*/
-    BT_STATUS_PLAYING_MUSIC,    /*正在音乐*/
+    /*The following are 6 continuous statuses, which are obtained by get bt connect status()*/
+    BT_STATUS_INITING,          /*Initializing*/
+    BT_STATUS_WAITINT_CONN,     /*Waiting for connection*/
+    BT_STATUS_AUTO_CONNECTINT,  /*Connecting back*/
+    BT_STATUS_CONNECTING,       /*Connected, no calls or music active*/
+    BT_STATUS_TAKEING_PHONE,    /*On the phone*/
+    BT_STATUS_PLAYING_MUSIC,    /*playing music*/
     BT_STATUS_A2DP_MEDIA_START,
     BT_STATUS_A2DP_MEDIA_STOP,
 
 
-    BT_STATUS_BROADCAST_STATE,/*braoadcaset中*/
+    BT_STATUS_BROADCAST_STATE,/*Braoadcaset*/
 
-    BT_STATUS_TRIM_OVER,        /*测试盒TRIM完成*/
+    BT_STATUS_TRIM_OVER,        /*Test box trim completed*/
 } STATUS_FOR_USER;
 
 typedef enum {
-    BT_CALL_BATTERY_CHG = 0, //电池电量改变
-    BT_CALL_SIGNAL_CHG,      //网络信号改变
-    BT_CALL_INCOMING,   //电话打入
-    BT_CALL_OUTGOING,   //电话打出
-    BT_CALL_ACTIVE,     //接通电话
-    BT_CALL_HANGUP,      //电话挂断
-    BT_CALL_ALERT,       //远端reach
+    BT_CALL_BATTERY_CHG = 0, //Battery charge changes
+    BT_CALL_SIGNAL_CHG,      //Network signal changes
+    BT_CALL_INCOMING,   //Incoming call
+    BT_CALL_OUTGOING,   //outgoing call
+    BT_CALL_ACTIVE,     //Answer the call
+    BT_CALL_HANGUP,      //Hang up
+    BT_CALL_ALERT,       //remote reach
     BT_CALL_VOL_CHANGED,
 } BT_CALL_IND_STA;
 
@@ -375,7 +375,7 @@ typedef enum {
     BT_MUSIC_STATUS_IDLE = 0,
     BT_MUSIC_STATUS_STARTING,
     BT_MUSIC_STATUS_SUSPENDING,
-} BT_MUSIC_STATE;  //音乐状态
+} BT_MUSIC_STATE;  //music status
 
 #define SYS_BT_EVENT_TYPE_CON_STATUS (('C' << 24) | ('O' << 16) | ('N' << 8) | '\0')
 #define SYS_BT_EVENT_TYPE_HCI_STATUS (('H' << 24) | ('C' << 16) | ('I' << 8) | '\0')
@@ -389,7 +389,7 @@ typedef enum {
 
 #define    SPP_CH       0x01
 #define    HFP_CH       0x02
-#define    A2DP_CH      0x04    //media
+#define    A2DP_CH      0x04    //Media
 #define    AVCTP_CH     0x08
 #define    HID_CH       0x10
 #define    AVDTP_CH     0x20
@@ -411,66 +411,66 @@ u8 get_emitter_a2dp_status(void);
 
 
 /*
-u16 get_curr_channel_state();  与  channel  判断区分
-主动获取当前链路的连接状态，可以用来判断有哪些链路连接上了
+u16 get_curr_channel_state(); is distinguished from channel judgment
+Actively obtain the connection status of the current link, which can be used to determine which links are connected.
 */
 extern u16 get_curr_channel_state();
 /*
-u8 get_call_status(); 与BT_CALL_IND_STA 枚举的值判断
-用于获取当前蓝牙电话的状态
+u8 get_call_status(); and BT_CALL_IND_STA enumeration value judgment
+Used to get the status of the current Bluetooth phone
 */
 extern u8 get_call_status();
 extern void user_cmd_ctrl_init(void *var);
 
-/******当前连接的设备是jl测试盒**********/
+/******The currently connected device is the jl test box*************/
 extern bool get_remote_test_flag();
 extern void set_remote_test_flag(u8 own_remote_test);
 extern void bt_fast_test_handle_register(void (*handle)(void));
 extern void bt_dut_test_handle_register(void (*handle)(u8));
 extern void inquiry_result_handle_register(void (*handle)(char *name, u8 name_len, u8 *addr, u32 dev_class, char rssi));
 
-/*个性化参数设置*/
-/*用户调试设置地址，6个byte*/
+/*Personalized parameter settings*/
+/*User debugging setting address, 6 bytes*/
 extern void __set_bt_mac_addr(u8 *addr);
 
-/*用户调试设置name,最长32个字符*/
+/*User debugging setting name, up to 32 characters*/
 extern void __set_host_name(const char *name, u8 len);
-/*用户调试设置pin code*/
+/*User debug settings pin code*/
 extern void __set_pin_code(const char *code);
-/*该接口用于设置上电回连需要依次搜索设备的个数。*/
+/*This interface is used to set the number of devices that need to be searched for during power-on reconnection.*/
 extern void __set_auto_conn_device_num(u8 num);
 
-/*//回连的超时设置。ms单位。但是对手机发起的连接是没作用的*/
+/*//Timeout setting for reconnection. ms unit. But the connection initiated by the mobile phone has no effect.*/
 extern void __set_super_timeout_value(u16 time);
-/*外部设置支持什么协议*/
+/*What protocols does the external setup support?*/
 extern void bt_cfg_default_init(u8 support);
 
-/*设置电量显示发送更新的周期时间，为0表示关闭电量显示功能*/
+/*Set the cycle time for power display to send updates. If it is 0, it means turning off the power display function.*/
 extern void __bt_set_update_battery_time(u8 time);
-/*给用户设置蓝牙支持连接的个数，主要用于控制控制可发现可连接和回连流程*/
+/*Set the number of Bluetooth supported connections for the user, mainly used to control the process of discoverable connectability and reconnection.*/
 extern void __set_user_ctrl_conn_num(u8 num);
-/*提供接口外部设置要保留hfp不要蓝牙通话*/
+/*Provide interface external settings to retain hfp but not Bluetooth calls*/
 extern void __set_disable_sco_flag(bool flag);
 
-/*提供接口外部设置简易配对参数*/
+/*Provides simple pairing parameters for external setting of the interface*/
 extern void __set_simple_pair_param(u8 io_cap, u8 oob_data, u8 mitm);
 
-/*有些自选接口用来实现个性化功能流程，回调函数注册，记得常来看看哟*/
-extern void get_battery_value_register(int (*handle)(void));    /*电量发送时获取电量等级的接口注册*/
-extern void music_vol_change_handle_register(void (*handle)(int vol), int (*handle2)(void)); /*手机更样机音乐模式的音量同步*/
-extern void read_remote_name_handle_register(void (*handle)(u8 status, u8 *addr, u8 *name));  /*获取到名字后的回调函数接口注册函数*/
-extern void spp_data_deal_handle_register(void (*handler)(u8 packet_type, u16 channel, u8 *packet, u16 size)); /*支持串口功能的数据处理接口*/
-extern void discon_complete_handle_register(void (*handle)(u8 *addr, int reason)); /*断开或者连接上会调用的函数，给客户反馈信息*/
+/*Some self-selected interfaces are used to implement personalized functional processes and callback function registration. Remember to check it out often.*/
+extern void get_battery_value_register(int (*handle)(void));    /*Interface registration for obtaining power level when power is sent*/
+extern void music_vol_change_handle_register(void (*handle)(int vol), int (*handle2)(void)); /*Volume synchronization of mobile phone update prototype music mode*/
+extern void read_remote_name_handle_register(void (*handle)(u8 status, u8 *addr, u8 *name));  /*Get the callback function interface registration function after getting the name*/
+extern void spp_data_deal_handle_register(void (*handler)(u8 packet_type, u16 channel, u8 *packet, u16 size)); /*Data processing interface supporting serial port function*/
+extern void discon_complete_handle_register(void (*handle)(u8 *addr, int reason)); /*Function that will be called when disconnecting or connecting to give feedback information to the customer*/
 
 extern void update_bt_current_status(u8 *addr, u8 new_status, u8 conn_status);
 extern u8 get_bt_connect_status(void);
 extern u8 a2dp_get_status(void);
 
-/*//回连的超时设置。ms单位。但是对手机发起的连接是没作用的*/
+/*//Timeout setting for reconnection. ms unit. But the connection initiated by the mobile phone has no effect.*/
 extern void __set_super_timeout_value(u16 time);
-/*//回连page的超时设置。ms单位*/
+/*//Timeout settings for connecting back to the page. ms unit*/
 extern void __set_page_timeout_value(u16 time);
-/*上电自动搜索设备的个数*/
+/*The number of devices automatically searched after power-on*/
 extern u8 get_current_poweron_memory_search_index(u8 *temp_mac_addr);
 extern void clear_current_poweron_memory_search_index(u8 inc);
 
@@ -547,37 +547,37 @@ extern void __change_hci_class_type(u32 class);
 extern void __set_support_msbc_flag(bool flag);
 extern void __set_support_aac_flag(bool flag);
 
-/*设置1拖2时电话是否抢断标识*/
+/*Set whether the phone intercepts the flag when 1 drags 2*/
 extern void __set_hfp_switch(u8 switch_en);
 /*
- *设置1拖2时电话是否恢复标识
- *通话结束的时候，如果还有手机在通话，自动切到蓝牙端
+ *Set whether the phone will restore the logo when dragging 1 to 2
+ *When the call ends, if there is still a call on the mobile phone, it will automatically switch to the Bluetooth side.
  */
 extern void __set_hfp_restore(u8 restore_en);
-/*当前设备被打断时是否自动暂停*/
+/*Whether to automatically pause the current device when it is interrupted*/
 extern void __set_auto_pause_flag(u8 flag);
-/*当前设备被打断时是否自动暂停*/
+/*Whether to automatically pause the current device when it is interrupted*/
 extern void __set_auto_pause_flag(u8 flag);
-/*高级音频设置标志是否允许后者打断前者*/
+/*Advanced audio settings flag whether to allow the latter to interrupt the former*/
 extern void __set_music_break_in_flag(u8 flag);
-/*高级音频打断检测数据包阈值设置*/
+/*Advanced Audio Interruption Detection Packet Threshold Settings*/
 extern void __set_a2dp_sound_detect_counter(u8 sound_come, u8 sound_go);
-/*pan的控制接口和发数接口,
-  addr指定就按指定的查找，NULL就默认正在使用那个
-  cmd 下面定义的宏用户可以使用
-  param 传参数需要的值或者data包的长度
-  data 传的是要发数据的包指针
+/*pan’s control interface and transmitter interface,
+  If addr is specified, the search will be based on the specified one. NULL will default to the one being used.
+  Macro users defined below cmd can use
+  param passes the value required for the parameter or the length of the data packet
+  data passes the packet pointer of the data to be sent.
  */
 #define USER_PAN_CMD_SEND_DATA  0xff
 int user_pan_send_cmd(u8 *addr, u32 cmd, u32 param, u8 *data);
 
 enum {
-    BD_ESCO_IDLE = 0,		/*当前没有设备通话中*/
-    BD_ESCO_BUSY_CURRENT,	/*当前地址对应的设备通话中*/
-    BD_ESCO_BUSY_OTHER,	 	/*通话中的设备非当前地址*/
+    BD_ESCO_IDLE = 0,		/*No device is currently in the call*/
+    BD_ESCO_BUSY_CURRENT,	/*The device corresponding to the current address is on a call*/
+    BD_ESCO_BUSY_OTHER,	 	/*The device in the call is not at the current address*/
 };
 extern u8 check_esco_state_via_addr(u8 *addr);
-/*判断是否主动回连*/
+/*Determine whether to actively connect back*/
 extern u8 get_auto_connect_state(u8 *addr);
 
 typedef struct __hid_sdp_info {

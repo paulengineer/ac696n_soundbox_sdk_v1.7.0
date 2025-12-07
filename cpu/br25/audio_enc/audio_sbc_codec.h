@@ -7,7 +7,7 @@
 #include "media/audio_stream.h"
 
 struct sbc_emitter_hdl {
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
 };
 extern struct sbc_emitter_hdl sbc_emitter;
 

@@ -7,42 +7,42 @@
 #define BLUE_EN		BIT(2)
 /*
 description:
-	本步骤可以设置RGB灯处于一个特定的颜色状态，并且可以持续的时间
+	This step can set the RGB light to be in a specific color state and how long it can last.
 
 parameter:
 	led_io:
-		对应int color_led_set(const color_cell_t table[], u32 numberofmembers, void (*led_select)(u32 led_io))接口中的
-	led_select回调接口中的led_io参数
-	show_time:本步骤持续的时间，单位ms,0为本步骤持续无限久
-	color:显示的颜色，和三基色对应，BIT(0)对应红色，BIT(1)对应绿色，BIT(2)对应蓝色，BIT(3)保留未使用
+		Corresponds to int color_led_set(const color_cell_t table[], u32 numberofmembers, void (*led_select)(u32 led_io)) interface
+	led_io parameters in the led_select callback interface
+	show_time: the duration of this step, unit ms, 0 means this step lasts indefinitely
+	color: The displayed color corresponds to the three primary colors. BIT(0) corresponds to red, BIT(1) corresponds to green, BIT(2) corresponds to blue, and BIT(3) is reserved and unused.
  * */
 #define COLOR_TYPE_COLOR_INIT(led_io,show_time,color) {COLOR_TYPE_SET,led_io,show_time,color,0x11223344,0x11223344}
 /*
 description:
-	本步骤可以让现在的控制跳到特定的步骤，从而实现循环控制。
+	This step allows the current control to jump to a specific step to achieve loop control.
 
 parameter:
-	back_step:返回到相对于开始位置的步骤值
-	loop_num:循环的次数
+	back_step: Return to the step value relative to the starting position
+	loop_num: Number of loops
  * */
 #define COLOR_TYPE_LOOP_INIT(back_step,loop_num) {COLOR_TYPE_LOOP,0xffffffff,0,0x11223344,loop_num,back_step}
 /*
 description:
-	本步骤可以实现RGB灯的呼吸灯效果控制。可以选择RGB其中的某几个颜色做呼吸灯控制，另外的灯保持start_color状态。也可以选择
-	RGB灯每个颜色灯开始是PWM递增还是PWM递减。
+	This step can realize the breathing light effect control of RGB lights. You can select certain RGB colors for breathing light control, while other lights remain in the start_color state. You can also choose
+	Each color of the RGB light starts with PWM increasing or PWM decreasing.
 
 parameter:
-	show_time:本步骤持续的时间，单位ms,0为本步骤持续无限久
-	start_color:开始color设置
-	color_sel:选择RGB灯中的特定灯做呼吸灯效果变化，BIT(0)对应红色，BIT(1)对应绿色，BIT(2)对应蓝色，‘1’为做呼吸灯效果，‘0’为
-		保持start_color的状态。
-	start_direction:RGB灯每个颜色灯开始是PWM递增还是PWM递减。BIT(0)对应红色，BIT(1)对应绿色，BIT(2)对应蓝色，‘1’为递增，‘0’
-		为递减。
-	step_time:每递增或者递减一个step长度的时间。
-	step:每一个步骤递增或者递减的RGB值。例如R当前为0xA8，方向为递减，step为2，下一个step_time时间R会变成0xA6。
-	floor:递减的最小值，当递减值小于floor时候，方向就会自动变为递增。
-	ceil:递增的最大值，当递增至大于ceil时候，方向就会自动变为递减。
-	display_time_by_step:显示的时间，时间单位是“step_time”
+	show_time: the duration of this step, unit ms, 0 means this step lasts indefinitely
+	start_color: Start color setting
+	color_sel: Select a specific light in the RGB light to change the breathing light effect. BIT(0) corresponds to red, BIT(1) corresponds to green, and BIT(2) corresponds to blue. '1' is for breathing light effect, and '0' is
+		Maintain the state of start_color.
+	start_direction: Whether each color light of RGB light starts with PWM increasing or PWM decreasing. BIT(0) corresponds to red, BIT(1) corresponds to green, BIT(2) corresponds to blue, ‘1’ is increasing, ‘0’
+		for decreasing.
+	step_time: The time for each increment or decrement of one step length.
+	step: Increasing or decrementing RGB value for each step. For example, R is currently 0xA8, the direction is decreasing, the step is 2, and R will become 0xA6 at the next step_time.
+	floor: the minimum value of decrement. When the decrement value is less than floor, the direction will automatically change to increasing.
+	ceil: The maximum value of increment. When the increment is greater than ceil, the direction will automatically change to decrease.
+	display_time_by_step: displayed time, the time unit is "step_time"
  * */
 #define BREATH_RGB_SEL(R,G,B) (R|G|B)
 #define BREATH_RGB_DIR_UP(R,G,B) (R|G|B)
@@ -55,7 +55,7 @@ parameter:
 
 /*
 description:
-	加个结束标志，效果是黑色（灯全灭），一直持续。防止table不规范导致控制越界。
+	Add an end sign, and the effect is black (all lights go out), which lasts forever. Prevent table irregularities from causing control out of bounds.
 
 parameter:
  * */

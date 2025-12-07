@@ -8,49 +8,49 @@ typedef struct {
 } pi32v2_hw_fft_ctx;
 
 /*********************************************************************
-*                  Make_FFT_Config
-* Description: 根据配置生成 FFTconfig
-* Arguments  :N 运算数据量(min:64)；log2N 运算数据量的对数值
-			  same_addr 输入输出是否同一个地址，是则写1，否则写0
-			  is_ifft IFFT运算写1，FFT运算写0
-			  is_real 实数运算写1, 复数运算写0
-* Return	 :FFTN_CON 写入FFT寄存器
-* Note(s)    : None.
+*Make_FFT_Config
+*Description: Generate FFTconfig based on configuration
+*Arguments: N The amount of operation data (min: 64); log2N The logarithmic value of the amount of operation data
+			  same_addr Whether the input and output have the same address, if so, write 1, otherwise write 0
+			  is_ifft writes 1 for IFFT operation and 0 for FFT operation.
+			  is_real writes 1 for real number operations and 0 for complex number operations.
+*Return:FFTN_CON Write to FFT register
+*Note(s): None.
 *********************************************************************/
 unsigned int make_fft_config(int N, int log2N, int same_addr, int is_forward, int is_real);
 /*********************************************************************
-*                  _fixfft_wrap
-* Description: fft/ifft运算函数
-* Arguments  :ctx fft数据结构；
-			  in  输入地址
-			  out 输出地址
-* Return	 : void
-* Note(s)    : None.
+*_fixfft_wrap
+*Description: fft/ifft operation function
+*Arguments: ctx fft data structure;
+			  in enter address
+			  out output address
+*Return: void
+*Note(s): None.
 *********************************************************************/
 void _fixfft_wrap(pi32v2_hw_fft_ctx *ctx, const int *in, int *out);
 
 
 /*********************************************************************
-*                  hw_fft_config
-* Description: 根据配置生成 FFT_config
-* Arguments  :N 运算数据量；
-			  log2N 运算数据量的对数值
-			  is_same_addr 输入输出是否同一个地址，0:否，1:是
-			  is_ifft 运算类型 0:FFT运算, 1:IFFT运算
-			  is_real 运算数据的类型  1:实数, 0:复数
-* Return	 :ConfgPars 写入FFT寄存器
-* Note(s)    : None.
+*hw_fft_config
+*Description: Generate FFT_config based on configuration
+*Arguments: N the amount of operation data;
+			  log2N logarithmic value of the operation data amount
+			  is_same_addr Whether input and output have the same address, 0: No, 1: Yes
+			  is_ifft operation type 0:FFT operation, 1:IFFT operation
+			  is_real operation data type 1: real number, 0: complex number
+*Return: ConfgPars writes to FFT register
+*Note(s): None.
 *********************************************************************/
 extern unsigned int hw_fft_config(int N, int log2N, int same_addr, int is_ifft, int is_real);
 
 /*********************************************************************
-*                  hw_fft_run
-* Description: fft/ifft运算函数
-* Arguments  :fft_config FFT运算配置寄存器值
-			  in  输入数据地址
-			  out 输出数据地址
-* Return	 : void
-* Note(s)    : None.
+*hw_fft_run
+*Description: fft/ifft operation function
+*Arguments:fft_config FFT operation configuration register value
+			  in input data address
+			  out output data address
+*Return: void
+*Note(s): None.
 *********************************************************************/
 extern void hw_fft_run(unsigned int cfg, const int *in, int *out);
 

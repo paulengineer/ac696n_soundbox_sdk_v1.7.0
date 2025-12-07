@@ -7,14 +7,14 @@
 #include "spi/nor_fs.h"
 #include "dev_update.h"
 
-// *INDENT-OFF*
+// *indent off*
 
 #if (TCFG_DEV_MANAGER_ENABLE)
 
 #define DEV_MANAGER_TASK_NAME							"dev_mg"
 #define DEV_MANAGER_SCAN_DISK_MAX_DEEPTH				9
 
-///设备管理总控制句柄
+///Device management master control handle
 struct __dev_manager {
 	struct list_head 	list;
 	OS_MUTEX			mutex;
@@ -25,13 +25,13 @@ static struct __dev_manager dev_mg;
 #define __this	(&dev_mg)
 
 
-///设备节点结构体
+///Device node structure
 struct __dev {
 	struct list_head 	entry;
-	struct __dev_reg 	*parm;//设备参数
+	struct __dev_reg 	*parm;//Equipment parameters
 	struct imount 		*fmnt;
-	volatile u8			valid:	1;//有效设备标记， 这里有效是指是否有可播放文件
-	volatile u32		active_stamp;///活动设备时间戳，通过时间戳记录当前最后活动设备
+	volatile u8			valid:	1;//Valid device tag, valid here refers to whether there are playable files
+	volatile u32		active_stamp;///Active device timestamp, record the last active device through the timestamp
 };
 
 
@@ -60,7 +60,7 @@ int __dev_manager_add(char *logo, u8 need_mount)
 	}
 
 	if (p) {
-		///挂载文件系统
+		///Mount file system
 		if (dev_manager_list_check_by_logo(logo)) {
 			printf("dev online aready, err!!!\n");
 			return DEV_MANAGER_ADD_IN_LIST_AREADY;
@@ -75,7 +75,7 @@ int __dev_manager_add(char *logo, u8 need_mount)
 		}
 		dev->parm = p;
 		dev->valid = (dev->fmnt ? 1 : 0);
-		dev->active_stamp = __dev_manager_get_time_stamp();//timer_get_ms();
+		dev->active_stamp = __dev_manager_get_time_stamp();//Timer get ms();
 		list_add_tail(&dev->entry, &__this->list);
 		os_mutex_post(&__this->mutex);
 		printf("%s, %s add ok, dev->fmnt = %x,  %d\n", __FUNCTION__, logo, (int)dev->fmnt, dev->active_stamp);
@@ -97,7 +97,7 @@ static int __dev_manager_del(char *logo)
 	os_mutex_pend(&__this->mutex, 0);
 	list_for_each_entry_safe(dev, n, &__this->list, entry) {
 		if (!strcmp(dev->parm->logo, logo)) {
-			///卸载文件系统
+			///Unmount file system
 			if(dev->fmnt){
 				unmount(dev->parm->storage_path);
 			}
@@ -111,10 +111,10 @@ static int __dev_manager_del(char *logo)
 	return 0;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    设备增加接口
-   @param	 logo:逻辑盘符，如：sd0/sd1/udisk0等
-   @return   0:成功，非0是失败
+//*------------------------------------------------------------------------------------------*/
+/**@brief device adds interface
+   @param logo: logical drive letter, such as: sd0/sd1/udisk0, etc.
+   @return 0: success, non-0 means failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -142,15 +142,15 @@ int dev_manager_add(char *logo)
 	}
 #else
 	ret = __dev_manager_add(logo, 1);
-#endif//TCFG_RECORD_FOLDER_DEV_ENABLE
+#endif//Tcfg record folder dev enable
 
 	return ret;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    设备删除接口
-   @param	 logo:逻辑盘符，如：sd0/sd1/udisk0等
-   @return   0:成功，非0是失败
+//*------------------------------------------------------------------------------------------*/
+/**@brief device deletion interface
+   @param logo: logical drive letter, such as: sd0/sd1/udisk0, etc.
+   @return 0: success, non-0 means failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -164,15 +164,15 @@ int dev_manager_del(char *logo)
     char rec_dev_logo[16] = {0};
 	sprintf(rec_dev_logo, "%s%s", logo, "_rec");
 	__dev_manager_del(rec_dev_logo);
-#endif//TCFG_RECORD_FOLDER_DEV_ENABLE
+#endif//Tcfg record folder dev enable
 
 	return 0;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    通过设备节点检查设备是否在线
-   @param	 dev:设备节点
-   @return   成功返回设备节点， 失败返回NULL
-   @note     通过设备节点检查设备是否在设备链表中
+//*------------------------------------------------------------------------------------------*/
+/**@brief Check whether the device is online through the device node
+   @param dev: device node
+   @return Returns the device node successfully, returns NULL on failure
+   @note Check whether the device is in the device list through the device node
 */
 /*----------------------------------------------------------------------------*/
 struct __dev *dev_manager_check(struct __dev *dev)
@@ -191,11 +191,11 @@ struct __dev *dev_manager_check(struct __dev *dev)
 	}
 	return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    通过盘符检查设备是否在线
-   @param	 logo:逻辑盘符，如:sd0/sd1/udisk0
-   @return   成功返回设备节点， 失败返回NULL
-   @note     通过设备节点检查设备是否在设备链表中
+//*------------------------------------------------------------------------------------------*/
+/**@brief Check whether the device is online through the drive letter
+   @param logo: logical drive letter, such as: sd0/sd1/udisk0
+   @return Returns the device node successfully, returns NULL on failure
+   @note Check whether the device is in the device list through the device node
 */
 /*----------------------------------------------------------------------------*/
 struct __dev *dev_manager_check_by_logo(char *logo)
@@ -214,12 +214,12 @@ struct __dev *dev_manager_check_by_logo(char *logo)
 	}
 	return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    获取设备总数
-   @param	 valid:
-   					1：有效可播放设备, 0;所有设备,包括有可播放设备及无可播放设备
-   @return   设备总数
-   @note     根据使用情景决定接口参数
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the total number of devices
+   @param valid:
+   					1: Valid playable devices, 0; All devices, including playable devices and no playable devices
+   @return total number of devices
+   @note Determine interface parameters based on usage scenarios
 */
 /*----------------------------------------------------------------------------*/
 u32 dev_manager_get_total(u8 valid)
@@ -240,12 +240,12 @@ u32 dev_manager_get_total(u8 valid)
 	os_mutex_post(&__this->mutex);
 	return (valid ? total_valid : total);
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    获取设备列表第一个设备
-   @param	 valid:
-   					1：有效可播放设备, 0;所有设备,包括有可播放设备及无可播放设备
-   @return   成功返回设备设备节点,失败返回NULL
-   @note     根据使用情景决定接口参数
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the first device in the device list
+   @param valid:
+   					1: Valid playable devices, 0; All devices, including playable devices and no playable devices
+   @return Returns the device node successfully, returns NULL if failed
+   @note Determine interface parameters based on usage scenarios
 */
 /*----------------------------------------------------------------------------*/
 struct __dev *dev_manager_find_first(u8 valid)
@@ -269,13 +269,13 @@ struct __dev *dev_manager_find_first(u8 valid)
 	os_mutex_post(&__this->mutex);
 	return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    获取设备列表最后一个设备
-   @param	 valid:
-   					1：有效可播放设备中查找
-					0：所有设备,包括有可播放设备及无可播放设备中查找
-   @return   成功返回设备设备节点,失败返回NULL
-   @note     根据使用情景决定接口参数
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the last device in the device list
+   @param valid:
+   					1: Search in valid playable devices
+					0: Search in all devices, including playable devices and non-playable devices
+   @return Returns the device node successfully, returns NULL if failed
+   @note Determine interface parameters based on usage scenarios
 */
 /*----------------------------------------------------------------------------*/
 struct __dev *dev_manager_find_last(u8 valid)
@@ -299,15 +299,15 @@ struct __dev *dev_manager_find_last(u8 valid)
 	os_mutex_post(&__this->mutex);
 	return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    获取上一个设备节点
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the previous device node
    @param
-   			dev:当前设备节点
+   			dev: current device node
 			valid:
-   					1：有效可播放设备中查找,
-					0：所有设备,包括有可播放设备及无可播放设备中查找
-   @return   成功返回设备设备节点,失败返回NULL
-   @note     根据当前设置的参数设备节点，找链表中的上一个设备
+   					1: Search in valid playable devices,
+					0: Search in all devices, including playable devices and non-playable devices
+   @return Returns the device node successfully, returns NULL if failed
+   @note Find the previous device in the linked list based on the currently set parameter device node.
 */
 /*----------------------------------------------------------------------------*/
 struct __dev *dev_manager_find_prev(struct __dev *dev, u8 valid)
@@ -318,7 +318,7 @@ struct __dev *dev_manager_find_prev(struct __dev *dev, u8 valid)
 	struct __dev *p = NULL;
 	os_mutex_pend(&__this->mutex, 0);
 	if (dev_manager_check(dev) == NULL) {
-		///传入的参数无效， 返回活动设备
+		///The parameter passed in is invalid, return the active device
 		os_mutex_post(&__this->mutex);
 		return dev_manager_find_active(valid);
 	}
@@ -342,15 +342,15 @@ struct __dev *dev_manager_find_prev(struct __dev *dev, u8 valid)
 	os_mutex_post(&__this->mutex);
 	return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    获取下一个设备节点
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the next device node
    @param
-   			dev:当前设备节点
+   			dev: current device node
 			valid:
-   					1：有效可播放设备中查找,
-					0：所有设备,包括有可播放设备及无可播放设备中查找
-   @return   成功返回设备设备节点,失败返回NULL
-   @note     根据当前设置的参数设备节点，找链表中的下一个设备
+   					1: Search in valid playable devices,
+					0: Search in all devices, including playable devices and non-playable devices
+   @return Returns the device node successfully, returns NULL if failed
+   @note Find the next device in the linked list based on the currently set parameter device node.
 */
 /*----------------------------------------------------------------------------*/
 struct __dev *dev_manager_find_next(struct __dev *dev, u8 valid)
@@ -361,7 +361,7 @@ struct __dev *dev_manager_find_next(struct __dev *dev, u8 valid)
 	struct __dev *p = NULL;
 	os_mutex_pend(&__this->mutex, 0);
 	if (dev_manager_check(dev) == NULL) {
-		///传入的参数无效， 返回活动设备
+		///The parameter passed in is invalid, return the active device
 		os_mutex_post(&__this->mutex);
 		return dev_manager_find_active(valid);
 	}
@@ -386,13 +386,13 @@ struct __dev *dev_manager_find_next(struct __dev *dev, u8 valid)
 	os_mutex_post(&__this->mutex);
 	return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    获取当前活动设备节点
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the current active device node
    @param
 			valid:
-   					1：有效可播放设备中查找,
-					0：所有设备,包括有可播放设备及无可播放设备中查找
-   @return   成功返回设备设备节点,失败返回NULL
+   					1: Search in valid playable devices,
+					0: Search in all devices, including playable devices and non-playable devices
+   @return Returns the device node successfully, returns NULL if failed
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -429,14 +429,14 @@ struct __dev *dev_manager_find_active(u8 valid)
 	os_mutex_post(&__this->mutex);
 	return active;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    获取指定设备节点
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the specified device node
    @param
-   			logo：指定逻辑盘符，如：sd0/sd1/udisk0
+   			logo: Specify the logical drive letter, such as: sd0/sd1/udisk0
 			valid:
-   					1：有效可播放设备中查找,
-					0：所有设备,包括有可播放设备及无可播放设备中查找
-   @return   成功返回设备设备节点,失败返回NULL
+   					1: Search in valid playable devices,
+					0: Search in all devices, including playable devices and non-playable devices
+   @return Returns the device node successfully, returns NULL if failed
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -466,14 +466,14 @@ struct __dev *dev_manager_find_spec(char *logo, u8 valid)
 	os_mutex_post(&__this->mutex);
 	return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    获取指定序号设备节点
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the specified serial number device node
    @param
-   			index：指定序号，指的是在设备链表中的顺序
+   			index: specifies the sequence number, which refers to the order in the device list
 			valid:
-   					1：有效可播放设备中查找,
-					0：所有设备,包括有可播放设备及无可播放设备中查找
-   @return   成功返回设备设备节点,失败返回NULL
+   					1: Search in valid playable devices,
+					0: Search in all devices, including playable devices and non-playable devices
+   @return Returns the device node successfully, returns NULL if failed
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -505,11 +505,11 @@ struct __dev *dev_manager_find_by_index(u32 index, u8 valid)
 	os_mutex_post(&__this->mutex);
 	return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   设备扫盘释放
+//*------------------------------------------------------------------------------------------*/
+/**@brief Device scan and release
    @param
-   			fsn：扫描句柄
-   @return  无
+   			fsn: scan handle
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -519,15 +519,15 @@ void dev_manager_scan_disk_release(struct vfscan *fsn)
 		fscan_release(fsn);
 	}
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   设备扫盘
+//*------------------------------------------------------------------------------------------*/
+/**@brief Device scan
    @param
-   			dev：设备节点
-   			path：指定扫描目录
-   			parm：扫描参数，包括文件后缀等
-   			cycle_mode：播放循环模式
-			callback：扫描打断回调
-   @return  成功返回扫描控制句柄，失败返回NULL
+   			dev: device node
+   			path: Specify the scan directory
+   			parm: scanning parameters, including file suffixes, etc.
+   			cycle_mode: playback cycle mode
+			callback: Scan interrupt callback
+   @return Returns the scan control handle successfully, returns NULL on failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -538,7 +538,7 @@ struct vfscan *dev_manager_scan_disk(struct __dev *dev, const char *path, const 
 	}
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
 
-#if (TCFG_DM_MULTIPLEX_WITH_SD_PORT == 0)     //0:sd0  1:sd1 //dm 参与复用的sd配置
+#if (TCFG_DM_MULTIPLEX_WITH_SD_PORT == 0)     //0:sd0 1:sd1 //dm sd configuration participating in reuse
         if(!memcmp(dev->parm->logo ,"sd0",strlen("sd0"))){
 #else
         if(!memcmp(dev->parm->logo ,"sd1",strlen("sd1"))){
@@ -571,27 +571,27 @@ struct vfscan *dev_manager_scan_disk(struct __dev *dev, const char *path, const 
 	}
 	printf("fsn_path = %s, scan parm = %s\n", fsn_path, parm);
 	struct vfscan *fsn;
-	/* clock_add_set(SCAN_DISK_CLK); */
+	/* Clock add set(scan disk clk); */
 	if(callback && callback->enter){
-		callback->enter(dev);//扫描前处理， 可以在注册的回调里提高系统时钟等处理
+		callback->enter(dev);//Pre-scan processing, you can increase the system clock and other processing in the registered callback
 	}
 	fsn = fscan_interrupt(
 			(const char *)fsn_path,
 			parm,
 			DEV_MANAGER_SCAN_DISK_MAX_DEEPTH,
 			((callback) ? callback->scan_break : NULL));
-	/* clock_remove_set(SCAN_DISK_CLK); */
+	/* Clock remove set(scan disk clk); */
 	if(callback && callback->exit){
-		callback->exit(dev);//扫描后处理， 可以在注册的回调里还原到enter前的状态
+		callback->exit(dev);//Post-scan processing can be restored to the state before enter in the registered callback.
 	}
 	if (fsn) {
 		if (fsn->file_number == 0) {
 			printf("dev nofile\n");
 #if (TCFG_DEV_UPDATE_IF_NOFILE_ENABLE)
-			///没有文件找升级文件
+			///There is no file to find the upgrade file.
 			dev_update_check(dev->parm->logo);
 #endif/*TCFG_DEV_UPDATE_IF_NOFILE_ENABLE*/
-			///没有文件,释放fsn， 减少外面流程的处理
+			///If there is no file, release the fsn and reduce the processing of external processes.
 			dev_manager_scan_disk_release(fsn);
 			fsn = NULL;
 		} else {
@@ -604,15 +604,15 @@ struct vfscan *dev_manager_scan_disk(struct __dev *dev, const char *path, const 
 	}
 	return fsn;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   通过设备节点标记指定设备是否有效
+//*------------------------------------------------------------------------------------------*/
+/**@brief Specifies whether the device is valid through the device node tag
    @param
-   			dev：设备节点
+   			dev: device node
 			flag:
-   					1：设备有效,
-					0：设备无效
+   					1: The device is valid,
+					0: The device is invalid
    @return
-   @note    这里有无效是指是否有可播放文件
+   @note Invalid here refers to whether there are playable files
 */
 /*----------------------------------------------------------------------------*/
 void dev_manager_set_valid(struct __dev *dev, u8 flag)
@@ -623,15 +623,15 @@ void dev_manager_set_valid(struct __dev *dev, u8 flag)
 	}
 	os_mutex_post(&__this->mutex);
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   通过逻辑盘符标记指定设备是否有效
+//*------------------------------------------------------------------------------------------*/
+/**@brief Whether the device specified by the logical drive letter mark is valid
    @param
-   			logo：逻辑盘符，如：sd0/sd1/udisk0
+   			logo: logical drive letter, such as: sd0/sd1/udisk0
 			flag:
-   					1：设备有效,
-					0：设备无效
+   					1: The device is valid,
+					0: The device is invalid
    @return
-   @note    这里有无效是指是否有可播放文件
+   @note Invalid here refers to whether there are playable files
 */
 /*----------------------------------------------------------------------------*/
 void dev_manager_set_valid_by_logo(char *logo, u8 flag)
@@ -647,28 +647,28 @@ void dev_manager_set_valid_by_logo(char *logo, u8 flag)
 	}
 	os_mutex_post(&__this->mutex);
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   激活指定设备节点的设备
+//*------------------------------------------------------------------------------------------*/
+/**@brief activates the device of the specified device node
    @param
-   			dev：设备节点
+   			dev: device node
    @return
-   @note    该接口可以将设备变为最新活动设备
+   @note This interface can change the device to the latest active device
 */
 /*----------------------------------------------------------------------------*/
 void dev_manager_set_active(struct __dev *dev)
 {
 	os_mutex_pend(&__this->mutex, 0);
 	if (dev_manager_check(dev)) {
-		dev->active_stamp = __dev_manager_get_time_stamp();//timer_get_ms();
+		dev->active_stamp = __dev_manager_get_time_stamp();//Timer get ms();
 	}
 	os_mutex_post(&__this->mutex);
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   激活指定逻辑盘符的设备
+//*------------------------------------------------------------------------------------------*/
+/**@brief Activate the device with the specified logical drive letter
    @param
-   			logo：逻辑盘符，如：sd0/sd1/udisk0
+   			logo: logical drive letter, such as: sd0/sd1/udisk0
    @return
-   @note    该接口可以将设备变为最新活动设备
+   @note This interface can change the device to the latest active device
 */
 /*----------------------------------------------------------------------------*/
 void dev_manager_set_active_by_logo(char *logo)
@@ -680,15 +680,15 @@ void dev_manager_set_active_by_logo(char *logo)
 	os_mutex_pend(&__this->mutex, 0);
 	dev = dev_manager_check_by_logo(logo);
 	if (dev) {
-		dev->active_stamp = __dev_manager_get_time_stamp();//timer_get_ms();
+		dev->active_stamp = __dev_manager_get_time_stamp();//Timer get ms();
 	}
 	os_mutex_post(&__this->mutex);
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   获取设备节点的逻辑盘符
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the logical drive letter of the device node
    @param
-   			dev：设备节点
-   @return  成功返回逻辑盘符，如：sd0/sd1/udisk0，失败返回NULL
+   			dev: device node
+   @return Successfully returns the logical drive letter, such as: sd0/sd1/udisk0, failure returns NULL
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -704,12 +704,12 @@ char *dev_manager_get_logo(struct __dev *dev)
 	os_mutex_post(&__this->mutex);
 	return logo;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   获取物理设备节点的逻辑盘符(去掉_rec后缀)
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the logical drive letter of the physical device node (remove the _rec suffix)
    @param
-   			dev：设备节点
-   @return  成功返回逻辑盘符，如：sd0/sd1/udisk0，失败返回NULL
-   @note    物理逻辑盘符是指非录音文件夹设备盘符(录音文件夹设备如：sd0_rec)
+   			dev: device node
+   @return Successfully returns the logical drive letter, such as: sd0/sd1/udisk0, failure returns NULL
+   @note The physical logical drive letter refers to the non-recording folder device drive letter (recording folder device such as: sd0_rec)
 */
 /*----------------------------------------------------------------------------*/
 char *dev_manager_get_phy_logo(struct __dev *dev)
@@ -726,11 +726,11 @@ char *dev_manager_get_phy_logo(struct __dev *dev)
 	}
 	return logo;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   获取录音文件夹设备节点的逻辑盘符(追加_rec后缀)
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the logical drive letter of the recording folder device node (append _rec suffix)
    @param
-   			dev：设备节点
-   @return  成功返回逻辑盘符，如：sd0_rec/sd1_rec/udisk0_rec，失败返回NULL
+   			dev: device node
+   @return Successfully returns the logical drive letter, such as: sd0_rec/sd1_rec/udisk0_rec, failure returns NULL
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -748,11 +748,11 @@ char *dev_manager_get_rec_logo(struct __dev *dev)
 	}
 	return logo;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   通过设备节点获取设备文件系统根目录
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the device file system root directory through the device node
    @param
-   			dev：设备节点
-   @return  成功返回根目录，失败返回NULL
+   			dev: device node
+   @return Returns to the root directory successfully, returns NULL on failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -768,11 +768,11 @@ char *dev_manager_get_root_path(struct __dev *dev)
 	os_mutex_post(&__this->mutex);
 	return path;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   通过逻辑盘符获取设备文件系统根目录
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the device file system root directory through the logical drive letter
    @param
-   			logo：逻辑盘符，如：sd0/sd1/udisk0
-   @return  成功返回根目录，失败返回NULL
+   			logo: logical drive letter, such as: sd0/sd1/udisk0
+   @return Returns to the root directory successfully, returns NULL on failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -790,11 +790,11 @@ char *dev_manager_get_root_path_by_logo(char *logo)
 	return path;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief   通过设备节点获取设备mount信息
+//*------------------------------------------------------------------------------------------*/
+/**@brief Obtain device mount information through device nodes
    @param
-            dev：设备节点
-   @return  成功返回对应指针，失败返回NULL
+            dev: device node
+   @return Returns the corresponding pointer successfully, returns NULL on failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -806,14 +806,14 @@ struct imount *dev_manager_get_mount_hdl(struct __dev *dev)
         return dev->fmnt;
     }
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   通过逻辑盘符判断设备是否在线
+//*------------------------------------------------------------------------------------------*/
+/**@brief Determine whether the device is online based on the logical drive letter
    @param
-   			logo：逻辑盘符，如：sd0/sd1/udisk0
+   			logo: logical drive letter, such as: sd0/sd1/udisk0
 			valid：
-				1：检查有效可播放设备
-				0：检查所有设备
-   @return  1：在线 0：不在线
+				1: Check for valid playable devices
+				0: Check all devices
+   @return 1: online 0: not online
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -822,14 +822,14 @@ int dev_manager_online_check_by_logo(char *logo, u8 valid)
 	struct __dev *dev = dev_manager_find_spec(logo, valid);
 	return (dev ? 1 : 0);
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   通过设备节点判断设备是否在线
+//*------------------------------------------------------------------------------------------*/
+/**@brief Determine whether the device is online through the device node
    @param
-   			dev：设备节点
+   			dev: device node
 			valid：
-				1：检查有效可播放设备
-				0：检查所有设备
-   @return  1：在线 0：不在线
+				1: Check for valid playable devices
+				0: Check all devices
+   @return 1: online 0: not online
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -846,12 +846,12 @@ int dev_manager_online_check(struct __dev *dev, u8 valid)
 	}
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief   通过逻辑盘符判断设备是否在设备链表中
+//*------------------------------------------------------------------------------------------*/
+/**@brief Determine whether the device is in the device list through the logical drive letter
    @param
-   			logo：逻辑盘符，如：sd0/sd1/udisk0
-   @return  1：在设备链表中， 0：不在设备链表中
-   @note	该接口会检查所有在设备链表中的设备，忽略mount，valid等状态
+   			logo: logical drive letter, such as: sd0/sd1/udisk0
+   @return 1: In the device list, 0: Not in the device list
+   @note This interface will check all devices in the device list, ignoring the status of mount, valid, etc.
 */
 /*----------------------------------------------------------------------------*/
 struct __dev *dev_manager_list_check_by_logo(char *logo)
@@ -871,12 +871,12 @@ struct __dev *dev_manager_list_check_by_logo(char *logo)
 	return NULL;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief   检查链表中没有挂载的设备并重新挂载
+//*------------------------------------------------------------------------------------------*/
+/**@brief Check the linked list for unmounted devices and remount them
    @param
-   			logo：逻辑盘符，如：sd0/sd1/udisk0
-   @return  1：在设备链表中， 0：不在设备链表中
-   @note	该接口会检查所有在设备链表中的设备，忽略mount，valid等状态
+   			logo: logical drive letter, such as: sd0/sd1/udisk0
+   @return 1: In the device list, 0: Not in the device list
+   @note This interface will check all devices in the device list, ignoring the status of mount, valid, etc.
 */
 /*----------------------------------------------------------------------------*/
 void dev_manager_list_check_mount(void)
@@ -899,12 +899,12 @@ void dev_manager_list_check_mount(void)
 	os_mutex_post(&__this->mutex);
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief   设备挂载
+//*------------------------------------------------------------------------------------------*/
+/**@brief device mounting
    @param
-   			logo：逻辑盘符，如：sd0/sd1/udisk0
-   @return  0：成功， -1：失败
-   @note	需要主动mount设备可以调用改接口
+   			logo: logical drive letter, such as: sd0/sd1/udisk0
+   @return 0: success, -1: failure
+   @note If you need to actively mount the device, you can call the interface.
 */
 /*----------------------------------------------------------------------------*/
 static int __dev_manager_mount(char *logo)
@@ -925,12 +925,12 @@ static int __dev_manager_mount(char *logo)
 	os_mutex_post(&__this->mutex);
 	return ret;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief   设备卸载
+//*------------------------------------------------------------------------------------------*/
+/**@brief device uninstallation
    @param
-   			logo：逻辑盘符，如：sd0/sd1/udisk0
-   @return  0：成功， -1：失败
-   @note	需要主动unmount设备可以调用改接口
+   			logo: logical drive letter, such as: sd0/sd1/udisk0
+   @return 0: success, -1: failure
+   @note If you need to actively unmount the device, you can call the interface.
 */
 /*----------------------------------------------------------------------------*/
 static int __dev_manager_unmount(char *logo)
@@ -950,12 +950,12 @@ static int __dev_manager_unmount(char *logo)
 	return 0;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief   设备挂载
+//*------------------------------------------------------------------------------------------*/
+/**@brief device mounting
    @param
-   			logo：逻辑盘符，如：sd0/sd1/udisk0
-   @return  0：成功， -1：失败
-   @note	慎用
+   			logo: logical drive letter, such as: sd0/sd1/udisk0
+   @return 0: success, -1: failure
+   @note Use with caution
 */
 /*----------------------------------------------------------------------------*/
 int dev_manager_mount(char *logo)
@@ -974,12 +974,12 @@ int dev_manager_mount(char *logo)
 	return ret;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief   设备卸载
+//*------------------------------------------------------------------------------------------*/
+/**@brief device uninstallation
    @param
-   			logo：逻辑盘符，如：sd0/sd1/udisk0
-   @return  0：成功， -1：失败
-   @note	慎用
+   			logo: logical drive letter, such as: sd0/sd1/udisk0
+   @return 0: success, -1: failure
+   @note Use with caution
 */
 /*----------------------------------------------------------------------------*/
 int dev_manager_unmount(char *logo)
@@ -995,8 +995,8 @@ int dev_manager_unmount(char *logo)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief   设备检测线程处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief device detection thread processing
    @param
    @return
    @note
@@ -1007,9 +1007,9 @@ static void dev_manager_task(void *p)
 {
 	int res = 0;
 	int msg[8] = {0};
-	///过滤隐藏 和 .开头名名的字文件
+	///Filter hidden files with names beginning with and .
 	hidden_file(1);
-	///设备初始化，
+	///device initialization,
 	devices_init();
 
 #if SDFILE_STORAGE && TCFG_CODE_FLASH_ENABLE
@@ -1034,11 +1034,11 @@ static void dev_manager_task(void *p)
 
 #if TCFG_VIRFAT_FLASH_ENABLE
 	dev_manager_add("virfat_flash");
-    dev_manager_set_valid_by_logo("virfat_flash", 0);///将设备设置为无效设备
+    dev_manager_set_valid_by_logo("virfat_flash", 0);///Set device as invalid device
 #endif
 
 #if FLASH_INSIDE_REC_ENABLE
-    set_rec_capacity(512*1024);//需要先设置容量,注意要小于Ini文件设置大小.
+    set_rec_capacity(512*1024);//You need to set the capacity first, making sure it is smaller than the ini file setting size.
     _sdfile_rec_init();
 	dev_manager_add("rec_sdfile");
 #endif
@@ -1072,8 +1072,8 @@ void dev_manager_var_init()
 }
 
 #endif/*TCFG_DEV_MANAGER_ENABLE*/
-//*----------------------------------------------------------------------------*/
-/**@brief   设备管理器初始化
+//*------------------------------------------------------------------------------------------*/
+/**@brief Device Manager initialization
    @param
    @return
    @note

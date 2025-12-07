@@ -21,7 +21,7 @@ int snprintf(char *buf, unsigned long size, const char *fmt, ...);
 int print(char **out, char *end, const char *format, va_list args);
 //int snprintf(char *, unsigned long, const char *, ...);
 
-int sscanf(const char *buf, const char *fmt, ...);   //BUG: 多个参数? 最后又空格?
+int sscanf(const char *buf, const char *fmt, ...);   //BUG: Multiple parameters? There is a space at the end?
 
 //int perror(const char *fmt, ...);
 

@@ -11,21 +11,21 @@
 // #define        SCR_WIDTH         LCDCOLUMN
 // #define        SCR_HEIGHT        (LCDPAGE*8)
 
-#define  MENUICONWIDTH    12   //菜单项目左边图标的宽度(象素)
-#define  MENUITEMHEIGHT   16   //菜单项目的高度(象素)
-#define  SCROLLBARWIDTH    6   //垂直滚动条的宽度(象素)
-#define  MENUITEMSUMPERSCR  (SCR_HEIGHT/MENUITEMHEIGHT)    //每屏可显示的最大菜单项
-#define  MENUITEMPAGEHEIGHT   2    //每个菜单项所占的页数    2个LCDPAGE --> 2*8=16个像素
+#define  MENUICONWIDTH    12   //The width of the icon to the left of the menu item (pixels)
+#define  MENUITEMHEIGHT   16   //Menu item height (pixels)
+#define  SCROLLBARWIDTH    6   //Vertical scroll bar width (pixels)
+#define  MENUITEMSUMPERSCR  (SCR_HEIGHT/MENUITEMHEIGHT)    //Maximum menu items that can be displayed on each screen
+#define  MENUITEMPAGEHEIGHT   2    //Number of pages occupied by each menu item 2 LCDPAGE --> 2*8=16 pixels
 
-#define  RESFILESTARTADDRESS  0    //资源文件的起始地址
+#define  RESFILESTARTADDRESS  0    //The starting address of the resource file
 
 
-#define PROGRESSLENGTH  100    //进度条长度(象素)
-#define SLIDERLENGTH    100	   //滑动条长度(象素)
-#define SLIDERMOVESTEP  5      //滑动块的移动步长
-#define SLIDER_NOMOVE_TIMEEXIT   10  //滑动条不动超过此时间自动退出,(*0.5S)
+#define PROGRESSLENGTH  100    //Progress bar length (pixels)
+#define SLIDERLENGTH    100	   //Slider length (pixels)
+#define SLIDERMOVESTEP  5      //The moving step size of the slider
+#define SLIDER_NOMOVE_TIMEEXIT   10  //The slider will automatically exit if it does not move for longer than this time, (*0.5 s)
 
-#define MENUWAITTIME   (8*2)   //菜单界面不操作超过MENUWAITTIME时间则自动返回
+#define MENUWAITTIME   (8*2)   //If the menu interface is not operated for more than menuwaittime, it will automatically return.
 
 #define ntohl(x) (unsigned long)((x>>24)|((x>>8)&0xff00)|(x<<24)|((x&0xff00)<<8))
 #define ntoh(x)  (unsigned short int )((x>>8&0x00ff)|x<<8&0xff00)
@@ -34,15 +34,15 @@
 typedef u8(* FUN)(u8 mode);
 
 typedef struct _MENULIST {
-    u8   ItemSum;        //菜单项目总数
-    u8   ActiveItemNum;  //当前活动菜单项目序号:1--ItemSum
-    u8   IconID[2];      //第一个为菜单选中时显示图标的ID号,第二个为菜单未选中时显示图标的ID号
-    u16  TitleID;        //菜单的标题字符串ID号,没有标题此值为0
-    u16   *ItemString;   //菜单项目对应的字符串ID号
+    u8   ItemSum;        //Total number of menu items
+    u8   ActiveItemNum;  //Current active menu item number: 1 item sum
+    u8   IconID[2];      //The first is the ID number of the icon displayed when the menu is selected, and the second is the ID number of the icon displayed when the menu is not selected.
+    u16  TitleID;        //The title string ID number of the menu. If there is no title, the value is 0.
+    u16   *ItemString;   //String ID number corresponding to the menu item
 //	FUN fun;
 } MENULIST;
 
-//////函数声明//////
+//////Function declaration//////
 
 u8 TurnPixelReverse_Page(u8 startpage, u8 pagelen);
 u8 TurnPixelReverse_Rect(u8 left, u8 top, u8 right, u8 bottom);
@@ -63,10 +63,10 @@ u8 draw_slider(s8 currentpos, u8 slider_y_pos, u8 sliderlength);
 #define UI_SLIDER_DEC			1
 #define UI_SLIDER_INC			2
 
-extern s8   MenuItemSelectOnNum;		 //当前屏幕活动page序号:0--(MENUITEMSUMPERSCR-1)
-extern s8   CurrentScreenNum;			 //当前所处屏幕数,从0序号开始
-extern u8   NeedScreenSumViaItem;		 //菜单项目总数将占用屏幕的屏数
-extern u8   LaseScreenRemainMenuItem;	 //最后一屏只需显示的菜单项目数
+extern s8   MenuItemSelectOnNum;		 //Current screen active page number: 0 (menuitemsumperscr 1)
+extern s8   CurrentScreenNum;			 //The number of screens you are currently on, starting from 0
+extern u8   NeedScreenSumViaItem;		 //The total number of menu items will occupy the number of screens on the screen
+extern u8   LaseScreenRemainMenuItem;	 //The number of menu items that only need to be displayed on the last screen
 extern u8   LanguageMode;
 
 extern void clear_lcd();

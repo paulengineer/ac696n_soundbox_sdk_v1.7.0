@@ -161,7 +161,7 @@ static u16 tws_data_send_slave_to_master(u8 *buf, u16 len)
 
 #include "bt_tws.h"
 /*
-   //注意音箱在bt_tws.h也定义了一个
+   //Note that the speaker also defines a
 enum {
     //send to sibling
     TWS_AI_A2DP_DROP_FRAME_CTL = 0,

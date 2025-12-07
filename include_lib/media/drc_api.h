@@ -19,120 +19,120 @@
 
 
 enum {
-    DATA_IN_SHORT = 0,    //输入数据类型，输入short时，输出不能为int
+    DATA_IN_SHORT = 0,    //Input data type. When inputting short, the output cannot be int.
     DATA_IN_INT,
 };
 enum {
-    DATA_OUT_SHORT = 0, //输出数据类型，输入short时，输出不能为int
+    DATA_OUT_SHORT = 0, //Output data type. When inputting short, the output cannot be int.
     DATA_OUT_INT
 };
 
 enum {
-    PEAK = 0,	 //算法类型
+    PEAK = 0,	 //Algorithm type
     RMS
 };
 
 enum {
-    PERPOINT = 0, //mode 模式
+    PERPOINT = 0, //mode mode
     TWOPOINT
 };
 
 typedef struct _DrcParam {
     /*
-        int *attackTime;       //启动时间
-        int *releaseTime;	   //释放时间
-        float *threshold;	   //阈值{x1，y1,x2,y2}  最多5组十个数据
-        int *ThresholdNum;	   //阈值的组数
-        int *rmsTime;		   // rms时间  algorithm为RMS有效
-        float *InputGain;	   // 输入增益（db）
-        float *OutputGain;	   // 输出数据增益(db)
-        unsigned char algorithm;		   //  PEAK或者RMS
-        unsigned char mode;			   //  模式
-        unsigned char intype;			  //  输入数据类型
-        unsigned char outtype;		  //  输出数据类型
+        int *attackTime; //Startup time
+        int *releaseTime; //release time
+        float *threshold; //Threshold {x1, y1, x2, y2} up to 5 groups of ten data
+        int *ThresholdNum; //The number of threshold groups
+        int *rmsTime; //rms time algorithm is valid for RMS
+        float *InputGain; //Input gain (db)
+        float *OutputGain; //Output data gain (db)
+        unsigned char algorithm; //PEAK or RMS
+        unsigned char mode; //mode
+        unsigned char intype; //Input data type
+        unsigned char outtype; //Output data type
     	*/
     int channel;
     int sampleRate;
-    int attackTime;       //启动时间
-    int releaseTime;	   //释放时间
-    float *threshold;	   //阈值{x1，y1,x2,y2}  最多5组十个数据
-    int ThresholdNum;	   //阈值的组数
-    int rmsTime;		   // rms时间  algorithm为RMS有效
-    float InputGain;	   // 输入增益（db）
-    float OutputGain;	   // 输出数据增益(db)
-    unsigned char algorithm;		   //  PEAK或者RMS
-    unsigned char mode;			   //  模式
-    unsigned char intype;			  //  输入数据类型
-    unsigned char outtype;		  //  输出数据类型
-    int  IndataInc;				  // 输入数据同个通道下个点的步进 例如左右左右  步进为2
-    int  OutdataInc;			  // 输出数据同个通道下个点的步进 例如左右左右  步进为2
+    int attackTime;       //Start time
+    int releaseTime;	   //release time
+    float *threshold;	   //Threshold {x1, y1, x2, y2} up to 5 groups of ten data
+    int ThresholdNum;	   //Number of threshold groups
+    int rmsTime;		   // rms time algorithm is valid for RMS
+    float InputGain;	   // Input gain (db)
+    float OutputGain;	   // Output data gain (db)
+    unsigned char algorithm;		   //  Peak or rms
+    unsigned char mode;			   //  model
+    unsigned char intype;			  //  input data type
+    unsigned char outtype;		  //  Output data type
+    int  IndataInc;				  // Enter the step of the next point of the same channel in the input data. For example, the step of left, right, left, and right is 2.
+    int  OutdataInc;			  // The step of the next point in the same channel of the output data, for example, left, right, left, right, step is 2
 } DrcParam;
 
 //int GetDrcBuf(int algorithm, int *rmsTime, int channel, int sampleRate);
-int GetDrcBuf(DrcParam *param); // bufsize 与 algorithm，rmsTime channel、 sampleRate有关
+int GetDrcBuf(DrcParam *param); // bufsize and algorithm，rmsTime channel、 sampleRate related
 //void DrcInit(void *WorkBuf, DrcParam *param, int channel, int sampleRate);
 void DrcInit(void *WorkBuf, DrcParam *param);
 void DrcUpdate(void *WorkBuf, DrcParam *param);
 int DrcRun(void *WorkBuf, void *indata, void *outdata, int per_channel_npoint);
-/* InputGain   输入数据放大或者缩小的db数（正数放大，负数缩小） */
-// inputgain 配2，表示总体增加2dB
-/* OutputGain   输出数据放大或者缩小的db数（正数放大，负数缩小） */
+/* InputGain enters the db number to enlarge or reduce the data (positive numbers amplify, negative numbers reduce) */
+// inputgain is matched with 2, which means the overall increase is 2dB.
+/* OutputGain is the number of db by which the output data is enlarged or reduced (positive numbers are enlarged, negative numbers are reduced) */
 #if 0
 int GetDrcBuf(int algorithm, int *rmsTime, int channel, int sampleRate);
-获取buf大小
-参数说明：
-algorithm：算法类型，PEAK或者RMS
+Get buf size
+Parameter description:
+algorithm: algorithm type, PEAK or RMS
 rmsTime:
-rms时间ms，算法类型为RMS时有效
-channel：  通道数
+rms time ms, valid when the algorithm type is RMS
+channel: number of channels
 sampleRate:
-采样率
+Sampling rate
 
 void DrcInit(void *WorkBuf, int *attackTime, int *releaseTime, float *threshold, int *ThresholdNum, int *rmsTime, int channel, int sampleRate, int algorithm, int mode, int intype, int outtype);
-初始化
-参数说明：
+initialization
+Parameter description:
 WorkBuf:
-运行buf
+run buf
 attackTime:
-启动时间ms
+Start time ms
 releaseTime:
-释放时间ms
+Release time ms
 threshold:
-信号输入与对应的输出[in1, out1, in2, out2 ***排列] 最多5组数据, 3个阈值，4段
+Signal input and corresponding output [in1, out1, in2, out2 ***arrangement] Up to 5 groups of data, 3 thresholds, 4 segments
 ThresholdNum:
-信号输入与对应的输出组数
+Signal input and corresponding output group number
 rmsTime:
-rms时间ms
+rms time ms
 channel:
-通道
-sampleRate：采样率
-algorithm：算法类型
-mode：模式
-intype：输入数据类型，DATA_IN_SHORT或者DATA_IN_INT
+channel
+sampleRate: sampling rate
+algorithm: algorithm type
+mode: mode
+intype: input data type, DATA_IN_SHORT or DATA_IN_INT
 outtype:
-输出数据类型，DATA_OUT_SHOR或者DATA_OUT_INT；若输入数据类型为DATA_IN_SHORT，输出类型只能设置为DATA_OUT_SHOR
+Output data type, DATA_OUT_SHOR or DATA_OUT_INT; if the input data type is DATA_IN_SHORT, the output type can only be set to DATA_OUT_SHOR
 
 void DrcUpdate(void *WorkBuf, int *attackTime, int *releaseTime, float *threshold, int *ThresholdNum, int channel, int sampleRate);
-更新参数：使用rms算法时，当rmsTime fs变化时因为buf会产生变化，只能初始化更新
-参数说明：
+Update parameters: When using the rms algorithm, when rmsTime fs changes because buf will change, the update can only be initialized.
+Parameter description:
 WorkBuf:
-运行buf
+run buf
 attackTime:
-启动时间ms
+Start time ms
 releaseTime:
-释放时间ms
+Release time ms
 threshold:
-信号输入与对应的输出[in1, out1, in2, out2 ***排列] 最多5组数据, 3个阈值，4段
+Signal input and corresponding output [in1, out1, in2, out2 ***arrangement] Up to 5 groups of data, 3 thresholds, 4 segments
 ThresholdNum:
-信号输入与对应的输出组数
+Signal input and corresponding output group number
 
 int DrcRun(void *WorkBuf, void *indata, void *outdata, int per_channel_npoint);
-运行：输入输出数据类型，要跟初始化配置的数据类型对应
+Run: Input and output data types must correspond to the data types of the initial configuration
 WorkBuf:
-运行buf
-indata：输入数据
-outdata：输出数据
-per_channel_npoint：每个通道的样点数
+run buf
+indata: input data
+outdata: output data
+per_channel_npoint: Number of samples per channel
 #endif
 
 #endif // !DRC_API_H

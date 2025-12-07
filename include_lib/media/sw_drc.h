@@ -7,12 +7,12 @@
 #include "drc_api.h"
 
 
-//分频器 crossover:
+//crossover:
 typedef struct _CrossOverParam_TOOL_SET {
-    int way_num;        //段数
-    int N;				//阶数
-    int low_freq;	    //低中分频点
-    int high_freq;      //高中分频点
+    int way_num;        //Number of stages
+    int N;				//Order
+    int low_freq;	    //Low and mid crossover points
+    int high_freq;      //High school crossover point
 } CrossOverParam_TOOL_SET;
 
 
@@ -22,20 +22,20 @@ struct threshold_group {
 };
 
 struct wdrc_struct {
-    u16 attacktime;   //启动时间
-    u16 releasetime;  //释放时间
+    u16 attacktime;   //Start time
+    u16 releasetime;  //release time
     struct threshold_group threshold[6];
-    float inputgain;	   //wdrc输入数据放大或者缩小的db数（正数放大，负数缩小）, 例如配2表示 总体增加2dB
-    float outputgain;	   //wdrc输出数据放大或者缩小的db数（正数放大，负数缩小）
+    float inputgain;	   //wdrc inputs the db number to amplify or reduce the data (positive number amplifies, negative number reduces), for example, 2 means the overall increase is 2dB
+    float outputgain;	   //Wdrc outputs the db number to enlarge or reduce the data (positive numbers enlarge, negative numbers reduce)
     u8 threshold_num;
     u8 rms_time;
     u8 algorithm;//0:PEAK  1:RMS
     u8 mode;//0:PERPOINT  1:TWOPOINT
-    u16 holdtime; //预留位置
-    u8 reverved[2];//预留位置
+    u16 holdtime; //Reserve a spot
+    u8 reverved[2];//Reserve a spot
 };
 
-//动态范围控制 DRC:
+//Dynamic Range Control DRC:
 typedef struct _wdrc_struct_TOOL_SET {
     int is_bypass;          // 1-> byass 0 -> no bypass
     struct wdrc_struct parm;
@@ -43,32 +43,32 @@ typedef struct _wdrc_struct_TOOL_SET {
 
 
 
-/* //对耳wdrc处理，区分左右声道 */
-// #define L_wdrc   0x10
-// #define LL_wdrc  0x20
-// #define R_wdrc   0x40
-/* #define RR_wdrc  0x80 */
+/* //On-ear wdrc processing, distinguishing left and right channels */
+// #define L_wdrc 0x10
+// #define LL_wdrc 0x20
+// #define R_wdrc 0x40
+/* #define RR_wdrc 0x80 */
 
 struct drc_ch {
     CrossOverParam_TOOL_SET crossover;
     union {
-        struct wdrc_struct      wdrc[4];//[0]low [1]mid [2]high  [3]多带之后，再做一次全带
+        struct wdrc_struct      wdrc[4];//[0]low [1]mid [2]high [3] After multiple bands, do the full band again
     } _p;
 };
 
 
 struct sw_drc {
-    void *work_buf[4];    //drc内部驱动句柄
-    void *crossoverBuf;   //分频器句柄
-    int *run_tmp[3];      //多带限幅器或压缩器，运行buf
-    int run_tmp_len;      //多带限幅器或压缩器，运行buf 长度
-    u8 nband;             //max<=3，1：全带 2：两段 3：三段
-    u8 channel;           //通道数
-    u8 run32bit;          //drc处理输入输出数据位宽是否是32bit 1:32bit  0:16bit
-    struct audio_eq *crossover[3];//多带分频器eq句柄
-    u32 sample_rate;      //采样率
-    u8 nsection;          //分频器eq段数
-    u8 other_band_en;     //多带限幅器之后，是否需要再做一次全带的限幅器  1：需要，0：不需要
+    void *work_buf[4];    //Drc internal driver handle
+    void *crossoverBuf;   //divider handle
+    int *run_tmp[3];      //Multiband limiter or compressor, run buf
+    int run_tmp_len;      //Multiband limiter or compressor, running buf length
+    u8 nband;             //max<=3, 1: full band 2: two sections 3: three sections
+    u8 channel;           //Number of channels
+    u8 run32bit;          //drc processes whether the input and output data bit width is 32bit 1:32bit 0:16bit
+    struct audio_eq *crossover[3];//Multiband divider eq handle
+    u32 sample_rate;      //Sampling rate
+    u8 nsection;          //Frequency divider eq segment number
+    u8 other_band_en;     //After multi-band limiter, do you need to make a full-band limiter again? 1: Required, 0: Not required
     u8 bypass[4];
 };
 extern void *get_low_sosmatrix();

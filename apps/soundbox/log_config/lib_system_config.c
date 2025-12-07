@@ -1,25 +1,25 @@
 /*********************************************************************************************
-    *   Filename        : lib_system_config.c
+    *Filename: lib_system_config.c
 
-    *   Description     : Optimized Code & RAM (编译优化配置)
+    *Description: Optimized Code & RAM (compilation optimization configuration)
 
-    *   Author          : Bingquan
+    *Author: Bingquan
 
-    *   Email           : caibingquan@zh-jieli.com
+    *Email: caibingquan@zh-jieli.com
 
-    *   Last modifiled  : 2019-03-18 15:22
+    *Last modified : 2019-03-18 15:22
 
-    *   Copyright:(c)JIELI  2011-2019  @ , All Rights Reserved.
+    *Copyright:(c)JIELI 2011-2019 @ , All Rights Reserved.
 *********************************************************************************************/
 
 #include "app_config.h"
 #include "system/includes.h"
 
 
-///打印是否时间打印信息
+///Print whether time to print information
 const int config_printf_time         = 0;
 
-///异常中断，asser打印开启
+///Abnormal interruption, assert printing is enabled
 #ifdef CONFIG_RELEASE_ENABLE
 const int config_asser         = 0;
 #else
@@ -29,7 +29,7 @@ const int config_asser         = 1;
 const int config_system_info   = 0;
 
 //================================================//
-//                  SDFILE 精简使能               //
+//                  SDFILE simplified enable //
 //================================================//
 #ifdef CONFIG_SOUNDBOX_FLASH_256K
 const int SDFILE_VFS_REDUCE_ENABLE = 1;
@@ -38,7 +38,7 @@ const int SDFILE_VFS_REDUCE_ENABLE = 0;
 #endif
 
 //================================================//
-//                  FLASH FAT管理使能             //
+//                  FLASH FAT management enable //
 //================================================//
 #ifdef  TCFG_VIRFAT_FLASH_SIMPLE
 const int VIRFAT_FLASH_ENABLE = 1;
@@ -52,7 +52,7 @@ const int FATFS_FGET_PATH_ENABLE = 0;
 const int FATFS_SAVE_FAT_TABLE_ENABLE = 1;
 
 //================================================//
-//                  dev使用异步读使能             //
+//                  dev uses asynchronous read enable //
 //================================================//
 #ifdef TCFG_DEVICE_BULK_READ_ASYNC_ENABLE
 const int device_bulk_read_async_enable = 0;
@@ -61,10 +61,10 @@ const int device_bulk_read_async_enable = 0;
 #endif
 
 //================================================//
-//phy_malloc碎片整理使能:            			  //
-//配置为0: phy_malloc申请不到不整理碎片           //
-//配置为1: phy_malloc申请不到会整理碎片           //
-//配置为2: phy_malloc申请总会启动一次碎片整理     //
+//phy_malloc defragmentation enable: //
+//Configured as 0: phy_malloc cannot apply and will not be defragmented //
+//Configured as 1: If phy_malloc cannot be applied for, it will be defragmented //
+//Configuration is 2: phy_malloc application will always start defragmentation //
 //================================================//
 const int PHYSIC_MALLOC_DEFRAG_ENABLE = 1;
 
@@ -84,7 +84,7 @@ const char log_tag_const_d_JLFS AT(.LOG_TAG_CONST) = CONFIG_DEBUG_LIB(FALSE);
 const char log_tag_const_w_JLFS AT(.LOG_TAG_CONST) = CONFIG_DEBUG_LIB(TRUE);
 const char log_tag_const_e_JLFS AT(.LOG_TAG_CONST) = CONFIG_DEBUG_LIB(TRUE);
 
-//FreeRTOS
+//Free rtos
 const char log_tag_const_v_PORT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_LIB(FALSE);
 const char log_tag_const_i_PORT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_LIB(FALSE);
 const char log_tag_const_d_PORT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_LIB(FALSE);

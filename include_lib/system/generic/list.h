@@ -166,7 +166,7 @@ static inline void __list_del_entry(struct list_head *entry)
 }
 
 /* REF_LIST: spi.c */
-static inline void list_del(struct list_head *entry) //修改过的list_del，这里与list_del_init一样
+static inline void list_del(struct list_head *entry) //Modified list del, here is the same as list del init
 {
     __list_del(entry->prev, entry->next);
     entry->next = entry;

@@ -12,7 +12,7 @@
 struct ui_browser {
     struct element elm;
     struct ui_file_browser *hdl;
-    char order; // 1 表示 正序， 非1 表示反序
+    char order; // 1 means forward order, non-1 means reverse order
     u8 inited;
     u8 hide_byself;
     u8 item_num;

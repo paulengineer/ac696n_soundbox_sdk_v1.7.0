@@ -51,7 +51,7 @@ LOG_TAG_CONST_DECLARE(LOG_CHAR,     LOG_TAG_CONST);
 #define LOG_MODE            LOG_BY_CONST
 
 /*
- *  LOG 通过宏控制
+ *  LOG Control via macro
  */
 #if (LOG_MODE == LOG_BY_MACRO)
 
@@ -90,7 +90,7 @@ LOG_TAG_CONST_DECLARE(LOG_CHAR,     LOG_TAG_CONST);
 #endif
 
 /*
- *  LOG 通过常量控制
+ *  LOG Controlled by constants
  */
 #elif (LOG_MODE == LOG_BY_CONST)
 

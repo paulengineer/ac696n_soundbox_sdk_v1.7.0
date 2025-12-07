@@ -1,0 +1,11 @@
+Patches applied
+
+2. AC696N SDK FM uninterrupted broadcast and leakage current joint patch modification V2
+
+3. AC696N SDK compatibility instructions for E, G and later version chips
+
+Instructions on fixing AC696N Bluetooth address generation error (fixed address)
+
+Because PA1 port is not used, point 6 for E/G version chip compatibility is not included.
+
+VI. Modify the PA1 general IO usage process (This modification is only required when PA1 is used for general IO)

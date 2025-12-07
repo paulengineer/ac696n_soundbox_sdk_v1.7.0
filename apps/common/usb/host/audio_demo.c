@@ -21,14 +21,14 @@
 #include "debug.h"
 
 
-#define TEST_FILE_ENABLE   (0)  //从sd卡读数据; 录制数据至sd卡
+#define TEST_FILE_ENABLE   (0)  //Read data from sd card; record data to sd card
 #if (TEST_FILE_ENABLE)
 static FILE *play_file = NULL;
 int usb_audio_play_put_buf(void *ptr, u32 len)
 {
     int ret = 0;
     if (ptr == NULL && len == 0) {
-        //err
+        //Err
         if (play_file) {
             fclose(play_file);
             play_file = NULL;
@@ -36,14 +36,14 @@ int usb_audio_play_put_buf(void *ptr, u32 len)
         }
     }
     if (!play_file) {
-        play_file = fopen("storage/sd0/C/raw.pcm", "r"); //单声道
-        /* play_file = fopen("storage/sd0/C/raw2.pcm", "r"); //双声道 */
+        play_file = fopen("storage/sd0/C/raw.pcm", "r"); //mono
+        /* play_file = fopen("storage/sd0/C/raw2.pcm", "r"); //dual channel */
         if (!play_file) {
             log_e("fopen play file faild!\n");
             return -1;
         }
     }
-    //读sd卡数据到播放缓存中
+    //Read sd card data into playback cache
     ret = fread(play_file, ptr, len);
     if (ret != len) {
         log_e(" file read buf err %d\n", ret);
@@ -76,7 +76,7 @@ int usb_audio_record_get_buf(void *ptr, u32 len)
         record_file = NULL;
         return -1;
     }
-    //test
+    //Test
     if (cnt++ >= 800) {
         cnt = 0;
         log_info("stop record....\n");
@@ -89,17 +89,17 @@ int usb_audio_record_get_buf(void *ptr, u32 len)
 }
 #else
 
-//将数据传入usb
-//ptr:usb数据指针
-//len:需要传入的数据长度
+//transfer data to usb
+//ptr: usb data pointer
+//len: the length of data that needs to be passed in
 int usb_audio_play_put_buf(void *ptr, u32 len)
 {
     return len;
 }
 
-//从usb读取数据
-//ptr:usb数据指针
-//len:读取的数据长度
+//read data from usb
+//ptr: usb data pointer
+//len: length of data read
 int usb_audio_record_get_buf(void *ptr, u32 len)
 {
     return len;

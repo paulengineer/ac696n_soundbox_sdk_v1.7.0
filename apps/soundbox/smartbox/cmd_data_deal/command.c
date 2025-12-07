@@ -46,7 +46,7 @@ static void smartbox_command_send_find_device(void *priv)
     if (!smart->find_dev_en) {
         return;
     }
-    //				 查找手机	播放铃声	超时时间(默认10s)
+    //				 Find mobile phone and play ringtone timeout (default 10s)
     u8 send_buf[4] = {0x00, 	0x01, 		0x00, 0x0A};
     JL_CMD_send(JL_OPCODE_SYS_FIND_DEVICE, send_buf, sizeof(send_buf), JL_NOT_NEED_RESPOND);
 }
@@ -65,7 +65,7 @@ void smartbox_send_find_device_stop(void)
     if (!smart->find_dev_en) {
         return ;
     }
-    //				 查找手机	关闭铃声	超时时间(不限制)
+    //				 Find mobile phone, turn off ringtone, timeout (no limit)
     u8 send_buf[4] = {0x00, 	0x00, 		0x00, 0x00};
     JL_CMD_send(JL_OPCODE_SYS_FIND_DEVICE, send_buf, sizeof(send_buf), JL_NOT_NEED_RESPOND);
 }
@@ -114,7 +114,7 @@ void smartbox_find_device(void)
     } else {
         find_device_key_flag = 1;
         if ((1 == smart->A_platform) && (0 != get_curr_channel_state())) {
-            // IOS平台
+            // Ios platform
             user_send_cmd_prepare(USER_CTRL_DISCONNECTION_HCI, 0, NULL);
         }
         smartbox_command_send_find_device(smart);

@@ -776,7 +776,7 @@ static int _usb_stor_read_block_finish(struct device *device, u32 remain_len, u8
     int ret = 0;
     int len = num_lba * 512;
     while (remain_len) {
-        //读完剩余的包,再开始下一次请求
+        //Read the remaining packets before starting the next request
         ret = usb_bulk_only_receive(device,
                                     udisk_ep.host_epin,
                                     rxmaxp,
@@ -806,13 +806,13 @@ static int _usb_stor_read_big_block(struct device *device, u32 disk_block_size, 
     int ret = 0;
     u32 rx_len = num_lba * 512;  //filesystem uses the fixed BLOCK_SIZE
     u8 num_block =  disk_block_size / 512; //8
-    u8 req_offset = lba % num_block; //计算block数据偏移量
+    u8 req_offset = lba % num_block; //Calculate block data offset
     u8 send_cbw = 0;
     if ((req_offset == 0)  || (lba <= disk->prev_lba) || ((lba - disk->prev_lba) > num_block) || (disk->remain_len == 0)) {
-        //sector 4k地址;或地址不连续时(地址小于上一次地址; 地址和上一次地址不属于同一个sector)
+        //sector 4k address; or when the addresses are discontinuous (the address is smaller than the previous address; the address and the previous address do not belong to the same sector)
         send_cbw = 1;
     } else {
-        //地址连续
+        //Addresses are consecutive
         send_cbw = 0;
     }
     /* y_printf("lba===%d prev_lba=%d req_offset===%d cbw:%d %d %d\n", */
@@ -821,7 +821,7 @@ static int _usb_stor_read_big_block(struct device *device, u32 disk_block_size, 
     lba = lba / num_block;
 
     if (send_cbw) {
-        _usb_stor_read_block_finish(device, disk->remain_len, num_lba, pBuf); //确保读完剩余包 */
+        _usb_stor_read_block_finish(device, disk->remain_len, num_lba, pBuf); //Make sure to read the remaining packets */
         disk->remain_len = 0;
         disk->dev_status = DEV_READ;
         disk->suspend_cnt = 0;
@@ -834,7 +834,7 @@ static int _usb_stor_read_big_block(struct device *device, u32 disk_block_size, 
         disk->cbw.LengthH = HIBYTE(num_lba);
         disk->cbw.LengthL = LOBYTE(num_lba);
         //cbw
-        //请求disk_block_size 大小数据
+        //Request disk_block_size size data
         ret = usb_bulk_only_send(device,
                                  udisk_ep.host_epout,
                                  txmaxp,
@@ -849,11 +849,11 @@ static int _usb_stor_read_big_block(struct device *device, u32 disk_block_size, 
 
         disk->remain_len = disk_block_size;
     } else {
-        req_offset = 0; //地址连续时,读一次data
+        req_offset = 0; //When the addresses are consecutive, read data once
     }
     //data
     do {
-        //循环读取,直到读取到偏移量所在的数据为止
+        //Read in a loop until the data at the offset is read
         ret = usb_bulk_only_receive(device,
                                     udisk_ep.host_epin,
                                     rxmaxp,
@@ -868,7 +868,7 @@ static int _usb_stor_read_big_block(struct device *device, u32 disk_block_size, 
 
     } while (req_offset--);
 
-    if (!disk->remain_len) { //读完data,需要读csw
+    if (!disk->remain_len) { //After reading data, you need to read csw
         //csw
         ret = usb_bulk_only_receive(device,
                                     udisk_ep.host_epin,
@@ -911,7 +911,7 @@ static int _usb_stor_read_ahead_cbw(struct device *device, void *pBuf, u32 num_l
     struct usb_host_device *host_dev = device_to_usbdev(device);
     struct mass_storage *disk = host_device2disk(host_dev);
     const u32 curlun = usb_stor_get_curlun(disk);
-    u8 read_block_num = UDISK_READ_AHEAD_BLOCK_NUM; //需要预读扇区数量
+    u8 read_block_num = UDISK_READ_AHEAD_BLOCK_NUM; //Number of sectors required to read ahead
     if (lba + read_block_num - 1 >= disk->capacity[curlun].block_num) {
         read_block_num = disk->capacity[curlun].block_num - lba;
         log_info("usb_read_ahead over capacity!!!%d,%d,%d\n", read_block_num, disk->capacity[curlun].block_num - 1, lba);
@@ -974,7 +974,7 @@ static int _usb_stor_read_ahead(struct device *device, void *pBuf, u32 num_lba, 
 
     int ret = 0;
     if ((lba != disk->udisk_read_ahead_lba_last + 1) || disk->remain_len == 0) {
-        ret = _usb_stor_read_ahead_data(device, NULL, disk->remain_len / 512, lba); //预读中止，把上一次的剩下的读完
+        ret = _usb_stor_read_ahead_data(device, NULL, disk->remain_len / 512, lba); //Pre-reading is terminated and the rest of the previous reading is finished.
         check_usb_read_ahead(ret);
 
         ret = _usb_stor_read_ahead_cbw(device, pBuf, num_lba, lba);
@@ -994,15 +994,15 @@ __exit:
 #endif
 
 /**
- * @brief usb_stor_read 从U盘的lba扇区读取num_lba个扇区
+ * @brief usb_stor_read reads num_lba sectors from the lba sector of the USB disk
  *
- * @param device 设备句柄
- * @param pBuf 读buffer缓冲区，芯片所有memory都可以
- * @param lba 需要读取的扇区地址
- * @param num_lba 需要读取的扇区数量
+ * @param device device handle
+ * @param pBuf reads the buffer buffer, all memories of the chip can be used
+ * @param lba sector address to be read
+ * @param num_lba Number of sectors to be read
  *
- * @return 负数表示失败
- * 			大于0的表示读取的字节数(Byte)
+ * @return negative number indicates failure
+ *Greater than 0 indicates the number of bytes read (Byte)
  */
 static int _usb_stor_read(struct device *device, void *pBuf, u32 num_lba, u32 lba)
 {
@@ -1021,7 +1021,7 @@ static int _usb_stor_read(struct device *device, void *pBuf, u32 num_lba, u32 lb
     u32 rx_len = num_lba * 512;  //filesystem uses the fixed BLOCK_SIZE
 
     if (disk->capacity[curlun].block_size > 512) {
-        // 扇区大于512Byte
+        // Sector is larger than 512 bytes
         return _usb_stor_read_big_block(device, disk->capacity[curlun].block_size, pBuf, num_lba, lba);
     }
 
@@ -1099,15 +1099,15 @@ static int usb_stor_read(struct device *device, void *pBuf, u32 num_lba, u32 lba
 }
 
 /**
- * @brief usb_stor_write 写数据到U盘
+ * @brief usb_stor_write Write data to U disk
  *
  * @param device
- * @param pBuf 数据buffer
- * @param lba   需要写入的扇区地址
- * @param num_lba 需要写入的扇区数量
+ * @param pBuf data buffer
+ * @param lba sector address to be written
+ * @param num_lba Number of sectors to be written
  *
- * @return 负数表示写入失败
- * 		正数为写入的字节数 (Byte)
+ * @return Negative number indicates writing failure
+ *Positive number is the number of bytes written (Byte)
  */
 static int _usb_stor_write(struct device *device, void *pBuf,  u32 num_lba, u32 lba)
 {
@@ -1141,7 +1141,7 @@ static int _usb_stor_write(struct device *device, void *pBuf,  u32 num_lba, u32 
 #if UDISK_READ_AHEAD_ENABLE
 
     if (disk->remain_len) {
-        _usb_stor_read_ahead_data(device, NULL, disk->remain_len / 512, disk->udisk_read_ahead_lba_last + 1); //预读中止，把上一次的剩下的读完
+        _usb_stor_read_ahead_data(device, NULL, disk->remain_len / 512, disk->udisk_read_ahead_lba_last + 1); //Pre-reading is terminated and the rest of the previous reading is finished.
         disk->udisk_read_ahead_lba_last = -1;
     }
 
@@ -1447,19 +1447,19 @@ int usb_stor_init(struct device *device)
  * @brief usb_stor_ioctrl
  *
  * @param device
- * @param cmd 支持下面的命令
- * 			|命令|功能|
+ * @param cmd supports the following commands
+ *|Command|Function|
  * 			|---|---|
- * 			|IOCTL_GET_ID|U盘位于总线的地址0表示不在线|
- * 			|IOCTL_GET_BLOCK_SIZE|获取扇区大小|
- * 			|IOCTL_GET_CAPACITY|获取磁盘容量|
- * 			|IOCTL_GET_MAX_LUN|获取最大磁盘数量<最大支持两个磁盘>|
- * 			|IOCTL_GET_CUR_LUN|获取当前的磁盘号|
- * 			|IOCTL_SET_CUR_LUN|设置当前的磁盘号|
+ *|IOCTL_GET_ID|The U disk is located at address 0 of the bus, which means it is not online|
+ *|IOCTL_GET_BLOCK_SIZE|Get sector size|
+ *|IOCTL_GET_CAPACITY|Get disk capacity|
+ *|IOCTL_GET_MAX_LUN|Get the maximum number of disks <maximum supports two disks>|
+ *|IOCTL_GET_CUR_LUN|Get the current disk number|
+ *|IOCTL_SET_CUR_LUN|Set the current disk number|
  * @param arg
  *
- * @return 0----成功
- * 		  其他值---失败-
+ * @return 0----success
+ *Other values---failure-
  */
 static int usb_stor_ioctrl(struct device *device, u32 cmd, u32 arg)
 {
@@ -1553,7 +1553,7 @@ static int usb_stor_ioctrl(struct device *device, u32 cmd, u32 arg)
         if (arg == 0) {
             u32 lba = disk->udisk_read_ahead_lba_last + 1;
             /* printf("remain_len %d, lba %d\n", disk->remain_len, lba); */
-            ret = _usb_stor_read_ahead_data(device, NULL, disk->remain_len / 512, lba); //预读中止，把上一次的剩下的读完
+            ret = _usb_stor_read_ahead_data(device, NULL, disk->remain_len / 512, lba); //Pre-reading is terminated and the rest of the previous reading is finished.
             check_usb_read_ahead(ret);
         }
         disk->udisk_read_ahead_lba_last = -1;

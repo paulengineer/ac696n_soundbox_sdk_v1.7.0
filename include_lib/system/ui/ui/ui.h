@@ -65,13 +65,13 @@ int ui_set_default_handler(int (*ontouch)(void *, struct element_touch_event *),
                            int (*onchange)(void *, enum element_change_event, void *));
 
 /*
- * 锁定元素elm之外的区域，所有的触摸消息都发给elm
+ *Lock the area outside the element elm, and all touch messages are sent to elm
  */
 void ui_ontouch_lock(void *elm);
 void ui_ontouch_unlock(void *elm);
 
 /*
- * 锁定控件的夫图层，先不推向imb显示
+ *Lock the control layer and do not push it to imb for display first
  */
 int ui_lock_layer(int id);
 int ui_unlock_layer(int id);

@@ -4,31 +4,31 @@
 
 #if TCFG_UI_LED7_ENABLE
 #define AT_LED_CONST             AT(.LED_const)
-//LED7真值表选择
-//7脚LED7
+//LED7 truth table selection
+//7 pin LED7
 // #define UI_LED7_PIN7_TRUE_TABLE1
 //#define UI_LED7_PIN7_TRUE_TABLE2
 #define UI_LED7_PIN7_TRUE_TABLE3
 
-//12脚LED7
-//#define UI_LED7_PIN12_TRUE_TABLE1
-//13脚LED7
-// #define UI_LED7_PIN13_TRUE_TABLE1
+//12脄lined7
+//#define ui_led7_pin12_table1table1
+//13脄lined7
+// #define ui_led7_pin13_table1table1
 
 #ifdef  UI_LED7_PIN7_TRUE_TABLE1
-/*********** 数码管(7脚)真值表1 **************/
+/*********** Digital tube (7 pins) truth table 1 **************/
 /*
-   0    1    2     3     4     5     6
-0  X    1A   1B    1E    USB   X     X
-1  1F   X    2A    2B    2E   2D     X
-2  1G   2F   X     :     3B   X      X
-3  1C   2G   3F    X     3C   4E     X
-4  1D   2C   3G    3A    X    4C     4G
-5  3D   SD   3E    4D    4F   X      4B
-6 CHARGE BT  X     REP   DOT  4A 	 X
+   0 1 2 3 4 5 6
+0 X 1A 1B 1E USB X X
+1 1F X 2A 2B 2E 2D X
+2 1G 2F X : 3B X X
+3 1C 2G 3F X 3C 4E X
+4 1D 2C 3G 3A X 4C 4G
+5 3D SD 3E 4D 4F X 4B
+6 CHARGE BT X REP DOT 4A X
 */
 
-// 7断数码管通用数字类转换表
+// 7-break digital tube general digital class conversion table
 AT_LED_CONST
 static const struct seg2pin led7_digit_seg2pin[28] = {
 //pinH, pinL
@@ -65,7 +65,7 @@ static const struct seg2pin led7_digit_seg2pin[28] = {
     {4, 6}, //4G
 };
 
-// 数码管字母类转换表
+// Digital tube alphabet conversion table
 AT_LED_CONST
 static const struct icon_seg2pin led7_icon_seg2pin[] = {
     //icon       pinH, pinL
@@ -82,17 +82,17 @@ static const struct icon_seg2pin led7_icon_seg2pin[] = {
 
 
 #ifdef  UI_LED7_PIN7_TRUE_TABLE2
-/*********** 数码管(7脚)真值表 2**************/
-/* 0    1     2     3     4     5     6
-0  X    2A    2B    2C    2D    2E    2F
-1  1A   X     2G    :     X     MHz   MP3
-2  1B   1G    X     4A    4B    4C    4D
-3  1C   PLAY  3A    X     4E    4F    4G
-4  1D   PAUSE 3B    3E    X     X     X
-5  1E   USB   3C    3F    X     X     X
-6  1F   SD    3D    3G    X     X     X */
+/*********** Digital tube (7 pins) truth table 2**************/
+/* 0 1 2 3 4 5 6
+0 X 2A 2B 2C 2D 2E 2F
+1 1A X 2G : X MHz MP3
+2 1B 1G X 4A 4B 4C 4D
+3 1C PLAY 3A X 4E 4F 4G
+4 1D PAUSE 3B 3E X X X
+5 1E USB 3C 3F X X X
+6  1F SD 3D 3G X X X */
 
-// 7断数码管通用数字类转换表
+// 7-break digital tube general digital class conversion table
 AT_LED_CONST
 static const struct seg2pin led7_digit_seg2pin[28] = {
 //pinH, pinL
@@ -129,7 +129,7 @@ static const struct seg2pin led7_digit_seg2pin[28] = {
     {3, 6}, //4G
 };
 
-// 数码管字母类转换表
+// Digital tube alphabet conversion table
 AT_LED_CONST
 static const struct icon_seg2pin led7_icon_seg2pin[] = {
     //icon       	pinH, pinL
@@ -146,18 +146,18 @@ static const struct icon_seg2pin led7_icon_seg2pin[] = {
 #endif /* #ifdef  UI_LED7_PIN7_TRUE_TABLE2 */
 
 #ifdef  UI_LED7_PIN7_TRUE_TABLE3
-/*********** 数码管(7脚)真值表 2**************/
-/* 0    1     2     3     4     5      6  (L)
-0  X    1A    1B    1E    SD    PAUSE  X
-1  1F   X     2A    2B    2E    2D     X
-2  1G   2F    X     :     3B   	PLAY   MP3
-3  1C   2G    3F    X     3C    4E     X
-4  1D   2C    3G    3A    X     4C     4G
-5  3D   USB   3E    4D    4F    X      4B
-6  X    X     FM    X     .     4A     X */
+/*********** Digital tube (7 pins) truth table 2**************/
+/* 0 1 2 3 4 5 6 (L)
+0 X 1A 1B 1E SD PAUSE X
+1 1F X 2A 2B 2E 2D X
+2 1G 2F X : 3B PLAY MP3
+3 1C 2G 3F X 3C 4E X
+4 1D 2C 3G 3A X 4C 4G
+5 3D USB 3E 4D 4F X 4B
+6  X X FM X . 4A X */
 //(H)
 
-// 7断数码管通用数字类转换表
+// 7-break digital tube general digital class conversion table
 AT_LED_CONST
 static const struct seg2pin led7_digit_seg2pin[28] = {
 //pinH, pinL
@@ -194,7 +194,7 @@ static const struct seg2pin led7_digit_seg2pin[28] = {
     {4, 6}, //4G
 };
 
-// 数码管字母类转换表
+// Digital tube alphabet conversion table
 AT_LED_CONST
 static const struct icon_seg2pin led7_icon_seg2pin[] = {
     //icon       	pinH, pinL
@@ -213,16 +213,16 @@ static const struct icon_seg2pin led7_icon_seg2pin[] = {
 
 
 #ifdef  UI_LED7_PIN12_TRUE_TABLE1
-/*********** 数码管(12脚)真值表**************/
-/* 		0    1     2     3     4     5     6
-COM0  	1A   1B    1C    1D    1E    1F    1G
-COM1  	2A   2B    2C    2D    2E    2F    2G
-COM2  	3A   3B    3C    3D    3E    3F    3G
-COM3  	4A   4B    4C    4D    4E    4F    4G
-COM4  	AUX  FM    USB   SD    :     WMA   MP3
+/*********** Digital tube (12 pins) truth table*******************/
+/* 		0 1 2 3 4 5 6
+COM0 1A 1B 1C 1D 1E 1F 1G
+COM1 2A 2B 2C 2D 2E 2F 2G
+COM2 3A 3B 3C 3D 3E 3F 3G
+COM3 4A 4B 4C 4D 4E 4F 4G
+COM4 AUX FM USB SD : WMA MP3
 */
 
-// 7断数码管通用数字类转换表
+// 7-break digital tube general digital class conversion table
 AT_LED_CONST
 static const struct seg2pin led7_digit_seg2pin[28] = {
 //comH, segL
@@ -259,7 +259,7 @@ static const struct seg2pin led7_digit_seg2pin[28] = {
     {3, 6}, //4G
 };
 
-//数码管字母类转换表
+//Digital tube alphabet conversion table
 AT_LED_CONST
 static const struct icon_seg2pin led7_icon_seg2pin[] = {
     //icon       comH, segL
@@ -274,17 +274,17 @@ static const struct icon_seg2pin led7_icon_seg2pin[] = {
 #endif /* #ifdef  UI_LED7_PIN12_TRUE_TABLE1 */
 
 #ifdef  UI_LED7_PIN13_TRUE_TABLE1
-/*********** 数码管(12脚)真值表**************/
-/* 		0    1     2     3     4     5     6
-COM0  	1A   1B    1C    1D    1E    1F    1G
-COM1  	2A   2B    2C    2D    2E    2F    2G
-COM2  	3A   3B    3C    3D    3E    3F    3G
-COM3  	4A   4B    4C    4D    4E    4F    4G
-COM4  	AM   PM    AUX   FM    MUSIC 24H   CLK1
-COM5  	CLK2 BT    :     BAT1  BAT2  BAT3  BAT4
+/*********** Digital tube (12 pins) truth table*******************/
+/* 		0 1 2 3 4 5 6
+COM0 1A 1B 1C 1D 1E 1F 1G
+COM1 2A 2B 2C 2D 2E 2F 2G
+COM2 3A 3B 3C 3D 3E 3F 3G
+COM3 4A 4B 4C 4D 4E 4F 4G
+COM4 AM PM AUX FM MUSIC 24H CLK1
+COM5 CLK2 BT : BAT1 BAT2 BAT3 BAT4
 */
 
-// 7断数码管通用数字类转换表
+// 7-break digital tube general digital class conversion table
 AT_LED_CONST
 static const struct seg2pin led7_digit_seg2pin[28] = {
 //comL, segH
@@ -321,7 +321,7 @@ static const struct seg2pin led7_digit_seg2pin[28] = {
     {3, 6}, //4G
 };
 
-//数码管字母类转换表
+//Digital tube alphabet conversion table
 AT_LED_CONST
 static const struct icon_seg2pin led7_icon_seg2pin[] = {
     //icon          comL, segH

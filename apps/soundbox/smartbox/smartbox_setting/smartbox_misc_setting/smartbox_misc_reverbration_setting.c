@@ -72,7 +72,7 @@ static int reverbration_write_vm(u8 *misc_setting)
 
 static int reverbration_state_update(u8 *misc_setting)
 {
-    // 值不相同才设置
+    // Set only if the values ​​are different
     static u16 prev_depth_val = -1;
     static u16 prev_strength_val = -1;
     if (reverbration.state != mic_effect_get_status()) {

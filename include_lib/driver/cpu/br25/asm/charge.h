@@ -3,7 +3,7 @@
 
 #include "typedef.h"
 
-/*------充满电电压选择 3.869V-4.567V-------*/
+/*------Full charging voltage selection 3.869V-4.567V-------*/
 #define CHARGE_FULL_V_3869		0
 #define CHARGE_FULL_V_3907		1
 #define CHARGE_FULL_V_3946		2
@@ -23,7 +23,7 @@
 #define CHARGE_FULL_V_MAX       16
 /*****************************************/
 
-/*充满电电流选择 2mA-30mA*/
+/*Full charging current selection 2mA-30mA*/
 #define CHARGE_FULL_mA_2		0
 #define CHARGE_FULL_mA_4		1
 #define CHARGE_FULL_mA_6	 	2
@@ -34,8 +34,8 @@
 #define CHARGE_FULL_mA_30		7
 
 /*
- 	充电电流选择
-	恒流：20-320mA
+ 	Charging current selection
+	Constant current: 20-320mA
 */
 #define CHARGE_mA_20			0
 #define CHARGE_mA_40			1
@@ -54,19 +54,19 @@
 #define CHARGE_mA_300			14
 #define CHARGE_mA_320			15
 
-#define CHARGE_CCVOL_V			300		//最低充电电流档转向用户设置充电电流档的电压转换点(AC693X无涓流充电，电池电压低时采用最低电流档，电池电压大于设置的值时采用用户设置的充电电流档)
+#define CHARGE_CCVOL_V			300		//The lowest charging current gear shifts to the voltage conversion point of the user-set charging current gear (ac693 x has no trickle charging, the lowest current gear is used when the battery voltage is low, and the user-set charging current gear is used when the battery voltage is greater than the set value)
 
 #define DEVICE_EVENT_FROM_CHARGE	(('C' << 24) | ('H' << 16) | ('G' << 8) | '\0')
 
 
 struct charge_platform_data {
-    u8 charge_en;	//内置充电使能
-    u8 charge_poweron_en;	//开机充电使能
-    u8 charge_full_V;	//充满电电压大小
-    u8 charge_full_mA;	//充满电电流大小
-    u8 charge_mA;	//充电电流大小
-    u8 ldo5v_pulldown_en;	//ldo5v的100K下拉电阻使能,若充电舱需要更大的负载才能检测到插入时，请将该变量置1
-    u16 ldo5v_off_filter;	//ldo5v拔出过滤值，过滤时间 = (filter*2 + 20)ms,ldoin<0.6V且时间大于过滤时间才认为拔出,对于充满直接从5V掉到0V的充电仓，该值必须设置成0，对于充满由5V先掉到0V之后再升压到xV的充电仓，需要根据实际情况设置该值大小
+    u8 charge_en;	//Built-in charging enable
+    u8 charge_poweron_en;	//Power on charging enable
+    u8 charge_full_V;	//Fully charged voltage
+    u8 charge_full_mA;	//Fully charged current
+    u8 charge_mA;	//Charging current size
+    u8 ldo5v_pulldown_en;	//The 100 k pull-down resistor of Ldo5v is enabled. If the charging compartment requires a larger load to detect the insertion, please set this variable to 1
+    u16 ldo5v_off_filter;	//ldo5v unplug filter value, filter time = (filter*2 + 20)ms, ldoin<0.6V and the time is greater than the filter time, it is considered to be unplugged. For the charging compartment that is fully charged and drops directly from 5V to 0V, this value must be set to 0. For the charging compartment that is fully charged and drops from 5V to 0V first and then boosts to xV, the value needs to be set according to the actual situation.
 };
 
 #define CHARGE_PLATFORM_DATA_BEGIN(data) \
@@ -77,10 +77,10 @@ struct charge_platform_data {
 
 
 enum {
-    CHARGE_FULL_33V = 0,	//充满标记位
-    TERMA_33V,				//模拟测试信号
-    VBGOK_33V,				//模拟测试信号
-    CICHARGE_33V,			//涓流转恒流信号
+    CHARGE_FULL_33V = 0,	//Fill the mark bit
+    TERMA_33V,				//Analog test signal
+    VBGOK_33V,				//Analog test signal
+    CICHARGE_33V,			//Trickle constant current signal
 };
 
 enum {

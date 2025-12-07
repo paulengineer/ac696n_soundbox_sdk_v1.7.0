@@ -13,15 +13,15 @@
 #include "JL_rcsp_packet.h"
 #include "soundcard/soundcard.h"
 
-// mask : 8byte
-// 音效 : index(1byte)  + value(2byte)
-// 气氛 : index(1byte)  + value(2byte)
-// 参数 : [index(1byte)  + value(2byte)] * 7
+// mask: 8byte
+// Sound effect: index(1byte) + value(2byte)
+// Atmosphere: index(1byte) + value(2byte)
+// Parameters: [index(1byte) + value(2byte)] *7
 #define KARAOKE_SETTING_SIZE	(8 + ((1 + 2) * 2) + ((1 + 2) * 7))
 #define KARAOKE_SETTING_ATMOSPHERE_TYPE_SET		0
 
 enum karaoke_setting_index {
-    // 音效
+    // Sound effects
     KARAOKE_SETTING_SOUND_EFFECT_NORMAL = 0,
     KARAOKE_SETTING_SOUND_EFFECT_BOY = 1,
     KARAOKE_SETTING_SOUND_EFFECT_GRIL = 2,
@@ -39,7 +39,7 @@ enum karaoke_setting_index {
     KARAOKE_SETTING_SOUND_EFFECT_ELECTRIC_Fshop_MAJOR = 14,
     KARAOKE_SETTING_SOUND_EFFECT_ELECTRIC_G_MAJOR = 15,
     KARAOKE_SETTING_SOUND_EFFECT_ELECTRIC_Gshop_MAJOR = 16,
-    // 气氛
+    // atmosphere
     KARAOKE_SETTING_ATMOSPHERE_CHEERS = 17,
     KARAOKE_SETTING_ATMOSPHERE_EMBARRASSED = 18,
     KARAOKE_SETTING_ATMOSPHERE_GUNFIRE = 19,
@@ -52,7 +52,7 @@ enum karaoke_setting_index {
     KARAOKE_SETTING_ATMOSPHERE_MUA = 26,
     KARAOKE_SETTING_ATMOSPHERE_A_THIEF = 27,
     KARAOKE_SETTING_ATMOSPHERE_IF_YOU_ARE_THE_ONE = 28,
-    // 参数
+    // parameter
     KARAOKE_SETTING_MIC_PARAM_MIC_VOL = 29,
     KARAOKE_SETTING_MIC_PARAM_RECORD_VOL = 30,
     KARAOKE_SETTING_MIC_PARAM_REVERBERATION = 31,
@@ -60,7 +60,7 @@ enum karaoke_setting_index {
     KARAOKE_SETTING_MIC_PARAM_BASS = 33,
     KARAOKE_SETTING_MIC_PARAM_ACCOMPANIMENT_VOL = 34,
     KARAOKE_SETTING_MIC_PARAM_MONITOR_VOL = 35,
-    // 其他
+    // other
     KARAOKE_SETTING_OTHER_EFFECT_POPPING = 36,
     KARAOKE_SETTING_OTHER_EFFECT_SHOUT = 37,
     KARAOKE_SETTING_OTHER_EFFECT_DODGE = 38,
@@ -74,7 +74,7 @@ enum {
     APP_PITCH_GIRL,
     APP_PITCH_KIDS,
     APP_PITCH_MAGIC,
-    /* 电音 */
+    /* electronic music */
     APP_SOUNDCARD_MODE_ELECTRIC_A_MAJOR,
     APP_SOUNDCARD_MODE_ELECTRIC_Ashop_MAJOR,
     APP_SOUNDCARD_MODE_ELECTRIC_B_MAJOR,
@@ -88,9 +88,9 @@ enum {
     APP_SOUNDCARD_MODE_ELECTRIC_G_MAJOR,
     APP_SOUNDCARD_MODE_ELECTRIC_Gshop_MAJOR,
 
-    APP_SOUNDCARD_MODE_BOOM, // 爆音
-    APP_SOUNDCARD_MODE_SHOUTING_WHEAT, // 喊麦
-    APP_SOUNDCARD_MODE_DODGE, // 闪避
+    APP_SOUNDCARD_MODE_BOOM, // Explosive sound
+    APP_SOUNDCARD_MODE_SHOUTING_WHEAT, // Shout out to Mai
+    APP_SOUNDCARD_MODE_DODGE, // dodge
 };
 
 const static u8 g_mutex_type_table[] = {
@@ -182,40 +182,40 @@ static void karaoke_setting_mask_set_bit(u8 *mask, u8 index, u8 type)
 
 static int karaoke_setting_setting_init(void)
 {
-    // 不读VM
-    // 需要从接口获取初始值并填充
+    // Not reading VM
+    // Need to get the initial value from the interface and fill it
     // mic_vol_index
     g_karaoke_setting.mic_vol_index = KARAOKE_SETTING_MIC_PARAM_MIC_VOL;
     g_karaoke_setting.mic_vol_value = soundcard_get_mic_vol();
 
-    // mic_record_index
+    // Mic record index
     g_karaoke_setting.mic_record_index = KARAOKE_SETTING_MIC_PARAM_RECORD_VOL;
     g_karaoke_setting.mic_record_value = soundcard_get_rec_vol();
 
-    // mic_reververation_index
+    // Mic reververation index
     g_karaoke_setting.mic_reververation_index = KARAOKE_SETTING_MIC_PARAM_REVERBERATION;
     g_karaoke_setting.mic_reververation_value = soundcard_get_reverb_wet_vol();
 
-    // mic_high_index
+    // Mic high index
     g_karaoke_setting.mic_high_index = KARAOKE_SETTING_MIC_PARAM_HIGH;
     g_karaoke_setting.mic_high_value = soundcard_get_high_sound_vol();
 
-    // mic_low_index
+    // Mic low index
     g_karaoke_setting.mic_low_index = KARAOKE_SETTING_MIC_PARAM_BASS;
     g_karaoke_setting.mic_low_value = soundcard_get_low_sound_vol();
 
-    // mic_accompaniment_index
+    // Mic accompaniment index
     g_karaoke_setting.mic_accompaniment_index = KARAOKE_SETTING_MIC_PARAM_ACCOMPANIMENT_VOL;
     g_karaoke_setting.mic_accompaniment_value = soundcard_get_music_vol();
 
-    // mic_moitor_index
+    // Mic moitor index
     g_karaoke_setting.mic_moitor_index = KARAOKE_SETTING_MIC_PARAM_MONITOR_VOL;
     g_karaoke_setting.mic_moitor_value = soundcard_get_earphone_vol();
 
-    // effect_index
+    // Effect index
     karaoke_setting_mask_set_bit(g_karaoke_setting.mask, KARAOKE_SETTING_SOUND_EFFECT_NORMAL, 1);
 
-    // atomsphere_index
+    // Atomsphere index
 #if KARAOKE_SETTING_ATMOSPHERE_TYPE_SET
     karaoke_setting_mask_set_bit(g_karaoke_setting.mask, KARAOKE_SETTING_ATMOSPHERE_CHEERS, 1);
 #endif
@@ -245,7 +245,7 @@ static int karaoke_setting_set_value(u8 *data, u8 index, u16 value)
 
 static int karaoke_get_setting_extra_handle(void *karaoke_setting, void *param)
 {
-    // 全局变量g_karaoke_setting已经把值都存好，只需要进行大小端转化即可
+    // The global variable g karaoke setting has already saved all the values. It only needs to be converted into big and small endian.
     int offset = 0;
     u8 *data = (u8 *)karaoke_setting;
     for (; offset < sizeof(g_karaoke_setting.mask); offset ++) {
@@ -253,19 +253,19 @@ static int karaoke_get_setting_extra_handle(void *karaoke_setting, void *param)
     }
 
     if ((u8) - 1 == g_update_index_record) {
-        // mic_vol_value
+        // Mic vol value
         offset += karaoke_setting_set_value(data + offset, g_karaoke_setting.mic_vol_index, g_karaoke_setting.mic_vol_value);
-        // mic_record_value
+        // Mic record value
         offset += karaoke_setting_set_value(data + offset, g_karaoke_setting.mic_record_index, g_karaoke_setting.mic_record_value);
-        // mic_reververation_value
+        // Mic reververation value
         offset += karaoke_setting_set_value(data + offset, g_karaoke_setting.mic_reververation_index, g_karaoke_setting.mic_reververation_value);
-        // mic_high_value
+        // Mic high value
         offset += karaoke_setting_set_value(data + offset, g_karaoke_setting.mic_high_index, g_karaoke_setting.mic_high_value);
-        // mic_low_value
+        // Mic low value
         offset += karaoke_setting_set_value(data + offset, g_karaoke_setting.mic_low_index, g_karaoke_setting.mic_low_value);
-        // mic_accompaniment_value
+        // Mic accompaniment value
         offset += karaoke_setting_set_value(data + offset, g_karaoke_setting.mic_accompaniment_index, g_karaoke_setting.mic_accompaniment_value);
-        // mic_moitor_value
+        // Mic moitor value
         offset += karaoke_setting_set_value(data + offset, g_karaoke_setting.mic_moitor_index, g_karaoke_setting.mic_moitor_value);
     } else {
         switch (g_update_index_record) {
@@ -371,7 +371,7 @@ static int karaoke_set_setting_extra_handle(void *karaoke_setting, void *param)
 
 static void update_karaoke_setting_vm_value(u8 *karaoke_setting)
 {
-    // 不写VM
+    // Do not write vm
 }
 
 static void karaoke_setting_sync(u8 *color_led_setting_info)
@@ -542,13 +542,13 @@ static int karaoke_setting_key_event_update(int event, void *param)
         break;
     case KEY_SOUNDCARD_SLIDE_LOW_SOUND:
         g_update_index_record = KARAOKE_SETTING_MIC_PARAM_BASS;
-        // 更新对应全局变量
+        // Update corresponding global variables
         g_karaoke_setting.mic_low_value = soundcard_get_low_sound_vol();
         ret = true;
         break;
     case KEY_SOUNDCARD_SLIDE_HIGH_SOUND:
         g_update_index_record = KARAOKE_SETTING_MIC_PARAM_HIGH;
-        // 更新对应全局变量
+        // Update corresponding global variables
         g_karaoke_setting.mic_high_value = soundcard_get_high_sound_vol();
         ret = true;
         break;
@@ -559,19 +559,19 @@ static int karaoke_setting_key_event_update(int event, void *param)
         break;
     case KEY_SOUNDCARD_SLIDE_RECORD_VOL:
         g_update_index_record = KARAOKE_SETTING_MIC_PARAM_RECORD_VOL;
-        // 更新对应全局变量
+        // Update corresponding global variables
         g_karaoke_setting.mic_record_value = soundcard_get_rec_vol();
         ret = true;
         break;
     case KEY_SOUNDCARD_SLIDE_MUSIC_VOL:
         g_update_index_record = KARAOKE_SETTING_MIC_PARAM_ACCOMPANIMENT_VOL;
-        // 更新对应全局变量
+        // Update corresponding global variables
         g_karaoke_setting.mic_accompaniment_value = soundcard_get_music_vol();
         ret = true;
         break;
     case KEY_SOUNDCARD_SLIDE_EARPHONE_VOL:
         g_update_index_record = KARAOKE_SETTING_MIC_PARAM_MONITOR_VOL;
-        // 更新对应全局变量
+        // Update corresponding global variables
         g_karaoke_setting.mic_moitor_value = soundcard_get_earphone_vol();
         ret = true;
         break;

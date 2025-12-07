@@ -39,8 +39,8 @@ const u32 twinkle_color_table[] = {
 };
 
 typedef struct {
-    u8 open_status  : 2;//0:关闭  1：打开  2：设置模式
-    u8 mode			: 3;//0:彩色  2：闪烁  3：情景模式
+    u8 open_status  : 2;//0: Off 1: On 2: Setting mode
+    u8 mode			: 3;//0: Color 2: Flashing 3: Scene mode
     u8 reseved		: 3;
     u8 red;
     u8 green;
@@ -86,7 +86,7 @@ static int get_color_led_setting(u8 *color_led_setting_info)
     return 0;
 }
 
-// 1、写入VM
+// 1. Write to vm
 static void update_color_led_setting_vm_value(u8 *color_led_setting_info)
 {
     color_led_t color_led_cur;
@@ -102,7 +102,7 @@ static void update_color_led_setting_vm_value(u8 *color_led_setting_info)
 
     syscfg_write(VM_COLOR_LED_SETTING, color_led_setting_info, COLOR_LED_PROTOCOL_DATA_LEN);
 }
-// 2、同步对端
+// 2. Sync peer
 static void color_led_setting_sync(u8 *color_led_setting_info)
 {
 #if TCFG_USER_TWS_ENABLE

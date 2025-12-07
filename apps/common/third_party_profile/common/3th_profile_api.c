@@ -105,7 +105,7 @@ static void ai_tws_rx_from_sibling(void *_data, u16 len, bool rx)
     }
 }
 
-//发送给对耳
+//Send to counterpart
 REGISTER_TWS_FUNC_STUB(app_vol_sync_stub) = {
     .func_id = TWS_FUNC_ID_AI_SYNC,
     .func    = ai_tws_rx_from_sibling,

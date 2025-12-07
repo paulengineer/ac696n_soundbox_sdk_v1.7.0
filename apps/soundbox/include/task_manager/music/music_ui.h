@@ -23,14 +23,14 @@ typedef enum {
 #define   MUSIC_OPT_BIT_SEL        (1<<4)
 
 typedef struct _MUSIC_DIS_VAR {
-    UI_DEVICE ui_curr_device;//插入的设备类型
-    u32 ui_curr_file;//当前文件序号
-    u32 ui_total_file;//总文件数
-    u32 play_time;//播放时间
-    void *file;//文件句柄
+    UI_DEVICE ui_curr_device;//Plugged device type
+    u32 ui_curr_file;//Current file serial number
+    u32 ui_total_file;//Total number of files
+    u32 play_time;//play time
+    void *file;//file handle
     u8  *eq_mode;
-    u8  *play_mode;//播放类型，顺序播放 单曲循环 AB重复 随机
-    u8 opt_state;//播放状态 暂停、播放、快进、快退
+    u8  *play_mode;//Playback type, sequential playback, single loop, AB repeat, random
+    u8 opt_state;//Playback status: pause, play, fast forward, rewind
     u8 lrc_flag;
 
 } MUSIC_DIS_VAR;

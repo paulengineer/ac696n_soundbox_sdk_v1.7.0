@@ -2,7 +2,7 @@
 #include "app_config.h"
 
 
-/*任务列表, 注意:stack_size设置为32*n*/
+/*Task list, note: stack_size is set to 32*n*/
 const struct task_info task_info_table[] = {
     {"app_core",            1,     896,  768  },
     {"sys_event",           6,     256,   0    },
@@ -59,7 +59,7 @@ const struct task_info task_info_table[] = {
 #endif
 #if (SMART_BOX_EN)
     {"smartbox",            4,     768,   128  },
-#endif//SMART_BOX_EN
+#endif//Smart box one
 #if (AI_APP_PROTOCOL)
     {"app_proto",           2,     512,   64   },
     {"dw_update",           2,     256,   128  },
@@ -80,7 +80,7 @@ const struct task_info task_info_table[] = {
     {"uac_record",          6,     768,   32   },
 #endif
 #if (TUYA_DEMO_EN)
-    {"user_deal",           7,     512,   512   },//定义线程 tuya任务调度
+    {"user_deal",           7,     512,   512   },//Define thread tuya task scheduling
     {"dw_update",           2,     256,   128  },
 #endif
     {0, 0},

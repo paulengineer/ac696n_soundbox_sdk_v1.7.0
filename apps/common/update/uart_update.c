@@ -12,7 +12,7 @@
 
 static volatile u32 uart_to_cnt = 0;
 static volatile u32 uart_file_offset = 0;
-static volatile u16 rx_cnt;  //收数据计数
+static volatile u16 rx_cnt;  //Received data count
 static void (*uart_update_resume_hdl)(void *priv) = NULL;
 static int (*uart_update_sleep_hdl)(void *priv) = NULL;
 
@@ -23,10 +23,10 @@ static int (*uart_update_sleep_hdl)(void *priv) = NULL;
 #define LOG_CLI_ENABLE
 #include "debug.h"
 
-#define RETRY_TIME          4//重试n次
-#define PACKET_TIMEOUT      200//ms
+#define RETRY_TIME          4//Retry n times
+#define PACKET_TIMEOUT      200//Ms
 
-//命令
+//Order
 #define CMD_UPDATE_START    0x01
 #define CMD_UPDATE_READ     0x02
 #define CMD_UPDATE_END      0x03
@@ -44,7 +44,7 @@ static int (*uart_update_sleep_hdl)(void *priv) = NULL;
 
 
 static protocal_frame_t protocal_frame __attribute__((aligned(4)));
-u32 update_baudrate = 9600;             //初始波特率
+u32 update_baudrate = 9600;             //Initial baud rate
 static uart_update_cfg  update_cfg;
 
 u32 uart_dev_receive_data(void *buf, u32 relen, u32 addr);
@@ -85,9 +85,9 @@ void sava_uart_update_param(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   填充升级结构体私有参数
-   @param   p: 升级结构体指针(UPDATA_PARM)
-   @return  void
+/**@brief fills in the private parameters of the upgrade structure
+   @param p: Upgrade structure pointer (UPDATA_PARM)
+   @return void
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -98,16 +98,16 @@ static void uart_ufw_update_private_param_fill(UPDATA_PARM *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   固件升级校验流程完成, cpu reset跳转升级新的固件
-   @param   type: 升级类型
-   @return  void
+/**@brief The firmware upgrade verification process is completed, cpu reset jumps to upgrade the new firmware
+   @param type: upgrade type
+   @return void
    @note
 */
 /*----------------------------------------------------------------------------*/
 static void uart_ufw_update_before_jump_handle(int type)
 {
     printf("soft reset to update >>>");
-    cpu_reset(); //复位让主控进入升级内置flash
+    cpu_reset(); //Reset allows the main control to enter the upgrade built-in flash
 }
 
 static void uart_update_state_cbk(int type, u32 state, void *priv)
@@ -121,7 +121,7 @@ static void uart_update_state_cbk(int type, u32 state, void *priv)
     switch (state) {
     case UPDATE_CH_EXIT:
         if ((0 == ret_code->stu) && (0 == ret_code->err_code)) {
-            //update_mode_api(BT_UPDATA);
+            //Update mode api (bt update);
             update_mode_api_v2(UART_UPDATA,
                                uart_ufw_update_private_param_fill,
                                uart_ufw_update_before_jump_handle);
@@ -139,7 +139,7 @@ static void uart_update_callback(void *priv, u8 type, u8 cmd)
     /* if (cmd == UPDATE_LOADER_OK) { */
     /*     update_mode_api(type, update_baudrate, update_cfg.tx, update_cfg.rx); */
     /* } else { */
-    /*     //失败将波特率设置回初始,并重置变量 */
+    /*     //Failure sets the baud rate back to initial and resets variables */
     /*     rx_cnt = 0; */
     /*     update_baudrate = 9600; */
     /*     uart_file_offset = 0; */
@@ -225,7 +225,7 @@ static bool uart_send_packet(u8 *buf, u16 length)
     memcpy((char *)&buffer[4], buf, length);
     crc = CRC16(buffer, length + SYNC_SIZE - 2);
     memcpy(buffer + 4 + length, &crc, 2);
-    uart_set_dir(0);//设为输出
+    uart_set_dir(0);//Set as output
     put_buf((u8 *)&protocal_frame, length + SYNC_SIZE);
     uart_update_write((u8 *)&protocal_frame, length + SYNC_SIZE);
     uart_set_dir(1);
@@ -296,7 +296,7 @@ void uart_update_recv(u8 cmd, u8 *buf, u32 len)
                 .task_en = 1,
             };
             app_active_update_task_init(&info);
-            /* app_update_loader_downloader_init(              //设置完波特率后开始升级 */
+            /* app_update_loader_downloader_init( //Start the upgrade after setting the baud rate */
             /*     UART_UPDATA, */
             /*     uart_update_callback, */
             /*     NULL, */
@@ -349,13 +349,13 @@ int uart_f_seek(void *fp, u8 type, u32 offset)
     } else if (type == SEEK_CUR) {
         uart_file_offset += offset;
     }
-    return 0;//FR_OK;
+    return 0;//Fri ok;
 }
 
 u16 uart_f_stop(u8 err)
 {
     uart_update_cmd(CMD_UPDATE_END, &err, 1);
-    update_baudrate = 9600;             //把波特率设置回9600
+    update_baudrate = 9600;             //Set the baud rate back to 9600
     return 0;
 }
 
@@ -390,7 +390,7 @@ static void update_loader_download_task(void *p)
             uart_update_cmd(CMD_UPDATE_START, NULL, 0);
             break;
 
-        case MSG_UART_UPDATE_START_RSP:         //收到START_RSP 进行波特率设置设置
+        case MSG_UART_UPDATE_START_RSP:         //START_RSP received to set baud rate settings
             log_info("MSG_UART_UPDATE_START_RSP\n");
             uart_update_recv(protocal_frame.data.data[0], &protocal_frame.data.data[1], protocal_frame.data.length - 1);
             break;

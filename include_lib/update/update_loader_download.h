@@ -32,7 +32,7 @@ typedef struct _update_op_api_tws {
     int (*tws_ota_data_send_pend)(void);
     //for user chip update
     int (*tws_ota_user_chip_update_send)(u8 cmd, u8 *buf, u16 len);
-} update_op_tws_api_t;  //给tws同步升级用的接口
+} update_op_tws_api_t;  //Interface for tws synchronization upgrade
 
 typedef struct _update_op_api_t {
     void (*ch_init)(void (*resume_hdl)(void *priv), int (*sleep_hdl)(void *priv));
@@ -61,31 +61,31 @@ enum {
 //update result code;
 enum {
     UPDATE_RESULT_ERR_NONE = 0,
-    UPDATE_RESULT_FILE_SIZE_ERR = 0x1, 	//文件大小错误
-    UPDATE_RESULT_LOADER_SIZE_ERR = 0x2, //loader大小错误
-    UPDATE_RESULT_LOADER_VERIFY_ERR,    //update loader校验失败
-    UPDATE_RESULT_REMOTE_FILE_HEAD_ERR, //读升级文件头错误
+    UPDATE_RESULT_FILE_SIZE_ERR = 0x1, 	//wrong file size
+    UPDATE_RESULT_LOADER_SIZE_ERR = 0x2, //Loader size error
+    UPDATE_RESULT_LOADER_VERIFY_ERR,    //update loader verification failed
+    UPDATE_RESULT_REMOTE_FILE_HEAD_ERR, //Error reading upgrade file header
 
-    UPDATE_RESULT_LOCAL_FILE_HEAD_ERR = 0x5, //读flash文件头错误
-    UPDATE_RESULT_NOT_FIND_TARGET_FILE_ERR, //找不到目标文件
-    UPDATE_RESULT_FILE_OPERATION_ERR,       //文件操作失败
-    UPDATE_RESULT_FLASH_DATA_VERIFY_ERR,    //flash数据校验失败
+    UPDATE_RESULT_LOCAL_FILE_HEAD_ERR = 0x5, //Error reading flash file header
+    UPDATE_RESULT_NOT_FIND_TARGET_FILE_ERR, //Target file not found
+    UPDATE_RESULT_FILE_OPERATION_ERR,       //File operation failed
+    UPDATE_RESULT_FLASH_DATA_VERIFY_ERR,    //Flash data verification failed
 
-    UPDATE_RESULT_UBOOT_NOT_MATCH = 0x09,  //UBOOT不匹配
-    UPDATE_RESULT_PRODUCT_INFO_NOT_MATCH = 0x0a, //芯片型号不匹配
-    UPDATE_RESULT_EX_DSP_UPDATE_ERR,		//外部IC升级出错;
-    UPDATE_RESULT_CFG_UPDATE_ERR,			//配置升级出错
+    UPDATE_RESULT_UBOOT_NOT_MATCH = 0x09,  //Uboot does not match
+    UPDATE_RESULT_PRODUCT_INFO_NOT_MATCH = 0x0a, //Chip model mismatch
+    UPDATE_RESULT_EX_DSP_UPDATE_ERR,		//External ic upgrade error;
+    UPDATE_RESULT_CFG_UPDATE_ERR,			//Configuration upgrade error
 
-    UPDATE_RESULT_FLASH_ERASE_ERR = 0x0d,	//flash 擦失败(可能是写保护)
-    UPDATE_RESULT_REMOTE_FILE_NOT_MATCH,    //升级文件不匹配
-    UPDATE_RESULT_ANC_CFG_UPDATE_ERR,           //ANC配置升级出错
-    UPDATE_RESULT_ANC_COEF_UPDATE_ERR,          //ANC配置升级出错
-    UPDATE_RESULT_OTA_TWS_NO_RSP,           //对耳同步升级传输数据没有回复
-    UPDATE_RESULT_RESOURCE_LIMIT,			//资源不足
-    UPDATE_RESULT_OTA_TWS_START_ERR,        //对耳启动升级失败
-    UPDATE_RESULT_OTA_TWS_CRC_ERROR,            //对耳校验失败
-    UPDATE_RESULT_OTA_APP_EXIT,             //升级过程APP强制退出
-    UPDATE_RESULT_TWS_NO_CONNECT,           //对耳未连接
+    UPDATE_RESULT_FLASH_ERASE_ERR = 0x0d,	//Flash erase failed (may be write protected)
+    UPDATE_RESULT_REMOTE_FILE_NOT_MATCH,    //Upgrade files do not match
+    UPDATE_RESULT_ANC_CFG_UPDATE_ERR,           //Anc configuration upgrade error
+    UPDATE_RESULT_ANC_COEF_UPDATE_ERR,          //Anc configuration upgrade error
+    UPDATE_RESULT_OTA_TWS_NO_RSP,           //No reply to ear synchronization upgrade transmission data
+    UPDATE_RESULT_RESOURCE_LIMIT,			//Insufficient resources
+    UPDATE_RESULT_OTA_TWS_START_ERR,        //Ear startup upgrade failed
+    UPDATE_RESULT_OTA_TWS_CRC_ERROR,            //Ear verification failed
+    UPDATE_RESULT_OTA_APP_EXIT,             //The app force quits during the upgrade process
+    UPDATE_RESULT_TWS_NO_CONNECT,           //The opposite ear is not connected
 };
 
 #include "system/task.h"
@@ -116,7 +116,7 @@ typedef struct _succ_report_t {
 #define UPDATE_BT_LMP_EN		BIT(0)
 #define UPDATE_STORAGE_DEV_EN	BIT(1)
 #define UPDATE_UART_EN			BIT(2)
-#define UPDATE_APP_EN	     	BIT(3)   //包括APP升级还有其他升级方式，如串口升级（非测试盒方式）
+#define UPDATE_APP_EN	     	BIT(3)   //Including app upgrade and other upgrade methods, such as serial port upgrade (non-test box method)
 #define UPDATE_BLE_TEST_EN		BIT(4)
 
 void bt_lmp_update_loader_download_init(void);
@@ -177,5 +177,5 @@ enum {
     CONFIG_UPDATE_FEATRUES_CONTENT_COMPARE_EN = 0,
 };
 
-#endif /*_UPDATE_LOADER_DOWNLOAD_H_*/
+#endif /*Update loader download h*/
 

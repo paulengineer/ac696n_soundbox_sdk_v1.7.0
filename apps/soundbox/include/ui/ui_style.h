@@ -1,12 +1,12 @@
 #ifndef UI_STYLE_H
 #define UI_STYLE_H
 
-#include "ui/style_led7.h"//led7
+#include "ui/style_led7.h"//Led7
 
 
 
 #if(CONFIG_UI_STYLE == STYLE_JL_WTACH)
-#include "ui/style_jl01.h"//彩屏//
+#include "ui/style_jl01.h"//Color screen//
 #define ID_WINDOW_MAIN         PAGE_3
 #define ID_WINDOW_BT           PAGE_0
 #define ID_WINDOW_MUSIC        PAGE_1
@@ -22,7 +22,7 @@
 
 
 #if(CONFIG_UI_STYLE == STYLE_JL_SOUNDBOX)
-#include "ui/style_jl02.h"//点阵//
+#include "ui/style_jl02.h"//lattice//
 #define ID_WINDOW_MAIN     PAGE_0
 #define ID_WINDOW_BT       PAGE_1
 #define ID_WINDOW_FM       PAGE_2
@@ -39,7 +39,7 @@
 
 
 
-#if(CONFIG_UI_STYLE == STYLE_JL_LED7)//led7 显示
+#if(CONFIG_UI_STYLE == STYLE_JL_LED7)//led7 display
 #define ID_WINDOW_BT           UI_BT_MENU_MAIN
 #define ID_WINDOW_FM           UI_FM_MENU_MAIN
 #define ID_WINDOW_CLOCK        UI_RTC_MENU_MAIN
@@ -53,7 +53,7 @@
 #define ID_WINDOW_IDLE         UI_IDLE_MENU_MAIN
 #endif
 
-#if(CONFIG_UI_STYLE == STYLE_UI_SIMPLE)//lcd 去架构
+#if(CONFIG_UI_STYLE == STYLE_UI_SIMPLE)//lcd go to architecture
 #define ID_WINDOW_BT           (0)
 #define ID_WINDOW_FM           (0)
 #define ID_WINDOW_CLOCK        (0)

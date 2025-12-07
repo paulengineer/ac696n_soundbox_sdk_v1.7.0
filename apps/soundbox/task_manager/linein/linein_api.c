@@ -22,7 +22,7 @@
 #endif
 
 /*************************************************************
-   此文件函数主要是linein实现api
+   This file function is mainly linein to implement the API
 **************************************************************/
 
 
@@ -42,16 +42,16 @@ struct linein_opr {
     void *rec_dev;
     u8 volume : 7;
     u8 onoff  : 1;
-    u8 audio_state; /*判断linein模式使用模拟音量还是数字音量*/
+    u8 audio_state; /*Determine whether linein mode uses analog volume or digital volume*/
 };
 static struct linein_opr linein_hdl = {0};
 #define __this 	(&linein_hdl)
 
 
-/**@brief   linein 音量设置函数
-   @param    需要设置的音量
+/**@brief linein volume setting function
+   @param the volume to be set
    @return
-   @note    在linein 情况下针对了某些情景进行了处理，设置音量需要使用独立接口
+   @note In the case of linein, certain scenarios have been processed. Setting the volume requires the use of an independent interface.
 */
 /*----------------------------------------------------------------------------*/
 int linein_volume_set(u8 vol)
@@ -86,9 +86,9 @@ int linein_volume_set(u8 vol)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein 使用模拟直通方式
-   @param    无
-   @return   无
+/**@brief linein Use analog pass-through mode
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -97,7 +97,7 @@ static inline void __linein_way_analog_start()
     app_audio_state_switch(__this->audio_state, get_max_sys_vol());//
     app_audio_set_volume(__this->audio_state, __this->volume, 1);
     if (!app_audio_get_volume(__this->audio_state)) {
-        audio_linein_mute(1);    //模拟输出时候，dac为0也有数据
+        audio_linein_mute(1);    //During analog output, there is data even when dac is 0.
     }
 
     if (TCFG_LINEIN_LR_CH & (BIT(0) | BIT(1))) {
@@ -115,15 +115,15 @@ static inline void __linein_way_analog_start()
     audio_linein_gain(1);   // high gain
     if (app_audio_get_volume(__this->audio_state)) {
         audio_linein_mute(0);
-        app_audio_set_volume(__this->audio_state, app_audio_get_volume(__this->audio_state), 1);//防止无法调整
+        app_audio_set_volume(__this->audio_state, app_audio_get_volume(__this->audio_state), 1);//Prevent the inability to adjust
     }
-    //模拟输出时候，dac为0也有数据
+    //During analog output, there is data even when dac is 0.
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein 使用dac IO输入方式
-   @param    无
-   @return   无
+/**@brief linein uses dac IO input method
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -145,9 +145,9 @@ static inline void __linein_way_dac_analog_start()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein 使用采集adc输入方式
-   @param    无
-   @return   无
+/**@brief linein Use the collection adc input method
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -155,8 +155,8 @@ static inline void __linein_way_adc_start()
 {
 
 #if (TCFG_LINEIN_MULTIPLEX_WITH_FM && (defined(CONFIG_CPU_BR25)))
-    linein_dec_open(AUDIO_LIN1R_CH, 44100);		//696X 系列FM 与 LINEIN复用脚，绑定选择AUDIO_LIN1R_CH
-#elif ((TCFG_LINEIN_LR_CH & AUDIO_LIN1R_CH ) && (defined(CONFIG_CPU_BR25)))		//FM 与 LINEIN 复用未使能，不可选择AUDIO_LIN1R_CH
+    linein_dec_open(AUDIO_LIN1R_CH, 44100);		//696X series FM and LINEIN multiplex pins, binding select AUDIO_LIN1R_CH
+#elif ((TCFG_LINEIN_LR_CH & AUDIO_LIN1R_CH ) && (defined(CONFIG_CPU_BR25)))		//FM and LINEIN multiplexing is not enabled, AUDIO_LIN1R_CH cannot be selected
     log_e("FM is not multiplexed with linein. channel selection err\n");
     ASSERT(0, "err\n");
 #else
@@ -165,10 +165,10 @@ static inline void __linein_way_adc_start()
 
 }
 
-///*----------------------------------------------------------------------------*/
-/**@brief    linein 设置硬件
-   @param    无
-   @return   无
+///*------------------------------------------------------------------------------------------*/
+/**@brief linein Set up hardware
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -180,7 +180,7 @@ int linein_start(void)
     }
 
 #if (TCFG_LINEIN_INPUT_WAY == LINEIN_INPUT_WAY_ADC)
-    set_dac_start_delay_time(1, 1); //设置dac 通道的启动延时
+    set_dac_start_delay_time(1, 1); //Set the start delay of dac channel
     __linein_way_adc_start();
     __this->audio_state = APP_AUDIO_STATE_MUSIC;
 #elif (TCFG_LINEIN_INPUT_WAY == LINEIN_INPUT_WAY_ANALOG)
@@ -213,7 +213,7 @@ int linein_start(void)
 #endif
     __this->volume = app_audio_get_volume(__this->audio_state);
     __this->onoff = 1;
-    UI_REFLASH_WINDOW(false);//刷新主页并且支持打断显示
+    UI_REFLASH_WINDOW(false);//Refresh the homepage and support interrupt display
     return true;
 }
 
@@ -221,9 +221,9 @@ int linein_start(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein stop
-   @param    无
-   @return   无
+/**@brief linein stop
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -235,7 +235,7 @@ void linein_stop(void)
         return;
     }
 #if (TCFG_LINEIN_INPUT_WAY == LINEIN_INPUT_WAY_ADC)
-    set_dac_start_delay_time(0, 0);  //把dac的延时设置回默认的配置
+    set_dac_start_delay_time(0, 0);  //Set the dac delay back to the default configuration
     linein_dec_close();
 #elif (TCFG_LINEIN_INPUT_WAY == LINEIN_INPUT_WAY_ANALOG)
 
@@ -270,9 +270,9 @@ void linein_stop(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    linein start stop 播放暂停切换
-   @param    无
-   @return   无
+/**@brief linein start stop playback pause switch
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -295,9 +295,9 @@ int linein_volume_pp(void)
 
 
 
-/**@brief   获取linein 播放状态
-   @param    无
-   @return   1:当前正在打开 0：当前正在关闭
+/**@brief Get linein playback status
+   @param None
+   @return 1: Currently opening 0: Currently closing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -311,10 +311,10 @@ u8 linein_get_status(void)
 
 
 /*
-   @note    在linein 情况下针对了某些情景进行了处理，设置音量需要使用独立接口
+   @note In the case of linein, certain scenarios have been processed. Setting the volume requires the use of an independent interface.
 */
 
-void linein_tone_play_callback(void *priv, int flag) //模拟linein用数字音量调节播提示音要用这个回调
+void linein_tone_play_callback(void *priv, int flag) //To simulate linein and use digital volume adjustment to play prompts, you need to use this callback.
 {
     linein_volume_pp();
 
@@ -323,7 +323,7 @@ void linein_tone_play_callback(void *priv, int flag) //模拟linein用数字音�
 
 void linein_tone_play(u8 index, u8 preemption)
 {
-    if (preemption) { //抢断播放
+    if (preemption) { //steal play
         linein_volume_pp();
 
         tone_play_index_with_callback(index, preemption, linein_tone_play_callback, NULL);
@@ -354,7 +354,7 @@ void linein_key_vol_up()
     } else {
         linein_volume_set(__this->volume);
         if (tone_get_status() == 0) {
-            /* tone_play(TONE_MAX_VOL); */
+            /* Tone play(tone max vol); */
 #if TCFG_MAX_VOL_PROMPT
             tone_play_by_path(tone_table[IDEX_TONE_MAX_VOL], 0);
 #endif
@@ -368,7 +368,7 @@ void linein_key_vol_up()
 
 
 /*
-   @note    在linein 情况下针对了某些情景进行了处理，设置音量需要使用独立接口
+   @note In the case of linein, certain scenarios have been processed. Setting the volume requires the use of an independent interface.
 */
 void linein_key_vol_down()
 {

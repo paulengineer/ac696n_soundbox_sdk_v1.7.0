@@ -6,7 +6,7 @@
 #include <string.h>
 #include "app_config.h"
 
-#define BT_CONNECTION_VERIFY        0   // 0是校验,1是不校验
+#define BT_CONNECTION_VERIFY        0   // 0 means verification, 1 means no verification
 
 #if (JL_EARPHONE_APP_EN && RCSP_UPDATE_EN)
 #define VER_INFO_EXT_COUNT          2   //2
@@ -41,7 +41,7 @@ enum {
     CFG_ITEM_VER_INFO_AUTHKEY,
     CFG_ITEM_VER_INFO_PROCODE,
 #endif
-    CFG_ITEM_PVID,           //供loader使用
+    CFG_ITEM_PVID,           //For use by loaders
     CFG_ITEM_MD5,
     CFG_ITEM_SDK_TYPE,
 };

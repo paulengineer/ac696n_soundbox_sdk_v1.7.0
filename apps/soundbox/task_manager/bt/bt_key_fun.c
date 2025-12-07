@@ -1,7 +1,7 @@
 
 /*************************************************************
 
-             此文件函数主要是蓝牙模式按键处理
+             This file function is mainly for Bluetooth mode button processing
 
 
 **************************************************************/
@@ -82,7 +82,7 @@ static void max_tone_timer(void *priv)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式获取按键事件前的过滤
+/**@brief Filtering before obtaining key events in Bluetooth mode
    @param
    @return
    @note
@@ -105,7 +105,7 @@ u8 bt_key_event_filter_before()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式获取按键事件后的过滤
+/**@brief Filtering after obtaining key events in Bluetooth mode
    @param
    @return
    @note
@@ -129,7 +129,7 @@ u8 bt_key_event_filter_after(int key_event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 tws 区分左右耳加音量
+/**@brief Bluetooth mode tws distinguishes left and right ears and adds volume
    @param
    @return
    @note
@@ -148,23 +148,23 @@ void volume_up(void)
         return;
     }
 
-    /*打电话出去彩铃要可以调音量大小*/
+    /*You need to be able to adjust the volume of the ringtone when making calls*/
     if ((call_status == BT_CALL_ACTIVE) || (call_status == BT_CALL_OUTGOING)) {
         cur_vol = app_audio_get_volume(APP_AUDIO_STATE_CALL);
     } else {
         cur_vol = app_audio_get_volume(APP_AUDIO_STATE_MUSIC);
     }
     if (get_remote_test_flag()) {
-        user_send_cmd_prepare(USER_CTRL_TEST_KEY, 1, &test_box_vol_up); //音量加
+        user_send_cmd_prepare(USER_CTRL_TEST_KEY, 1, &test_box_vol_up); //Add volume
     }
 
     if (cur_vol >= app_audio_get_max_volume()) {
 #if TCFG_USER_TWS_ENABLE
         if (get_tws_sibling_connect_state()) {
             if (tws_api_get_role() == TWS_ROLE_MASTER && __this->replay_tone_flag) {
-                __this->replay_tone_flag = 0;               //防止提示音被打断标志
+                __this->replay_tone_flag = 0;               //Prevent the beep from being interrupted sign
                 tws_api_sync_call_by_uuid('T', SYNC_CMD_MAX_VOL, TWS_SYNC_TIME_DO);
-                __this->max_tone_timer_hdl = sys_timeout_add(NULL, max_tone_timer, TWS_SYNC_TIME_DO + 100);  //同步在TWS_SYNC_TIME_DO之后才会播放提示音，所以timer需要在这个时间之后才去检测提示音状态
+                __this->max_tone_timer_hdl = sys_timeout_add(NULL, max_tone_timer, TWS_SYNC_TIME_DO + 100);  //The prompt tone will not be played until the tws sync time do is synchronized, so the timer needs to detect the prompt tone status after this time.
             }
         } else
 #endif
@@ -175,10 +175,10 @@ void volume_up(void)
         }
 
         if (get_call_status() != BT_CALL_HANGUP) {
-            /*本地音量最大，如果手机音量还没最大，继续加，以防显示不同步*/
+            /*The local volume is the highest. If the mobile phone volume is not at the highest, continue to increase it to prevent the display from being out of sync.*/
             if (bt_user_priv_var.phone_vol < 15) {
                 if (get_curr_channel_state() & HID_CH) {
-                    user_send_cmd_prepare(USER_CTRL_HID_VOL_UP, 0, NULL);     //使用HID调音量
+                    user_send_cmd_prepare(USER_CTRL_HID_VOL_UP, 0, NULL);     //Use hid to adjust volume
                 } else {
                     user_send_cmd_prepare(USER_CTRL_HFP_CALL_VOLUME_UP, 0, NULL);
                 }
@@ -195,7 +195,7 @@ void volume_up(void)
             opid_play_vol_sync_fun(&app_var.music_volume, 1);
             user_send_cmd_prepare(USER_CTRL_CMD_SYNC_VOL_INC, 0, NULL);
         }
-#endif/*BT_SUPPORT_MUSIC_VOL_SYNC*/
+#endif/*Bt support music vol sync*/
         return;
     }
 
@@ -212,11 +212,11 @@ void volume_up(void)
     }
 #else
     app_audio_volume_up(1);
-#endif/*BT_SUPPORT_MUSIC_VOL_SYNC*/
+#endif/*Bt support music vol sync*/
     log_info("vol+: %d", app_audio_get_volume(APP_AUDIO_CURRENT_STATE));
     if (get_call_status() != BT_CALL_HANGUP) {
         if (get_curr_channel_state() & HID_CH) {
-            user_send_cmd_prepare(USER_CTRL_HID_VOL_UP, 0, NULL);     //使用HID调音量
+            user_send_cmd_prepare(USER_CTRL_HID_VOL_UP, 0, NULL);     //Use hid to adjust volume
         } else {
             user_send_cmd_prepare(USER_CTRL_HFP_CALL_VOLUME_UP, 0, NULL);
         }
@@ -231,19 +231,19 @@ void volume_up(void)
             /* opid_play_vol_sync_fun(&app_var.music_volume, 0); */
 
 #if TCFG_USER_TWS_ENABLE
-            user_send_cmd_prepare(USER_CTRL_CMD_SYNC_VOL_INC, 0, NULL);     //使用HID调音量
+            user_send_cmd_prepare(USER_CTRL_CMD_SYNC_VOL_INC, 0, NULL);     //Use HID to adjust volume
             //user_send_cmd_prepare(USER_CTRL_AVCTP_OPID_SEND_VOL, 0, NULL);
 #else
             user_send_cmd_prepare(USER_CTRL_CMD_SYNC_VOL_INC, 0, NULL);
-#endif/*TCFG_USER_TWS_ENABLE*/
+#endif/*Tcfg user tws enable*/
         }
-#endif/*BT_SUPPORT_MUSIC_VOL_SYNC*/
+#endif/*Bt support music vol sync*/
     }
 }
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 tws 区分左右耳减音量
+/**@brief Bluetooth mode tws distinguishes left and right ears to reduce volume
    @param
    @return
    @note
@@ -260,18 +260,18 @@ void volume_down(void)
         return;
     }
     if (get_remote_test_flag()) {
-        user_send_cmd_prepare(USER_CTRL_TEST_KEY, 1, &test_box_vol_down); //音量减
+        user_send_cmd_prepare(USER_CTRL_TEST_KEY, 1, &test_box_vol_down); //Volume down
     }
 
     if (app_audio_get_volume(APP_AUDIO_CURRENT_STATE) <= 0) {
         if (get_call_status() != BT_CALL_HANGUP) {
             /*
-             *本地音量最小，如果手机音量还没最小，继续减
-             *注意：有些手机通话最小音量是1(GREE G0245D)
+             *The local volume is the minimum. If the mobile phone volume is not minimum yet, continue to reduce it.
+             *Note: The minimum call volume on some mobile phones is 1 (GREE G0245D)
              */
             if (bt_user_priv_var.phone_vol > 1) {
                 if (get_curr_channel_state() & HID_CH) {
-                    user_send_cmd_prepare(USER_CTRL_HID_VOL_DOWN, 0, NULL);     //使用HID调音量
+                    user_send_cmd_prepare(USER_CTRL_HID_VOL_DOWN, 0, NULL);     //Use hid to adjust volume
                 } else {
                     user_send_cmd_prepare(USER_CTRL_HFP_CALL_VOLUME_DOWN, 0, NULL);
                 }
@@ -305,11 +305,11 @@ void volume_down(void)
     }
 #else
     app_audio_volume_down(1);
-#endif/*BT_SUPPORT_MUSIC_VOL_SYNC*/
+#endif/*Bt support music vol sync*/
     log_info("vol-: %d", app_audio_get_volume(APP_AUDIO_CURRENT_STATE));
     if (get_call_status() != BT_CALL_HANGUP) {
         if (get_curr_channel_state() & HID_CH) {
-            user_send_cmd_prepare(USER_CTRL_HID_VOL_DOWN, 0, NULL);     //使用HID调音量
+            user_send_cmd_prepare(USER_CTRL_HID_VOL_DOWN, 0, NULL);     //Use hid to adjust volume
         } else {
             user_send_cmd_prepare(USER_CTRL_HFP_CALL_VOLUME_DOWN, 0, NULL);
         }
@@ -341,11 +341,11 @@ void volume_down(void)
 
 #if ONE_KEY_CTL_DIFF_FUNC
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 tws 左右耳区分按键功能
+/**@brief Bluetooth mode tws left and right ear distinguish button functions
    @param
    @return
-   @note     左耳:下一曲、音量加
-   			 右耳：上一曲、音量减
+   @note Left ear: next song, volume increase
+   			 Right ear: previous song, volume down
 */
 /*----------------------------------------------------------------------------*/
 static void lr_diff_otp_deal(u8 opt, char channel)
@@ -375,11 +375,11 @@ static void lr_diff_otp_deal(u8 opt, char channel)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 tws 左右耳区分按键功能
+/**@brief Bluetooth mode tws left and right ear distinguish button functions
    @param
    @return
-   @note     左耳:下一曲、音量加
-   			 右耳：上一曲、音量减
+   @note Left ear: next song, volume increase
+   			 Right ear: previous song, volume down
 */
 /*----------------------------------------------------------------------------*/
 void key_tws_lr_diff_deal(struct sys_event *event, u8 opt)
@@ -402,7 +402,7 @@ void key_tws_lr_diff_deal(struct sys_event *event, u8 opt)
 #endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式切换设备类型
+/**@brief Bluetooth mode switching device type
    @param
    @return
    @note
@@ -433,10 +433,10 @@ void user_change_profile_mode(u8 flag)
 #endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 pp 按键处理
+/**@brief Bluetooth mode pp button processing
    @param
    @return
-   @note     播放音乐、通话接听挂断
+   @note Play music, answer and hang up calls
 */
 /*----------------------------------------------------------------------------*/
 void bt_key_music_pp()
@@ -454,10 +454,10 @@ void bt_key_music_pp()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 prev 按键处理
+/**@brief Bluetooth mode prev button processing
    @param
    @return
-   @note     播放音乐上一曲
+   @note Play the previous music song
 */
 /*----------------------------------------------------------------------------*/
 void bt_key_music_prev()
@@ -467,10 +467,10 @@ void bt_key_music_prev()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 next 按键处理
+/**@brief Bluetooth mode next button processing
    @param
    @return
-   @note     播放音乐下一曲
+   @note Play the next music song
 */
 /*----------------------------------------------------------------------------*/
 void bt_key_music_next()
@@ -485,10 +485,10 @@ void bt_key_music_next()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 vol up 按键处理
+/**@brief Bluetooth mode vol up button processing
    @param
    @return
-   @note     加音量
+   @note increase volume
 */
 /*----------------------------------------------------------------------------*/
 void bt_key_vol_up()
@@ -505,10 +505,10 @@ void bt_key_vol_up()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 vol down 按键处理
+/**@brief Bluetooth mode vol down button processing
    @param
    @return
-   @note     减音量
+   @note reduce volume
 */
 /*----------------------------------------------------------------------------*/
 void bt_key_vol_down()
@@ -524,7 +524,7 @@ void bt_key_vol_down()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 回拨最后一个号码  来电拒听
+/**@brief Bluetooth mode, call back the last number, reject incoming calls
    @param
    @return
    @note
@@ -541,7 +541,7 @@ void bt_key_call_last_on()
         (get_call_status() == BT_CALL_OUTGOING) ||
         (get_call_status() == BT_CALL_ALERT) ||
         (get_call_status() == BT_CALL_INCOMING)) {
-        return;//通话过程不允许回拨
+        return;//No callback is allowed during the call
     }
 
     if (bt_user_priv_var.last_call_type ==  BT_STATUS_PHONE_INCOME) {
@@ -553,7 +553,7 @@ void bt_key_call_last_on()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式 通话挂断
+/**@brief Bluetooth mode call hang up
    @param
    @return
    @note
@@ -565,7 +565,7 @@ void bt_key_call_hand_up()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式
+/**@brief Bluetooth mode
    @param
    @return
    @note
@@ -577,7 +577,7 @@ void bt_key_call_answer()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式  siri开启
+/**@brief Bluetooth mode siri is on
    @param
    @return
    @note
@@ -589,7 +589,7 @@ void bt_key_call_siri()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式  hid 发起拍照命令
+/**@brief Bluetooth mode hid initiates a photo command
    @param
    @return
    @note
@@ -606,7 +606,7 @@ void bt_key_hid_control()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式  tws 分开左右耳的按键功能
+/**@brief Bluetooth mode tws separates the button functions of the left and right ears
    @param
    @return
    @note
@@ -618,10 +618,10 @@ void bt_key_third_click(struct sys_event *event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙tws 低电处理
+/**@brief Bluetooth tws low power processing
    @param
    @return
-   @note    电量高的做主机，电量低的做从机
+   @note The one with high power is the master, and the one with low power is the slave.
 **/
 /*----------------------------------------------------------------------------*/
 void bt_key_low_lantecy()
@@ -630,7 +630,7 @@ void bt_key_low_lantecy()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式  混响按键不处理
+/**@brief Bluetooth mode reverb button is not processed
    @param
    @return
    @note
@@ -642,7 +642,7 @@ u8 bt_key_reverb_open()
         (get_call_status() == BT_CALL_OUTGOING) ||
         (get_call_status() == BT_CALL_ALERT) ||
         (get_call_status() == BT_CALL_INCOMING)) {
-        //通话过程不允许开/关混响
+        //Turning on/off reverberation is not allowed during a call
         return 1;
     }
     return 0;

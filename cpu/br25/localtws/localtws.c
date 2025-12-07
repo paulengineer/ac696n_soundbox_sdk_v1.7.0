@@ -35,21 +35,21 @@
 
 //////////////////////////////////////////////////////////////////////////////
 
-#define LOCALTWS_MEDIA_ALLOC_EN		1	// 使用空间申请方式
-#define LOCALTWS_CHANGE_USE_BT_CMD	1	// 使用蓝牙命令发送localtws变化信息
+#define LOCALTWS_MEDIA_ALLOC_EN		1	// How to apply for space
+#define LOCALTWS_CHANGE_USE_BT_CMD	1	// Use Bluetooth commands to send localtws change information
 
-const u16 LOCALTWS_MEDIA_BUF_LEN = (12 * 1024);	// localtws传输空间
-const u16 LOCALTWS_MEDIA_BUF_LIMIT_LEN = (LOCALTWS_MEDIA_BUF_LEN * 7 / 10); // 起始数据累计达到该值才发送
-const u16 LOCALTWS_MEDIA_TO_MS = 6000;	// tws多长时间没收到数据认为是超时
+const u16 LOCALTWS_MEDIA_BUF_LEN = (12 * 1024);	// Localtws transmission space
+const u16 LOCALTWS_MEDIA_BUF_LIMIT_LEN = (LOCALTWS_MEDIA_BUF_LEN * 7 / 10); // The initial data will be sent only when the accumulated data reaches this value.
+const u16 LOCALTWS_MEDIA_TO_MS = 6000;	// How long does it take for Tws to receive no data? It is considered a timeout.
 
 #ifdef CONFIG_MIXER_CYCLIC
 #if MIXER_AUDIO_DIRECT_OUT
-const u16 LOCALTWS_MIXER_BUF_LEN = (8);	// mixer空间大小，有直通
+const u16 LOCALTWS_MIXER_BUF_LEN = (8);	// Mixer space size, with direct access
 #else /*MIXER_AUDIO_DIRECT_OUT*/
-const u16 LOCALTWS_MIXER_BUF_LEN = (256 * 2 * 2);	// mixer空间大小，没有直通
+const u16 LOCALTWS_MIXER_BUF_LEN = (256 * 2 * 2);	// Mixer space size, no passthrough
 #endif /*MIXER_AUDIO_DIRECT_OUT*/
 #else /*CONFIG_MIXER_CYCLIC*/
-const u16 LOCALTWS_MIXER_BUF_LEN = 8;	// mixer空间大小，只有一个通道时直接输出，不经过该buf
+const u16 LOCALTWS_MIXER_BUF_LEN = 8;	// Mixer space size, when there is only one channel, it is output directly without going through the buf.
 #endif /*CONFIG_MIXER_CYCLIC*/
 
 //////////////////////////////////////////////////////////////////////////////
@@ -87,12 +87,12 @@ u8 get_tws_background_connected_flag()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    tws数据处理
-   @param    *data: 数据
-   @param    len: 数据长度
-   @param    rx: 收数
-   @return   0: 成功
-   @note     弱函数重定义
+/**@brief tws data processing
+   @param *data: data
+   @param len: data length
+   @param rx: collection number
+   @return 0: success
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int tws_api_local_media_sync_rx_handler_notify(u8 *data, int len, u8 rx)
@@ -108,9 +108,9 @@ int tws_api_local_media_sync_rx_handler_notify(u8 *data, int len, u8 rx)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws事件发送
-   @param    event_type: 事件
-   @param    value: 事件参数
+/**@brief localtws event sending
+   @param event_type: event
+   @param value: event parameter
    @return
    @note
 */
@@ -126,10 +126,10 @@ static void localtws_dec_event(u8 event_type, u32 value)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws事件回调
-   @param    event: 事件
-   @param    *pram: 事件参数
-   @return   0: 成功
+/**@brief localtws event callback
+   @param event: event
+   @param *pram: event parameters
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -152,17 +152,17 @@ static int localtws_globle_event_cb(int event, int *pram)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws检查活动设备
+/**@brief localtws check active devices
    @param
-   @return   true: 活动设备
-   @return   false: 非活动设备
+   @return true: active device
+   @return false: inactive device
    @note
 */
 /*----------------------------------------------------------------------------*/
 static int localtws_globle_check_active(void)
 {
     if (app_check_curr_task(APP_BT_TASK)) {
-        // 蓝牙模式一定是unactive设备
+        // Bluetooth mode must be an unactive device
         return false;
     }
     if (is_tws_active_device()) {
@@ -172,10 +172,10 @@ static int localtws_globle_check_active(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws中断传输判断
+/**@brief localtws interrupt transmission judgment
    @param
-   @return   true: 中断传输
-   @return   false: 继续传输
+   @return true: interrupt transfer
+   @return false: continue transmission
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -190,9 +190,9 @@ static int localtws_globle_check_frame_drop(void)
 //////////////////////////////////////////////////////////////////////////////
 //
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws全局初始化
+/**@brief localtws global initialization
    @param
-   @return   0: 成功
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -216,10 +216,10 @@ __initcall(localtws_globle_init);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws检测是否使能
+/**@brief localtws checks whether it is enabled
    @param
-   @return   true: 使能
-   @return   false: 不使能
+   @return true: enable
+   @return false: disable
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -233,9 +233,9 @@ int localtws_check_enable(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws蓝牙事件处理
-   @param    *evt: 蓝牙事件
-   @return   0: 成功
+/**@brief localtws Bluetooth event processing
+   @param *evt: Bluetooth event
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -260,9 +260,9 @@ int localtws_bt_event_deal(struct bt_event *evt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws mixer事件回调
-   @param    *mixer: 句柄
-   @param    event: 事件
+/**@brief localtws mixer event callback
+   @param *mixer: handle
+   @param event: event
    @return
    @note
 */
@@ -280,10 +280,10 @@ static void localtws_mixer_event_handler(struct audio_mixer *mixer, int event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws mixer 检查采样率
-   @param    *mixer: 句柄
-   @param    sr: 采样率
-   @return   支持的采样率
+/**@brief localtws mixer check sampling rate
+   @param *mixer: handle
+   @param sr: sampling rate
+   @return supported sampling rate
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -293,8 +293,8 @@ static u32 localtws_mixer_check_sbc_sr(struct audio_mixer *mixer, u32 sr)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws mixer 关闭
-   @param    *pfmt: 音频信息
+/**@brief localtws mixer close
+   @param *pfmt: audio information
    @return
    @note
 */
@@ -309,9 +309,9 @@ static void localtws_mixer_close(struct audio_fmt *pfmt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开localtws mixer
-   @param    *enc: 编码句柄
-   @param    *pfmt: 音频信息
+/**@brief Open localtws mixer
+   @param *enc: encoding handle
+   @param *pfmt: audio information
    @return
    @note
 */
@@ -321,16 +321,16 @@ static void localtws_mixer_open(struct localtws_enc_hdl *enc, struct audio_fmt *
     g_localtws.mixer_buf = malloc(LOCALTWS_MIXER_BUF_LEN);
     ASSERT(g_localtws.mixer_buf);
 
-    // 打开mixer
+    // open mixer
     audio_mixer_open(&g_localtws.mixer);
     audio_mixer_set_event_handler(&g_localtws.mixer, localtws_mixer_event_handler);
     /* if (pfmt->coding_type & AUDIO_CODING_SBC) { */
     /* audio_mixer_set_check_sr_handler(&g_localtws.mixer, localtws_mixer_check_sbc_sr); */
     /* } */
-    // 固定mixer采样率
+    // Fixed mixer sampling rate
     audio_mixer_set_sample_rate(&g_localtws.mixer, MIXER_SR_SPEC, pfmt->sample_rate);
 
-    /*初始化mix_buf的长度*/
+    /*Initialize the length of mix buf*/
     audio_mixer_set_output_buf(&g_localtws.mixer, g_localtws.mixer_buf, LOCALTWS_MIXER_BUF_LEN);
     /* audio_mixer_set_channel_num(&g_localtws.mixer, audio_output_channel_num()); */
     audio_mixer_set_channel_num(&g_localtws.mixer, pfmt->channel);
@@ -339,7 +339,7 @@ static void localtws_mixer_open(struct localtws_enc_hdl *enc, struct audio_fmt *
 #endif
 
     struct audio_stream_entry *entries[8] = {NULL};
-    // 数据流串联
+    // Data stream concatenation
     u8 entry_cnt = 0;
     entries[entry_cnt++] = &g_localtws.mixer.entry;
     entries[entry_cnt++] = &enc->entry;
@@ -351,11 +351,11 @@ static void localtws_mixer_open(struct localtws_enc_hdl *enc, struct audio_fmt *
 // lib weak func
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws编码打开完成
-   @param    *enc: 编码句柄
-   @param    *pfmt: 音频信息
-   @return   0-成功
-   @note     弱函数重定义
+/**@brief localtws encoding is opened
+   @param *enc: encoding handle
+   @param *pfmt: audio information
+   @return 0-success
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int localtws_enc_open_use(struct localtws_enc_hdl *enc, struct audio_fmt *pfmt)
@@ -381,10 +381,10 @@ int localtws_enc_open_use(struct localtws_enc_hdl *enc, struct audio_fmt *pfmt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws编码关闭完成
-   @param    *enc: 编码句柄
+/**@brief localtws encoding closed completed
+   @param *enc: encoding handle
    @return
-   @note     弱函数重定义
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 void localtws_enc_close_use(struct localtws_enc_hdl *enc)
@@ -408,11 +408,11 @@ void localtws_enc_close_use(struct localtws_enc_hdl *enc)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws转换打开完成
-   @param    *dec: 转换句柄
-   @param    *pfmt: 音频信息
-   @return   0-成功
-   @note     弱函数重定义
+/**@brief localtws conversion and opening completed
+   @param *dec: conversion handle
+   @param *pfmt: audio information
+   @return 0-success
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int localtws_code_convert_open_use(struct localtws_code_convert_hdl *dec, struct audio_fmt *pfmt)
@@ -423,10 +423,10 @@ int localtws_code_convert_open_use(struct localtws_code_convert_hdl *dec, struct
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws转换关闭完成
-   @param    *dec: 转换句柄
+/**@brief localtws conversion closed completed
+   @param *dec: conversion handle
    @return
-   @note     弱函数重定义
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 void localtws_code_convert_close_use(struct localtws_code_convert_hdl *dec)
@@ -437,11 +437,11 @@ void localtws_code_convert_close_use(struct localtws_code_convert_hdl *dec)
 // enc api
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开localtws编码
-   @param    *pfmt: 音频信息
-   @param    flag: 源信息
-   @return   true: 成功
-   @return   false: 失败
+/**@brief Open localtws encoding
+   @param *pfmt: audio information
+   @param flag: source information
+   @return true: success
+   @return false: failed
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -490,10 +490,10 @@ int localtws_enc_api_open(struct audio_fmt *pfmt, u32 flag)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws编码写入
-   @param    *data: 数据
-   @param    len: 数据长度
-   @return   实际写入长度
+/**@brief localtws encoding writing
+   @param *data: data
+   @param len: data length
+   @return actual written length
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -503,7 +503,7 @@ int localtws_enc_api_write(s16 *data, int len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭localtws编码
+/**@brief Turn off localtws encoding
    @param
    @return
    @note
@@ -521,8 +521,8 @@ void localtws_enc_api_close(void)
 // api
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws设置等待a2dp状态
-   @param    flag: 状态
+/**@brief localtws settings wait for a2dp status
+   @param flag: status
    @return
    @note
 */
@@ -587,10 +587,10 @@ REGISTER_TWS_FUNC_STUB(localtws_rx) = {
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws启动
-   @param    *pfmt: 音频信息
+/**@brief localtws start
+   @param *pfmt: audio information
    @return
-   @note     活动设备主动调用
+   @note Active device actively calls
 */
 /*----------------------------------------------------------------------------*/
 void localtws_start(struct audio_fmt *pfmt)
@@ -610,17 +610,17 @@ void localtws_start(struct audio_fmt *pfmt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws停止
+/**@brief localtwsstop
    @param
    @return
-   @note     活动设备主动调用
+   @note Active device actively calls
 */
 /*----------------------------------------------------------------------------*/
 void localtws_stop(void)
 {
     LOCALTWS_LOG("localtws_stop\n");
     g_localtws.tws_stop = 1;
-    // 清除还没有准备发射的
+    // Clear out those that are not ready to launch
     tws_api_local_media_trans_clear_no_ready();
 
 #if LOCALTWS_CHANGE_USE_BT_CMD
@@ -630,10 +630,10 @@ void localtws_stop(void)
     tws_api_send_data_to_sibling((u8 *)&info, sizeof(struct localtws_bt_info), TWS_FUNC_ID_LOCALTWS);
 #else /*LOCALTWS_CHANGE_USE_BT_CMD*/
 
-    // 发送一个结束包
+    // Send a final packet
     localtws_media_send_end(200);
     int to_cnt = 0;
-    // 超时等待结束包被取走
+    // Timeout waiting ends and the packet is taken away
     while (tws_api_local_media_trans_check_total(0)) {
         localtws_decoder_resume_pre();
         os_time_dly(1);
@@ -660,7 +660,7 @@ void localtws_decoder_pause(u8 pause)
     tws_api_send_data_to_sibling((u8 *)&info, sizeof(struct localtws_bt_info), TWS_FUNC_ID_LOCALTWS);
 #else /*LOCALTWS_CHANGE_USE_BT_CMD*/
     if (pause) {
-        // 发送一个暂停命令，避免从机收数超时进入stop
+        // Send a pause command to prevent the slave from timing out and entering stop
         localtws_dec_pause();
     }
 #endif /*LOCALTWS_CHANGE_USE_BT_CMD*/

@@ -7,37 +7,37 @@
 #if 0
 #include "application/eq_config.h"
 
-#define DECREASE_MEM  1  //减少输出buf占用
+#define DECREASE_MEM 1 //Reduce output buf usage
 struct audio_eq_drc_parm {
-    u8 eq_en: 1;				//eq是否使能 1:使能  0:关闭
-    u8 drc_en: 1;           //drc是否使能 1:使能  0:关闭
-    u8 high_bass: 1;        //高低音是否使能， 1：使能  0：关闭
-    u8 async_en: 1;         //是否使能异步eq  1:使能  0：关闭
-    u8 out_32bit: 1;        //eq后是否输出32bit  1:使能： 0关闭
-    u8 divide_en: 1;        //各个声道eq drc效果是否独立，0：使用同个效果
-    u8 mode_en: 1;          //没离线文件时，是否支持使用默认系数表做eq
-    u8 online_en: 1;        //是否支持在线调试 1：支持  0：不支持
-    u8 ch_num: 3;           //输入数据通道数
-    u8 eq_name;             //FL FR通道的eq_name 普通音乐eq 使用song_eq_mode,通话下行eq 使用call_eq_mode
-    u32 sr;                 //采样率
+    u8 eq_en: 1; //Whether eq is enabled 1: Enabled 0: Disabled
+    u8 drc_en: 1; //Whether drc is enabled 1: Enable 0: Disable
+    u8 high_bass: 1; //Whether high and bass are enabled, 1: Enabled 0: Disabled
+    u8 async_en: 1; //Whether to enable asynchronous eq 1: Enable 0: Disable
+    u8 out_32bit: 1; //Whether to output 32bit after eq 1: enable: 0 close
+    u8 divide_en: 1; //Whether the eq drc effect of each channel is independent, 0: use the same effect
+    u8 mode_en: 1; //Whether it is supported to use the default coefficient table for eq when there is no offline file
+    u8 online_en: 1; //Whether online debugging is supported 1: Supported 0: Not supported
+    u8 ch_num: 3; //Input data channel number
+    u8 eq_name; //eq_name of FL FR channel. Normal music eq uses song_eq_mode, call downlink eq uses call_eq_mode.
+    u32 sr; //sampling rate
 
-    audio_eq_filter_cb eq_cb; //获取eq系数的回调函数
-    audio_drc_filter_cb drc_cb;//获取drc系数的回调
+    audio_eq_filter_cb eq_cb; //Callback function to get the eq coefficient
+    audio_drc_filter_cb drc_cb; //Get the callback of drc coefficient
 };
 /*
-*cmd :
+*cmd:
 */
-#define AUDIO_EQ_SET_CH        0
-#define AUDIO_EQ_CLR_DAT       1
-#define AUDIO_EQ_HIGH          2
-#define AUDIO_EQ_BASS          3
-#define AUDIO_EQ_GET_DATA_LEN  4
+#define AUDIO_EQ_SET_CH 0
+#define AUDIO_EQ_CLR_DAT 1
+#define AUDIO_EQ_HIGH 2
+#define AUDIO_EQ_BASS 3
+#define AUDIO_EQ_GET_DATA_LEN 4
 #define AUDIO_EQ_HIGH_BASS_DIS 5
 
 
 struct high_bass {
-    int freq;     //频率写0， 内部会用默认125hz  和12khz
-    int gain;    //增益范围 -12~12
+    int freq; //Write 0 for frequency, the default 125hz and 12khz will be used internally
+    int gain; //Gain range -12~12
 };
 
 typedef struct eq_fade {
@@ -50,7 +50,7 @@ typedef struct eq_fade {
 struct audio_eq_drc {
     struct audio_eq *eq;
     struct audio_drc *drc;
-    struct eq_fade *fade_cfg;//高低音系数表
+    struct eq_fade *fade_cfg;//Treble and bass coefficient table
 
     s16 *eq_out_buf;
     int out_buf_size;
@@ -59,75 +59,75 @@ struct audio_eq_drc {
     u8 high_bass_dis;
 
     struct audio_eq_drc_parm parm;
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry; //Audio stream entry
 };
 
 
-/*----------------------------------------------------------------------------*/
-/**@brief    打开eq drc，支持接入audio_stream
-   @param    parm: 功能使用参数,详见结构体定义
-   @return   返回eq drc句柄
+/*------------------------------------------------------------------------------------------*/
+/**@brief Open eq drc and support access to audio_stream
+   @param parm: function parameters, see structure definition for details
+   @return returns eq drc handle
    @note
 */
-/*----------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------------------*/
 struct audio_eq_drc *audio_eq_drc_open(struct audio_eq_drc_parm *parm);
-/*----------------------------------------------------------------------------*/
-/**@brief    eq drc接入音频流，数据处理回调
-   @param    entry: 数据流节点
-   @param    in:输入数据结构
-   @param    out:输出数据结构
+/*------------------------------------------------------------------------------------------*/
+/**@brief eq drc accesses the audio stream and data processing callback
+   @param entry: data flow node
+   @param in: input data structure
+   @param out: output data structure
    @return
    @note
 */
-/*----------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------------------*/
 void audio_eq_drc_close(struct audio_eq_drc *hdl);
 
-/*----------------------------------------------------------------------------*/
-/**@brief    参数更新
-   @param    hdl:句柄
-   @param    cmd:命令
-   @param    parm:参数
+/*------------------------------------------------------------------------------------------*/
+/**@brief parameter update
+   @param hdl: handle
+   @param cmd: command
+   @param parm: parameter
    @return
    @note
 */
-/*----------------------------------------------------------------------------*/
-int  audio_eq_drc_parm_update(struct  audio_eq_drc  *hdl,  u32 cmd, void  *parm);
+/*------------------------------------------------------------------------------------------*/
+int audio_eq_drc_parm_update(struct audio_eq_drc *hdl, u32 cmd, void *parm);
 
 
 
 
-/*----------------------------------------------------------------------------*/
-/**@brief    audio_eq_open重新封装，简化使用,该接口不接入audio_stream流处理
-   @param    *parm: eq参数句柄,参数详见结构体struct audio_eq_param
-   @return   eq句柄
+/*------------------------------------------------------------------------------------------*/
+/**@brief audio_eq_open is re-encapsulated to simplify use. This interface is not connected to audio_stream stream processing.
+   @param *parm: eq parameter handle, see the structure struct audio_eq_param for parameters details
+   @return eq handle
    @note
 */
-/*----------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------------------*/
 struct audio_eq *audio_dec_eq_open(struct audio_eq_param *parm);
-/*----------------------------------------------------------------------------*/
-/**@brief    audio_eq_close重新封装，简化使用,该接口不接入audio_stream流处理
-   @param    eq句柄
+/*------------------------------------------------------------------------------------------*/
+/**@brief audio_eq_close is re-encapsulated to simplify use. This interface is not connected to audio_stream stream processing.
+   @param eq handle
    @return
    @note
 */
-/*----------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------------------*/
 void audio_dec_eq_close(struct audio_eq *eq);
 
-/*----------------------------------------------------------------------------*/
-/**@brief    audio_drc_open重新封装，简化使用,该接口不接入audio_stream流处理
-   @param    *parm: drc参数句柄,参数详见结构体struct audio_drc_param
-   @return   eq句柄
+/*------------------------------------------------------------------------------------------*/
+/**@brief audio_drc_open is re-encapsulated to simplify use. This interface is not connected to audio_stream stream processing.
+   @param *parm: drc parameter handle, see the structure struct audio_drc_param for parameters details
+   @return eq handle
    @note
 */
-/*----------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------------------*/
 struct audio_drc *audio_dec_drc_open(struct audio_drc_param *parm);
-/*----------------------------------------------------------------------------*/
-/**@brief    audio_drc_close重新封装，简化使用,该接口不接入audio_stream流处理
-   @param    drc句柄
+/*------------------------------------------------------------------------------------------*/
+/**@brief audio_drc_close is re-encapsulated to simplify use. This interface is not connected to audio_stream stream processing.
+   @param drc handle
    @return
    @note
 */
-/*----------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------------------*/
 void audio_dec_drc_close(struct audio_drc *drc);
 #endif
 #endif

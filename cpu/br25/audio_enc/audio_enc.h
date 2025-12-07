@@ -11,18 +11,18 @@
 
 
 struct record_file_fmt {
-    u8  gain;//增益配置
-    u8  channel;//声道数，1:单声道， 2：双声道
-    u16 sample_rate;//采样率
-    u32 bit_rate;//码率
-    u32 coding_type;//编码格式
-    char *dev;//录音设备盘符
-    char *folder;//录音文件夹
-    char *filename;//录音文件名
-    u32 cut_head_time;//录音文件去头时间,单位ms
-    u32 cut_tail_time;//录音文件去尾时间,单位ms
-    u32 limit_size;//录音文件大小最小限制， 单位byte
-    u8  source;//录音输入源
+    u8  gain;//gain configuration
+    u8  channel;//Number of channels, 1: mono, 2: dual channels
+    u16 sample_rate;//Sampling rate
+    u32 bit_rate;//Code rate
+    u32 coding_type;//encoding format
+    char *dev;//Recording device drive letter
+    char *folder;//recording folder
+    char *filename;//Recording file name
+    u32 cut_head_time;//Heading time of recording file, unit: ms
+    u32 cut_tail_time;//Tail-off time of recording file, unit: ms
+    u32 limit_size;//Minimum limit on recording file size, unit: byte
+    u8  source;//Recording input source
     void (*err_callback)(void);
 };
 

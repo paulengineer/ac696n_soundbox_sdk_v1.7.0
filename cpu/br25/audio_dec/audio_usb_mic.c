@@ -11,7 +11,7 @@
 #include "audio_mic/mic_effect.h"
 #include "audio_config.h"
 
-/*USB MIC上行数据同步及变采样模块使能*/
+/*USB MIC upstream data synchronization and variable sampling module enable*/
 #define USB_MIC_SRC_ENABLE	0
 
 #if TCFG_USB_MIC_CVP_ENABLE
@@ -41,9 +41,9 @@ struct _usb_mic_hdl {
     cbuffer_t output_cbuf;
     u8 *output_buf;//[PCM_ENC2USB_OUTBUF_LEN];
     u8 rec_tx_channels;
-    u8 mic_data_ok;/*mic数据等到一定长度再开始发送*/
+    u8 mic_data_ok;/*Mic data waits until a certain length before starting to send*/
     u8 status;
-    u8 drop_data; //用来丢掉刚开mic的前几帧数据
+    u8 drop_data; //Used to discard the first few frames of data when the mic was just turned on
 #if	TCFG_USB_MIC_ECHO_ENABLE
     ECHO_API_STRUCT *p_echo_hdl;
 #endif
@@ -52,16 +52,16 @@ struct _usb_mic_hdl {
 static struct _usb_mic_hdl *usb_mic_hdl = NULL;
 #if TCFG_USB_MIC_ECHO_ENABLE
 ECHO_PARM_SET usbmic_echo_parm_default = {
-    .delay = 200,				//回声的延时时间 0-300ms
+    .delay = 200,				//Echo delay time 0-300ms
     .decayval = 50,				// 0-70%
-    .direct_sound_enable = 1,	//直达声使能  0/1
-    .filt_enable = 1,			//发散滤波器使能
+    .direct_sound_enable = 1,	//Direct sound enable 0/1
+    .filt_enable = 1,			//Divergence filter enabled
 };
 EF_REVERB_FIX_PARM usbmic_echo_fix_parm_default = {
-    .wetgain = 2048,			////湿声增益：[0:4096]
-    .drygain = 4096,				////干声增益: [0:4096]
-    .sr = MIC_EFFECT_SAMPLERATE,		////采样率
-    .max_ms = 200,				////所需要的最大延时，影响 need_buf 大小
+    .wetgain = 2048,			////Wet sound gain: [0:4096]
+    .drygain = 4096,				////Dry Gain: [0:4096]
+    .sr = MIC_EFFECT_SAMPLERATE,		////Sampling rate
+    .max_ms = 200,				////The maximum delay required, affecting the size of need_buf
 };
 #endif
 static int usb_audio_mic_sync(u32 data_size)
@@ -296,7 +296,7 @@ int usb_audio_mic_open(void *_info)
     printf("usb mic sr:%d ch:%d\n", sample_rate, usb_mic_hdl->rec_tx_channels);
 
 
-    usb_mic_hdl->drop_data = 2; //用来丢掉前几帧数据
+    usb_mic_hdl->drop_data = 2; //Used to discard the first few frames of data
 #if TCFG_USB_MIC_CVP_ENABLE
     sample_rate = 16000;
     printf("usb mic sr[aec]:%d\n", sample_rate);

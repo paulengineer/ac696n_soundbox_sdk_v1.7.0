@@ -2,52 +2,52 @@
 #define _PWM_LED_H_
 
 /*******************************************************************
-*   本文件为LED灯配置的接口头文件
+*This file is the interface header file for LED light configuration
 *
-*	约定:
-*		1)两盏灯为单IO双LED接法;
-*		2)LED0: RLED, 蓝色, 低电平亮灯;
-*		3)LED1: BLED, 红色, 高电平亮灯;
+*Agreement:
+*1) The two lights are connected with single IO and double LED;
+*2)LED0: RLED, blue, low level light;
+*3)LED1: BLED, red, high level light;
 *********************************************************************/
 
-// LED实现的效果有:
-// 1.两盏LED全亮;
-// 2.LED单独亮灭;
-// 3.LED单独慢闪和快闪;
-// 4.LED 5s内单独闪一次和两次;
-// 5.LED交替快闪和慢闪;
-// 6.LED单独呼吸;
-// 7.LED交替呼吸
+// The effects achieved by LED are:
+// 1. Both LEDs are fully lit;
+// 2. The LED turns on and off individually;
+// 3.LED flashes slowly and quickly individually;
+// 4. The LED flashes once and twice within 5 seconds;
+// 5.LED flashes quickly and slowly alternately;
+// 6.LED breathes alone;
+// 7.LED alternate breathing
 
 /*
- * 	LED各个效果可供配置以下参数, 请按照参数后面的注释说明的范围进行配置
+ *The following parameters can be configured for each LED effect. Please configure according to the range explained in the comments behind the parameters.
  */
 
 #define PWM_LED_NEW_FORMAT_EN				1
-#define PWM_LED_TWO_IO_SUPPORT					//定义该宏会支持两个IO推灯模式, 默认关闭
-#define PWM_LED_TWO_IO_CONNECT			     0  //两个IO LED 接法: 0->一端接地 , 1->一端接高
+#define PWM_LED_TWO_IO_SUPPORT					//Defining this macro will support two IO push light modes, which are turned off by default.
+#define PWM_LED_TWO_IO_CONNECT			     0  //Two IO LED connection methods: 0->one end is connected to ground, 1->one end is connected to high
 
 #if (!PWM_LED_NEW_FORMAT_EN)
-#define CFG_LED0_LIGHT						100  	//10 ~ 500, 值越大, (红灯)亮度越高
-#define CFG_LED1_LIGHT						100  	//10 ~ 500, 值越大, (蓝灯)亮度越高
+#define CFG_LED0_LIGHT						100  	//10 ~ 500, the larger the value, the higher the brightness (red light)
+#define CFG_LED1_LIGHT						100  	//10 ~ 500, the larger the value, the higher the brightness (blue light)
 
-#define CFG_SINGLE_FAST_FLASH_FREQ			500		//LED单独快闪速度, ms闪烁一次(100 ~ 1000)
-#define CFG_SINGLE_FAST_LIGHT_TIME 			100  	//单灯快闪灯亮持续时间, 单位ms
+#define CFG_SINGLE_FAST_FLASH_FREQ			500		//LED individual fast flashing speed, one flash per ms (100 ~ 1000)
+#define CFG_SINGLE_FAST_LIGHT_TIME 			100  	//The duration of a single light flashing light, unit ms
 
-#define CFG_SINGLE_SLOW_FLASH_FREQ			2000	//LED单独慢闪速度, ms闪烁一次(1000 ~ 20000)
-#define CFG_SINGLE_SLOW_LIGHT_TIME 			100  	//单灯慢闪灯亮持续时间, 单位ms
+#define CFG_SINGLE_SLOW_FLASH_FREQ			2000	//LED slow flash speed alone, flash once per ms (1000 ~ 20000)
+#define CFG_SINGLE_SLOW_LIGHT_TIME 			100  	//Single light slow flash light duration, unit ms
 
-#define CFG_DOUBLE_FAST_FLASH_FREQ			500		//LED交替快闪速度, ms闪烁一次(100 ~ 1000)
-#define CFG_DOUBLE_SLOW_FLASH_FREQ			2000	//LED交替慢闪速度, ms闪烁一次(1000 ~ 20000)
+#define CFG_DOUBLE_FAST_FLASH_FREQ			500		//LED alternate fast flashing speed, flash once per ms (100 ~ 1000)
+#define CFG_DOUBLE_SLOW_FLASH_FREQ			2000	//LED alternate slow flash speed, one flash per ms (1000 ~ 20000)
 
-/***************** LED0/LED1单独每隔5S单闪时, 可供调节参数 ********************/
-#define CFG_LED_5S_FLASH_LIGHT_TIME			100		//LED 5S 闪烁时灯亮持续时间, 单位ms
+/***************** When LED0/LED1 individually flashes every 5S, the parameters can be adjusted ********************/
+#define CFG_LED_5S_FLASH_LIGHT_TIME			100		//LED 5S duration when the light is on when flashing, unit ms
 
-/***************** 呼吸模式配置参数, 可供调节参数 ********************/
-#define CFG_LED_BREATH_TIME 				1000		//呼吸时间灭->亮->灭, 单位ms
-#define CFG_LED0_BREATH_BRIGHT 				300			//呼吸亮度, 范围: 0 ~ 500
-#define CFG_LED1_BREATH_BRIGHT 				300			//呼吸亮度, 范围: 0 ~ 500
-#define CFG_LED_BREATH_BLINK_TIME 			1000		//灭灯延时, 单位ms
+/***************** Breathing mode configuration parameters, adjustable parameters ********************/
+#define CFG_LED_BREATH_TIME 				1000		//Breathing time off->on->off, unit ms
+#define CFG_LED0_BREATH_BRIGHT 				300			//Breath brightness, range: 0 ~ 500
+#define CFG_LED1_BREATH_BRIGHT 				300			//Breath brightness, range: 0 ~ 500
+#define CFG_LED_BREATH_BLINK_TIME 			1000		//Light off delay, unit ms
 #endif
 
 enum pwm_led_clk_source {
@@ -61,37 +61,37 @@ enum pwm_led_clk_source {
 enum pwm_led_mode {
     PWM_LED_MODE_START,
 
-    PWM_LED_ALL_OFF,         		//mode1: 全灭
-    PWM_LED_ALL_ON,              	//mode2: 全亮
+    PWM_LED_ALL_OFF,         		//mode1: total destruction
+    PWM_LED_ALL_ON,              	//mode2: full light
 
-    PWM_LED0_ON,             		//mode3: 蓝亮
-    PWM_LED0_OFF,            		//mode4: 蓝灭
-    PWM_LED0_SLOW_FLASH,           	//mode5: 蓝慢闪
-    PWM_LED0_FAST_FLASH,           	//mode6: 蓝快闪
-    PWM_LED0_DOUBLE_FLASH_5S,  		//mode7: 蓝灯5秒连闪两下
-    PWM_LED0_ONE_FLASH_5S,    		//mode8: 蓝灯5秒连闪1下
+    PWM_LED0_ON,             		//mode3: blue light
+    PWM_LED0_OFF,            		//mode4: blue off
+    PWM_LED0_SLOW_FLASH,           	//mode5: blue slow flashing
+    PWM_LED0_FAST_FLASH,           	//mode6: blue flash
+    PWM_LED0_DOUBLE_FLASH_5S,  		//mode7: blue light flashes twice in 5 seconds
+    PWM_LED0_ONE_FLASH_5S,    		//mode8: blue light flashes once for 5 seconds
 
-    PWM_LED1_ON,             		//mode9:  红亮
-    PWM_LED1_OFF,            		//mode10: 红灭
-    PWM_LED1_SLOW_FLASH,           	//mode11: 红慢闪
-    PWM_LED1_FAST_FLASH,            //mode12: 红快闪
-    PWM_LED1_DOUBLE_FLASH_5S,  		//mode13: 红灯5秒连闪两下
-    PWM_LED1_ONE_FLASH_5S,    		//mode14: 红灯5秒闪1下
+    PWM_LED1_ON,             		//mode9: red and bright
+    PWM_LED1_OFF,            		//mode10: red off
+    PWM_LED1_SLOW_FLASH,           	//mode11: Red flash slowly
+    PWM_LED1_FAST_FLASH,            //mode12: red flash
+    PWM_LED1_DOUBLE_FLASH_5S,  		//mode13: red light flashes twice in 5 seconds
+    PWM_LED1_ONE_FLASH_5S,    		//mode14: red light flashes once every 5 seconds
 
-    PWM_LED0_LED1_FAST_FLASH,   	//mode15: 红蓝交替闪（快闪）
-    PWM_LED0_LED1_SLOW_FLASH, 		//mode16: 红蓝交替闪（慢闪）
+    PWM_LED0_LED1_FAST_FLASH,   	//mode15: red and blue flashing alternately (fast flashing)
+    PWM_LED0_LED1_SLOW_FLASH, 		//mode16: red and blue flashing alternately (slow flashing)
 
-    PWM_LED0_BREATHE,				//mode17: 蓝灯呼吸灯模式
-    PWM_LED1_BREATHE,				//mode18: 红灯呼吸灯模式
-    PWM_LED0_LED1_BREATHE,			//mode19: 红蓝交替呼吸灯模式
+    PWM_LED0_BREATHE,				//mode17: blue light breathing light mode
+    PWM_LED1_BREATHE,				//mode18: red light breathing light mode
+    PWM_LED0_LED1_BREATHE,			//mode19: red and blue alternating breathing light mode
 
     PWM_LED_MODE_END,
 
-    PWM_LED1_FLASH_THREE,           //自定义状态，不能通过pmd_led_mode去设置
-    PWM_LED0_FLASH_THREE,           //自定义状态，不能通过pmd_led_mode去设置
+    PWM_LED1_FLASH_THREE,           //Custom status cannot be set through pmd led mode
+    PWM_LED0_FLASH_THREE,           //Custom status cannot be set through pmd led mode
 
     PWM_LED_USER_DEFINE_BEGIN = 0x50,
-    PWM_LED_USER_DEFINE_MODE0,  	//用户自定义模式0:
+    PWM_LED_USER_DEFINE_MODE0,  	//User-defined mode 0:
     PWM_LED_USER_DEFINE_END,
 
     PWM_LED_NULL = 0xFF,
@@ -101,34 +101,34 @@ enum pwm_led_mode {
  *		pwm led para
  * ***********************************************/
 typedef struct {
-    u16 led0_bright;//led0_bright, LED0亮度: 0 ~ 500
-    u16 led1_bright;//led1_bright, LED1亮度: 0 ~ 500
+    u16 led0_bright;//led0_bright, LED0 brightness: 0 ~ 500
+    u16 led1_bright;//led1_bright, LED1 brightness: 0 ~ 500
 } pwm_led_on_para;
 
 typedef struct {
-    u16 led0_bright;//led0_bright: led0亮度(0 ~ 500),
-    u16 led1_bright;//led1_bright: led1亮度(0 ~ 500),
-    u32 period;//period: 闪灯周期(ms), 多少ms闪一下(100 ~ 20000), 100ms - 20S,
-    u32 start_light_time;//start_light_time: 在周期中开始亮灯的时间, -1: 周期最后亮灯, 默认填-1即可,
-    u32 light_time;//light_time: 灯亮持续时间,
+    u16 led0_bright;//led0_bright: led0 brightness (0 ~ 500),
+    u16 led1_bright;//led1_bright: led1 brightness (0 ~ 500),
+    u32 period;//period: flash period (ms), how many ms it takes to flash (100 ~ 20000), 100ms -20S,
+    u32 start_light_time;//start_light_time: the time when the light starts to turn on in the cycle, -1: the last time the light turns on in the cycle, just fill in -1 by default.
+    u32 light_time;//light_time: light duration,
 } pwm_led_one_flash_para;
 
 typedef struct {
-    u16 led0_bright;//led0_bright: led0亮度,
-    u16 led1_bright;//led1_bright: led1亮度,
-    u32 period;//period: 闪灯周期(ms), 多少ms闪一下
-    u32 first_light_time;//first_light_time: 第一次亮灯持续时间,
-    u32 gap_time;//gap_time: 两次亮灯时间间隔,
-    u32 second_light_time;//second_light_time: 第二次亮灯持续时间,
+    u16 led0_bright;//led0_bright: led0 brightness,
+    u16 led1_bright;//led1_bright: led1 brightness,
+    u32 period;//period: flashing period (ms), how many ms it takes to flash
+    u32 first_light_time;//first_light_time: the duration of the first light,
+    u32 gap_time;//gap_time: the time interval between two lights,
+    u32 second_light_time;//second_light_time: the second lighting duration,
 } pwm_led_double_flash_para;
 
 typedef struct {
-    u16 breathe_time;//breathe_time: 呼吸周期(灭->最亮->灭), 设置范围: 500ms以上;
-    u16 led0_bright;//led0_bright: led0呼吸到最亮的亮度(0 ~ 500);
-    u16 led1_bright;//led1_bright: led1呼吸到最亮的亮度(0 ~ 500);
-    u32 led0_light_delay_time;//led0_light_delay_time: led0最高亮度延时(0 ~ 100ms);
-    u32 led1_light_delay_time;//led1_light_delay_time: led1最高亮度延时(0 ~ 100ms);
-    u32 led_blink_delay_time;//led_blink_delay_time: led0和led1灭灯延时(0 ~ 20000ms), 0 ~ 20S;
+    u16 breathe_time;//breathe_time: breathing cycle (off->brightest->off), setting range: more than 500ms;
+    u16 led0_bright;//led0_bright: led0 breathes to the brightest brightness (0 ~ 500);
+    u16 led1_bright;//led1_bright: led1 breathes to the brightest brightness (0 ~ 500);
+    u32 led0_light_delay_time;//led0_light_delay_time: led0 maximum brightness delay (0 ~ 100ms);
+    u32 led1_light_delay_time;//led1_light_delay_time: led1 maximum brightness delay (0 ~ 100ms);
+    u32 led_blink_delay_time;//led_blink_delay_time: LED0 and LED1 turn off delay (0 ~ 20000ms), 0 ~ 20S;
 } pwm_led_breathe_para;
 
 typedef union {
@@ -174,131 +174,131 @@ struct led_platform_data {
 #define LED_PLATFORM_DATA_END() \
 };
 
-/*********************** LED 初始化 ******************************/
+/*********************** LED initialization ******************************/
 void pwm_led_init(const struct led_platform_data *user_data);
 
-/********************** LED 闪烁模式切换 ************************/
+/********************** LED flashing mode switching **************************/
 void pwm_led_mode_set(u8 fre_mode);
 void pwm_led_mode_set_with_para(u8 display, pwm_led_para para);
 
 /*****************************************************************
-	LED时钟源切换, support:
+	LED clock source switching, support:
 		PWM_LED_CLK_RC32K
 		PWM_LED_CLK_BTOSC_24M
 *********************************************************************/
 void pwm_led_clk_set(enum pwm_led_clk_source src);
 
-/***************** 闪烁状态复位, 重新开始一个周期 ******************/
+/***************** The flashing state is reset and a cycle starts again ********************/
 void pwm_led_display_mode_reset(void);
 
-/***************** 获取led当前的闪烁模式 ***************************/
+/***************** Get the current flashing mode of LED *******************************/
 enum pwm_led_mode pwm_led_display_mode_get(void);
 
 /********************************************************************
-	修改LED灯IO口驱动能力, 挡位: 0 ~ 3
-		0: 2.4mA(8mA mos + 120Ωres)
-		1: 8mA(8mA mos)
-		2: 18.4mA(24mA mos + 120Ωres)
-		3: 24mA(24mA mos)
+	Modify the driving capability of the LED light IO port, gear range: 0 ~ 3
+		0: 2.4mA (8mA mos + 120Ωres)
+		1: 8mA (8mA mos)
+		2: 18.4mA (24mA mos + 120Ωres)
+		3: 24mA (24mA mos)
 *********************************************************************/
 void pwm_led_io_max_drive_set(u8 strength);
 
-/******************* PWM 模块开关 *********************/
+/******************* PWM module switch *************************/
 void pwm_led_set_on(void);
 void pwm_led_set_off(void);
 
-/******************* PWM 模块是否开启 *********************/
+/******************* Whether the PWM module is turned on ***********************/
 u8 is_pwm_led_on(void);
 
-//=================================================================================//
-//@brief: 自定义设置单灯闪状态
+//==================================================================================//
+//@brief: Customize the single light flashing status
 //@input: void
-//		led_index: 0: led0, 1:led1, 2:led0 & led1(互闪)
-//		led0_bright, LED0亮度: 0 ~ 500
-// 		led1_bright, LED1亮度: 0 ~ 500
-// 		led1_bright: led1亮度,
-// 		period: 闪灯周期(ms), 多少ms闪一下,
-// 		start_light_time: 在周期中开始亮灯的时间, -1: 周期最后亮灯
-// 		light_time: 灯亮持续时间,
+//		led_index: 0: led0, 1:led1, 2:led0 & led1 (mutual flash)
+//		led0_bright, LED0 brightness: 0 ~ 500
+// 		led1_bright, LED1 brightness: 0 ~ 500
+// 		led1_bright: led1 brightness,
+// 		period: flashing period (ms), how many ms it takes to flash,
+// 		start_light_time: the time when the light starts to turn on in the cycle, -1: the last time the light turns on in the cycle
+// 		light_time: light duration,
 //@return: void
 //@note:
-//=================================================================================//
+//==================================================================================//
 void pwm_led_one_flash_display(u8 led_index, u16 led0_bright, u16 led1_bright,
                                u32 period, u32 start_light_time, u32 light_time);
 
-//=================================================================================//
-//@brief: 自定义设置单灯双闪状态
+//==================================================================================//
+//@brief: Customized setting of single light and double flash status
 //@input:
-// 		led_index: 0: led0, 1:led1, 3:led0 & led1(互闪)
-//		led0_bright, LED0亮度: 0 ~ 500
-// 		led1_bright, LED1亮度: 0 ~ 500
-// 		period: 闪灯周期(ms), 多少ms闪一下
-//  	first_light_time: 第一次亮灯持续时间,
-// 		second_light_time: 第二次亮灯持续时间,
-// 		gap_time: 两次亮灯时间间隔,
+// 		led_index: 0: led0, 1:led1, 3:led0 & led1 (mutual flash)
+//		led0_bright, LED0 brightness: 0 ~ 500
+// 		led1_bright, LED1 brightness: 0 ~ 500
+// 		period: flashing period (ms), how many ms it takes to flash
+//  	first_light_time: the duration of the first light,
+// 		second_light_time: the second lighting duration,
+// 		gap_time: the time interval between two lights,
 //@return: void
 //@note:
-//=================================================================================//
+//==================================================================================//
 void pwm_led_double_flash_display(u8 led_index, u16 led0_bright, u16 led1_bright,
                                   u32 period, u32 first_light_time, u32 gap_time, u32 second_light_time);
 
 
-//=================================================================================//
-//@brief: 自定义设置呼吸模式
+//==================================================================================//
+//@brief: Customize breathing mode
 //@input:
-//		led_index: 0: led0, 1:led1, 2:led0 & led1(交互呼吸)
-//		breathe_time: 呼吸周期(灭->最亮->灭), 设置范围: 500ms以上;
-// 		led0_bright: led0呼吸到最亮的亮度(0 ~ 500);
-// 		led1_bright: led1呼吸到最亮的亮度(0 ~ 500);
-// 		led0_light_delay_time: led0最高亮度延时(0 ~ 100ms);
-// 		led1_light_delay_time: led1最高亮度延时(0 ~ 100ms);
-// 		led_blink_delay_time: led0和led1灭灯延时(0 ~ 20000ms), 0 ~ 20S;
+//		led_index: 0: led0, 1:led1, 2:led0 & led1 (interactive breathing)
+//		breathe_time: breathing cycle (off->brightest->off), setting range: more than 500ms;
+// 		led0_bright: led0 breathes to the brightest brightness (0 ~ 500);
+// 		led1_bright: led1 breathes to the brightest brightness (0 ~ 500);
+// 		led0_light_delay_time: led0 maximum brightness delay (0 ~ 100ms);
+// 		led1_light_delay_time: led1 maximum brightness delay (0 ~ 100ms);
+// 		led_blink_delay_time: LED0 and LED1 turn off delay (0 ~ 20000ms), 0 ~ 20S;
 //@return: void
 //@note:
 //=================================================================================//
 void pwm_led_breathe_display(u8 led_index, u16 breathe_time, u16 led0_bright, u16 led1_bright,
                              u32 led0_light_delay_time, u32 led1_light_delay_time, u32 led_blink_delay_time);
 
-//=================================================================================//
-//@brief: 注册LED周期中断函数, 每个LED周期结束后会调用一次, 可以统计指定状态闪烁多少次
+//==================================================================================//
+//@brief: Register the LED cycle interrupt function, which will be called once after each LED cycle ends. You can count how many times the specified status flashes.
 //@input:
 //@return: void
 //@note:
-//=================================================================================//
+//==================================================================================//
 void pwm_led_register_irq(void (*func)(void));
 
 
 /**
- * @brief: led 常亮显示设置
+ * @brief: LED always-on display settings
  * @param led_index: 0: led0, 1:led1, 3:led0 & led1
- * @param led0_bright, LED0亮度: 0 ~ 500
- * @param led1_bright, LED1亮度: 0 ~ 500
+ * @param led0_bright, LED0 brightness: 0 ~ 500
+ * @param led1_bright, LED1 brightness: 0 ~ 500
  *
  * @return void
  */
 void _pwm_led_on_display(u8 led_index, u16 led0_bright, u16 led1_bright);
 
 struct pwm_cycle_pattern {
-    u32 cycle_ms;         //PWM产生的一个亮灭周期，单位ms
-    u32 holdtime1_ms;  	  //初始状态保持时间,等于0时接近于PWM周期从亮灯开始
-    u32 holdtime2_ms;     //第一次反转后状态保持时间,等于0时关闭
-    u32 holdtime3_ms;     //第二次反转后状态保持时间,等于0时关闭
-    u32 holdtime4_ms;     //第三次反转后状态保持时间,等于0时关闭
-    u16 led_L_bright;     //低电平灯亮度设置
-    u16 led_H_bright;     //高电平灯亮度设置
-    u8  led_type;         //LED类型 1：高亮   0：低亮
-    u8  shift_duty;       //每隔shift_duty个周期后输出电平取反，亮度设置不变，也就是说当前灯的图案会切换到两外一个灯上，用于周期变色处理,等于0时功能关闭
+    u32 cycle_ms;         //A light-on-off period generated by Pwm, unit ms
+    u32 holdtime1_ms;  	  //The initial state holding time, when equal to 0, is close to the start of the pwm cycle from turning on the light.
+    u32 holdtime2_ms;     //The state retention time after the first reversal, closes when equal to 0
+    u32 holdtime3_ms;     //The state retention time after the second reversal is closed when it is equal to 0
+    u32 holdtime4_ms;     //The state retention time after the third reversal is closed when it is equal to 0
+    u16 led_L_bright;     //Low level light brightness setting
+    u16 led_H_bright;     //High level light brightness setting
+    u8  led_type;         //LED type 1: high brightness 0: low brightness
+    u8  shift_duty;       //After every shift duty cycle, the output level is inverted and the brightness setting remains unchanged. That is to say, the pattern of the current light will be switched to one of the two other lights for periodic color change processing. When it is equal to 0, the function is turned off.
 };
 
 struct pwm_breathe_pattern {
-    u32 breathe_interval; //呼吸间隔，LED处于灭灯状态,PWM初始化后经过一个呼吸间隔后才开始第一次呼吸动作。
-    u16 breathe_time;     //呼吸时间(灭->最亮->灭), 设置范围: 500ms以上;
-    u32 led_L_holdtime;   //低电平灯最高亮度保持时间,呼吸时间-保持时间=渐变时间	(0 ~ 100ms);
-    u32 led_H_holdtime;   //高电平灯最高亮度保持时间,呼吸时间-保持时间=渐变时间	(0 ~ 100ms);
-    u16 led_L_bright;     //低电平灯呼吸到最亮的亮度设置(0 ~ 500);
-    u16 led_H_bright;     //高电平灯呼吸到最亮的亮度设置(0 ~ 500);
-    u8  led_type;         //LED类型 1：高亮   0：低亮
-    u8  shift_duty;       //每隔shift_duty个周期后输出电平取反，亮度设置不变，也就是说当前灯的呼吸效果会切换到两外一个灯上，用于周期变色处理,等于0时功能关闭
+    u32 breathe_interval; //Breathing interval, the LED is in the off state, and the first breathing action starts after a breathing interval after pwm initialization.
+    u16 breathe_time;     //Breathing time (off->brightest->off), setting range: more than 500ms;
+    u32 led_L_holdtime;   //The maximum brightness holding time of low-level light, breathing time -holding time = gradient time (0 ~ 100ms);
+    u32 led_H_holdtime;   //High-level lamp maximum brightness holding time, breathing time-holding time = gradient time (0 ~ 100ms);
+    u16 led_L_bright;     //Low level lights breathe to the brightest brightness setting (0 ~ 500);
+    u16 led_H_bright;     //High level lights breathe to the brightest brightness setting (0 ~ 500);
+    u8  led_type;         //LED type 1: high brightness 0: low brightness
+    u8  shift_duty;       //After every shift duty cycle, the output level is inverted and the brightness setting remains unchanged. That is to say, the breathing effect of the current lamp will be switched to one of the two other lamps for periodic color change processing. When it is equal to 0, the function is turned off.
 };
 #endif //_PWM_LED_H_
 

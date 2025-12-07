@@ -228,7 +228,7 @@ static void dev_update_param_private_handle(UPDATA_PARM *p)
 static void dev_update_before_jump_handle(u16 up_type)
 {
 #ifdef DEV_UPDATE_SUPPORT_JUMP
-#if TCFG_BLUETOOTH_BACK_MODE			//后台模式需要把蓝牙关掉
+#if TCFG_BLUETOOTH_BACK_MODE			//Background mode requires turning off Bluetooth
     if (BT_MODULES_IS_SUPPORT(BT_MODULE_LE)) {
         ll_hci_destory();
     }
@@ -254,11 +254,11 @@ static void before_update_prompt_opt(u8 flag)
         static OS_SEM update_prompt_sem;
         switch (flag) {
         case 0:
-            // 创建
+            // create
             os_sem_create(&update_prompt_sem, 0);
             break;
         case 1:
-            // 播放提示音，post
+            // Play prompt sound, post
             tone_play_index(IDEX_TONE_NORMAL, 1);
             while (tone_get_dec_status()) {
                 os_time_dly(1);
@@ -312,7 +312,7 @@ u16 dev_update_check(char *logo)
     struct __dev *dev = dev_manager_find_spec(logo, 0);
     if (dev) {
 #if DEV_UPDATE_EN
-        //<查找设备升级配置
+        //<Find device upgrade configuration
         struct __update_dev_reg *parm = NULL;
         for (int i = 0; i < ARRAY_SIZE(update_dev_list); i++) {
             if (0 == strcmp(update_dev_list[i]->logo, logo)) {
@@ -323,7 +323,7 @@ u16 dev_update_check(char *logo)
             printf("dev update without parm err!!!\n");
             return UPDATA_PARM_ERR;
         }
-        //<尝试按照路径打开升级文件
+        //<Try to open the upgrade file following the path
         char *updata_file = (char *)updata_file_name;
         if (*updata_file == '/') {
             updata_file ++;
@@ -333,7 +333,7 @@ u16 dev_update_check(char *logo)
         printf("update_path: %s\n", update_path);
         FILE *fd = fopen(update_path, "r");
         if (!fd) {
-            ///没有升级文件， 继续跑其他解码相关的流程
+            ///If there is no upgrade file, continue to run other decoding-related processes.
             printf("open update file err!!!\n");
             return UPDATA_DEV_ERR;
         }
@@ -346,7 +346,7 @@ u16 dev_update_check(char *logo)
             os_time_dly(10);
         }
 #else
-        ///进行升级
+        ///Make an upgrade
         /* storage_update_loader_download_init_with_file_hdl(
             parm->type,
             update_path,

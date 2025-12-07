@@ -36,7 +36,7 @@ const u8 eff_eq_ver[4] 			= {1, 0, 0, 0};
 #endif
 
 #define EXT_EQ_NSECTION 5
-//每个模块id对应一个group_id(功能id)
+//Each module id corresponds to a group_id (function id)
 /* const  */
 struct mode_list mlist[] = {
     {AEID_ESCO_DL_EQ, phone_eq_nsection, 2,    {EFF_PHONE_WIDEBAND_EQ, EFF_PHONE_NARROWBAND_EQ}},
@@ -55,7 +55,7 @@ struct mode_list mlist[] = {
 #if TCFG_DRC_ENABLE
     {AEID_ESCO_DL_DRC, phone_eq_nsection, 2,    {EFF_PHONE_WIDEBAND_DRC, EFF_PHONE_NARROWBAND_DRC}},
     {AEID_ESCO_UL_DRC,  phone_eq_nsection, 2,    {EFF_AEC_WIDEBAND_DRC, EFF_AEC_NARROWBAND_DRC}},
-    {AEID_MUSIC_DRC,  music_eq_nsection, 5,    {EFF_MUSIC_LOW_DRC, EFF_MUSIC_MID_DRC, EFF_MUSIC_HIGH_DRC, EFF_MUSIC_WHOLE_DRC, EFF_MUSIC_CROSSOVER }},   //最后一个group_id存方分频器
+    {AEID_MUSIC_DRC,  music_eq_nsection, 5,    {EFF_MUSIC_LOW_DRC, EFF_MUSIC_MID_DRC, EFF_MUSIC_HIGH_DRC, EFF_MUSIC_WHOLE_DRC, EFF_MUSIC_CROSSOVER }},   //The last group id is stored in the divider
     {AEID_MUSIC_FR_DRC,  music_eq_nsection, 1,    {0x2004}},
     {AEID_MUSIC_RL_DRC,  music_eq_nsection, 4,    {EFF_MUSIC_RL_LOW_DRC, EFF_MUSIC_RL_MID_DRC, EFF_MUSIC_RL_HIGH_DRC, EFF_MUSIC_RL_WHOLE_DRC}},
     {AEID_MUSIC_RR_DRC,  music_eq_nsection, 1,    {0x2008}},
@@ -74,7 +74,7 @@ struct mode_list aux_list[] = {
     {AEID_AUX_EQ,  MUSIC_EQ_NSECTION_SPC, 2,    {EFF_AUX_EQ, EFF_MUSIC_FR_EQ}},
     {AEID_AUX_EQ2,  music_eq2_nsection, 1,    {EFF_MUSIC_EQ2}},
     {AEID_AUX_EXTEQ,  EXT_EQ_NSECTION, 1,    {EFF_MUSIC_EXT_EQ}},
-    {AEID_AUX_DRC,  music_eq_nsection, 5,    {EFF_AUX_DRC, EFF_MUSIC_MID_DRC, EFF_MUSIC_HIGH_DRC, EFF_MUSIC_WHOLE_DRC, EFF_MUSIC_CROSSOVER }},   //最后一个group_id存方分频器
+    {AEID_AUX_DRC,  music_eq_nsection, 5,    {EFF_AUX_DRC, EFF_MUSIC_MID_DRC, EFF_MUSIC_HIGH_DRC, EFF_MUSIC_WHOLE_DRC, EFF_MUSIC_CROSSOVER }},   //The last group id is stored in the divider
     {AEID_AUX_FR_DRC,  music_eq_nsection, 1,    {0x2004}},
     {AEID_AUX_RL_EQ,  music_eq_nsection, 2,    {EFF_MUSIC_RL_EQ, EFF_MUSIC_RR_EQ}},
     {AEID_AUX_RL_DRC,  music_eq_nsection, 5,    {EFF_MUSIC_RL_LOW_DRC, EFF_MUSIC_RL_MID_DRC, EFF_MUSIC_RL_MID_DRC, EFF_MUSIC_RL_HIGH_DRC, EFF_MUSIC_RL_WHOLE_DRC }},
@@ -112,7 +112,7 @@ int get_index_by_group_id(u16 group_id, u8 tar)
 
 }
 /*
- *设置在线调试的eq段数
+ *Set the number of eq segments for online debugging
  * */
 void set_list_nsection(u8 tar, u8 index, u8 nsection)
 {
@@ -244,7 +244,7 @@ int get_eq_seg(u16 module_name)
 {
     return 0;
 }
-void get_eff_mode(u16 mode_id, u16 group_id, u8 *mode_index, u8 *drc_index)//获取混响模式的index
+void get_eff_mode(u16 mode_id, u16 group_id, u8 *mode_index, u8 *drc_index)//Get the index of the reverb mode
 {
     *mode_index = mode_id - mic_mode_seq0;
     *drc_index = group_id - EFF_MIC_DRC0;
@@ -255,7 +255,7 @@ int get_phone_mode(u16 group_id)
 }
 
 #define REPLY_TO_TOOL  (0)
-#define EFF_CFG_FILE_ID  (0x3)//音效配置项源文件id
+#define EFF_CFG_FILE_ID  (0x3)//Sound effect configuration item source file id
 
 static u8 eff_mode_save = 0;
 static u16 alive_timer = 0;
@@ -454,7 +454,7 @@ int mic_gain_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
 #if GAIN_PROCESS_EN
 #if defined(TCFG_MIC_EFFECT_ENABLE) && TCFG_MIC_EFFECT_ENABLE
     u8 mode_id = packet->data[0];
-    Gain_Process_TOOL_SET *gain_parm = &eff_mode[mode_id - mic_mode_seq0].gain_parm; //增益
+    Gain_Process_TOOL_SET *gain_parm = &eff_mode[mode_id - mic_mode_seq0].gain_parm; //Gain
     memcpy(gain_parm, &packet->data[1], sizeof(eff_mode[mode_id - mic_mode_seq0].gain_parm));
     audio_gain_update_parm(AEID_MIC_GAIN, &gain_parm->parm, eff_mode[mode_id - mic_mode_seq0].gain_parm.is_bypass);
 #if PARM_DEBUG
@@ -550,8 +550,8 @@ void dynamic_eq_printf(DynamicEQParam_TOOL_SET *dy_parm)
 }
 
 /*
- *动态eq 参数设置更新
- *tar:0 music 模式的  1:AUX模式的（AUX独立音效时有效）
+ *Dynamic eq parameter settings updated
+ *tar:0 music mode 1:AUX mode (valid when AUX independent sound effect)
  * */
 static void dynamic_eq_update_parm(u32 dy_eq_name, u8 tar)
 {
@@ -568,9 +568,9 @@ static void dynamic_eq_update_parm(u32 dy_eq_name, u8 tar)
     detectParm[1].fc = dy_parm->effect_param[1].fc;
 
     dynamic_eq_printf(&dynamic_eq[tar]);
-    audio_dynamic_eq_detection_update_parm(dy_eq_name, detectParm, dy_parm->is_bypass);//动态eq检测更新
+    audio_dynamic_eq_detection_update_parm(dy_eq_name, detectParm, dy_parm->is_bypass);//Dynamic eq detection update
 
-    audio_dynamic_eq_update_parm(dy_eq_name, (void *)parm1, (void *)&parm2, dy_parm->is_bypass); //动态eq更新
+    audio_dynamic_eq_update_parm(dy_eq_name, (void *)parm1, (void *)&parm2, dy_parm->is_bypass); //Dynamic eq update
 
 #endif
 }
@@ -608,7 +608,7 @@ int dynamic_eq_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
 int phone_eq_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
 {
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE && (TCFG_AEC_UL_EQ_ENABLE || TCFG_PHONE_EQ_ENABLE)
-    u32 eq_name = get_module_name(packet->cmd, 0);//查询到相应模块
+    u32 eq_name = get_module_name(packet->cmd, 0);//Query the corresponding module
     float global_gain = 0;
     u8 mode_id = packet->data[0];
     log_debug("mode_id %d\n", mode_id);
@@ -684,7 +684,7 @@ int low_pass_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
 int mic_eq_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
 {
 #if defined(TCFG_MIC_EFFECT_ENABLE) && TCFG_MIC_EFFECT_ENABLE
-    u32 eq_name = get_module_name(packet->cmd, 0);//查询到相应模块
+    u32 eq_name = get_module_name(packet->cmd, 0);//Query the corresponding module
     float global_gain = 0;
     u8 mode_id = packet->data[0];
     log_debug("mode_id %d\n", mode_id);
@@ -735,13 +735,13 @@ int music_eq_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
     float global_gain = 0;
     u8 mode_id = packet->data[0];
     u8 tar = 0;
-    u32 eq_name = get_module_name(packet->cmd, tar);//查询到相应模块
+    u32 eq_name = get_module_name(packet->cmd, tar);//Query the corresponding module
     u8 update = 1;
     u8 right_ch = 0;
 #if defined(LINEIN_MODE_SOLE_EQ_EN) && LINEIN_MODE_SOLE_EQ_EN
     if (linein_mode_seq == mode_id) {
         tar = 1;
-        eq_name = get_module_name(packet->cmd, tar);//查询到相应模块
+        eq_name = get_module_name(packet->cmd, tar);//Query the corresponding module
         if (!get_cur_eq_hdl_by_name(eq_name)) {
             update = 0;
             /* return 0; */
@@ -783,7 +783,7 @@ int music_eq_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
             tar_seg = &high_bass_eq_parm[tar].seg[seg->index];
             memcpy(tar_seg, seg, sizeof(struct eq_seg_info));
             if (update) {
-                cur_eq_set_update(eq_name, tar_seg, get_eq_nsection(eq_name) + 2, 0); //工具段数 + 高低音段数2
+                cur_eq_set_update(eq_name, tar_seg, get_eq_nsection(eq_name) + 2, 0); //Number of tool stages + number of high and low sound stages 2
             }
             return 0;
         }
@@ -861,7 +861,7 @@ int mic_wdrc_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
 #if defined(TCFG_MIC_EFFECT_ENABLE) && TCFG_MIC_EFFECT_ENABLE
     u16 type = 0; //0:low  1:mid  2:high ,3:other band, 4:crossover
     u32 drc_name = get_module_name_and_index(packet->cmd, &type, 0);
-    type = 0;//混响没有多带drc
+    type = 0;//Reverb doesn’t have much drc
     wdrc_struct_TOOL_SET *wdrc_parm = (wdrc_struct_TOOL_SET *)&packet->data[1];
     void *tar_wdrc = NULL;
 
@@ -944,7 +944,7 @@ int music_wdrc_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
     void *tar_wdrc = NULL;
 
     log_debug("wdrc_parm type %d\n", type);
-    if (type == (list->group_num - 1)) { ////最后一个存分频器系数
+    if (type == (list->group_num - 1)) { ////The last stored divider coefficient
 #if defined(MULTI_BAND_DRC) && MULTI_BAND_DRC
         CrossOverParam_TOOL_SET *parm = (CrossOverParam_TOOL_SET *)&packet->data[1];
         tar_wdrc = &music_mode[tar].drc_parm.crossover;
@@ -998,7 +998,7 @@ int music_rl_wdrc_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
     void *tar_wdrc = NULL;
 
     log_debug("wdrc_parm type %d\n", type);
-    if (type == (list->group_num - 1)) { ////最后一个存分频器系数
+    if (type == (list->group_num - 1)) { ////The last stored divider coefficient
 #if defined(MULTI_BAND_DRC) && MULTI_BAND_DRC
         CrossOverParam_TOOL_SET *parm = (CrossOverParam_TOOL_SET *)&packet->data[1];
         tar_wdrc = &rl_drc_parm[tar].crossover;
@@ -1032,7 +1032,7 @@ int phone_wdrc_parm_analyze(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
     u16 type = 0; //0:low  1:mid  2:high ,3:other band, 4:crossover
     u32 drc_name = get_module_name_and_index(packet->cmd, &type, 0);
     wdrc_struct_TOOL_SET *wdrc_parm = (wdrc_struct_TOOL_SET *)&packet->data[1];
-    type = 0;//通话下行使用type位置做更新
+    type = 0;//The type position is used for updating during the downlink call.
     void *tar_wdrc = NULL;
     log_debug("wdrc_parm type %d\n", type);
     u8 tar = packet->cmd - EFF_PHONE_WIDEBAND_DRC;
@@ -1170,7 +1170,7 @@ void alive_timer_send_packet(void *p)
     u32 T = 2;
     u8 sq  = 0;
     eff_send_packet(NULL, T, (u8 *)"empty", 5, sq);
-    if (alive_cnt++ > 15) { //连接超时，删除timer(工具可能关闭了)
+    if (alive_cnt++ > 15) { //The connection timed out, delete the timer (the tool may be closed)
         if (alive_timer) {
             sys_timer_del(alive_timer);
             alive_timer = 0;
@@ -1245,13 +1245,13 @@ static s32 eff_online_update(void *_packet)
     EFF_ONLINE_PACKET *packet = (EFF_ONLINE_PACKET *)&ptr[2];
     struct cmd_interface *p = NULL;
 #if PARM_DEBUG
-    if (packet->cmd != 0x4) {//离线查询
+    if (packet->cmd != 0x4) {//Offline query
         log_debug(" id 0x%x, sq %d\n", id, sq);
         log_debug("_cmd:0x%x mode_id %d\n", packet->cmd, packet->data[0]);
     }
 #endif
     if (!alive_timer) {
-        alive_timer = sys_timer_add(NULL, alive_timer_send_packet, 900);//定时往上位机推送，可能对工具离线的消息有帮助
+        alive_timer = sys_timer_add(NULL, alive_timer_send_packet, 900);//Pushing the information to the host computer regularly may be helpful for the news that the tool is offline.
     }
     list_for_each_cmd_interface(p) {
         if (p->cmd == packet->cmd) {
@@ -1288,22 +1288,22 @@ int eff_tool_set_channge_mode(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
     struct cmd cmd;
     memcpy(&cmd, packet, sizeof(struct cmd));
     log_debug("cmd.modeId %d\n", cmd.modeId);
-    if ((cmd.modeId >= mic_mode_seq0) && (cmd.modeId <= mic_mode_seq7)) { //混响0~7
+    if ((cmd.modeId >= mic_mode_seq0) && (cmd.modeId <= mic_mode_seq7)) { //Reverb 0~7
         set_mic_reverb_mode_by_id(cmd.modeId - mic_mode_seq0);
     }
 #endif
     eff_send_packet(NULL, REPLY_TO_TOOL, (u8 *)"OK", 2, sq);
     extern void audio_resume_all_decoder(void);
-    audio_resume_all_decoder();//唤醒数据流
+    audio_resume_all_decoder();//Wake up data stream
 #endif
     return 1;
 }
-//在线检测应答
+//Online detection response
 int eff_tool_set_inquire(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
 {
 #if TCFG_EFFECT_TOOL_ENABLE
-    //eff_send_packet(NULL, id, (u8 *)"OK", 2, sq);//OK表示需要重传，NO表示不需要重传,ER还是表示未知命令
-    eff_send_packet(NULL, id, (u8 *)"NO", 2, sq);//OK表示需要重传，NO表示不需要重传,ER还是表示未知命令
+    //eff_send_packet(NULL, id, (u8 *)"OK", 2, sq);//OK means retransmission is required, NO means retransmission is not required, ER still means unknown command
+    eff_send_packet(NULL, id, (u8 *)"NO", 2, sq);//Ok means retransmission is required, no means retransmission is not required, and er still means unknown command.
     alive_cnt = 0;
 #endif
     return 1;
@@ -1325,7 +1325,7 @@ int eff_tool_resync_parm_end(EFF_ONLINE_PACKET *packet, u8 id, u8 sq)
 #if TCFG_EFFECT_TOOL_ENABLE
 #if defined(TCFG_MIC_EFFECT_ENABLE) && TCFG_MIC_EFFECT_ENABLE
     u8 eff_mode = eff_mode_save;
-    set_mic_reverb_mode_by_id(eff_mode);//还原混响的模式
+    set_mic_reverb_mode_by_id(eff_mode);//Restore reverb mode
 #endif
     eff_send_packet(NULL, REPLY_TO_TOOL, (u8 *)"OK", 2, sq);
 #endif
@@ -1360,7 +1360,7 @@ REGISTER_DETECT_TARGET(eff_adj_target) = {
     .tool_message_deal   = effect_tool_callback,
 };
 
-//在线调试不进power down
+//Online debugging does not allow power down
 static u8 effect_tool_idle_query(void)
 {
 #if TCFG_EFFECT_TOOL_ENABLE
@@ -1419,7 +1419,7 @@ int eff_file_analyze(u32 mode_id, u16 group_id, void *data_buf, u32 buf_len)
         goto err_exit;
     }
 
-    u16 index_head = 0;//索引头
+    u16 index_head = 0;//Index header
     if (2 != fread(file, &index_head, 2)) {
         ret = -4;
         goto err_exit;
@@ -1429,21 +1429,21 @@ int eff_file_analyze(u32 mode_id, u16 group_id, void *data_buf, u32 buf_len)
         ret = -5;
         goto err_exit;
     }
-    u16 index_len = 0;//索引区域长度
+    u16 index_len = 0;//Index area length
     if (2 != fread(file, &index_len, 2)) {
         ret = -6;
         goto err_exit;
     }
-    u8 mode_num = 0;//模式个数
+    u8 mode_num = 0;//Number of patterns
     if (1 != fread(file, &mode_num, 1)) {
         ret = -7;
         goto err_exit;
     }
 
-    u16 off0 = 0;	//组索引区域的偏移
-    u16 off1 = 0;	//模式索引区域的偏移
+    u16 off0 = 0;	//Offset of group index area
+    u16 off1 = 0;	//Offset of pattern index area
     for (int mode_cnt = 0; mode_cnt < mode_num; mode_cnt++) {
-        u16 mode_seq  = 0;//模式标识
+        u16 mode_seq  = 0;//Schema identifier
         if (2 != fread(file, &mode_seq, 2)) {
             ret = -8;
             goto err_exit;
@@ -1456,21 +1456,21 @@ int eff_file_analyze(u32 mode_id, u16 group_id, void *data_buf, u32 buf_len)
             ret = -10;
             goto err_exit;
         }
-        if (mode_seq != mode_id) { //查询到相应的模式
+        if (mode_seq != mode_id) { //Query the corresponding pattern
             continue;
         } else {
             break;
         }
     }
-    fseek(file, off0, SEEK_SET);//偏移到组索引区域
+    fseek(file, off0, SEEK_SET);//Offset to group index area
 
     u8 group_num = 0;
     if (1 != fread(file, &group_num, 1)) {
         ret = -11;
         goto err_exit;
     }
-    u16 g_id = 0;//模块id
-    u16 group_id_addr = 0;//模块id的内容地址
+    u16 g_id = 0;//module id
+    u16 group_id_addr = 0;//Content address of module id
     int group_cnt = 0;
     for (group_cnt = 0; group_cnt < group_num; group_cnt++) {
         if (2 != fread(file, &g_id, 2)) {
@@ -1495,7 +1495,7 @@ int eff_file_analyze(u32 mode_id, u16 group_id, void *data_buf, u32 buf_len)
         goto err_exit;
     }
 
-    fseek(file, group_id_addr, SEEK_SET);//偏移到模式id的具体内容
+    fseek(file, group_id_addr, SEEK_SET);//Offset to the specific content of the pattern id
 
     u16 crc16 = 0;
     u16 verify_group_id = 0;
@@ -1631,7 +1631,7 @@ void eq_printf(void *_parm)
 
 
 /**
- *注册相应模块的解析函数cmd_deal,返回值0成功，返回小于0失败
+ *Register the parsing function cmd_deal of the corresponding module. The return value is 0 for success, and the return value is less than 0 for failure.
  * */
 #if defined(TCFG_MIC_EFFECT_ENABLE) && TCFG_MIC_EFFECT_ENABLE
 REGISTER_CMD_TARGET(mic_g) = {//
@@ -1668,7 +1668,7 @@ REGISTER_CMD_TARGET(music_rl_g) = {//
 #endif
 
 #if TCFG_DYNAMIC_EQ_ENABLE
-REGISTER_CMD_TARGET(dyeq) = {//动态eq
+REGISTER_CMD_TARGET(dyeq) = {//Dynamic eq
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_MUSIC_DYNAMIC_EQ,
     .cmd_deal = dynamic_eq_parm_analyze,
@@ -1679,7 +1679,7 @@ REGISTER_CMD_TARGET(dyeq) = {//动态eq
 #endif
 
 #if defined(TCFG_MIC_EFFECT_ENABLE) && TCFG_MIC_EFFECT_ENABLE
-REGISTER_CMD_TARGET(echo) = {//混响echo
+REGISTER_CMD_TARGET(echo) = {//reverb echo
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_MIC_ECHO,
     .cmd_deal = echo_parm_analyze,
@@ -1687,7 +1687,7 @@ REGISTER_CMD_TARGET(echo) = {//混响echo
     .eff_default_parm_init = echo_parm_default_init,
     .eff_file_analyze_init = echo_file_analyze_init,
 };
-REGISTER_CMD_TARGET(p_reverb) = {//混响plate_reverb
+REGISTER_CMD_TARGET(p_reverb) = {//reverb plate reverb
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_MIC_PLATE_REVERB,
     .cmd_deal = plate_reverb_parm_analyze,
@@ -1696,7 +1696,7 @@ REGISTER_CMD_TARGET(p_reverb) = {//混响plate_reverb
     .eff_file_analyze_init = plate_reverb_file_analyze_init,
 
 };
-REGISTER_CMD_TARGET(notch_howling) = {//混响弦波啸叫抑制
+REGISTER_CMD_TARGET(notch_howling) = {//Reverberation String Wave Howling Suppression
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_MIC_NOTCH_HOWLING,
     .cmd_deal = notchhowling_parm_analyze,
@@ -1704,7 +1704,7 @@ REGISTER_CMD_TARGET(notch_howling) = {//混响弦波啸叫抑制
     .eff_default_parm_init = notchhowling_parm_default_init,
     .eff_file_analyze_init = notchhowling_file_analyze_init,
 };
-REGISTER_CMD_TARGET(howling_ps) = {//混响移频啸叫抑制
+REGISTER_CMD_TARGET(howling_ps) = {//Reverb frequency shift howling suppression
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_MIC_HOWLINE_PS,
     .cmd_deal = howling_pitch_shift_parm_analyze,
@@ -1713,7 +1713,7 @@ REGISTER_CMD_TARGET(howling_ps) = {//混响移频啸叫抑制
     .eff_file_analyze_init = howling_ps_file_analyze_init,
 
 };
-REGISTER_CMD_TARGET(noisegate) = {//混响门限噪声
+REGISTER_CMD_TARGET(noisegate) = {//reverberation threshold noise
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_MIC_NOISEGATE,
     .cmd_deal = noise_gate_parm_analyze,
@@ -1725,7 +1725,7 @@ REGISTER_CMD_TARGET(noisegate) = {//混响门限噪声
 
 
 #if defined(TCFG_DRC_ENABLE)&&TCFG_DRC_ENABLE && TCFG_PHONE_DRC_ENABLE
-REGISTER_CMD_TARGET(pw_drc) = {//下行宽频drc
+REGISTER_CMD_TARGET(pw_drc) = {//Downlink broadband drc
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_PHONE_WIDEBAND_DRC,
     .cmd_deal = phone_wdrc_parm_analyze,
@@ -1733,7 +1733,7 @@ REGISTER_CMD_TARGET(pw_drc) = {//下行宽频drc
     .eff_default_parm_init = downlink_wideband_wdrc_parm_default_init,
     .eff_file_analyze_init = downlink_wideband_wdrc_file_analyze_init,
 };
-REGISTER_CMD_TARGET(ph_drc) = {//下行窄频drc
+REGISTER_CMD_TARGET(ph_drc) = {//Downlink narrowband drc
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_PHONE_NARROWBAND_DRC,
     .cmd_deal = phone_wdrc_parm_analyze,
@@ -1742,7 +1742,7 @@ REGISTER_CMD_TARGET(ph_drc) = {//下行窄频drc
     .eff_file_analyze_init = downlink_narrowband_wdrc_file_analyze_init,
 
 };
-REGISTER_CMD_TARGET(aw_drc) = {//上行宽频drc
+REGISTER_CMD_TARGET(aw_drc) = {//uplink broadband drc
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_AEC_WIDEBAND_DRC,
     .cmd_deal = phone_wdrc_parm_analyze,
@@ -1750,7 +1750,7 @@ REGISTER_CMD_TARGET(aw_drc) = {//上行宽频drc
     .eff_default_parm_init = uplink_wideband_wdrc_parm_default_init,
     .eff_file_analyze_init = uplink_wideband_wdrc_file_analyze_init,
 };
-REGISTER_CMD_TARGET(an_drc) = {//上行窄频drc
+REGISTER_CMD_TARGET(an_drc) = {//uplink narrowband drc
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_AEC_NARROWBAND_DRC,
     .cmd_deal = phone_wdrc_parm_analyze,
@@ -1974,7 +1974,7 @@ REGISTER_CMD_TARGET(micEq4) = {//mic eq4
 #endif
 
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE && TCFG_PHONE_EQ_ENABLE
-REGISTER_CMD_TARGET(ph_Eq) = {//通话下行宽频(16k sr)
+REGISTER_CMD_TARGET(ph_Eq) = {//Call downlink broadband (16k sr)
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_PHONE_WIDEBAND_EQ,
     .cmd_deal = phone_eq_parm_analyze,
@@ -1983,7 +1983,7 @@ REGISTER_CMD_TARGET(ph_Eq) = {//通话下行宽频(16k sr)
     .eff_file_analyze_init = downlink_wideband_eq_file_analyze_init,
 
 };
-REGISTER_CMD_TARGET(pn_Eq) = {//通话下行窄频(8k sr)
+REGISTER_CMD_TARGET(pn_Eq) = {//Call downlink narrowband (8k sr)
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_PHONE_NARROWBAND_EQ,
     .cmd_deal = phone_eq_parm_analyze,
@@ -1995,7 +1995,7 @@ REGISTER_CMD_TARGET(pn_Eq) = {//通话下行窄频(8k sr)
 #endif
 
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE && TCFG_AEC_UL_EQ_ENABLE
-REGISTER_CMD_TARGET(aw_Eq) = {//通话上行宽频(16k sr)
+REGISTER_CMD_TARGET(aw_Eq) = {//Call uplink broadband (16k sr)
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_AEC_WIDEBAND_EQ,
     .cmd_deal = phone_eq_parm_analyze,
@@ -2004,7 +2004,7 @@ REGISTER_CMD_TARGET(aw_Eq) = {//通话上行宽频(16k sr)
     .eff_file_analyze_init = uplink_wideband_eq_file_analyze_init,
 
 };
-REGISTER_CMD_TARGET(an_Eq) = {//通话上行窄频(8k sr)
+REGISTER_CMD_TARGET(an_Eq) = {//Call uplink narrowband (8k sr)
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_AEC_NARROWBAND_EQ,
     .cmd_deal = phone_eq_parm_analyze,
@@ -2015,7 +2015,7 @@ REGISTER_CMD_TARGET(an_Eq) = {//通话上行窄频(8k sr)
 };
 #endif
 #if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_FRONT_LR_REAR_LR)
-REGISTER_CMD_TARGET(lowpass_p) = {//2.1/2.2声道低通滤波器
+REGISTER_CMD_TARGET(lowpass_p) = {//2.1/2.2 channel low pass filter
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_MUSIC_RL_RR_LOW_PASS,
     .cmd_deal = low_pass_parm_analyze,
@@ -2025,7 +2025,7 @@ REGISTER_CMD_TARGET(lowpass_p) = {//2.1/2.2声道低通滤波器
 
 };
 
-REGISTER_CMD_TARGET(music_rl_eq) = {//2.1/2.2声道低频通道eq
+REGISTER_CMD_TARGET(music_rl_eq) = {//2.1/2.2 channel low frequency channel eq
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_MUSIC_RL_EQ,
     .cmd_deal = music_eq_parm_analyze,
@@ -2077,7 +2077,7 @@ REGISTER_CMD_TARGET(linein_drc) = {//linein drc
 #endif
 
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE && TCFG_AUDIO_OUT_DRC_ENABLE
-REGISTER_CMD_TARGET(music_hbass_drc) = {//high_bass_drc无多带
+REGISTER_CMD_TARGET(music_hbass_drc) = {//High bass drc no multiband
 #if TCFG_EFFECT_TOOL_ENABLE
     .cmd = EFF_MUSIC_HIGH_BASS_DRC,
     .cmd_deal = high_bass_wdrc_parm_analyze,
@@ -2160,7 +2160,7 @@ REGISTER_CMD_TARGET(music_sur) = {
 #endif
 
 /**
- *注册个别查询命令解析函数,返回值1成功，返回小于0失败
+ *Register individual query command parsing functions, return value 1 for success, return value less than 0 for failure
  * */
 
 #if TCFG_EFFECT_TOOL_ENABLE
@@ -2215,34 +2215,34 @@ void eff_file_parm_init()
     }
 }
 /*
- *效果文件切换
- *path:效果文件路径
+ *Effect file switching
+ *path: Effect file path
  * */
 void eff_file_switch(u8 *path)
 {
-    //更换效果文件名
+    //Change effect file name
     memcpy((void *)EFF_CFG_FILE_NAME, (const void *)path, strlen(path));
-    //重新解析效果文件
+    //Reparse effects files
     eff_file_parm_init();
 
-    //设置需要立即更新的框图模块
+    //Set the block diagram modules that need to be updated immediately
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE
-    cur_eq_set_update(AEID_MUSIC_EQ, NULL, 1, 0);//音乐EQ left
-    cur_eq_right_ch_set_update(AEID_MUSIC_EQ, NULL, 1, 0);//音乐EQ right
+    cur_eq_set_update(AEID_MUSIC_EQ, NULL, 1, 0);//Music EQ left
+    cur_eq_right_ch_set_update(AEID_MUSIC_EQ, NULL, 1, 0);//Music EQ right
     cur_eq_set_update(AEID_MUSIC_EXTEQ, NULL, 1, 0);
     cur_eq_set_update(AEID_MUSIC_EQ2, NULL, 1, 0);
     cur_eq_set_update(AEID_MUSIC_RL_EQ, NULL, 1, 0);
     cur_eq_set_update(AEID_HIGH_BASS_EQ, NULL, 1, 0);
-    cur_eq_set_update(AEID_ESCO_DL_EQ, NULL, 1, 0);//通话eq
-    cur_eq_set_update(AEID_ESCO_UL_EQ, NULL, 1, 0);//通话eq
+    cur_eq_set_update(AEID_ESCO_DL_EQ, NULL, 1, 0);//call eq
+    cur_eq_set_update(AEID_ESCO_UL_EQ, NULL, 1, 0);//call eq
 #endif
 
 #if defined(TCFG_DRC_ENABLE)&&TCFG_DRC_ENABLE
     cur_drc_set_update(AEID_MUSIC_DRC, 0, NULL);//wdrc
     cur_drc_set_update(AEID_MUSIC_RL_DRC, 0, NULL);//wdrc
     cur_drc_set_update(AEID_HIGH_BASS_DRC, 0, NULL);//wdrc
-    cur_drc_set_update(AEID_ESCO_DL_DRC, 0, NULL);//通话wdrc
-    cur_drc_set_update(AEID_ESCO_UL_DRC, 0, NULL);//通话wdrc
+    cur_drc_set_update(AEID_ESCO_DL_DRC, 0, NULL);//call wdrc
+    cur_drc_set_update(AEID_ESCO_UL_DRC, 0, NULL);//call wdrc
 #endif
 
 #if TCFG_DYNAMIC_EQ_ENABLE
@@ -2258,8 +2258,8 @@ void eff_file_switch(u8 *path)
 #if defined(LINEIN_MODE_SOLE_EQ_EN) && LINEIN_MODE_SOLE_EQ_EN
 
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE
-    cur_eq_set_update(AEID_AUX_EQ, NULL, 1, 0);//音乐EQ left
-    cur_eq_right_ch_set_update(AEID_AUX_EQ, NULL, 1, 0);//音乐EQ right
+    cur_eq_set_update(AEID_AUX_EQ, NULL, 1, 0);//Music EQ left
+    cur_eq_right_ch_set_update(AEID_AUX_EQ, NULL, 1, 0);//Music EQ right
     cur_eq_set_update(AEID_AUX_EXTEQ, NULL, 1, 0);
     cur_eq_set_update(AEID_AUX_EQ2, NULL, 1, 0);
     cur_eq_set_update(AEID_AUX_RL_EQ, NULL, 1, 0);

@@ -20,7 +20,7 @@ typedef struct _SMARTBOX_SETTING_OPT {
     void (*set_setting)(u8 *setting_data);
     void (*deal_opt_setting)(u8 *setting_data, u8 write_vm, u8 tws_sync);
 
-    // 上面是必填，下面是选填
+    // The above is required, the following is optional
     int (*custom_setting_init)(void);
     int (*custom_vm_info_update)(void);
     int (*custom_setting_update)(u8 *setting_data);
@@ -48,6 +48,6 @@ void update_smartbox_setting(u8 type);
 void update_info_from_vm_info(void);
 void smartbox_opt_release(void);
 
-//属于弹窗
+//Belongs to a pop-up window
 void modify_bt_name_and_reset(u32 msec);
 #endif

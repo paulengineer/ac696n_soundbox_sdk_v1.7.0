@@ -6,28 +6,28 @@
 #include "media/includes.h"
 
 typedef struct _vocal_remove_open_parm {
-    u8 channel;//输入音频声道数
+    u8 channel;//Enter the number of audio channels
 } vocal_remove_open_parm;
 
 
 typedef struct _vocal_remove_hdl {
     u32 vocal_remove_dis: 1;
     vocal_remove_open_parm o_parm;
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
 } vocal_remove_hdl;
 /*----------------------------------------------------------------------------*/
-/**@brief   audio_vocal_remove_open  人声消除打开
-   @param    *_parm: 始化参数，详见结构体vocal_remove_open_parm
-   @return   句柄
+/**@brief audio_vocal_remove_open Vocal removal is on
+   @param *_parm: initialization parameters, see structure vocal_remove_open_parm for details
+   @return handle
    @note
 */
 /*----------------------------------------------------------------------------*/
 vocal_remove_hdl *audio_vocal_remove_open(vocal_remove_open_parm *_parm);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    audio_vocal_remove_close 人声关闭处理
-   @param    _hdl:句柄
-   @return  0:成功  -1：失败
+/**@brief audio_vocal_remove_close vocal close processing
+   @param _hdl: handle
+   @return 0: success -1: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -35,10 +35,10 @@ int audio_vocal_remove_close(vocal_remove_hdl *_hdl);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    audio_vocal_remove_sw 运行过程开关处理
-   @param    _hdl:句柄
-   @param    dis: 0：人声消除有效  1:人声消除无效
-   @return  0:成功  -1：失败
+/**@brief audio_vocal_remove_sw running process switch processing
+   @param _hdl: handle
+   @param dis: 0: Vocal cancellation is valid 1: Vocal cancellation is invalid
+   @return 0: success -1: failure
    @note
 */
 /*----------------------------------------------------------------------------*/

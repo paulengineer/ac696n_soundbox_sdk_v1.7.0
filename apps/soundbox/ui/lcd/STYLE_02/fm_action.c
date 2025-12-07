@@ -51,15 +51,15 @@ static int fm_fre_handler(const char *type, u32 arg)
     num.number[0] = fre / 100 % 1000;
     num.number[1] = fre / 10 % 10;
     ui_number_update_by_id(FM_FREQ, &num);
-    //显示进度图标是从87开始
+    //The progress icon is displayed starting from 87
     ui_slider_set_persent_by_id(FM_SLIDER, (fre - 8700) * 100 / (REAL_FREQ_MAX - 8700));
 
     return 0;
 }
 
 static const struct uimsg_handl ui_msg_handler[] = {
-    { "fm_fre",        fm_fre_handler     }, /* 设置fm频率显示*/
-    { NULL, NULL},      /* 必须以此结尾！ */
+    { "fm_fre",        fm_fre_handler     }, /* Set fm frequency display*/
+    { NULL, NULL},      /* It must end with this! */
 };
 
 
@@ -72,12 +72,12 @@ static int fm_mode_onchange(void *ctr, enum element_change_event e, void *arg)
         /* key_ui_takeover(1); */
         ui_register_msg_handler(ID_WINDOW_FM, ui_msg_handler);
         /*
-         * 注册APP消息响应
+         *Register APP message response
          */
         break;
     case ON_CHANGE_RELEASE:
         /*
-         * 要隐藏一下系统菜单页面，防止在系统菜单插入USB进入USB页面
+         *To hide the system menu page, prevent inserting USB in the system menu to enter the USB page
          */
         break;
     default:
@@ -111,7 +111,7 @@ static void fm_layout_init(int id)
     num.number[0] = fre / 100 % 1000;
     num.number[1] = fre / 10 % 10;
     ui_number_update_by_id(FM_FREQ, &num);
-    //显示进度图标是从87开始
+    //The progress icon is displayed starting from 87
     ui_slider_set_persent_by_id(FM_SLIDER, (fre - 8700) * 100 / (REAL_FREQ_MAX - 8700));
 }
 
@@ -325,7 +325,7 @@ REGISTER_UI_EVENT_HANDLER(FM_VOL_LAYOUT)
 
 
 /************************************************************
-                         fm模式控件初始化
+                         fm mode control initialization
  ************************************************************/
 
 
@@ -423,21 +423,21 @@ REGISTER_UI_EVENT_HANDLER(FM_FREQ)
 
 static void battery_timer(void *priv)
 {
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
     int id = (int)(priv);
     static u8 percent = 0;
     static u8 percent_last = 0;
-    if (get_charge_online_flag()) { //充电时候图标动态效果
+    if (get_charge_online_flag()) { //Dynamic effect of icon during charging
         if (percent > get_vbat_percent()) {
             percent = 0;
         }
-        ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标
+        ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons
         percent += 20;
     } else {
 
         percent = get_vbat_percent();
         if (percent != percent_last) {
-            ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标,需要工具设置
+            ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons, tool settings are required
             percent_last = percent;
         }
 
@@ -448,13 +448,13 @@ static int battery_onchange(void *ctr, enum element_change_event e, void *arg)
 {
     struct ui_battery *battery = (struct ui_battery *)ctr;
     static u32 timer = 0;
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
 
     switch (e) {
     case ON_CHANGE_INIT:
         ui_battery_set_level(battery, get_vbat_percent(), incharge);
         if (!timer) {
-            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //传入的id就是BT_BAT
+            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //The incoming id is bt bat
         }
         break;
     case ON_CHANGE_FIRST_SHOW:

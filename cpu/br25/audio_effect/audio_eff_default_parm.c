@@ -17,7 +17,7 @@ float powf(float x, float y);
 extern struct mode_list *get_group_list(u16 module_name);
 extern const struct eq_seg_info *eq_type_tab[EQ_MODE_MAX];
 /*
- *混响音效默认eq系数
+ *Default eq coefficient of reverberation sound effect
  * */
 const struct eq_seg_info mic_eff_eq_tab[5] = {
     {0, EQ_IIR_TYPE_BAND_PASS, 200,   0, 0.7f},
@@ -28,7 +28,7 @@ const struct eq_seg_info mic_eff_eq_tab[5] = {
 };
 
 /*
- *通话下行eq系数表
+ *Call downlink eq coefficient table
  * */
 
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE && TCFG_PHONE_EQ_ENABLE
@@ -40,7 +40,7 @@ const struct eq_seg_info phone_eq_tab_normal[] = {
 #endif
 
 /*
- *通话上行eq系数表
+ *Call uplink eq coefficient table
  * */
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE&& TCFG_AEC_UL_EQ_ENABLE
 const struct eq_seg_info ul_eq_tab_normal[] = {
@@ -78,8 +78,8 @@ const struct eq_seg_info eq_tab_bass_treb[] = {
     {9, EQ_IIR_TYPE_BAND_PASS, 16000, 0, 0.7f},
 };
 #endif
-u16 music_mode_seq[mode_add] = {music_mode_seq0, linein_mode_seq};//音乐模式的标号
-const u16 eff_mode_seq[8] = {mic_mode_seq0, mic_mode_seq1, mic_mode_seq2, mic_mode_seq3, mic_mode_seq4, mic_mode_seq5, mic_mode_seq6, mic_mode_seq7}; //混响模式标号
+u16 music_mode_seq[mode_add] = {music_mode_seq0, linein_mode_seq};//Music mode label
+const u16 eff_mode_seq[8] = {mic_mode_seq0, mic_mode_seq1, mic_mode_seq2, mic_mode_seq3, mic_mode_seq4, mic_mode_seq5, mic_mode_seq6, mic_mode_seq7}; //Reverb mode label
 
 void vbass_prev_gain_parm_default_init()
 {
@@ -89,8 +89,8 @@ void vbass_prev_gain_parm_default_init()
     for (u8 tar = 0; tar < calc; tar++) {
         //gain
         vbass_prev_gain_parm[tar].is_bypass = 0;
-        vbass_prev_gain_parm[tar].parm.gain[0] = powf(10, gain / 20.0f); //db转mag,工具传下来的值
-        vbass_prev_gain_parm[tar].parm.gain[1] = powf(10, gain / 20.0f); //db转mag,工具传下来的值
+        vbass_prev_gain_parm[tar].parm.gain[0] = powf(10, gain / 20.0f); //Db to mag, the value passed by the tool
+        vbass_prev_gain_parm[tar].parm.gain[1] = powf(10, gain / 20.0f); //Db to mag, the value passed by the tool
     }
 #endif
 }
@@ -298,7 +298,7 @@ void aux_music_eq_file_analyze_init()
         int index = get_index_by_group_id(group_id, tar);
         if (index >= 0) {
             struct music_eq_tool *parm = (struct music_eq_tool *)tar_buf;
-            set_list_nsection(tar, index, parm->seg_num);//根据文件段数，设定在线调试段数
+            set_list_nsection(tar, index, parm->seg_num);//Set the number of online debugging segments according to the number of file segments.
         }
     }
     music_eq_printf(tar_buf);
@@ -336,7 +336,7 @@ void rl_eq_file_analyze_init()
             int index = get_index_by_group_id(group_id, tar);
             if (index >= 0) {
                 struct music_eq_tool *parm = (struct music_eq_tool *)tar_buf;
-                set_list_nsection(tar, index, parm->seg_num);//根据文件段数，设定在线调试段数
+                set_list_nsection(tar, index, parm->seg_num);//Set the number of online debugging segments according to the number of file segments.
             }
         }
         music_eq_printf(tar_buf);
@@ -345,7 +345,7 @@ void rl_eq_file_analyze_init()
 #endif
 }
 /*
- *rr通道eq默认系数初始化
+ *rr channel eq default coefficient initialization
  * */
 void rr_eq_parm_default_init()
 {
@@ -364,7 +364,7 @@ void rr_eq_parm_default_init()
 #endif
 }
 /*
- *rr通道eq文件系数解析
+ *rr channel eq file coefficient analysis
  * */
 void rr_eq_file_analyze_init()
 {
@@ -384,7 +384,7 @@ void rr_eq_file_analyze_init()
 }
 
 /*
- *fr通道eq默认系数初始化
+ *fr channel eq default coefficient initialization
  * */
 void fr_eq_parm_default_init()
 {
@@ -403,7 +403,7 @@ void fr_eq_parm_default_init()
 #endif
 }
 /*
- *fr通道eq文件系数解析
+ *FR channel eq file coefficient analysis
  * */
 void fr_eq_file_analyze_init()
 {
@@ -742,7 +742,7 @@ void music_eq_file_analyze_init()
         int index = get_index_by_group_id(group_id, tar);
         if (index >= 0) {
             struct music_eq_tool *parm = (struct music_eq_tool *)tar_buf;
-            set_list_nsection(tar, index, parm->seg_num);//根据文件段数，设定在线调试段数
+            set_list_nsection(tar, index, parm->seg_num);//Set the number of online debugging segments according to the number of file segments.
         }
     }
     music_eq_printf(tar_buf);
@@ -1212,7 +1212,7 @@ void music_whole_wdrc_file_analyze_init()
 void downlink_wideband_wdrc_parm_default_init()
 {
 #if defined(TCFG_DRC_ENABLE)&&TCFG_DRC_ENABLE && TCFG_PHONE_DRC_ENABLE
-    //通话下行drc
+    //Call downlink drc
     struct threshold_group group[] = {{0, 0}, {50, 50}, {90, 90}};
     u8 tar = dl_wideband_label;
     /* for (u8 tar = 0; tar < 2; tar++) { */
@@ -1246,7 +1246,7 @@ void downlink_wideband_wdrc_file_analyze_init()
 void downlink_narrowband_wdrc_parm_default_init()
 {
 #if defined(TCFG_DRC_ENABLE)&&TCFG_DRC_ENABLE && TCFG_PHONE_DRC_ENABLE
-//通话下行drc
+//Call downlink drc
     struct threshold_group group[] = {{0, 0}, {50, 50}, {90, 90}};
     u8 index = dl_narrowband_label;
     phone_mode[index].drc_parm.is_bypass = 0;
@@ -1276,7 +1276,7 @@ void downlink_narrowband_wdrc_file_analyze_init()
 void uplink_wideband_wdrc_parm_default_init()
 {
 #if defined(TCFG_DRC_ENABLE)&&TCFG_DRC_ENABLE && TCFG_PHONE_DRC_ENABLE
-    //通话上行行drc
+    //call uplink drc
     struct threshold_group group2[] = {{0, 0}, {50, 50}, {90, 90}};
     u8 index = ul_wideband_label;
     phone_mode[index].drc_parm.is_bypass = 0;
@@ -1307,7 +1307,7 @@ void uplink_wideband_wdrc_file_analyze_init()
 void uplink_narrowband_wdrc_parm_default_init()
 {
 #if defined(TCFG_DRC_ENABLE)&&TCFG_DRC_ENABLE && TCFG_PHONE_DRC_ENABLE
-    //通话上行行drc
+    //call uplink drc
     struct threshold_group group2[] = {{0, 0}, {50, 50}, {90, 90}};
     u8 index = ul_narrowband_label;
     phone_mode[index].drc_parm.is_bypass = 0;
@@ -1524,8 +1524,8 @@ void rl_music_gain_parm_default_init()
     for (u8 tar = 0; tar < calc; tar++) {
         //rl_gain
         rl_gain_parm[tar].is_bypass = 0;
-        rl_gain_parm[tar].parm.gain[0] = powf(10, gain / 20.0f); //db转mag,工具传下来的值
-        rl_gain_parm[tar].parm.gain[1] = powf(10, gain / 20.0f); //db转mag,工具传下来的值
+        rl_gain_parm[tar].parm.gain[0] = powf(10, gain / 20.0f); //Db to mag, the value passed by the tool
+        rl_gain_parm[tar].parm.gain[1] = powf(10, gain / 20.0f); //Db to mag, the value passed by the tool
     }
 #endif
 }
@@ -1554,8 +1554,8 @@ void music_gain_parm_default_init()
     for (u8 tar = 0; tar < calc; tar++) {
         //gain
         gain_parm[tar].is_bypass = 0;
-        gain_parm[tar].parm.gain[0] = powf(10, gain / 20.0f); //db转mag,工具传下来的值
-        gain_parm[tar].parm.gain[1] = powf(10, gain / 20.0f); //db转mag,工具传下来的值
+        gain_parm[tar].parm.gain[0] = powf(10, gain / 20.0f); //Db to mag, the value passed by the tool
+        gain_parm[tar].parm.gain[1] = powf(10, gain / 20.0f); //Db to mag, the value passed by the tool
     }
 #endif
 }
@@ -1586,8 +1586,8 @@ void mic_gain_parm_default_init()
     for (int index = 0 ; index < EFFECT_REVERB_PARM_MAX; index++) {
         struct eff_parm  *mic_eff = &eff_mode[index];
         float gain = 0;
-        mic_eff->gain_parm.parm.gain[0] = powf(10, gain / 20.0f); //db转mag,工具传下来的值
-        mic_eff->gain_parm.parm.gain[1] = powf(10, gain / 20.0f); //db转mag,工具传下来的值
+        mic_eff->gain_parm.parm.gain[0] = powf(10, gain / 20.0f); //Db to mag, the value passed by the tool
+        mic_eff->gain_parm.parm.gain[1] = powf(10, gain / 20.0f); //Db to mag, the value passed by the tool
         mic_eff->gain_parm.is_bypass = 0;
     }
 #endif
@@ -1640,14 +1640,14 @@ void music_noise_gate_file_analyze_init()
 }
 
 /*
- *环绕声默认初始参数
+ *Surround sound default initial parameters
  * */
 void music_surround_effect_parm_default_init()
 {
 #if AUDIO_SURROUND_CONFIG
     u8 calc = mode_add;
     for (int tar = 0; tar < calc; tar++) {
-        //3d全景
+        //3d panorama
         sur_parm[tar].is_bypass = 0;
         sur_parm[tar].parm.surround_type = EFFECT_3D_TYPE1;
         sur_parm[tar].parm.rotatestep    = 2;
@@ -1659,7 +1659,7 @@ void music_surround_effect_parm_default_init()
 }
 
 /*
- *环绕声效果文件解析
+ *Surround sound effect file analysis
  * */
 void music_surround_effect_file_analyze_init()
 {
@@ -1685,7 +1685,7 @@ void music_surround_effect_file_analyze_init()
 }
 
 /*
- *drc之后额外的eq默认值初始化
+ Additional eq default value initialization after *drc
  * */
 void music_ext_eq_parm_default_init()
 {
@@ -1699,7 +1699,7 @@ void music_ext_eq_parm_default_init()
 #endif
 }
 /*
- *drc之后额外的eq效果文件解析
+ *Additional eq effect file analysis after drc
  * */
 void music_ext_eq_file_analyze_init()
 {
@@ -1716,7 +1716,7 @@ void music_ext_eq_file_analyze_init()
 }
 
 /*
- *声道互换接口参数初始化
+ *Channel swap interface parameter initialization
  * */
 void music_ch_swap_parm_default_init()
 {
@@ -1730,7 +1730,7 @@ void music_ch_swap_parm_default_init()
 #endif
 }
 /*
- *声道互换参数效果文件解析
+ *Channel swap parameter effect file analysis
  * */
 void music_ch_swap_file_analyze_init()
 {

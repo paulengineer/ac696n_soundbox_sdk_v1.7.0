@@ -12,181 +12,181 @@
 
 #else /*CONFIG_MIXER_CYCLIC*/
 
-// mixer事件回调
+// Mixer event callback
 enum {
-    MIXER_EVENT_OPEN,		// 打开一个通道
-    MIXER_EVENT_CLOSE,		// 关闭一个通道
-    MIXER_EVENT_SR_CHANGE,	// mixer采样率变化
+    MIXER_EVENT_OPEN,		// open a channel
+    MIXER_EVENT_CLOSE,		// close a channel
+    MIXER_EVENT_SR_CHANGE,	// Mixer sampling rate changes
 };
 
-// mixer 通道事件回调
+// mixer channel event callback
 enum {
-    MIXER_EVENT_CH_OPEN,	// 通道打开
-    MIXER_EVENT_CH_CLOSE,	// 通道关闭
-    MIXER_EVENT_CH_RESET,	// 通道重新开始
-    MIXER_EVENT_CH_LOSE,	// 通道丢数
-    MIXER_EVENT_CH_OUT_SR_CHANGE,	// mixer采样率变化
+    MIXER_EVENT_CH_OPEN,	// channel open
+    MIXER_EVENT_CH_CLOSE,	// channel closed
+    MIXER_EVENT_CH_RESET,	// Channel restarts
+    MIXER_EVENT_CH_LOSE,	// Channel loss
+    MIXER_EVENT_CH_OUT_SR_CHANGE,	// Mixer sampling rate changes
 };
 
 typedef enum {
-    MIXER_SR_MAX = 0,	// 最大采样率
-    MIXER_SR_MIN,		// 最小采样率
-    MIXER_SR_FIRST,		// 第一个通道的采样率
-    MIXER_SR_LAST,		// 最后一个通道的采样率
-    MIXER_SR_SPEC,		// set指定采样率；get当前mixer采样率
+    MIXER_SR_MAX = 0,	// Maximum sampling rate
+    MIXER_SR_MIN,		// Minimum sampling rate
+    MIXER_SR_FIRST,		// Sample rate of first channel
+    MIXER_SR_LAST,		// Sample rate of the last channel
+    MIXER_SR_SPEC,		// Set specifies the sampling rate; get the current mixer sampling rate
 } MIXER_SR_TYPE;
 
 struct audio_mixer_ch_sync_info {
-    int begin_per;		// 起始百分比
-    int top_per;		// 最大百分比
-    int bottom_per;		// 最小百分比
-    u8 inc_step;		// 每次调整增加步伐
-    u8 dec_step;		// 每次调整减少步伐
-    u16 max_step;		// 最大调整步伐
-    void *priv;			// get_total,get_size私有句柄
-    int (*get_total)(void *priv);	// 获取buf总长
-    int (*get_size)(void *priv);	// 获取buf数据长度
+    int begin_per;		// starting percentage
+    int top_per;		// maximum percentage
+    int bottom_per;		// minimum percentage
+    u8 inc_step;		// Each adjustment increases the pace
+    u8 dec_step;		// Decrease pace with each adjustment
+    u16 max_step;		// maximum adjustment pace
+    void *priv;			// Get total,get size private handle
+    int (*get_total)(void *priv);	// Get the total length of buf
+    int (*get_size)(void *priv);	// Get buf data length
 };
 
 struct audio_mixer;
 
 struct audio_mixer {
-    struct list_head head;	// 链表头
-    OS_MUTEX mutex;		// 互斥
-    s16 *output;		// 输出buf
-    u16 points;			// 输出buf总点数
-    u16 remain_points;	// 输出剩余点数
-    u32 process_len;	// 输出了多少
-    u8  channel_num;	// 声道数
-    u8  change_sr_limit_ch_num;	// mixer活动通道小于该值时会重新检查采样率
-    u8  sample_sync : 1;// sample同步标记
-    volatile u8 active;	// 活动标记。1-正在运行
-    u16 lose_to_id; 	// 超时激活ID
-    void *remain_ch;	// 直接输出没有输出完成的通道
-    u32 sample_rate;	// 当前mixer的采样率
-    int need_sr;		// mixer想要变成的采样率
-    MIXER_SR_TYPE sr_type;	// 采样率设置类型
-    void (*evt_handler)(struct audio_mixer *, int);	// 事件返回接口
-    u32(*check_sr)(struct audio_mixer *, u32 sr);	// 检查采样率
+    struct list_head head;	// Linked list header
+    OS_MUTEX mutex;		// mutually exclusive
+    s16 *output;		// output buf
+    u16 points;			// Output the total points of buf
+    u16 remain_points;	// Output remaining points
+    u32 process_len;	// How much is output
+    u8  channel_num;	// Number of channels
+    u8  change_sr_limit_ch_num;	// When the Mixer active channel is smaller than this value, the sampling rate will be rechecked.
+    u8  sample_sync : 1;// Sample sync mark
+    volatile u8 active;	// Activity tag. 1 running
+    u16 lose_to_id; 	// timeout activation id
+    void *remain_ch;	// Directly output channels without output completion
+    u32 sample_rate;	// The sampling rate of the current mixer
+    int need_sr;		// The sample rate Mixer wants to become
+    MIXER_SR_TYPE sr_type;	// Sample rate setting type
+    void (*evt_handler)(struct audio_mixer *, int);	// Event return interface
+    u32(*check_sr)(struct audio_mixer *, u32 sr);	// Check sample rate
 
-    struct audio_stream *stream;		// 音频流
-    struct audio_stream_entry entry;	// 音频流入口，后级接dac等
-    // struct audio_stream_group group;	// 用于链接前级
+    struct audio_stream *stream;		// audio stream
+    struct audio_stream_entry entry;	// Audio stream inlet, rear stage connected to DAC, etc.
+    // struct audio_stream_group group; //used to link preamplifier
 };
 
 struct audio_mixer_ch {
-    u32 start : 1;		// 启动标记。1-已经启动。输出时标记一次
-    u32 open : 1;		// 打开标记。1-已经打开。输出标记为1，reset标记为0
-    u32 pause : 1;		// 暂停标记。1-暂停
-    u32 no_wait : 1;	// 不等待有数
-    u32 lose : 1;		// 丢数标记
-    u32 src_en : 1;		// 变采样使能
-    u32 src_always : 1;	// 不管采样率是否相同都做变采样
-    u32 sample_sync : 1;// sample同步标记
-    u32 data_sync : 1;	// sample同步临时保存
-    u32 sync_en : 1;	// buf同步使能
-    u32 sync_always : 1;// 不管采样率是否相同都做buf同步
-    u32 check_sr : 1;	// 需要检查采样率
-    u32 src_running : 1;// 执行变采样处理
+    u32 start : 1;		// Start tag. 1 has been started. Mark once on output
+    u32 open : 1;		// Open the tag. 1 is already open. Output is marked as 1 and reset is marked as 0
+    u32 pause : 1;		// Pause mark. 1 pause
+    u32 no_wait : 1;	// Countless without waiting
+    u32 lose : 1;		// Lost number mark
+    u32 src_en : 1;		// Variable sampling enable
+    u32 src_always : 1;	// Regardless of whether the sampling rate is the same, variable sampling is performed
+    u32 sample_sync : 1;// Sample sync mark
+    u32 data_sync : 1;	// Sample synchronization and temporary saving
+    u32 sync_en : 1;	// Buf synchronization enable
+    u32 sync_always : 1;// Regardless of whether the sampling rate is the same, buf synchronization is performed.
+    u32 check_sr : 1;	// Need to check sampling rate
+    u32 src_running : 1;// Perform variable sampling processing
     u32 wait_resume : 1;
     u32 follow_resample : 1;
-    u32 sample_rate;	// 当前通道采样率
-    u16 offset;			// 当前通道在输出buf中的偏移位置
-    u16 lose_time;		// 超过该时间还没有数据，则以为可以丢数。no_wait置1有效
-    unsigned long lose_limit_time;	// 丢数超时中间运算变量
-    struct list_head list_entry;	// 链表
-    struct audio_mixer *mixer;	// mixer句柄
-    struct audio_src_handle *src;	// 变采样
-    struct audio_buf_sync_hdl sync;	// 同步
-    struct audio_mixer_ch_sync_info sync_info;	// 同步参数
-    void *priv;		// 事件回调私有句柄
-    void (*event_handler)(void *priv, int event, int param);	// 事件回调接口
+    u32 sample_rate;	// Current channel sampling rate
+    u16 offset;			// The offset position of the current channel in the output buf
+    u16 lose_time;		// If there is no data after this time, it is considered that the number can be lost. no wait is set to 1 to be effective
+    unsigned long lose_limit_time;	// Lost number timeout intermediate operation variable
+    struct list_head list_entry;	// linked list
+    struct audio_mixer *mixer;	// Mixer handle
+    struct audio_src_handle *src;	// variable sampling
+    struct audio_buf_sync_hdl sync;	// synchronous
+    struct audio_mixer_ch_sync_info sync_info;	// Synchronization parameters
+    void *priv;		// Event callback private handle
+    void (*event_handler)(void *priv, int event, int param);	// Event callback interface
     void *follow_priv;
     int (*follow_sample_rate)(void *priv);
 
-    struct audio_stream_entry entry;	// 音频流入口，通道后面不应该再接其他的音频流，最后由mixer合并后输出
+    struct audio_stream_entry entry;	// Audio stream entrance. No other audio streams should be connected after the channel. Finally, the mixer will merge it and output it.
 };
 
 
-// 打开一个mixer
+// Open a mixer
 int audio_mixer_open(struct audio_mixer *mixer);
 
-// 关闭mixer
+// Close mixer
 void audio_mixer_close(struct audio_mixer *mixer);
 
-// 设置事件回调
+// Set event callback
 void audio_mixer_set_event_handler(struct audio_mixer *mixer,
                                    void (*handler)(struct audio_mixer *, int));
 
-// 设置采样率检测回调
+// Set sampling rate detection callback
 void audio_mixer_set_check_sr_handler(struct audio_mixer *mixer,
                                       u32(*check_sr)(struct audio_mixer *, u32));
 
-// 设置输出buf
+// Set output buf
 void audio_mixer_set_output_buf(struct audio_mixer *mixer, s16 *buf, u16 len);
 
-// 设置声道数
+// Set the number of channels
 void audio_mixer_set_channel_num(struct audio_mixer *mixer, u8 channel_num);
 
-// 设置采样率类型
+// Set sample rate type
 void audio_mixer_set_sample_rate(struct audio_mixer *mixer, MIXER_SR_TYPE type, u32 sample_rate);
-// 按条件获取采样率（原始采样率，不调用check_sr检测）
+// Get the sampling rate according to conditions (original sampling rate, do not call check sr detection)
 int audio_mixer_get_original_sample_rate_by_type(struct audio_mixer *mixer, MIXER_SR_TYPE type);
-// 按条件获取采样率（有调用check_sr检测）
+// Get the sampling rate according to conditions (check sr is called for detection)
 int audio_mixer_get_sample_rate_by_type(struct audio_mixer *mixer, MIXER_SR_TYPE type);
-// 获取采样率（按mixer->sr_type获取）
+// Get the sampling rate (acquire by mixer >sr type)
 int audio_mixer_get_sample_rate(struct audio_mixer *mixer);
-// 获取mixer当前正在用的采样率
+// Get the sampling rate currently used by mixer
 int audio_mixer_get_cur_sample_rate(struct audio_mixer *mixer);
 
-// 获取通道总数
+// Get the total number of channels
 int audio_mixer_get_ch_num(struct audio_mixer *mixer);
 
-// 获取非暂停通道总数
+// Get the total number of non-paused channels
 int audio_mixer_get_active_ch_num(struct audio_mixer *mixer);
 
-// 获取mixer剩余长度
+// Get the remaining length of mixer
 int audio_mixer_data_len(struct audio_mixer *mixer);
 
-// mixer传送stop到数据流
+// Mixer sends stop to data stream
 void audio_mixer_output_stop(struct audio_mixer *mixer);
 
-// mixer数据流激活处理
+// Mixer data stream activation processing
 void audio_mixer_stream_resume(void *p);
 
-// 打开一个mixer通道（放在链表结尾处）
+// Open a mixer channel (placed at the end of the linked list)
 int audio_mixer_ch_open(struct audio_mixer_ch *ch, struct audio_mixer *mixer);
-// 打开一个mixer通道（放在链表起始处）
+// Open a mixer channel (place it at the beginning of the linked list)
 int audio_mixer_ch_open_head(struct audio_mixer_ch *ch, struct audio_mixer *mixer);
 
-// 关闭通道
+// Close channel
 void audio_mixer_ch_close(struct audio_mixer_ch *ch);
 
-// 设置通道事件回调
+// Set channel event callback
 void audio_mixer_ch_set_event_handler(struct audio_mixer_ch *ch, void *priv, void (*handler)(void *, int, int));
 
-// 设置通道采样率/变采样
+// Set channel sampling rate/variable sampling
 void audio_mixer_ch_set_sample_rate(struct audio_mixer_ch *ch, u32 sample_rate);
 
-// 设置通道变采样
+// Set channel variable sampling
 void audio_mixer_ch_set_src(struct audio_mixer_ch *ch, u8 src_en, u8 always);
 
-// 设置通道同步
+// Set up channel synchronization
 void audio_mixer_ch_set_sync(struct audio_mixer_ch *ch, struct audio_mixer_ch_sync_info *info, u8 sync_en, u8 always);
 
-// 设置通道没数据时不等待（超时直接丢数）
+// Set the channel not to wait when there is no data (the number will be lost directly after timeout)
 void audio_mixer_ch_set_no_wait(struct audio_mixer_ch *ch, u8 no_wait, u16 time_ms);
 
-// 通道暂停
+// Channel paused
 void audio_mixer_ch_pause(struct audio_mixer_ch *ch, u8 pause);
 
-// 通道重启
+// channel restart
 int audio_mixer_ch_reset(struct audio_mixer_ch *ch);
 
-// 获取通道剩余长度
+// Get the remaining length of the channel
 int audio_mixer_ch_data_len(struct audio_mixer_ch *ch);
 
-// 通道数据输出
+// Channel data output
 int audio_mixer_ch_write(struct audio_mixer_ch *ch, s16 *data, int len);
 
 void audio_mixer_ch_sample_sync_enable(struct audio_mixer_ch *ch, u8 enable);

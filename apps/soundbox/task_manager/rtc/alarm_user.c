@@ -14,27 +14,27 @@ volatile u16 g_alarm_ring_cnt = 0;
 static u16 g_ring_playing_timer = 0;
 
 /*************************************************************
-   此文件函数主要是用户主要修改的文件
+   This file function is mainly the file that the user mainly modifies.
 
 void set_rtc_default_time(struct sys_time *t)
-设置默认时间的函数
+Function to set default time
 
 void alm_wakeup_isr(void)
-闹钟到达的函数
+Alarm clock arrival function
 
 void alarm_event_handler(struct sys_event *event, void *priv)
-监听按键消息接口,应用于随意按键停止闹钟
+Monitor key message interface, used to stop the alarm clock by pressing any key
 
 
 int alarm_sys_event_handler(struct sys_event *event)
-闹钟到达响应接口
+Alarm clock arrival response interface
 
 void alarm_ring_start()
-闹钟铃声播放接口
+Alarm clock ringtone playback interface
 
 
 void alarm_stop(void)
-闹钟铃声停止播放接口
+Alarm clock ringtone stop playing interface
 **************************************************************/
 
 
@@ -130,7 +130,7 @@ void alarm_event_handler(struct sys_event *event, void *priv)
     case SYS_KEY_EVENT:
         if (alarm_active_flag_get()) {
             alarm_stop();
-            event->consumed = 1;//接管按键消息,app应用不会收到消息
+            event->consumed = 1;//Take over the key press message, the app application will not receive the message
         }
         break;
     default:

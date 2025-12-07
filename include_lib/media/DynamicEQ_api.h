@@ -43,33 +43,33 @@ enum {
 };
 
 typedef struct _DynamicEQEffectParam {
-    int fc;							//中心频率
-    float Q;						// Q值
-    float gain;					//衰减最大增益或者增强最大增益，当gain < 0时衰减模式，当gain > 0时增强模式
-    int type;						//类型  只支持EQ_IIR_TYPE_BAND_PASS
-    int attackTime;			//启动时间
-    int releaseTime;		//释放时间
-    int rmsTime;				// rmsTime   algorithm为RMS时有效
-    float threshold;		// 启动阈值  衰减模式为大于阈值启动  增强模式小于阈值启动
-    float ratio;				// 比率  衰减模式ratio > 1[1,30]   增强模式  ratio < 1 [0.1,1]
-    float noisegate_threshold;  //噪声门限阈值，低于噪声门限阈值不启动
-    float fixGain;					// 在中心频率fc处的固定增益
-    unsigned char algorithm;	//算法 PEAK或者RMS
+    int fc;							//center frequency
+    float Q;						// Q value
+    float gain;					//Attenuate the maximum gain or enhance the maximum gain. When gain < 0, it is in attenuation mode. When gain > 0, it is in enhancement mode.
+    int type;						//Type only supports EQ_IIR_TYPE_BAND_PASS
+    int attackTime;			//Start time
+    int releaseTime;		//release time
+    int rmsTime;				// Valid when rmsTime algorithm is RMS
+    float threshold;		// Start threshold: Attenuation mode starts when the value is greater than the threshold; Enhanced mode starts when the value is less than the threshold
+    float ratio;				// Ratio Attenuation mode ratio > 1[1,30] Enhancement mode ratio < 1 [0.1,1]
+    float noisegate_threshold;  //Noise threshold. If the value is lower than the noise threshold, it will not start.
+    float fixGain;					// Fixed gain at center frequency fc
+    unsigned char algorithm;	//Algorithm PEAK or RMS
 
 } DynamicEQEffectParam;
 
 typedef struct _DynamicEQParam {
-    int nSection;			//段数
-    int channel;			//通道
-    int SampleRate;		//采样率
-    int detect_mode;	//检测模式  PERPOINT或者TWOPOINT 对应工具的Precision+与Precision
-    int DetectdataInc; //检测数据相同通道下一点的步进  例如左右左右 为2
-    int IndataInc;		//输入数据相同通道下一点的步进
-    int OutdataInc;		// 输出数据相同通道下一点的步进
+    int nSection;			//Number of stages
+    int channel;			//aisle
+    int SampleRate;		//Sampling rate
+    int detect_mode;	//Detection mode PERPOINT or TWOPOINT corresponds to Precision+ and Precision of the tool
+    int DetectdataInc; //Detect the step of the next point in the same channel of the data. For example, left and right is 2
+    int IndataInc;		//Step of the next point in the same channel of input data
+    int OutdataInc;		// The step of the next point in the same channel of output data
 } DynamicEQParam;
 
 
-int getDynamicEQBuf(DynamicEQEffectParam *effectParam, DynamicEQParam *param); //bufsize 与nSection rmsTime algorithm channel SampleRate 有关
+int getDynamicEQBuf(DynamicEQEffectParam *effectParam, DynamicEQParam *param); //bufsize is related to nSection rmsTime algorithm channel SampleRate
 void DynamicEQInit(void *WorkBuf, DynamicEQEffectParam *effectParam, DynamicEQParam *param);
 void DynamicEQUpdate(void *WorkBuf, DynamicEQEffectParam *effectParam, DynamicEQParam *param);
 int DynamicEQRun(void *WorkBuf, int *detectdata, int *indata, int *outdata, int per_channel_npoint);

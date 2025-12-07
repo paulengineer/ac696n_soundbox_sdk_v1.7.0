@@ -14,24 +14,24 @@ typedef struct spectrum {
 } spec;
 
 #if 0
-coeff_calculate.a库说明：
-该库根据给定的参数计算带通滤波器的系数；
+coeff_calculate.a library description:
+This library calculates the coefficients of a bandpass filter based on the given parameters;
 
-调用流程：
-bufsize = int get_coeff_calculate_buf(section); //获取buf大小
-section：段数（可根据并联的需要进行配置）
+Calling process:
+bufsize = int get_coeff_calculate_buf(section); //Get buf size
+section: number of sections (can be configured according to parallel connection needs)
 
-workbuf = malloc(bufsize); //申请内存
+workbuf = malloc(bufsize); //Apply for memory
 
-coeff_calculate_init(workbuf, section, fs); //初始化
+coeff_calculate_init(workbuf, section, fs); //Initialization
 fs:
-采样频率
+Sampling frequency
 
-bpf_filts(workbuf, in_buf, qf); //运行
-in_buf ：输入的fc数据（定点24bit），与段数匹配
-qf：输入的q因子数据（定点24bit），与段数匹配
+bpf_filts(workbuf, in_buf, qf); //Run
+in_buf: input fc data (fixed-point 24bit), matching the number of segments
+qf: Input q factor data (fixed-point 24bit), matching the number of segments
 
-输出：每段5个系数（定点22bit）对应br23模型，系数存储在缓存SOSMatrix中；
+Output: Each segment has 5 coefficients (fixed-point 22bit) corresponding to the br23 model, and the coefficients are stored in the cache SOSMatrix;
 #endif
 
 #endif

@@ -9,7 +9,7 @@
 #if SOUNDCARD_ENABLE
 
 static u8 my_led_status = 0;
-static u8 my_led_status_self = 0;  //独立的LED
+static u8 my_led_status_self = 0;  //independent led
 static u16 soundcard_power_timer = 0;
 static void led_port_set_hz(u8 port)
 {
@@ -196,4 +196,4 @@ void soundcard_led_init(void)
     sys_hi_timer_add(NULL, __my_led2_scan, 500); //2ms
 }
 
-#endif//SOUNDCARD_ENABLE
+#endif//Soundcard enable

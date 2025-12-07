@@ -33,9 +33,9 @@ typedef struct tuya_ota_req_response {
 typedef struct tuya_ota_file_info_response {
     u8  reserve;
     u8  state;
-    u32 store_file_len;         //用于断点续传，目前不支持
+    u32 store_file_len;         //Used to resume downloading from breakpoints, currently not supported
     u32 store_crc;
-    u8  md5[16];                //目前不使用
+    u8  md5[16];                //Not currently in use
 } tuya_ota_file_info_response_t;
 
 typedef struct tuya_ota_file_offset_response {

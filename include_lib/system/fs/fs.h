@@ -54,27 +54,27 @@
 enum {
     FS_IOCTL_GET_FILE_NUM,
     FS_IOCTL_FILE_CHECK,
-    FS_IOCTL_GET_ERR_CODE,   //暂不支持
+    FS_IOCTL_GET_ERR_CODE,   //Not supported yet
     FS_IOCTL_FREE_CACHE,
-    FS_IOCTL_SET_NAME_FILTER,  //设置文件过滤
-    FS_IOCTL_GET_FOLDER_INFO,  //获取文件夹序号和文件夹内文件数目
+    FS_IOCTL_SET_NAME_FILTER,  //Set up file filtering
+    FS_IOCTL_GET_FOLDER_INFO,  //Get the folder serial number and the number of files in the folder
     FS_IOCTL_SET_LFN_BUF,	// 512
     FS_IOCTL_SET_LDN_BUF,	// 512
 
-    FS_IOCTL_SET_EXT_TYPE,  //设置后缀类型
-    FS_IOCTL_OPEN_DIR,    //打开目录
-    FS_IOCTL_ENTER_DIR,   //进入目录
-    FS_IOCTL_EXIT_DIR,    //退出
-    FS_IOCTL_GET_DIR_INFO,  //获取目录信息
+    FS_IOCTL_SET_EXT_TYPE,  //Set suffix type
+    FS_IOCTL_OPEN_DIR,    //Open directory
+    FS_IOCTL_ENTER_DIR,   //Enter directory
+    FS_IOCTL_EXIT_DIR,    //quit
+    FS_IOCTL_GET_DIR_INFO,  //Get directory information
 
-    FS_IOCTL_GETFILE_BYNAME_INDIR, //由歌曲名称获得歌词
+    FS_IOCTL_GETFILE_BYNAME_INDIR, //Get lyrics from song title
 
-    FS_IOCTL_GET_DISP_INFO, //用于长文件名获取
+    FS_IOCTL_GET_DISP_INFO, //Used to obtain long file names
 
-    FS_IOCTL_MK_DIR, //创建文件夹
-    FS_IOCTL_GET_ENCFOLDER_INFO, //获取录音文件信息
+    FS_IOCTL_MK_DIR, //Create folder
+    FS_IOCTL_GET_ENCFOLDER_INFO, //Get recording file information
 
-    FS_IOCTL_GET_OUTFLASH_ADDR, //获取外置flash实际物理地址（暂时用于手表case,特殊fat系统）
+    FS_IOCTL_GET_OUTFLASH_ADDR, //Obtain the actual physical address of the external flash (temporarily used in watch cases, special fat systems)
     FS_IOCTL_FLUSH_WBUF,
 
     FS_IOCTL_SAVE_FAT_TABLE,
@@ -148,7 +148,7 @@ typedef struct {
 
 struct vfscan {
     u8 scan_file;
-    u8 subpath; //子目录，设置是否只扫描一层
+    u8 subpath; //Subdirectory, set whether to scan only one layer
     u8 scan_dir;
     u8 attr;
     u8 cycle_mode;
@@ -157,9 +157,9 @@ struct vfscan {
     u16 file_number;
     u16 file_counter;
 
-    u16  dir_totalnumber;          // 文件夹总数
-    u16  musicdir_counter;          // 播放文件所在文件夹序号
-    u16  fileTotalInDir;           //文件夹下的文件数目
+    u16  dir_totalnumber;          // Total number of folders
+    u16  musicdir_counter;          // The serial number of the folder where the file is played
+    u16  fileTotalInDir;           //Number of files in the folder
 
     void *priv;
     struct vfs_devinfo *dev;
@@ -230,21 +230,21 @@ static inline void vfs_partition_free(struct vfs_partition *p)
 
 
 struct imount *mount(const char *dev_name, const char *path, const char *fs_type,
-                     int cache_num, void *dev_arg);   //挂载
+                     int cache_num, void *dev_arg);   //mount
 
 int unmount(const char *path);
 
-int f_format(const char *path, const char *fs_type, u32 clust_size); //格式化接口
+int f_format(const char *path, const char *fs_type, u32 clust_size); //Format interface
 
 int f_free_cache(const char *path);
 
 /*----------------------------------------------------------------------------*/
 /** @brief:
-@param: fopen 扩展功能
-@note:     fopen自动打开、创建文件夹和文件。
-    说明：
-    1. 设备路径+文件，其中文件传入格式:"music/test/1/2/3/pk*.wav"  "JL_REC/AC69****.wav"  "JL_REC/AC690000.wav"
-    2. 文件名带*号，带多少个*表示多少个可变数字，最多为8+3的大小，如表示可变数字名称变为XXX0001,XXXX002这样得格式，不带*号则只创建一个文件，写覆盖。
+@param: fopen extension function
+@note: fopen automatically opens and creates folders and files.
+    Description:
+    1. Device path + file, where the file input format is: "music/test/1/2/3/pk*.wav" "JL_REC/AC69****.wav" "JL_REC/AC690000.wav"
+    2. The file name is marked with an *. The number of *indicates the number of variable numbers. The maximum size is 8+3. For example, the name of the variable number becomes XXX0001, XXXX002. If there is no *, only one file will be created and overwritten.
 @date: 2020-07-22
 */
 /*----------------------------------------------------------------------------*/
@@ -257,9 +257,9 @@ int fwrite(FILE *file, void *buf, u32 len);
 
 int fseek(FILE *file, int offset, int orig);
 
-int fseek_fast(FILE *file, int offset, int orig);// 快速seek
+int fseek_fast(FILE *file, int offset, int orig);// Quick seek
 
-int fread_fast(FILE *file, void *buf, u32 len); //快速read
+int fread_fast(FILE *file, void *buf, u32 len); //fast read
 
 int flen(FILE *file);
 
@@ -281,72 +281,72 @@ int fget_free_space(const char *path, u32 *space);
 int fget_path(FILE *file, struct vfscan *fscan, u8 *name, int len, u8 is_relative_path);
 
 /* arg:
- * -t  文件类型
- * -r  包含子目录
- * -d  扫描文件夹
- * -a  文件属性 r: 读， /: 非
- * -s  排序方式， t:按时间排序， n:按文件号排序
+ *-t file type
+ *-r includes subdirectories
+ *-d scan folder
+ *-a file attribute r: read, /: non
+ *-s sorting method, t: sort by time, n: sort by file number
  */
-struct vfscan *fscan(const char *path, const char *arg, u8 max_deepth); //扫描接口，参数配置如上。
+struct vfscan *fscan(const char *path, const char *arg, u8 max_deepth); //Scan the interface and configure the parameters as above.
 
-struct vfscan *fscan_interrupt(const char *path, const char *arg, u8 max_deepth, int (*callback)(void)); //可打断扫描
+struct vfscan *fscan_interrupt(const char *path, const char *arg, u8 max_deepth, int (*callback)(void)); //Can interrupt scanning
 
-struct vfscan *fscan_enterdir(struct vfscan *fs, const char *path);//进入指定子目录，只扫此目录下文件信息
+struct vfscan *fscan_enterdir(struct vfscan *fs, const char *path);//Enter the specified subdirectory and scan only the file information in this directory
 
-struct vfscan *fscan_exitdir(struct vfscan *fs); //返回上一层
+struct vfscan *fscan_exitdir(struct vfscan *fs); //Return to previous level
 
 void fscan_release(struct vfscan *fs);
 
-FILE *fselect(struct vfscan *fs, int selt_mode, int arg); //选择指定文件
+FILE *fselect(struct vfscan *fs, int selt_mode, int arg); //Select specified file
 
-int fdir_exist(const char *dir); //check 目录是否存在
+int fdir_exist(const char *dir); //check if the directory exists
 
-int fdir(FILE *file, const char *arg, char *name, int len, struct fiter *iter);//暂无此接口
+int fdir(FILE *file, const char *arg, char *name, int len, struct fiter *iter);//There is no such interface yet
 
-int fget_attr(FILE *file, int *attr); //获取文件属性
+int fget_attr(FILE *file, int *attr); //Get file attributes
 
-int fset_attr(FILE *file, int attr); //设置文件属性
+int fset_attr(FILE *file, int attr); //Set file properties
 
-int fget_attrs(FILE *file, struct vfs_attr *attr);//获得文件相关信息如属性、簇号、大小等
+int fget_attrs(FILE *file, struct vfs_attr *attr);//Obtain file-related information such as attributes, cluster number, size, etc.
 
-struct vfs_partition *fget_partition(const char *path);//获得分区part
+struct vfs_partition *fget_partition(const char *path);//Get partition part
 
-int fset_vol(const char *path, const char *name);//设置卷标
+int fset_vol(const char *path, const char *name);//Set volume label
 
-int fmove(FILE *file, const char *path_dst, FILE **newFile, int clr_attr);//暂不支持
+int fmove(FILE *file, const char *path_dst, FILE **newFile, int clr_attr);//Not supported yet
 
-int fcheck(FILE *file);//暂不支持
+int fcheck(FILE *file);//Not supported yet
 
-int fget_err_code(const char *path); //暂不支持
+int fget_err_code(const char *path); //Not supported yet
 
-int fset_name_filter(const char *path, void *name_filter);//暂不支持
+int fset_name_filter(const char *path, void *name_filter);//Not supported yet
 
-int fget_folder(struct vfscan *fs, struct ffolder *arg); //获取文件夹序号和文件夹内文件数目
+int fget_folder(struct vfscan *fs, struct ffolder *arg); //Get the folder serial number and the number of files in the folder
 
-int fset_lfn_buf(struct vfscan *fs, void *arg);//设置长文件名buf
-int fset_ldn_buf(struct vfscan *fs, void *arg);//设置长文件夹名buf
+int fset_lfn_buf(struct vfscan *fs, void *arg);//Set long file name buf
+int fset_ldn_buf(struct vfscan *fs, void *arg);//Set long folder name buf
 
-int fset_ext_type(const char *path, void *ext_type);//设置后缀类型
-int fopen_dir_info(const char *path, FILE **pp_file, void *dir_dj); //打开目录
-int fenter_dir_info(FILE *file, void *dir_dj); //进入目录
-int fexit_dir_info(FILE *file); //退出
-int fget_dir_info(FILE *file, u32 start_num, u32 total_num, void *buf_info); ////获取目录信息
+int fset_ext_type(const char *path, void *ext_type);//Set suffix type
+int fopen_dir_info(const char *path, FILE **pp_file, void *dir_dj); //Open directory
+int fenter_dir_info(FILE *file, void *dir_dj); //Enter directory
+int fexit_dir_info(FILE *file); //quit
+int fget_dir_info(FILE *file, u32 start_num, u32 total_num, void *buf_info); ////Get directory information
 
-int fget_fat_outflash_addr(FILE *file, char *name, void *buf_info);//获取外置flash实际物理地址（暂时用于手表case,特殊fat系统）
+int fget_fat_outflash_addr(FILE *file, char *name, void *buf_info);//Obtain the actual physical address of the external flash (temporarily used in watch cases, special fat systems)
 
-int fget_file_byname_indir(FILE *file, FILE **newFile, void *ext_name); //由歌曲名称获得歌词
+int fget_file_byname_indir(FILE *file, FILE **newFile, void *ext_name); //Get lyrics from song title
 
-int fget_disp_info(FILE *file, void *arg); //用于长文件名获取
+int fget_disp_info(FILE *file, void *arg); //Used to obtain long file names
 
-int fmk_dir(const char *path, char *folder, u8 mode); //创建目录
+int fmk_dir(const char *path, char *folder, u8 mode); //Create directory
 
-int fget_encfolder_info(const char *path, char *folder, char *ext, u32 *last_num, u32 *total_num); //获取录音文件信息
+int fget_encfolder_info(const char *path, char *folder, char *ext, u32 *last_num, u32 *total_num); //Get recording file information
 
-int fname_to_path(char *result, const char *path, const char *fname, int len); //把路径和文件名拼接
+int fname_to_path(char *result, const char *path, const char *fname, int len); //Concatenate path and file name
 
-int get_last_num(void); //录音获取最后序号。
+int get_last_num(void); //Recording gets the last sequence number.
 
-void set_bp_info(u32 clust, u32 fsize, u32 *flag); //扫描前设置断点参数，需要put_bp_info对应释放buf.
+void set_bp_info(u32 clust, u32 fsize, u32 *flag); //To set breakpoint parameters before scanning, you need to put bp info and release buf accordingly.
 void put_bp_info(void);
 
 int fsave_fat_table(FILE *file, u16 btr, u8 *buf);

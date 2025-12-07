@@ -15,7 +15,7 @@ extern const u16 pc_key_ad_table[KEY_AD_NUM_MAX][KEY_EVENT_MAX];
 extern const u16 spdif_key_ad_table[KEY_AD_NUM_MAX][KEY_EVENT_MAX];
 extern const u16 idle_key_ad_table[KEY_AD_NUM_MAX][KEY_EVENT_MAX];
 /***********************************************************
- *				adkey table 映射管理
+ *adkey table mapping management
  ***********************************************************/
 typedef const u16(*type_key_ad_table)[KEY_EVENT_MAX];
 static const type_key_ad_table ad_table[APP_TASK_MAX_INDEX] = {
@@ -67,7 +67,7 @@ extern const u16 pc_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX];
 extern const u16 spdif_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX];
 extern const u16 idle_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX];
 /***********************************************************
- *				iokey table 映射管理
+ *iokey table mapping management
  ***********************************************************/
 typedef const u16(*type_key_io_table)[KEY_EVENT_MAX];
 static const type_key_io_table io_table[APP_TASK_MAX_INDEX] = {
@@ -119,7 +119,7 @@ extern const u16 pc_key_ir_table[KEY_IR_NUM_MAX][KEY_EVENT_MAX];
 extern const u16 spdif_key_ir_table[KEY_IR_NUM_MAX][KEY_EVENT_MAX];
 extern const u16 idle_key_ir_table[KEY_IR_NUM_MAX][KEY_EVENT_MAX];
 /***********************************************************
- *				irkey table 映射管理
+ *irkey table mapping management
  ***********************************************************/
 typedef const u16(*type_key_ir_table)[KEY_EVENT_MAX];
 static const type_key_ir_table ir_table[APP_TASK_MAX_INDEX] = {
@@ -172,7 +172,7 @@ extern const u16 spdif_key_rdec_table[KEY_RDEC_NUM_MAX][KEY_EVENT_MAX];
 extern const u16 idle_key_rdec_table[KEY_RDEC_NUM_MAX][KEY_EVENT_MAX];
 
 /***********************************************************
- *				rdec_key table 映射管理
+ *rdec_key table mapping management
  ***********************************************************/
 typedef const u16(*type_key_rdec_table)[KEY_EVENT_MAX];
 static const type_key_rdec_table rdec_table[APP_TASK_MAX_INDEX] = {
@@ -224,7 +224,7 @@ extern const u16 pc_key_touch_table[KEY_TOUCH_NUM_MAX][KEY_EVENT_MAX];
 extern const u16 spdif_key_touch_table[KEY_TOUCH_NUM_MAX][KEY_EVENT_MAX];
 extern const u16 idle_key_touch_table[KEY_TOUCH_NUM_MAX][KEY_EVENT_MAX];
 /***********************************************************
- *				touch_key table 映射管理
+ *touch_key table mapping management
  ***********************************************************/
 typedef const u16(*type_key_touch_table)[KEY_EVENT_MAX];
 static const type_key_touch_table touch_table[APP_TASK_MAX_INDEX] = {

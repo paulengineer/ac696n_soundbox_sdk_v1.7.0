@@ -5,9 +5,9 @@
 #include "media/includes.h"
 
 enum {
-    FILE_DEC_STATUS_STOP = 0,	// 解码停止
-    FILE_DEC_STATUS_PLAY,		// 正在解码
-    FILE_DEC_STATUS_PAUSE,		// 解码暂停
+    FILE_DEC_STATUS_STOP = 0,	// decoding stopped
+    FILE_DEC_STATUS_PLAY,		// Decoding
+    FILE_DEC_STATUS_PAUSE,		// decoding pause
     FILE_DEC_STATUS_WAIT_PAUSE,
     FILE_DEC_STATUS_WAIT_PLAY,
     FILE_DEC_STATUS_PAUSE_SUCCESS,
@@ -15,20 +15,20 @@ enum {
 
 
 struct file_decoder {
-    u32 ch_num : 4;			// 声道数
-    u32 output_ch_num : 4;	// 输出声道数
-    u32 output_ch_type : 4;	// 输出声道类型
-    u32 status : 3;		// 解码状态
-    u32 dec_no_out_sound : 1;	// 解码不直接输出声音（用于TWS转发）
-    u32 tmp_pause : 1;	// 被其他解码打断，临时暂停
+    u32 ch_num : 4;			// Number of channels
+    u32 output_ch_num : 4;	// Number of output channels
+    u32 output_ch_type : 4;	// Output channel type
+    u32 status : 3;		// decoding status
+    u32 dec_no_out_sound : 1;	// Decoding does not directly output sound (for tws forwarding)
+    u32 tmp_pause : 1;	// Interrupted by other decoding, temporarily suspended
     u32 wait_pause : 8;
-    u32 dec_total_time;	// 总共能播放多长时间
-    u32 dec_cur_time;	// 当前播放时间
-    u32 once_out_cnt;	// 解码一次的输出统计
+    u32 dec_total_time;	// How long can it play in total?
+    u32 dec_cur_time;	// Current play time
+    u32 once_out_cnt;	// Output statistics of decoding once
     u16 resume_tmr_id;
     u16 sample_rate;
-    enum audio_channel ch_type;		// 输出类型
-    struct audio_decoder decoder;	// 解码句柄
+    enum audio_channel ch_type;		// Output type
+    struct audio_decoder decoder;	// Decode handle
     int remain_len;
     s16 fade_step;
     s16 fade_value;

@@ -68,15 +68,15 @@ extern void bt_drop_a2dp_frame_start(void);
 
 /*************************************************************
 
-             此文件函数主要是蓝牙模式创建，模式退出和进去
+             This file function is mainly for Bluetooth mode creation, mode exit and entry.
 
-			 后台、非后台的处理
+			 Background and non-background processing
 
 
 **************************************************************/
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式关机退出道idle模式
+/**@brief Turn off Bluetooth mode and exit idle mode
    @param
    @return
    @note
@@ -95,7 +95,7 @@ void wait_exit_btstack_flag(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式后台回来蓝牙模式恢复
+/**@brief Return to Bluetooth mode in the background and restore Bluetooth mode
    @param
    @return
    @note
@@ -116,7 +116,7 @@ static void bt_resume_deal(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   判断蓝牙通话是否在运行
+/**@brief Determine whether the Bluetooth call is running
    @param
    @return
    @note
@@ -125,7 +125,7 @@ static void bt_resume_deal(void)
 int bt_must_work(void)
 {
     if ((app_var.siri_stu) && (app_var.siri_stu != 3)) {
-        // siri不退出
+        // Siri doesn't quit
         return true;
     }
 
@@ -134,7 +134,7 @@ int bt_must_work(void)
         || (get_call_status() == BT_CALL_INCOMING)
         || (get_call_status() == BT_CALL_ACTIVE)
        ) {
-        // 通话不退出
+        // Call does not exit
         return true;
     }
     return false;
@@ -142,7 +142,7 @@ int bt_must_work(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief     后台的时候判断有音频需要播放歌曲
+/**@brief In the background, it is determined that there is audio and a song needs to be played.
    @param
    @return
    @note
@@ -169,7 +169,7 @@ static void a2dp_media_packet_play_start(void *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙模式发起播放命令
+/**@brief Bluetooth mode initiates playback command
    @param
    @return
    @note
@@ -244,7 +244,7 @@ void bt_stop_a2dp_slience_detect()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  tws后台回蓝牙模式
+/**@brief tws returns to Bluetooth mode in the background
    @param
    @return
    @note
@@ -306,7 +306,7 @@ void tws_local_back_to_bt_mode(u8 mode, u8 value)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   后台模式下sbc丢包加能量检测, 返回-INVALUE表示要丢掉此包数据
+/**@brief In background mode, sbc packet loss plus energy detection returns -INVALUE to indicate that the packet data is to be discarded.
    @param
    @return
    @note
@@ -316,13 +316,13 @@ int a2dp_media_packet_user_handler(u8 *data, u16 size)
 {
     if ((get_call_status() != BT_CALL_HANGUP) || bt_phone_dec_is_running() || (__this->call_flag)) {
         if (get_call_status() != BT_CALL_HANGUP) {
-            /* puts("call!=hangup"); */
+            /* Puts("call!=hangup"); */
         }
         return -EINVAL;
     }
 
     if (__this->tws_local_back_role == 2) {
-        /* putchar('$'); */
+        /* Putchar('$'); */
         return -EINVAL;
     }
 
@@ -362,26 +362,26 @@ int a2dp_media_packet_user_handler(u8 *data, u16 size)
     u32 media_type = a2dp_media_packet_codec_type(data);
     u32 cur_time = timer_get_ms();
     int energy = 0;
-    if (media_type == 0/* A2DP_CODEC_SBC */) {//后台返回蓝牙
+    if (media_type == 0/* A2 dp codec sbc */) {//Return to Bluetooth in the background
         energy = sbc_energy_check(data, size);
     } else {
         if (a2dp_get_status() == BT_MUSIC_STATUS_STARTING) {
             energy = 2000;
-            //其它格式不方便做能量检测。简易判断，该标志成立就直接认为是有效声音
+            //Other formats are not convenient for energy detection. Based on simple judgment, if the sign is established, it is directly considered to be a valid sound.
         }
     }
     /* log_info("sbc_filter: %d ", energy); */
     if (__this->sbc_packet_step == 1) {
-        // 退出
+        // quit
         if ((cur_time > __this->no_sbc_packet_to) || ((cur_time > __this->sbc_packet_filter_to))) {
-            // 转换为后台模式
+            // Switch to background mode
             log_debug("goto back mode \n");
             __this->sbc_packet_step = 2;
             __this->no_sbc_packet_to = cur_time;
             __this->sbc_packet_filter_to = cur_time + SBC_FILTER_TIME_MS;
             __this->a2dp_decoder_type = a2dp_media_packet_codec_type(data);
         } else {
-            // 还在退出
+            // Still exiting
             /* log_info("exit,, "); */
             __this->no_sbc_packet_to = cur_time + NO_SBC_TIME_MS;
             if (energy > 1000) {
@@ -397,7 +397,7 @@ int a2dp_media_packet_user_handler(u8 *data, u16 size)
                         __this->no_sbc_packet_to = cur_time;
                         __this->sbc_packet_filter_to = cur_time + SBC_FILTER_TIME_MS;
                     }
-                    ///在退出的时候已经发送暂停
+                    ///Pause has been sent on exit
                     /* sys_timeout_add(NULL, a2dp_media_packet_cmd_pp, 1); */
                 }
             } else {
@@ -405,16 +405,16 @@ int a2dp_media_packet_user_handler(u8 *data, u16 size)
             }
         }
     } else if (__this->sbc_packet_step == 2) {
-        // 后台
+        // Backstage
         if (cur_time >= __this->no_sbc_packet_to) {
-            // 新的开始
+            // new beginning
             if (energy > 1000) {
                 log_debug("new back mode \n");
-#if 0 // 超时太短，容易误触发返回蓝牙模式
+#if 0 // The timeout is too short and it is easy to accidentally trigger the return to Bluetooth mode.
                 if (__this->tws_local_back_role) {
-                    /* puts("tws_new_back_mode\n"); */
-                    __this->no_sbc_packet_to = cur_time + NO_SBC_TIME_MS * 2;
-                    __this->sbc_packet_filter_to = cur_time + SBC_FILTER_TIME_MS / 4;
+                    /*puts("tws_new_back_mode\n"); */
+                    __this->no_sbc_packet_to = cur_time + NO_SBC_TIME_MS *2;
+                    __this->sbc_packet_filter_to = cur_time + SBC_FILTER_TIME_MS /4;
                 } else
 #endif
                 {
@@ -425,14 +425,14 @@ int a2dp_media_packet_user_handler(u8 *data, u16 size)
                 /* log_info("energy limit \n"); */
             }
         } else {
-            /* log_info("bkm:%d, ", __this->sbc_packet_filter_to - cur_time); */
+            /* log_info("bkm:%d, ", __this->sbc_packet_filter_to -cur_time); */
             if (__this->tws_local_back_role) {
                 __this->no_sbc_packet_to = cur_time + NO_SBC_TIME_MS * 2;
             } else {
                 __this->no_sbc_packet_to = cur_time + NO_SBC_TIME_MS;
             }
             if (cur_time > __this->sbc_packet_filter_to) {
-                //过滤时间耗完
+                //Filter time ran out
                 __this->no_sbc_packet_to = cur_time;
                 if (energy > 1000) {
                     log_debug("start back mode \n");
@@ -456,7 +456,7 @@ int a2dp_media_packet_user_handler(u8 *data, u16 size)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙非后台模式退出蓝牙等待蓝牙状态可以退出
+/**@brief Bluetooth non-background mode exits Bluetooth and waits for Bluetooth status to exit.
    @param
    @return
    @note
@@ -470,12 +470,12 @@ static void bt_no_background_exit_check(void *priv)
     }
 
     if (__this->init_ok == 0) {
-        /* putchar('#'); */
+        /* Putchar('#'); */
         return;
     }
 
     if (bt_audio_is_running()) {
-        /* putchar('$'); */
+        /* Putchar('$'); */
         return;
     }
 
@@ -494,7 +494,7 @@ static void bt_no_background_exit_check(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙后台模式退出蓝牙
+/**@brief Exit Bluetooth from background mode
    @param
    @return
    @note
@@ -522,7 +522,7 @@ static u8 bt_background_exit()
     __this->tws_local_back_role = 0;
     if (state & TWS_STA_SIBLING_CONNECTED) {
         __this->tws_local_back_role = 1;
-        tws_api_sync_call_by_uuid('D', SYNC_CMD_BOX_INIT_EXIT_BT, 0);// delay不宜太长，避免两边结束时间差异大
+        tws_api_sync_call_by_uuid('D', SYNC_CMD_BOX_INIT_EXIT_BT, 0);// Delay should not be too long to avoid large differences in end times on both sides.
         localtws_dec_close(1);
     } else {
         user_set_tws_box_mode(1);
@@ -546,10 +546,10 @@ static u8 bt_background_exit()
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙处于后台模式的时候关闭蓝牙。下次需要重新进入蓝牙初始化
+/**@brief Turn off Bluetooth when Bluetooth is in background mode. You need to re-enter Bluetooth initialization next time
    @param
    @return
-   @note 初版应用FM和蓝牙共用RF的情况下，进入FM需要关闭蓝牙
+   @note When the first version of the application uses FM and Bluetooth to share RF, you need to turn off Bluetooth when entering FM.
 */
 /*----------------------------------------------------------------------------*/
 static u8 bt_nobackground_exit();
@@ -578,7 +578,7 @@ int bt_background_close_bt_hardward(u8 wait_flag)
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙后台模式关机，蓝牙关闭所有状态
+/**@brief Bluetooth background mode shuts down, Bluetooth closes all states
    @param
    @return
    @note
@@ -616,7 +616,7 @@ static u8 bt_background_poweroff_exit()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙非后台模式退出模式
+/**@brief Bluetooth non-background mode exit mode
    @param
    @return
    @note
@@ -630,7 +630,7 @@ static u8 bt_nobackground_exit()
 
     __this->exiting = 1;
     set_stack_exiting(1);
-    __a2dp_drop_frame(NULL);//临时解决非后台退出杂音问题
+    __a2dp_drop_frame(NULL);//Temporarily solve the problem of non-background exit noise
 #if AI_APP_PROTOCOL
 #if APP_PROTOCOL_SPEECH_EN
     extern void __app_protocol_speech_stop(void);
@@ -657,7 +657,7 @@ static u8 bt_nobackground_exit()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙通话检测
+/**@brief Bluetooth call detection
    @param
    @return
    @note
@@ -691,13 +691,13 @@ u8 bt_app_switch_exit_check()
         || (get_call_status() == BT_CALL_INCOMING)
         || (get_call_status() == BT_CALL_ACTIVE)
        ) {
-        // 通话不退出
+        // Call does not exit
         return 0;
     }
 
     if (__this->exit_flag) {
-        // 正在退出就不用重新设置
-        // 避免快速调用两次导致发了两次pp，结束不了解码
+        // If you are logging out, you don’t need to reset it.
+        // Avoid calling twice quickly, resulting in sending pp twice, and ending with no understanding of the code.
         log_debug("exit flag ");
 #if TCFG_BLUETOOTH_BACK_MODE
         if ((app_var.goto_poweroff_flag == 0) && (__this->exiting == 1)) {
@@ -755,7 +755,7 @@ u8 bt_app_switch_exit_check()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙退出模式
+/**@brief Bluetooth exit mode
    @param
    @return
    @note
@@ -768,7 +768,7 @@ int bt_app_exit(void)
     log_info("bt_app_exit");
 #if TCFG_USER_TWS_ENABLE
 #if AI_APP_PROTOCOL
-    //告知APP要进行主从切换，特别是苹果app会自动重连
+    //Inform the app to perform master-slave switching, especially if the Apple app will automatically reconnect.
     extern void app_protocal_update_tws_state_to_lib(int state);
     app_protocal_update_tws_state_to_lib(USER_NOTIFY_STATE_TWS_DISCONNECT);
 #endif
@@ -780,7 +780,7 @@ int bt_app_exit(void)
 
     __this->ignore_discon_tone = 1;
     bt_drop_a2dp_frame_stop();
-    /* __a2dp_drop_frame(NULL); */
+    /* A2dp drop frame(null); */
     sys_key_event_disable();
     sys_event_clear(&clear_key_event);
     sys_auto_shut_down_disable();
@@ -798,7 +798,7 @@ int bt_app_exit(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙后台进入模式初始化
+/**@brief Bluetooth background entry mode initialization
    @param
    @return
    @note
@@ -822,7 +822,7 @@ void bt_background_init()
             tws_api_sync_call_by_uuid('D', SYNC_CMD_BOX_ENTER_BT, 10);
         }
     } else {
-        /* user_set_tws_box_mode(2); */
+        /* User set tws box mode(2); */
         user_set_tws_box_mode(0);
     }
     __this->tws_local_to_bt_mode = 0;
@@ -846,7 +846,7 @@ void bt_background_init()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙进入模式初始化(时钟和显示部分和变量)
+/**@brief Bluetooth entry mode initialization (clock and display parts and variables)
    @param
    @return
    @note
@@ -862,16 +862,16 @@ void bt_task_init()
     __this->exiting = 0;
     __this->wait_exit = 0;
     __this->force_poweroff  = 0 ;
-    __this->init_start = 0;//蓝牙协议栈已经开始初始化标志位
+    __this->init_start = 0;//The Bluetooth protocol stack has started to initialize the flag bit
 
     UI_SHOW_WINDOW(ID_WINDOW_BT);
     UI_SHOW_MENU(MENU_BT, 1000, 0, NULL);
 
 #if TCFG_BLUETOOTH_BACK_MODE
     if (__this->init_ok) {
-        __this->init_start = 1;//蓝牙协议栈已经开始初始化标志位
-        /* 按键消息使能 */
-        sys_key_event_enable();//第一次需要蓝牙初始化成功才开按键 不然会没有蓝牙后台
+        __this->init_start = 1;//The Bluetooth protocol stack has started to initialize the flag bit
+        /* Key message enable */
+        sys_key_event_enable();//The first time you need to successfully initialize Bluetooth before turning on the button, otherwise there will be no Bluetooth background.
     }
 #else
     sys_key_event_enable();
@@ -880,7 +880,7 @@ void bt_task_init()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙进入模式
+/**@brief Bluetooth enters mode
    @param
    @return
    @note
@@ -906,9 +906,9 @@ void bt_task_start()
         return;
     }
 #else
-    /*注释掉app_var.goto_poweroff_flag = 0;
-     *为了防止关机过程中运行至此处时关机标志
-     *被清0导致不能正常关机的情况*/
+    /*Comment out app_var.goto_poweroff_flag = 0;
+     *In order to prevent the shutdown flag from running to this point during the shutdown process
+     *Being cleared to 0 results in failure to shut down normally*/
     /* app_var.goto_poweroff_flag = 0; */
 #endif
     bt_function_select_init();
@@ -920,18 +920,18 @@ void bt_task_start()
 
     BT_STATE_INIT();
 
-    __this->init_start = 1;//蓝牙协议栈已经开始初始化
+    __this->init_start = 1;//The Bluetooth protocol stack has started to initialize
 
     sys_auto_shut_down_enable();
     sys_auto_sniff_controle(1, NULL);
 
 #if TCFG_BLUETOOTH_BACK_MODE
-    sys_key_event_enable();//蓝牙带后台情况第一次开按键需要在协议栈初始化之后
+    sys_key_event_enable();//When Bluetooth is in the background, the first time the button is turned on needs to be after the protocol stack is initialized.
 #endif
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙模式退出
+/**@brief Bluetooth mode exit
    @param
    @return
    @note
@@ -951,11 +951,11 @@ void bt_task_close()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙直接开关
+/**@brief Bluetooth direct switch
    @param
    @return
-   @note   如果想后台开机不需要进蓝牙，可以在poweron模式
-   			直接调用这个函数初始化蓝牙
+   @note If you want to boot in the background without entering Bluetooth, you can do it in poweron mode
+   			Directly call this function to initialize Bluetooth
 */
 /*----------------------------------------------------------------------------*/
 
@@ -987,7 +987,7 @@ void bt_direct_init()
 
     BT_STATE_INIT();
 
-    /* 按键消息使能 */
+    /* Key message enable */
     sys_key_event_enable();
     sys_auto_shut_down_enable();
     sys_auto_sniff_controle(1, NULL);
@@ -996,7 +996,7 @@ void bt_direct_init()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙 退出蓝牙等待蓝牙状态可以退出
+/**@brief Bluetooth Exit Bluetooth and wait for Bluetooth status to exit
    @param
    @return
    @note
@@ -1011,12 +1011,12 @@ void bt_direct_close_check(void *priv)
     }
 
     if (__this->init_ok == 0) {
-        /* putchar('#'); */
+        /* Putchar('#'); */
         return;
     }
 
     if (bt_audio_is_running()) {
-        /* putchar('$'); */
+        /* Putchar('$'); */
         return;
     }
 
@@ -1038,7 +1038,7 @@ void bt_direct_close_check(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙后台直接关闭
+/**@brief Bluetooth background is closed directly
    @param
    @return
    @note
@@ -1048,7 +1048,7 @@ void bt_direct_close(void)
 {
 #if TCFG_BLUETOOTH_BACK_MODE
     if (__this->init_ok == 0) {
-        /* putchar('#'); */
+        /* Putchar('#'); */
         return;
     }
 
@@ -1062,7 +1062,7 @@ void bt_direct_close(void)
     sys_auto_shut_down_disable();
 
     set_stack_exiting(1);
-    __a2dp_drop_frame(NULL);//临时解决非后台退出杂音问题
+    __a2dp_drop_frame(NULL);//Temporarily solve the problem of non-background exit noise
     user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_DISABLE, 0, NULL);
     user_send_cmd_prepare(USER_CTRL_WRITE_CONN_DISABLE, 0, NULL);
     user_send_cmd_prepare(USER_CTRL_PAGE_CANCEL, 0, NULL);
@@ -1080,10 +1080,10 @@ void bt_direct_close(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙  关闭bredr
+/**@brief Bluetooth close bredr
    @param
    @return
-   @note   主要把bredr 运行状态都关闭即可
+   @note The main thing is to turn off the running status of bredr.
 */
 /*----------------------------------------------------------------------------*/
 void bt_close_bredr()
@@ -1108,7 +1108,7 @@ void bt_close_bredr()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙  开启bredr
+/**@brief Bluetooth enable bredr
    @param
    @return
    @note
@@ -1123,7 +1123,7 @@ void bt_init_bredr()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙  开关a2dp
+/**@brief Bluetooth switch a2dp
    @param
    @return
    @note
@@ -1141,7 +1141,7 @@ void bredr_a2dp_open_and_close()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙  开关hfp
+/**@brief Bluetooth switch hfp
    @param
    @return
    @note

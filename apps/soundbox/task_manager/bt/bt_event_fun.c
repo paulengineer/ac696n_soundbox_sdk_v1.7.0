@@ -69,11 +69,11 @@
 static int bt_switch_back_timer = 0;
 
 /*************************************************************
-    此文件函数主要是蓝牙模式各种状态处理
+    This file function is mainly used to process various states of Bluetooth mode.
 
-    蓝牙播歌通话各种状态处理
+    Handling various statuses of Bluetooth song calls
 
- 	 蓝牙协议栈事件处理
+ 	 Bluetooth protocol stack event handling
 **************************************************************/
 
 u8 get_bt_init_status()
@@ -105,7 +105,7 @@ void bt_reverb_status_change(struct bt_event *bt)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式切换等待解码停止
+/**@brief Bluetooth mode switch waiting for decoding to stop
    @param
    @return
    @note
@@ -150,11 +150,11 @@ u8 bt_sco_state(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙eir信息追加数据
+/**@brief Bluetooth eir information additional data
    @param
    @return
-   @note    注释掉add_data_2_eir函数就不追加数据
-   			追加数据不可以超150byte
+   @note Commenting out the add_data_2_eir function will not append data
+   			Additional data cannot exceed 150 bytes
 */
 /*----------------------------------------------------------------------------*/
 u8 const eir_more_data_uuid[] = {
@@ -171,7 +171,7 @@ u8 const eir_more_data_uuid[] = {
 }  */
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙电话本获取回调函数
+/**@brief Bluetooth phonebook acquisition callback function
    @param
    @return
    @note
@@ -195,13 +195,13 @@ void phonebook_packet_handler(u8 type, const u8 *name, const u8 *number, const u
     if (date) {
         log_debug("date:%s ", date);
     }
-    /* putchar('\n'); */
+    /* Putchar('\n'); */
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式led状态更新
+/**@brief Bluetooth mode LED status update
    @param
-   @return   status : 蓝牙状态
+   @return status: Bluetooth status
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -213,7 +213,7 @@ void bt_set_led_status(u8 status)
     if (status) {
         bt_status = status;
     }
-    if (app == APP_BT_TASK) { //蓝牙模式或者state_machine
+    if (app == APP_BT_TASK) { //Bluetooth mode or state machine
         pwm_led_mode_set(PWM_LED_ALL_OFF);
         ui_update_status(bt_status);
     }
@@ -221,14 +221,14 @@ void bt_set_led_status(u8 status)
 
 
 /*************************************************************
-                开关可发现可连接的函数接口
+                Switches can discover connectable function interfaces
 **************************************************************/
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙可发现可连接使能
-   @param    enable 1:开启   0：关闭
+/**@brief Bluetooth discoverable and connectable enable
+   @param enable 1: enable 0: disable
    @return
-   @note     函数根据状态开启，开启tws后该函数不起作用
-   			 1拖2的时候会限制开启
+   @note The function is enabled according to the status. This function does not work after tws is enabled.
+   			 When 1 drags 2, it will be restricted to open.
 */
 /*----------------------------------------------------------------------------*/
 void bt_wait_phone_connect_control(u8 enable)
@@ -244,16 +244,16 @@ void bt_wait_phone_connect_control(u8 enable)
     if (enable) {
         log_debug("is_1t2_connection:%d \t total_conn_dev:%d\n", is_1t2_connection(), get_total_connect_dev());
         if (is_1t2_connection()) {
-            /*达到最大连接数，可发现(0)可连接(0)*/
+            /*Maximum number of connections reached, discoverable (0) connectable (0)*/
             user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_DISABLE, 0, NULL);
             user_send_cmd_prepare(USER_CTRL_WRITE_CONN_DISABLE, 0, NULL);
         } else {
             if (get_total_connect_dev() == 1) {
-                /*支持连接2台，只连接一台的情况下，可发现(0)可连接(1)*/
+                /*Supports connection to 2 units. When only one unit is connected, you can find (0) and can connect (1)*/
                 user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_DISABLE, 0, NULL);
                 user_send_cmd_prepare(USER_CTRL_WRITE_CONN_ENABLE, 0, NULL);
             } else {
-                /*可发现(1)可连接(1)*/
+                /*Discoverable(1)Connectable(1)*/
                 BT_STATE_SET_PAGE_SCAN_ENABLE();
                 user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_ENABLE, 0, NULL);
                 user_send_cmd_prepare(USER_CTRL_WRITE_CONN_ENABLE, 0, NULL);
@@ -266,10 +266,10 @@ void bt_wait_phone_connect_control(u8 enable)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙可发现可连接\回链轮询使能
-   @param    p 1:开启轮询   0：不开启轮询,只开启可发现可连接
+/**@brief Bluetooth discoverable and connectable\chainback polling enabled
+   @param p 1: Turn on polling 0: Do not turn on polling, only turn on discoverable and connectable
    @return
-   @note     auto_connection_counter:回链设备的总时间
+   @note auto_connection_counter: the total time of linking back to the device
 */
 /*----------------------------------------------------------------------------*/
 int bt_wait_connect_and_phone_connect_switch(void *p)
@@ -306,16 +306,16 @@ int bt_wait_connect_and_phone_connect_switch(void *p)
         }
     }
     /* log_info(">>>phone_connect_switch=%d\n",bt_user_priv_var.auto_connection_counter ); */
-    if ((int)p == 0) {  //// 根据地址回链
+    if ((int)p == 0) {  //// Link back based on address
         if (bt_user_priv_var.auto_connection_counter) {
-            timeout = 6000;     ////设置回链6s
+            timeout = 6000;     ////Set back link for 6 seconds
             bt_wait_phone_connect_control(0);
             user_send_cmd_prepare(USER_CTRL_START_CONNEC_VIA_ADDR, 6, bt_user_priv_var.auto_connection_addr);
             ret = 1;
             bt_user_priv_var.auto_connection_counter -= timeout ;
         }
     } else {
-        timeout = 2000;   ////设置开始被发现被连接2s
+        timeout = 2000;   ////Settings start to be discovered and connected 2s
         user_send_cmd_prepare(USER_CTRL_PAGE_CANCEL, 0, NULL);
         bt_wait_phone_connect_control(1);
     }
@@ -330,7 +330,7 @@ int bt_wait_connect_and_phone_connect_switch(void *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙关闭可发现可连接
+/**@brief Bluetooth is turned off and can be discovered and connected
    @param
    @return
    @note
@@ -345,7 +345,7 @@ void bt_close_page_scan(void *p)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙通话时候设置不让系统进入idle状态,不让系统进powerdown
+/**@brief When making a Bluetooth call, set it to prevent the system from entering the idle state or powerdown.
    @param
    @return
    @note
@@ -365,10 +365,10 @@ REGISTER_LP_TARGET(phone_incom_lp_target) = {
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙连接配置，提供app层用户可以输入配对鉴定key
-   @param    key :配对需要输入的数字
+/**@brief Bluetooth connection configuration, providing app layer users can enter the pairing authentication key
+   @param key: The number that needs to be entered for pairing
    @return
-   @note     配对需要输入6位数字的时候，按照顺序从左到右一个个输入
+   @note When you need to enter 6 digits for pairing, enter them one by one from left to right in order.
 */
 /*----------------------------------------------------------------------------*/
 void bt_send_keypress(u8 key)
@@ -377,10 +377,10 @@ void bt_send_keypress(u8 key)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙连接配置，提供app层用户可以输入确定或者否定
-   @param    en 0:否定   1:确定
+/**@brief Bluetooth connection configuration, providing app layer users can enter confirmation or negative
+   @param en 0: Negate 1: Confirm
    @return
-   @note     在连接过程中类似手机弹出 确定和否定 按键，可以供用户界面设置
+   @note During the connection process, OK and Negate buttons pop up similar to those on a mobile phone, which can be used for user interface settings.
 */
 /*----------------------------------------------------------------------------*/
 void bt_send_pair(u8 en)
@@ -389,7 +389,7 @@ void bt_send_pair(u8 en)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙获取vm连接记录信息
+/**@brief Bluetooth obtains vm connection record information
    @param
    @return
    @note
@@ -398,7 +398,7 @@ void bt_send_pair(u8 en)
 void bt_init_ok_search_index(void)
 {
     if (!bt_user_priv_var.auto_connection_counter && get_current_poweron_memory_search_index(bt_user_priv_var.auto_connection_addr)) {
-        /* log_info("bt_wait_connect_and_phone_connect_switch\n"); */
+        /* Log info("bt wait connect and phone connect switch\n"); */
         clear_current_poweron_memory_search_index(1);
         bt_user_priv_var.auto_connection_counter = POWERON_AUTO_CONN_TIME * 1000; //8000ms
         BT_STATE_GET_CONNECT_MAC_ADDR();
@@ -407,7 +407,7 @@ void bt_init_ok_search_index(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙获取样机当前电量
+/**@brief Get the current power of the prototype via Bluetooth
    @param
    @return
    @note
@@ -415,18 +415,18 @@ void bt_init_ok_search_index(void)
 /*----------------------------------------------------------------------------*/
 int bt_get_battery_value()
 {
-    //取消默认蓝牙定时发送电量给手机，需要更新电量给手机使用USER_CTRL_HFP_CMD_UPDATE_BATTARY命令
-    /*电量协议的是0-9个等级，请比例换算*/
+    //To cancel the default Bluetooth scheduled power transmission to the mobile phone, you need to update the power to the mobile phone using the USER_CTRL_HFP_CMD_UPDATE_BATTARY command.
+    /*The power agreement is from 0 to 9 levels, please convert proportionally.*/
     return get_cur_battery_level();
 }
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙spp 协议数据 回调
-   @param    packet_type:数据类型
-  			 ch         :
-			 packet     :数据缓存
-			size        ：数据长度
+/**@brief Bluetooth spp protocol data callback
+   @param packet_type: data type
+  			 ch :
+			 packet: data cache
+			size: data length
    @return
    @note
 */
@@ -451,8 +451,8 @@ void spp_data_handler(u8 packet_type, u16 ch, u8 *packet, u16 size)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙音乐同步,设置音量
-   @param    volume : 设置音量
+/**@brief Bluetooth music synchronization, set volume
+   @param volume: set the volume
    @return
    @note
 */
@@ -473,7 +473,7 @@ void bt_set_music_device_volume(int volume)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙通话音量同步,设置音量
+/**@brief Bluetooth call volume synchronization, set volume
    @param
    @return
    @note
@@ -489,13 +489,13 @@ void phone_sync_vol(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙获取在连接设备名字回调
-   @param    status : 1：获取失败   0：获取成功
-			 addr   : 配对设备地址
-			 name   :配对设备名字
+/**@brief Bluetooth gets the name callback of the connected device
+   @param status: 1: Failed to obtain 0: Successful to obtain
+			 addr: paired device address
+			 name: paired device name
    @return
-   @note     需要连接上设备后发起USER_CTRL_READ_REMOTE_NAME
-   			 命令来
+   @note You need to initiate USER_CTRL_READ_REMOTE_NAME after connecting to the device
+   			 Order comes
 */
 /*----------------------------------------------------------------------------*/
 void bt_read_remote_name(u8 status, u8 *addr, u8 *name)
@@ -515,14 +515,14 @@ void bt_read_remote_name(u8 status, u8 *addr, u8 *name)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙歌词信息获取回调
+/**@brief Bluetooth lyrics information acquisition callback
    @param
    @return
    @note
-   const u8 more_avctp_cmd_support = 1;置上1
-   需要在void bredr_handle_register()注册回调函数
-   要动态获取播放时间的，可以发送USER_CTRL_AVCTP_OPID_GET_PLAY_TIME命令就可以了
-   要半秒或者1秒获取就做个定时发这个命令
+   const u8 more_avctp_cmd_support = 1; set to 1
+   You need to register the callback function in void bredr_handle_register()
+   To dynamically obtain the playback time, you can send the USER_CTRL_AVCTP_OPID_GET_PLAY_TIME command.
+   If you want to get it in half a second or 1 second, send this command regularly.
 */
 /*----------------------------------------------------------------------------*/
 void user_get_bt_music_info(u8 type, u32 time, u8 *info, u16 len)
@@ -543,7 +543,7 @@ void user_get_bt_music_info(u8 type, u32 time, u8 *info, u16 len)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙通话开始丢包数
+/**@brief Number of packets lost at the beginning of Bluetooth calls
    @param
    @return
    @note
@@ -563,22 +563,22 @@ u8 get_esco_packet_dump(void)
 
 
 /*************************************************************
-               蓝牙丢高级音频数据
+               Bluetooth loses advanced audio data
 **************************************************************/
 static u32 bt_timer = 0;
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙丢音频数据包
+/**@brief Bluetooth audio packet loss
    @param
    @return
-   @note     如果在播放提示音等打断高级音频解码的话，导致蓝牙底层数据满了，
-  			 太久没有接收手机数据会导致手机断开链接
+   @note If the advanced audio decoding is interrupted while playing prompts, etc., the Bluetooth underlying data will be full.
+  			 Not receiving mobile data for too long will cause the phone to disconnect
 */
 /*----------------------------------------------------------------------------*/
 static void bt_a2dp_drop_frame(void *p)
 {
     int len;
     u8 *frame;
-    /* putchar('@'); */
+    /* Putchar('@'); */
 
 #if TCFG_DEC2TWS_ENABLE
     if (tone_get_status() || localtws_dec_is_open()) {
@@ -595,11 +595,11 @@ static void bt_a2dp_drop_frame(void *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙启动音频数据包
+/**@brief Bluetooth startup audio data packet
    @param
    @return
-   @note     如果在播放提示音等打断高级音频解码的话，导致蓝牙底层数据满了，
-  			 太久没有接收手机数据会导致手机断开链接
+   @note If the advanced audio decoding is interrupted while playing prompts, etc., the Bluetooth underlying data will be full.
+  			 Not receiving mobile data for too long will cause the phone to disconnect
 */
 /*----------------------------------------------------------------------------*/
 void bt_drop_a2dp_frame_start(void)
@@ -614,11 +614,11 @@ void bt_drop_a2dp_frame_start(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙停止音频数据包
+/**@brief Bluetooth stops audio packets
    @param
    @return
-   @note     如果在播放提示音等打断高级音频解码的话，导致蓝牙底层数据满了，
-  			 太久没有接收手机数据会导致手机断开链接
+   @note If the advanced audio decoding is interrupted while playing prompts, etc., the Bluetooth underlying data will be full.
+  			 Not receiving mobile data for too long will cause the phone to disconnect
 */
 /*----------------------------------------------------------------------------*/
 void bt_drop_a2dp_frame_stop()
@@ -639,10 +639,10 @@ void bt_drop_a2dp_frame_stop()
 
 
 /*************************************************************
-  	     蓝牙模式app层检测空闲是否可以进入sniff模式
+  	     The Bluetooth mode app layer detects whether it can enter sniff mode when idle.
 **************************************************************/
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙退出sniff模式
+/**@brief Bluetooth exits sniff mode
    @param
    @return
    @note
@@ -663,7 +663,7 @@ void bt_check_exit_sniff()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙检测是否空闲，空闲就发起sniff
+/**@brief Bluetooth detects whether it is idle and initiates sniff when idle.
    @param
    @return
    @note
@@ -675,7 +675,7 @@ void bt_check_enter_sniff()
     u8 addr[12];
     u8 conn_cnt = 0;
     u8 i = 0;
-    /*putchar('H');*/
+    /*Putchar('h');*/
     conn_cnt = bt_api_enter_sniff_status_check(SNIFF_CNT_TIME, addr);
 
     ASSERT(conn_cnt <= 2);
@@ -697,9 +697,9 @@ void bt_check_enter_sniff()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙启动 检测空闲 发起sniff
-   @param   enable : 1 启动  0:关闭
-   			addr:要和对应设备进入sniff 状态的地址
+/**@brief Bluetooth starts, detects idleness, initiates sniff
+   @param enable: 1 start 0: turn off
+   			addr: The address to enter the sniff state with the corresponding device
    @return
    @note
 */
@@ -767,13 +767,13 @@ void soft_poweroff_mode(u8 mode)
 }
 
 /*************************************************************
-  蓝牙模式关机处理
+  Bluetooth mode shutdown processing
  **************************************************************/
 /*----------------------------------------------------------------------------*/
-/**@brief    软关机蓝牙模式处理
+/**@brief Soft shutdown Bluetooth mode processing
    @param
    @return
-   @note     断开蓝牙链接\关闭所有状态
+   @note Disconnect Bluetooth link\Close all states
 */
 /*----------------------------------------------------------------------------*/
 void sys_enter_soft_poweroff(void *priv)
@@ -821,7 +821,7 @@ void sys_enter_soft_poweroff(void *priv)
 #endif
     }
 
-    /* log_debug("detach_phone = %d\n", detach_phone); */
+    /*log_debug("detach_phone = %d\n", detach_phone); */
 
     if (detach_phone) {
         user_send_cmd_prepare(USER_CTRL_POWER_OFF, 0, NULL);
@@ -834,10 +834,10 @@ void sys_enter_soft_poweroff(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   自动关机开关
+/**@brief automatic shutdown switch
    @param
    @return
-   @note    开启后，如果一段时间内没有连接等操作就会进入关机
+   @note After it is turned on, if there is no connection or other operations for a period of time, it will shut down.
 */
 /*----------------------------------------------------------------------------*/
 void sys_auto_shut_down_enable(void)
@@ -862,7 +862,7 @@ void sys_auto_shut_down_enable(void)
         } else {
             /* log_debug("cur_app:%s, return", app->name); */
         }
-    } else {//在切换到蓝牙任务APP_STA_START中，current_app为空
+    } else {//When switching to the Bluetooth task app sta start, the current app is empty
         sys_auto_shut_down_disable();
         app_var.auto_shut_down_timer = sys_timeout_add(NULL, sys_enter_soft_poweroff, (app_var.auto_off_time * 1000));
     }
@@ -870,10 +870,10 @@ void sys_auto_shut_down_enable(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   关闭自动关机
+/**@brief Turn off automatic shutdown
    @param
    @return
-   @note    链接上设备后会调用关闭
+   @note After connecting to the device, it will be called to close.
 */
 /*----------------------------------------------------------------------------*/
 void sys_auto_shut_down_disable(void)
@@ -889,7 +889,7 @@ void sys_auto_shut_down_disable(void)
 
 
 /*************************************************************
-                蓝牙模式提示音播放
+                Bluetooth mode prompt sound playback
 **************************************************************/
 static const u32 num0_9[] = {
     (u32)TONE_NUM_0,
@@ -922,7 +922,7 @@ static void number_to_play_list(char *num, u32 *lst)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙来电报号
+/**@brief Bluetooth call number
    @param
    @return
    @note
@@ -943,13 +943,13 @@ void phone_num_play_timer(void *priv)
         number_to_play_list((char *)(bt_user_priv_var.income_phone_num), len_lst);
         tone_file_list_play(len_lst, 1);
     } else {
-        /*电话号码还没有获取到，定时查询*/
+        /*The phone number has not been obtained yet, please check regularly.*/
         bt_user_priv_var.phone_timer_id = sys_timeout_add(NULL, phone_num_play_timer, 200);
     }
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙来电报号启动
+/**@brief Bluetooth call notification activated
    @param
    @return
    @note
@@ -965,7 +965,7 @@ static void phone_num_play_start(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙来电铃声播放
+/**@brief Bluetooth call ringtone playback
    @param
    @return
    @note
@@ -992,14 +992,14 @@ u8 phone_ring_play_start(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙提示音播放统一接口
-   @param    index:提示音序号
-   			 preemption：是否打断/1:打断、0：不打断
+/**@brief Bluetooth prompt tone playback unified interface
+   @param index: prompt tone serial number
+   			 preemption: whether to interrupt/1: interrupt, 0: do not interrupt
 		     priv :
-   @return   播放是否成功
+   @return Whether the playback is successful
    @note
-  			蓝牙模式播放提示音接口，防止提示音播放时候打开 a2dp 解码不及时，
-  			导致底层 a2dp buff 阻塞，手机超时断开蓝牙.
+  			Bluetooth mode playback prompt sound interface to prevent the a2dp decoding from not being opened in time when the prompt sound is playing.
+  			Causes the underlying a2dp buff to block, and the phone times out to disconnect Bluetooth.
 */
 /*----------------------------------------------------------------------------*/
 int bt_tone_play_index(u8 index, u8 preemption, void *priv)
@@ -1026,10 +1026,10 @@ int bt_get_low_latency_mode()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙tws 低电处理
+/**@brief Bluetooth tws low power processing
    @param
    @return
-   @note    电量高的做主机，电量低的做从机
+   @note The one with high power is the master, and the one with low power is the slave.
 */
 /*----------------------------------------------------------------------------*/
 void bt_set_low_latency_mode(int enable)
@@ -1054,10 +1054,10 @@ void bt_set_low_latency_mode(int enable)
 
 
 /*************************************************************
-             蓝牙模式协议栈状态事件处理
+             Bluetooth mode protocol stack status event processing
 **************************************************************/
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 事件过滤
+/**@brief Bluetooth status event filtering
    @param
    @return
    @note
@@ -1073,11 +1073,11 @@ u8 bt_status_event_filter(struct bt_event *bt)
 
 #if (RECORDER_MIX_EN)
     recorder_mix_bt_status_event(bt);
-#endif//RECORDER_MIX_EN
+#endif//Recorder mix and
 
 #if SOUNDCARD_ENABLE
     soundcard_bt_connect_status_event(bt);
-#endif//SOUNDCARD_ENABLE
+#endif//Soundcard enable
 
     UI_MSG_POST("bt_status:event=%4", bt->event);
     return true;
@@ -1089,7 +1089,7 @@ void  bt_status_init_ok(struct bt_event *bt)
     if (__this->init_ok_time == 0) {
         __this->init_ok_time = timer_get_ms();
         __this->auto_exit_limit_time = POWERON_AUTO_CONN_TIME * 1000;
-        /* tone_dec_wait_stop(3000); */
+        /* Tone dec wait stop(3000); */
     }
 #if TCFG_USER_BLE_ENABLE
     if (BT_MODE_IS(BT_BQB)) {
@@ -1100,7 +1100,7 @@ void  bt_status_init_ok(struct bt_event *bt)
 #endif
 
 #if TCFG_USER_EMITTER_ENABLE
-    ////发射器设置回调等
+    ////Transmitter settings callback, etc.
     void bt_emitter_init() ;
     bt_emitter_init();
     extern u8 emitter_search_result(char *name, u8 name_len, u8 * addr, u32 dev_class, char rssi);
@@ -1145,7 +1145,7 @@ void bt_status_init_ok_background(struct bt_event *bt)
 #endif
 
 #if TCFG_USER_EMITTER_ENABLE
-    ////发射器设置回调等
+    ////Transmitter settings callback, etc.
     void bt_emitter_init() ;
     bt_emitter_init();
     extern u8 emitter_search_result(char *name, u8 name_len, u8 * addr, u32 dev_class, char rssi);
@@ -1159,7 +1159,7 @@ void bt_status_init_ok_background(struct bt_event *bt)
 #endif
 }
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 设备连接上状态
+/**@brief Bluetooth status device connection status
    @param
    @return
    @note
@@ -1216,7 +1216,7 @@ void bt_status_connect(struct bt_event *bt)
 #endif
 
 #if TCFG_USER_TWS_ENABLE
-    if (!get_bt_tws_connect_status()) {   //如果对耳还未连接就连上手机，要切换闪灯状态
+    if (!get_bt_tws_connect_status()) {   //If you connect the phone to the pair of earphones before they are connected, you need to switch the flashing state.
         bt_set_led_status(STATUS_BT_CONN);
     }
 
@@ -1224,9 +1224,9 @@ void bt_status_connect(struct bt_event *bt)
         return ;
     }
 #else
-    bt_set_led_status(STATUS_BT_CONN);    //单台在此处设置连接状态,对耳的连接状态需要同步，在bt_tws.c中去设置
+    bt_set_led_status(STATUS_BT_CONN);    //Set the connection status of the single unit here. The connection status of the pair of ears needs to be synchronized. Set it in bt tws.c.
 #if (TCFG_AUTO_STOP_PAGE_SCAN_TIME && TCFG_BD_NUM == 2)
-    if (get_total_connect_dev() == 1) {   //当前有一台连接上了
+    if (get_total_connect_dev() == 1) {   //There is currently one connected
         if (app_var.auto_stop_page_scan_timer == 0) {
             app_var.auto_stop_page_scan_timer = sys_timeout_add(NULL, bt_close_page_scan, (TCFG_AUTO_STOP_PAGE_SCAN_TIME * 1000)); //2
         }
@@ -1284,7 +1284,7 @@ void bt_status_connect_background(struct bt_event *bt)
 
 
 #if (TCFG_BD_NUM == 2)
-    if ((get_total_connect_dev() == 1) && bt->value) {   //当前有一台连接上了,并且连接的是sink设备
+    if ((get_total_connect_dev() == 1) && bt->value) {   //There is currently one connected, and it is a sink device.
         user_send_cmd_prepare(USER_CTRL_WRITE_CONN_ENABLE, 0, NULL);
     }
     /* if (get_current_poweron_memory_search_index(NULL) == 0) { */
@@ -1293,7 +1293,7 @@ void bt_status_connect_background(struct bt_event *bt)
 #endif
 
 #if TCFG_USER_TWS_ENABLE
-    if (!get_bt_tws_connect_status()) {   //如果对耳还未连接就连上手机，要切换闪灯状态
+    if (!get_bt_tws_connect_status()) {   //If you connect the phone to the pair of earphones before they are connected, you need to switch the flashing state.
         bt_set_led_status(STATUS_BT_CONN);
     }
 
@@ -1301,9 +1301,9 @@ void bt_status_connect_background(struct bt_event *bt)
         return ;
     }
 #else
-    bt_set_led_status(STATUS_BT_CONN);    //单台在此处设置连接状态,对耳的连接状态需要同步，在bt_tws.c中去设置
+    bt_set_led_status(STATUS_BT_CONN);    //Set the connection status of the single unit here. The connection status of the pair of ears needs to be synchronized. Set it in bt tws.c.
 #if (TCFG_AUTO_STOP_PAGE_SCAN_TIME && TCFG_BD_NUM == 2)
-    if ((get_total_connect_dev() == 1) && bt->value) {   //当前有一台连接上了,并且连接的是sink设备
+    if ((get_total_connect_dev() == 1) && bt->value) {   //There is currently one connected, and it is a sink device.
         if (app_var.auto_stop_page_scan_timer == 0) {
             app_var.auto_stop_page_scan_timer = sys_timeout_add(NULL, bt_close_page_scan, (TCFG_AUTO_STOP_PAGE_SCAN_TIME * 1000)); //2
         }
@@ -1317,7 +1317,7 @@ void bt_status_connect_background(struct bt_event *bt)
 #endif
 }
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 设备断开连接
+/**@brief Bluetooth status device disconnected
    @param
    @return
    @note
@@ -1327,7 +1327,7 @@ void bt_status_disconnect(struct bt_event *bt)
 {
     sys_auto_sniff_controle(0, NULL);
     __this->call_flag = 0;
-    /* log_info("BT_STATUS_DISCONNECT\n"); */
+    /* Log info("bt status disconnect\n"); */
 #if (SMART_BOX_EN)
     smartbox_update_bt_emitter_connect_state(0, __this->last_connecting_addr);
 #endif
@@ -1341,8 +1341,8 @@ void bt_status_disconnect(struct bt_event *bt)
 #endif
 
     bt_set_led_status(STATUS_BT_DISCONN);
-#if(TCFG_BD_NUM == 2)               //对耳在bt_tws同步播放提示音
-    if (!app_var.goto_poweroff_flag) { /*关机不播断开提示音*/
+#if(TCFG_BD_NUM == 2)               //Play prompt sounds simultaneously on bt tws
+    if (!app_var.goto_poweroff_flag) { /*Shut down without playing disconnect sound*/
         if (!__this->ignore_discon_tone) {
             tone_play_by_path(tone_table[IDEX_TONE_BT_DISCONN], 1);
         }
@@ -1352,7 +1352,7 @@ void bt_status_disconnect(struct bt_event *bt)
     if (!get_bt_tws_connect_status())
 #endif
     {
-        if (!app_var.goto_poweroff_flag) { /*关机不播断开提示音*/
+        if (!app_var.goto_poweroff_flag) { /*Shut down without playing disconnect sound*/
             if (!__this->ignore_discon_tone) {
                 bt_tone_play_index(IDEX_TONE_BT_DISCONN, 1, NULL);
             }
@@ -1370,16 +1370,16 @@ void bt_status_disconnect(struct bt_event *bt)
             bt_tws_api_push_cmd(SYNC_CMD_LED_PHONE_DISCONN_STATUS, 400);
         }
     } else {
-        //断开手机时，如果对耳未连接，要把LED时钟切到RC（因为单台会进SNIFF）
-        if (!app_var.goto_poweroff_flag) { /*关机时不改UI*/
+        //When disconnecting the phone, if the pair of ears is not connected, switch the LED clock to rc (because a single unit will cause sniff)
+        if (!app_var.goto_poweroff_flag) { /*Do not change UI when shutting down*/
             pwm_led_clk_set(PWM_LED_CLK_RC32K);
             bt_set_led_status(STATUS_BT_DISCONN);
         }
     }
     __this->tws_local_back_role = 0;
 #else
-    if (get_total_connect_dev() == 0) {    //已经没有设备连接
-        if (!app_var.goto_poweroff_flag) { /*关机时不改UI*/
+    if (get_total_connect_dev() == 0) {    //No device is connected
+        if (!app_var.goto_poweroff_flag) { /*Do not change UI when shutting down*/
             bt_set_led_status(STATUS_BT_DISCONN);
         }
         sys_auto_shut_down_enable();
@@ -1391,7 +1391,7 @@ void bt_status_disconnect_background(struct bt_event *bt)
 {
     sys_auto_sniff_controle(0, NULL);
     __this->call_flag = 0;
-    /* log_info("BT_STATUS_DISCONNECT\n"); */
+    /* Log info("bt status disconnect\n"); */
 #if (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_BT)
     if (bt->value) {
         emitter_close(1);
@@ -1407,8 +1407,8 @@ void bt_status_disconnect_background(struct bt_event *bt)
 }
 
 
-//来电响铃声过程，不允许打开混响，
-//若已打开，会关闭，待接通或者挂断后，重新开启混响
+//During the ringing process of an incoming call, reverberation is not allowed to be turned on.
+//If it is turned on, it will be turned off. After the call is connected or hung up, the reverb will be turned on again.
 void dis_mic_eff(void *p)
 {
 #if (TCFG_MIC_EFFECT_ENABLE)
@@ -1435,7 +1435,7 @@ void dis_mic_eff(void *p)
             e.u.key.init = 1;
             e.u.key.type = KEY_DRIVER_TYPE_SOFTKEY;
             e.u.key.event = KEY_REVERB_OPEN;
-            sys_event_notify(&e);//重启mic effect
+            sys_event_notify(&e);//Restart mic effect
             puts("re_active mic effect\n");
 
             if (active_timer) {
@@ -1447,7 +1447,7 @@ void dis_mic_eff(void *p)
 #endif
 }
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机来电
+/**@brief Bluetooth status mobile phone call
    @param
    @return
    @note
@@ -1466,8 +1466,8 @@ void bt_status_phone_income(struct bt_event *bt)
         bt_switch_back_timer = 0;
     }
     /*
-     *(1)1t2有一台通话的时候，另一台如果来电不要提示
-     *(2)1t2两台同时来电，现来的题示，后来的不播
+     *(1) When one of 1t2 is on a call, do not prompt if the other one calls.
+     *(2) There are two calls from 1t2 at the same time. The one that comes now will be called, and the one that comes after will not be broadcast.
      */
     if ((check_esco_state_via_addr(tmp_bd_addr) != BD_ESCO_BUSY_OTHER) && (bt_user_priv_var.phone_ring_flag == 0)) {
 #if BT_INBAND_RINGTONE
@@ -1496,7 +1496,7 @@ void bt_status_phone_income(struct bt_event *bt)
 #endif
 
         }
-        user_send_cmd_prepare(USER_CTRL_HFP_CALL_CURRENT, 0, NULL); //发命令获取电话号码
+        user_send_cmd_prepare(USER_CTRL_HFP_CALL_CURRENT, 0, NULL); //Send command to get phone number
     } else {
         /* log_debug("SCO busy now:%d,%d\n", check_esco_state_via_addr(tmp_bd_addr), bt_user_priv_var.phone_ring_flag); */
     }
@@ -1504,7 +1504,7 @@ void bt_status_phone_income(struct bt_event *bt)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机打出电话
+/**@brief Bluetooth status Mobile phone making calls
    @param
    @return
    @note
@@ -1520,11 +1520,11 @@ void bt_status_phone_out(struct bt_event *bt)
     __this->esco_dump_packet = ESCO_DUMP_PACKET_CALL;
     ui_update_status(STATUS_PHONE_OUT);
     bt_user_priv_var.phone_income_flag = 0;
-    user_send_cmd_prepare(USER_CTRL_HFP_CALL_CURRENT, 0, NULL); //发命令获取电话号码
+    user_send_cmd_prepare(USER_CTRL_HFP_CALL_CURRENT, 0, NULL); //Send command to get phone number
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机接通电话
+/**@brief Bluetooth status The phone is connected to the call
    @param
    @return
    @note
@@ -1564,7 +1564,7 @@ void bt_status_phone_active(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机挂断电话
+/**@brief Bluetooth status Mobile phone hangs up
    @param
    @return
    @note
@@ -1573,7 +1573,7 @@ void bt_status_phone_active(struct bt_event *bt)
 void bt_status_phone_hangup(struct bt_event *bt)
 {
     __this->esco_dump_packet = ESCO_DUMP_PACKET_CALL;
-    /* log_info("phone_handup\n"); */
+    /* Log info("phone handup\n"); */
     if (bt_user_priv_var.phone_ring_flag) {
         bt_user_priv_var.phone_ring_flag = 0;
         tone_play_stop();
@@ -1600,7 +1600,7 @@ void bt_status_phone_hangup(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机来电号码
+/**@brief Bluetooth status Mobile phone call number
    @param
    @return
    @note
@@ -1618,10 +1618,10 @@ void bt_status_phone_number(struct bt_event *bt)
     memset(bt_user_priv_var.income_phone_num, '\0', sizeof(bt_user_priv_var.income_phone_num));
     for (int i = 0; i < strlen((const char *)phone_number); i++) {
         if (phone_number[i] >= '0' && phone_number[i] <= '9') {
-            //过滤，只有数字才能报号
+            //Filter, only numbers can be reported
             bt_user_priv_var.income_phone_num[bt_user_priv_var.income_phone_len++] = phone_number[i];
             if (bt_user_priv_var.income_phone_len >= sizeof(bt_user_priv_var.income_phone_num)) {
-                return;    /*buffer 空间不够，后面不要了*/
+                return;    /*The buffer space is not enough, so we won’t need it later.*/
             }
         }
     }
@@ -1633,7 +1633,7 @@ void bt_status_phone_number(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机来电铃声
+/**@brief Bluetooth status mobile phone ringtone
    @param
    @return
    @note
@@ -1650,7 +1650,7 @@ void bt_status_inband_ringtone(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙停止正在播放的模式提示音
+/**@brief Bluetooth stops the playing mode prompt sound
    @param
    @return
    @note
@@ -1684,7 +1684,7 @@ void bt_mode_stop_other_mode_tone(void)
 #endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机高级音频开始播放
+/**@brief Bluetooth status Mobile phone advanced audio starts playing
    @param
    @return
    @note
@@ -1704,20 +1704,20 @@ void bt_status_a2dp_media_start(struct bt_event *bt)
         return ;
     }
     if (localtws_dec_is_open()) {
-        // 先发命令再关闭解码，减少tws两边结束的时间差异
+        // Send the command first and then turn off decoding to reduce the time difference between the two sides of tws.
         bt_a2dp_drop_frame(NULL);
         tws_user_sync_box(TWS_BOX_NOTICE_A2DP_BACK_TO_BT_MODE, 0);
         os_time_dly(2);
         localtws_dec_close(1);
     }
-    // 停止其他模式提示音
+    // Stop other mode beeps
     bt_mode_stop_other_mode_tone();
 #endif
     a2dp_dec_open(bt->value);
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机高级音频停止播放
+/**@brief Bluetooth status Mobile phone advanced audio stops playing
    @param
    @return
    @note
@@ -1741,10 +1741,10 @@ void bt_status_a2dp_media_stop(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机通话链路切换
+/**@brief Bluetooth status mobile phone call link switching
    @param
    @return
-   @note   手机音频切换、微信等都会有这个状态
+   @note Mobile phone audio switching, WeChat, etc. will all have this status
 */
 /*----------------------------------------------------------------------------*/
 void bt_status_sco_change(struct bt_event *bt)
@@ -1767,9 +1767,9 @@ void bt_status_sco_change(struct bt_event *bt)
 
         app_reset_vddiom_lev(VDDIOM_VOL_32V);
 
-#if 0   //debug
+#if 0   //Debug
         void mic_capless_feedback_toggle(u8 toggle);
-        mic_capless_feedback_toggle(0);
+        Mic capless feedback toggle(0);
 #endif
 
 #if  CALLING_MIC_EFFECT_DISABLE
@@ -1781,7 +1781,7 @@ void bt_status_sco_change(struct bt_event *bt)
 
 #endif
 #if PHONE_CALL_USE_LDO15
-        if ((get_chip_version() & 0xff) <= 0x04) { //F版芯片以下的，通话需要使用LDO模式
+        if ((get_chip_version() & 0xff) <= 0x04) { //For chips below F version, you need to use ldo mode for calls.
             power_set_mode(PWR_LDO15);
         }
 #endif
@@ -1790,7 +1790,7 @@ void bt_status_sco_change(struct bt_event *bt)
         if (localtws_dec_close(1)) {
             bt_a2dp_drop_frame(NULL);
         }
-        // 停止其他模式提示音
+        // Stop other mode beeps
         bt_mode_stop_other_mode_tone();
 #endif
 
@@ -1814,7 +1814,7 @@ void bt_status_sco_change(struct bt_event *bt)
 #endif
 #if (RECORDER_MIX_EN)
         recorder_mix_call_status_change(1);
-#endif/*RECORDER_MIX_EN*/
+#endif/*Recorder mix and*/
     } else {
         log_info("<<<<<<<<<<<esco_dec_stop\n");
         __this->call_back_flag &= ~BIT(1);
@@ -1828,17 +1828,17 @@ void bt_status_sco_change(struct bt_event *bt)
 #if  CALLING_MIC_EFFECT_DISABLE
         audio_adc_set_irq_point_unit(0);
         set_fixed_dac_output_rate16K(0);
-#endif // CALLING_MIC_EFFECT_DISABLE
+#endif // Calling mic effect disable
 
 
 #if (RECORDER_MIX_EN)
         recorder_mix_call_status_change(0);
-#endif/*RECORDER_MIX_EN*/
+#endif/*Recorder mix and*/
 #if TCFG_USER_TWS_ENABLE
         tws_page_scan_deal_by_esco(0);
 #endif
 #if PHONE_CALL_USE_LDO15
-        if ((get_chip_version() & 0xff) <= 0x04) { //F版芯片以下的，通话需要使用LDO模式
+        if ((get_chip_version() & 0xff) <= 0x04) { //For chips below F version, you need to use ldo mode for calls.
             power_set_mode(TCFG_LOWPOWER_POWER_SEL);
         }
 #endif
@@ -1858,7 +1858,7 @@ void bt_status_sco_change(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机通话过程中设置音量产生状态
+/**@brief Bluetooth status Sets the volume generation status during a mobile phone call
    @param
    @return
    @note
@@ -1867,19 +1867,19 @@ void bt_status_sco_change(struct bt_event *bt)
 void bt_status_call_vol_change(struct bt_event *bt)
 {
 
-    u8 volume = bt->value;  //app_audio_get_max_volume() * bt->value / 15;
+    u8 volume = bt->value;  //app_audio_get_max_volume() *bt->value /15;
     u8 call_status = get_call_status();
     bt_user_priv_var.phone_vol = bt->value;
     if ((call_status == BT_CALL_ACTIVE) || (call_status == BT_CALL_OUTGOING) || app_var.siri_stu) {
         app_audio_set_volume(APP_AUDIO_STATE_CALL, volume, 1);
     } else if (call_status != BT_CALL_HANGUP) {
-        /*只保存，不设置到dac*/
+        /*Only save, do not set to dac*/
         app_var.call_volume = volume;
     }
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status  样机和链接设备进入sniff模式后返回来的状态
+/**@brief Bluetooth status The status returned after the prototype and linked device enter sniff mode
    @param
    @return
    @note
@@ -1902,10 +1902,10 @@ void bt_status_sniff_state_update(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 最后拨打电话类型
+/**@brief Bluetooth status last dialed call type
    @param
    @return
-   @note    只区分打入和打出
+   @note only differentiates between typing and typing
 */
 /*----------------------------------------------------------------------------*/
 void bt_status_last_call_type_change(struct bt_event *bt)
@@ -1916,7 +1916,7 @@ void bt_status_last_call_type_change(struct bt_event *bt)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 高级音频链接上
+/**@brief Bluetooth status advanced audio link
    @param
    @return
    @note
@@ -1945,7 +1945,7 @@ void bt_status_conn_a2dp_ch(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status 手机音频链接上
+/**@brief Bluetooth status mobile phone audio link
    @param
    @return
    @note
@@ -1954,7 +1954,7 @@ void bt_status_conn_a2dp_ch(struct bt_event *bt)
 void bt_status_conn_hfp_ch(struct bt_event *bt)
 {
 #if !TCFG_USER_EMITTER_ENABLE
-    if ((!is_1t2_connection()) && (get_current_poweron_memory_search_index(NULL))) { //回连下一个device
+    if ((!is_1t2_connection()) && (get_current_poweron_memory_search_index(NULL))) { //Connect back to the next device
         if (get_esco_coder_busy_flag()) {
             clear_current_poweron_memory_search_index(0);
         } else {
@@ -1966,7 +1966,7 @@ void bt_status_conn_hfp_ch(struct bt_event *bt)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status   获取手机厂商
+/**@brief Bluetooth status obtains the mobile phone manufacturer
    @param
    @return
    @note
@@ -1986,13 +1986,13 @@ void bt_status_phone_menufactuer(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status   语音识别
+/**@brief Bluetooth status speech recognition
    @param
    @return
-   @note    bt->value 0-siri关闭状态 ，
-   				      1-siri开启状态 ，
-					  2-手动打开siri成功状态.
-                      3-安卓手机上选择语音识别软件状态
+   @note bt->value 0-siri closed status,
+   				      1-siri is on,
+					  2-Manually open siri success status.
+                      3-Select the voice recognition software status on your Android phone
 */
 /*----------------------------------------------------------------------------*/
 void bt_status_voice_recognition(struct bt_event *bt)
@@ -2013,7 +2013,7 @@ void bt_status_voice_recognition(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙status   接收远端设备发过来的avrcp命令
+/**@brief Bluetooth status receives the avrcp command sent by the remote device
    @param
    @return
    @note
@@ -2036,10 +2036,10 @@ void bt_status_avrcp_income_opid(struct bt_event *bt)
 
 
 /*************************************************************
-  			蓝牙模式协议栈事件事件处理
+  			Bluetooth mode protocol stack event handling
 **************************************************************/
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙event     蓝牙协议栈事件过滤
+/**@brief Bluetooth event Bluetooth protocol stack event filtering
    @param
    @return
    @note
@@ -2133,7 +2133,7 @@ u8 bt_hci_event_filter(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙event   搜索结束
+/**@brief Bluetooth event search ended
    @param
    @return
    @note
@@ -2150,7 +2150,7 @@ void bt_hci_event_inquiry(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙event   链接成功
+/**@brief Bluetooth event link successful
    @param
    @return
    @note
@@ -2177,7 +2177,7 @@ void bt_hci_event_connection(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙event   链接断开
+/**@brief Bluetooth event link disconnected
    @param
    @return
    @note
@@ -2190,7 +2190,7 @@ void bt_hci_event_disconnect(struct bt_event *bt)
         return;
     }
 
-    if (get_total_connect_dev() == 0) {    //已经没有设备连接
+    if (get_total_connect_dev() == 0) {    //No device is connected
         sys_auto_shut_down_enable();
     }
 
@@ -2208,7 +2208,7 @@ void bt_hci_event_disconnect(struct bt_event *bt)
 #endif
 
 #if (TCFG_AUTO_STOP_PAGE_SCAN_TIME && TCFG_BD_NUM == 2)
-    if (get_total_connect_dev() == 1) {   //当前有一台连接上了
+    if (get_total_connect_dev() == 1) {   //There is currently one connected
         if (app_var.auto_stop_page_scan_timer == 0) {
             app_var.auto_stop_page_scan_timer = sys_timeout_add(NULL, bt_close_page_scan, (TCFG_AUTO_STOP_PAGE_SCAN_TIME * 1000)); //2
         }
@@ -2224,8 +2224,8 @@ void bt_hci_event_disconnect(struct bt_event *bt)
     if ((bt->value == ERROR_CODE_CONNECTION_REJECTED_DUE_TO_UNACCEPTABLE_BD_ADDR) ||
         (bt->value == ERROR_CODE_CONNECTION_ACCEPT_TIMEOUT_EXCEEDED)) {
         /*
-         *连接接受超时
-         *如果支持1t2，可以选择继续回连下一台，除非已经回连完毕
+         *Connection acceptance timeout
+         *If 1t2 is supported, you can choose to continue connecting to the next device, unless the connection has been completed
          */
         if (get_current_poweron_memory_search_index(NULL)) {
             user_send_cmd_prepare(USER_CTRL_START_CONNECTION, 0, NULL);
@@ -2235,7 +2235,7 @@ void bt_hci_event_disconnect(struct bt_event *bt)
 #endif
 
 #if TCFG_USER_TWS_ENABLE
-    /* bt_tws_phone_disconnected(); */
+    /* Bt tws phone disconnected(); */
     if (bt->value == ERROR_CODE_CONNECTION_TIMEOUT) {
         bt_tws_phone_connect_timeout();
     } else {
@@ -2246,7 +2246,7 @@ void bt_hci_event_disconnect(struct bt_event *bt)
         bt_wait_phone_connect_control(1);
     } else {
 #if (TCFG_SPI_LCD_ENABLE)
-        //彩屏方案又ui 控制
+        //Color screen solution and UI control
         /* if (bt_search_status()) { */
         /* return; */
         /* } */
@@ -2269,19 +2269,19 @@ void bt_hci_event_disconnect(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙event   链接link key 错误
+/**@brief Bluetooth event link link key error
    @param
    @return
-   @note   可能是取消配对
+   @note It may be to cancel the pairing
 */
 /*----------------------------------------------------------------------------*/
 void bt_hci_event_linkkey_missing(struct bt_event *bt)
 {
 #if (TCFG_BLE_DEMO_SELECT == DEF_BLE_DEMO_ADV)
 #if (CONFIG_NO_DISPLAY_BUTTON_ICON && TCFG_CHARGESTORE_ENABLE)
-    //已取消配对了
+    //Pairing has been canceled
     if (bt_ble_icon_get_adv_state() == ADV_ST_RECONN) {
-        //切换广播
+        //switch broadcast
         /* log_info("switch_INQ\n"); */
         bt_ble_icon_open(ICON_TYPE_INQUIRY);
     }
@@ -2290,10 +2290,10 @@ void bt_hci_event_linkkey_missing(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙event   回链超时
+/**@brief Bluetooth event link back timeout
    @param
    @return
-   @note    回链超时内没有连接上设备
+   @note The device was not connected within the linkback timeout.
 */
 /*----------------------------------------------------------------------------*/
 void bt_hci_event_page_timeout(struct bt_event *bt)
@@ -2323,10 +2323,10 @@ void bt_hci_event_page_timeout(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙event   链接超时
+/**@brief Bluetooth event link timeout
    @param
    @return
-   @note    链接超时，设备拿远导致的超时等
+   @note Link timeout, timeout caused by moving the device too far, etc.
 */
 /*----------------------------------------------------------------------------*/
 void bt_hci_event_connection_timeout(struct bt_event *bt)
@@ -2357,7 +2357,7 @@ void bt_hci_event_connection_timeout(struct bt_event *bt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  蓝牙event   链接已经存在
+/**@brief Bluetooth event link already exists
    @param
    @return
    @note

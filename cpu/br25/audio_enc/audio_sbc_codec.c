@@ -12,11 +12,11 @@
 #include "media/pcm_decoder.h"
 #include "audio_dec.h"
 
-#define SBC_AUDIO_OVERLAY		0	// sbc发射和audio空间互用
+#define SBC_AUDIO_OVERLAY		0	// Sbc transmission and audio space interoperability
 
-#define BT_USE_PCM_DEC         0   //多加一个解码，会多耗资源，时钟也会增加,用来解决完全切歌的时候出现杂音的问题
+#define BT_USE_PCM_DEC         0   //Adding one more decoder will consume more resources and increase the clock. This is used to solve the problem of noise when completely switching songs.
 
-#define  SBC_RESERVED_LAST_PCM  1  //淡入淡出功能，耗资源很小，可以解决正常速度切歌杂音，但是快速连续切歌会有杂音
+#define  SBC_RESERVED_LAST_PCM  1  //The fade-in and fade-out function consumes very little resources and can solve the noise caused by switching songs at normal speed, but there will be noise when switching songs in rapid succession.
 
 enum {
     SBC_RUN_STEP_NOR = 0,
@@ -29,8 +29,8 @@ extern struct audio_encoder_task *encode_task;
 //static struct audio_encoder_task *encode_task = NULL;
 #define SBC_ENC_WRITING                 BIT(1)
 #define SBC_ENC_START                   BIT(2)
-#define SBC_ENC_WAKEUP_SEND             BIT(3)  /*减少唤醒问题*/
-#define SBC_ENC_PCM_MUTE_DATA           BIT(4)  /*发一包静音数据*/
+#define SBC_ENC_WAKEUP_SEND             BIT(3)  /*Reduce arousal issues*/
+#define SBC_ENC_PCM_MUTE_DATA           BIT(4)  /*Send a packet of silent data*/
 
 static u8 sbc_buf_flag = 0;
 #define ESCO_ADC_BUF_NUM        2
@@ -38,7 +38,7 @@ static u8 sbc_buf_flag = 0;
 #define ESCO_ADC_BUFS_SIZE      (ESCO_ADC_BUF_NUM * ESCO_ADC_IRQ_POINTS)
 
 #define SBC_USE_MIC_CHANNEL     0
-#define SBC_ENC_PACK_ENABLE		0	/*sbc数据包封装*/
+#define SBC_ENC_PACK_ENABLE		0	/*Sbc packet encapsulation*/
 #define SBC_ENC_IN_SIZE			512
 #define SBC_ENC_OUT_SIZE		256
 
@@ -62,7 +62,7 @@ struct sbc_enc_hdl {
 #endif
     cbuffer_t output_cbuf;
     u8 *p_out_cbuf_buf;
-    cbuffer_t pcm_in_cbuf;/*要注意要跟DAC的buf大小一致*/
+    cbuffer_t pcm_in_cbuf;/*Pay attention to the size of the buf of the dac.*/
     u8 *p_in_cbuf_buf;
 #if SBC_ENC_PACK_ENABLE
     u16 cp_type;
@@ -78,8 +78,8 @@ struct sbc_enc_hdl {
 #if BT_USE_PCM_DEC
     struct audio_mixer_ch 		mix_ch;
     struct audio_res_wait 		wait;
-    struct pcm_decoder 			pcm_dec;		// pcm解码句柄
-    struct audio_stream 		*audio_stream;	// 音频流
+    struct pcm_decoder 			pcm_dec;		// Pcm decoding handle
+    struct audio_stream 		*audio_stream;	// audio stream
 #endif
 
 
@@ -303,7 +303,7 @@ static int sbc_enc_pcm_get(struct audio_encoder *encoder, s16 **frame, u16 frame
             local_irq_disable();
             if (enc->run_step == SBC_RUN_STEP_WAIT_STOP) {
                 enc->run_step = SBC_RUN_STEP_STOP;
-                enc->run_cnt = 200; // 发射每次读取5包，至少保证发射一帧
+                enc->run_cnt = 200; // Read 5 packets each time you transmit, ensuring at least one frame is transmitted.
                 sbc_enc_pcm_data_fade_out(enc->pcm_frame, pcm_len);
             } else if (enc->run_step == SBC_RUN_STEP_STOP) {
                 memset(enc->pcm_frame, 0, pcm_len);
@@ -373,8 +373,8 @@ static int sbc_enc_probe_handler(struct audio_encoder *encoder)
  };
  SBC_FRAME_SUM defined within sbc_packet_head_buf used for Media Playload parameter:Number of Frames
  */
-#define SBC_PACKET_HEADER_LEN   (14) /*包头Max Length*/
-#define SBC_FRAME_SUM           (4)	 /*一包多少帧*/
+#define SBC_PACKET_HEADER_LEN   (14) /*BaotouMax Length*/
+#define SBC_FRAME_SUM           (4)	 /*How many frames per pack*/
 static unsigned char sbc_packet_head_buf[SBC_PACKET_HEADER_LEN] = {
     0x80, 0x60,     		//Version:2 Playload Type:0x60
     0x00, 0x64,   			//Sequencenumber
@@ -425,7 +425,7 @@ static int sbc_enc_output_handler(struct audio_encoder *encoder, u8 *frame, int 
         return len;
     }
     if (cbuf_get_data_size(&sbc_enc->output_cbuf) >= enc->frame_size * 5) {
-        //达到基本的数据量，唤醒蓝牙发数
+        //Reach the basic data volume and wake up Bluetooth to send data
         user_send_cmd_prepare(USER_CTRL_CMD_RESUME_STACK, 0, NULL);
     }
     return len;
@@ -445,14 +445,14 @@ int a2dp_sbc_encoder_get_data(u8 *packet, u16 buf_len, int *frame_size)
         return 0;
     }
     int debug_frame_size = sbc_enc->frame_size;
-    int number = buf_len / debug_frame_size;  /*取整数包*/
+    int number = buf_len / debug_frame_size;  /*Get integer packet*/
     *frame_size = debug_frame_size;
     u16 rlen = cbuf_read(&sbc_enc->output_cbuf, packet, *frame_size * number);
     if (rlen == 0) {
     }
 #if SBC_RESERVED_LAST_PCM
     if (sbc_enc->run_step != SBC_RUN_STEP_NOR) {
-        // 非正常状态，sbc数据取走后激活一下编码
+        // Abnormal state, activate the encoding after the sbc data is taken away
         audio_encoder_resume(&sbc_enc->encoder);
     }
 #endif
@@ -625,7 +625,7 @@ static void adc_mic_output_handler(void *priv, s16 *data, int len)
         return;
     }
     if (sbc_enc) {
-        //单变双
+        //single to double
         for (int i = 0; i < points ; i++) {
             temp_data[i * 2] = data[i];
             temp_data[i * 2 + 1] = data[i];
@@ -858,7 +858,7 @@ int a2dp_sbc_encoder_init(void *sbc_struct)
         audio_sbc_enc_open();
     } else {
 #if USER_SUPPORT_DUAL_A2DP_SOURCE
-        if (get_total_connect_dev() == 0) {   //当前有一台连接上了
+        if (get_total_connect_dev() == 0) {   //There is currently one connected
             audio_sbc_enc_close();
         }
 #else
@@ -902,7 +902,7 @@ static int audio_stream_sbc_emitter_data_handler(struct audio_stream_entry *entr
 
             sbc_enc->run_step = SBC_RUN_STEP_WAIT_NOR;
 
-            sbc_enc->in_cnt = 100;     //丢掉前面几包
+            sbc_enc->in_cnt = 100;     //Throw away the first few packs
 
 
 

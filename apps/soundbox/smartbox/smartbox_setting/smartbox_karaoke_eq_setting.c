@@ -15,7 +15,7 @@ static u8 g_karaoke_setting_info[9] = {EFFECT_EQ_SECTION_MAX, 0};
 
 static void update_eq_setting_info(u8 *eq_info_data)
 {
-    // 更新卡拉ok的EQ值
+    // Update the eq value of karaoke
     struct eq_seg_info *eq_info = NULL;
     for (u8 i = 0; i < EFFECT_EQ_SECTION_MAX; i++) {
         eq_info = mic_eq_get_info(i);
@@ -38,13 +38,13 @@ static int get_karaoke_eq_setting(u8 *eq_setting)
     return sizeof(g_karaoke_setting_info);
 }
 
-// 1、写入VM
+// 1. Write to vm
 static void update_karaoke_eq_vm_value(u8 *eq_setting)
 {
     syscfg_write(VM_KARAOKE_EQ_SETTING, g_karaoke_setting_info, 9);
 }
 
-// 2、同步对端
+// 2. Sync peer
 static void karaoke_eq_sync(u8 *eq_setting)
 {
 #if TCFG_USER_TWS_ENABLE
@@ -68,8 +68,8 @@ static void deal_karaoke_eq_setting(u8 *eq_setting, u8 write_vm, u8 tws_sync)
     update_eq_setting_info(eq_setting);
 }
 
-// 0 - gain
-// 1 - freq
+// 0 -gain
+// 1 -freq
 static u8 get_karaoke_eq_info(u8 *get_eq_info, u8 type)
 {
     u8 i;

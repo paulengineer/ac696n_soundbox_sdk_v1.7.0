@@ -1,7 +1,7 @@
 /*********************************************************************************************
     *   Filename        : btctrler_config.c
 
-    *   Description     : Optimized Code & RAM (编译优化配置)
+    *   Description     : Optimized Code & RAM (Compile optimization configuration)
 
     *   Author          : Bingquan
 
@@ -71,7 +71,7 @@ const int config_btctler_hci_standard   = 0;
 
 const int config_btctler_mode        = CONFIG_BT_MODE;
 
-//固定使用正常发射功率的等级:0-使用不同模式的各自等级;1~10-固定发射功率等级
+//Fixed use of normal transmit power level: 0-use respective levels of different modes; 1~10-fixed transmit power level
 const int config_force_bt_pwr_tab_using_normal_level  = 0;
 /*-----------------------------------------------------------*/
 
@@ -84,7 +84,7 @@ const int config_bredr_fcc_fix_fre = 0;
 
 const int config_btctler_eir_version_info_len = 21;
 
-const int config_delete_link_key          = 1;           //配置是否连接失败返回PIN or Link Key Missing时删除linkKey
+const int config_delete_link_key          = 1;           //Configure whether to delete the linkKey when the connection fails and returns PIN or Link Key Missing.
 
 #ifdef CONFIG_SOUNDBOX_FLASH_256K
 const int CONFIG_TEST_DUT_CODE            = 1;
@@ -123,14 +123,14 @@ const int config_btctler_dual_a2dp  = 1;
 const int config_btctler_dual_a2dp  = 0;
 #endif
 #else
-///bredr 强制 做 maseter
+///bredr forced to do maseter
 const int config_btctler_bredr_master = 0;
 const int config_btctler_dual_a2dp  = 0;
 #endif
 
-///afh maseter 使用app设置的map 通过USER_CTRL_AFH_CHANNEL 设置
+///afh masteter uses the map set by the app and is set by USER_CTRL_AFH_CHANNEL
 const int config_bredr_afh_user = 0;
-//bt PLL 温度跟随trim
+//bt PLL temperature follows trim
 const int config_bt_temperature_pll_trim = 0;
 /*security check*/
 const int config_bt_security_vulnerability = 0;
@@ -209,15 +209,15 @@ const int config_btctler_le_acl_total_nums = 5;
 
 const int CONFIG_A2DP_DELAY_TIME            = 200;
 
-const u8 CONFIG_A2DP_SEQN_VALID_CHECK       = 1; /*较为严格音频流检查，推荐配置1*/
+const u8 CONFIG_A2DP_SEQN_VALID_CHECK       = 1; /*Strict audio stream inspection, recommended configuration 1*/
 /* const uint64_t config_btctler_le_features = 0; */
 /* #ifdef ENABLE_BLE */
-/* const int config_btctler_le_roles    = (LE_ADV | LE_SLAVE); */
+/* const int config_btctler_le_roles = (LE_ADV | LE_SLAVE); */
 /* #else */
 /* #if TCFG_USER_BLE_ENABLE */
-/* const int config_btctler_le_roles    = (LE_ADV); */
+/* const int config_btctler_le_roles = (LE_ADV); */
 /* #else */
-/* const int config_btctler_le_roles    = 0; */
+/* const int config_btctler_le_roles = 0; */
 /* #endif */
 /* #endif */
 
@@ -231,12 +231,12 @@ const int config_btctler_le_slave_conn_update_winden = 2500;//range:100 to 2500
  */
 /*-----------------------------------------------------------*/
 #if ((!TCFG_USER_BT_CLASSIC_ENABLE) && TCFG_USER_BLE_ENABLE)
-const int config_btctler_single_carrier_en = 1;   ////单模ble才设置
+const int config_btctler_single_carrier_en = 1;   ////Single mode ble only settings
 #else
 const int config_btctler_single_carrier_en = 0;
 #endif
 
-const int sniff_support_reset_anchor_point = 0;   //sniff状态下是否支持reset到最近一次通信点，用于HID
+const int sniff_support_reset_anchor_point = 0;   //Whether reset to the latest communication point is supported in Sniff state, used for hid
 
 /**
  * @brief Log (Verbose/Info/Debug/Warn/Error)

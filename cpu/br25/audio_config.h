@@ -7,7 +7,7 @@
 
 #define AUDIO_MIXER_LEN			(128 * 4 * 2)
 
-/*解码任务cpu占用率跟踪*/
+/*Decoding task CPU usage tracking*/
 #define TCFG_AUDIO_DECODER_OCCUPY_TRACE		1
 
 #if BT_SUPPORT_MUSIC_VOL_SYNC
@@ -17,88 +17,88 @@
 #endif
 
 //*********************************************************************************//
-//                               USB Audio配置                                     //
+//                               USB Audio configuration //
 //*********************************************************************************//
-/*usb mic的数据是否经过CVP,包括里面的回音消除(AEC)、非线性回音压制(NLP)、降噪(ANS)模块*/
+/*Whether the usb mic data has gone through CVP, including the echo cancellation (AEC), non-linear echo suppression (NLP), and noise reduction (ANS) modules*/
 #define TCFG_USB_MIC_CVP_ENABLE		                DISABLE_THIS_MOUDLE
 #define TCFG_USB_MIC_CVP_MODE		                (ANS_EN | NLP_EN)
 
 /*
- *该配置适用于没有音量按键的产品，防止打开音量同步之后
- *连接支持音量同步的设备，将音量调小过后，连接不支持音
- *量同步的设备，音量没有恢复，导致音量小的问题
- *默认是没有音量同步的，将音量设置到最大值，可以在vol_sync.c
- *该宏里面修改相应的设置。
+ *This configuration is suitable for products without volume buttons to prevent volume synchronization from being turned on.
+ *Connect to a device that supports volume synchronization. After turning the volume down, the connection does not support audio.
+ *For devices that are synchronized in volume, the volume is not restored, causing the problem of low volume.
+ *The default is no volume synchronization. To set the volume to the maximum value, you can set it in vol_sync.c
+ *Modify the corresponding settings in this macro.
  */
-#define TCFG_VOL_RESET_WHEN_NO_SUPPORT_VOL_SYNC	 0	//不支持音量同步的设备默认最大音量
+#define TCFG_VOL_RESET_WHEN_NO_SUPPORT_VOL_SYNC	 0	//The default maximum volume for devices that do not support volume synchronization
 
 #if TCFG_MIC_CAPLESS_ENABLE
 /*
- *省电容mic偏置电压自动调整(因为校准需要时间，所以有不同的方式)
- *1、烧完程序（完全更新，包括配置区）开机校准一次
- *2、上电复位的时候都校准,即断电重新上电就会校准是否有偏差(默认)
- *3、每次开机都校准，不管有没有断过电，即校准流程每次都跑
+ *Automatic adjustment of capacitor-saving mic bias voltage (because calibration takes time, there are different ways)
+ *1. After burning the program (completely updated, including configuration area), power on and calibrate once
+ *2. Calibrate when powering on and resetting, that is, if there is any deviation after powering off and on again (default)
+ *3. Calibrate every time you turn on the computer, regardless of whether there is a power outage or not, that is, the calibration process runs every time.
  */
-#define MC_BIAS_ADJUST_DISABLE		0	//省电容mic偏置校准关闭
-#define MC_BIAS_ADJUST_ONE			1	//省电容mic偏置只校准一次（跟dac trim一样）
-#define MC_BIAS_ADJUST_POWER_ON		2	//省电容mic偏置每次上电复位都校准(Power_On_Reset)
-#define MC_BIAS_ADJUST_ALWAYS		3	//省电容mic偏置每次开机都校准(包括上电复位和其他复位)
+#define MC_BIAS_ADJUST_DISABLE		0	//Capacitor-saving mic bias calibration is turned off
+#define MC_BIAS_ADJUST_ONE			1	//Capacitor-saving mic bias is only calibrated once (same as dac trim)
+#define MC_BIAS_ADJUST_POWER_ON		2	//Capacitor-saving mic bias is calibrated every time power on reset (power on reset)
+#define MC_BIAS_ADJUST_ALWAYS		3	//Capacitor-saving mic bias is calibrated every time it is turned on (including power-on reset and other resets)
 #define TCFG_MC_BIAS_AUTO_ADJUST	MC_BIAS_ADJUST_POWER_ON
-#define TCFG_MC_CONVERGE_TRACE		0	//省电容mic收敛值跟踪
+#define TCFG_MC_CONVERGE_TRACE		0	//Capacitor-saving mic convergence value tracking
 #else
 #define TCFG_MC_BIAS_AUTO_ADJUST	MC_BIAS_ADJUST_DISABLE
-#define TCFG_MC_CONVERGE_TRACE		0	//省电容mic收敛值跟踪
-#endif/*TCFG_MIC_CAPLESS_ENABLE*/
-#define TCFG_MC_MIC_ONLINE_CHECK_EN	0	//省电容mic在线检测
+#define TCFG_MC_CONVERGE_TRACE		0	//Capacitor-saving mic convergence value tracking
+#endif/*Tcfg mic capless enable*/
+#define TCFG_MC_MIC_ONLINE_CHECK_EN	0	//Capacitor-saving mic online detection
 /*
- *省电容mic收敛步进限制
- *0:自适应步进调整, >0:收敛步进最大值
- *注：当mic的模拟增益或者数字增益很大的时候，mic_capless模式收敛过程,
- *变化的电压放大后，可能会听到哒哒声，这个时候就可以限制住这个收敛步进
- *让收敛平缓进行(前提是预收敛成功的情况下)
+ *Capacitance-saving mic convergence step limit
+ *0: Adaptive step adjustment, >0: Maximum convergence step
+ *Note: When the analog gain or digital gain of the mic is very large, the mic_capless mode convergence process,
+ *After the changing voltage is amplified, a clicking sound may be heard. At this time, the convergence step can be limited.
+ *Let the convergence proceed smoothly (provided that pre-convergence is successful)
  */
-#define TCFG_MC_DTB_STEP_LIMIT		15  //最大收敛步进值
+#define TCFG_MC_DTB_STEP_LIMIT		15  //Maximum convergence step value
 
 #if TCFG_USER_BLE_ENABLE
-#define TCFG_AEC_SIMPLEX			0  //通话单工模式配置
+#define TCFG_AEC_SIMPLEX			0  //Call simplex mode configuration
 #else
-#define TCFG_AEC_SIMPLEX			0  //通话单工模式配置
+#define TCFG_AEC_SIMPLEX			0  //Call simplex mode configuration
 #endif
 
-#define TCFG_ESCO_PLC				1	//通话丢包修复
-#define TCFG_DIG_PHASE_INVERTER_EN	1  //数字反相器，用来矫正DAC的输出相位
+#define TCFG_ESCO_PLC				1	//Call packet loss repair
+#define TCFG_DIG_PHASE_INVERTER_EN	1  //Digital inverter, used to correct the output phase of the dac
 
 #ifdef CONFIG_SOUNDBOX_FLASH_256K
-#define TCFG_ESCO_LIMITER			0  	//通话近端底噪/限幅器
+#define TCFG_ESCO_LIMITER			0  	//Call near-end noise floor/limiter
 #else
-#define TCFG_ESCO_LIMITER			0  	//通话近端底噪/限幅器
+#define TCFG_ESCO_LIMITER			0  	//Call near-end noise floor/limiter
 #endif
 
 /*
- *[模拟音量]最大等级配置
- *比如配置30，则表示0~30，总共31等级
+ *[Analog volume] maximum level configuration
+ *For example, if you configure 30, it means 0~30, a total of 31 levels.
  */
 #if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_MONO_LR_DIFF || \
      TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_DUAL_LR_DIFF)
 #define MAX_ANA_VOL             (21)
 #else
 #define MAX_ANA_VOL             (30)
-#endif/*TCFG_AUDIO_DAC_CONNECT_MODE*/
+#endif/*Tcfg audio dac connect mode*/
 
 /*
- *[联合音量]最大等级配置
- *和联合音量等级的数组大小 (combined_vol_list)关联
- *比如配置30，则表示0~30，总共31等级
+ *[Joint Volume] Maximum level configuration
+ *Related to the array size of combined volume levels (combined_vol_list)
+ *For example, if you configure 30, it means 0~30, a total of 31 levels.
  */
 #define MAX_COM_VOL             (30)
 
 /*
- *[数字音量]最大等级配置
- *比如配置30，则表示0~30，总共31等级
+ *[Digital volume] maximum level configuration
+ *For example, if you configure 30, it means 0~30, a total of 31 levels.
  */
 #define MAX_DIG_VOL             (100)
 
-#define MAX_DIG_GR_VOL          (30)//数字音量组的最大值
+#define MAX_DIG_GR_VOL          (30)//Maximum value of digital volume group
 
 #if ((SYS_VOL_TYPE == VOL_TYPE_DIGITAL) || (SYS_VOL_TYPE == VOL_TYPE_DIGITAL_HW))
 #define SYS_MAX_VOL             MAX_DIG_VOL
@@ -113,8 +113,8 @@
 #endif
 
 
-#define SYS_DEFAULT_VOL         	0//(SYS_MAX_VOL/2)
-#define SYS_DEFAULT_TONE_VOL    	10//(SYS_MAX_VOL)
+#define SYS_DEFAULT_VOL         	0//(sys max vol/2)
+#define SYS_DEFAULT_TONE_VOL    	10//(sys max vol)
 #define SYS_DEFAULT_SIN_VOL     	17
 
 #define APP_AUDIO_STATE_IDLE        0
@@ -205,6 +205,6 @@ int mic_test_stop();
 
 void dac_power_on(void);
 void dac_power_off(void);
-void set_dac_start_delay_time(u16 dac_delay_ms, u8 save_last_config_en); //设置dac通道的启动延时
+void set_dac_start_delay_time(u16 dac_delay_ms, u8 save_last_config_en); //Set the startup delay of the dac channel
 
-#endif/*_AUDIO_CONFIG_H_*/
+#endif/*Audio config h*/

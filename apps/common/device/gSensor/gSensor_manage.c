@@ -173,7 +173,7 @@ __gdend:
     return read_len;
 }
 
-//u8 gravity_sen_dev_cur;		/*当前挂载的Gravity sensor*/
+//u8 gravity_sen_dev_cur; /*Currently mounted Gravity sensor*/
 int gravity_sensor_init(void *_data)
 {
     int retval = 0;

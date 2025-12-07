@@ -38,7 +38,7 @@ const TASKSTRUCT taskbuf[TASKTOTLE] = {
     {"record", RECORD1,   t_record, 1,},//6
     {"linein", LINEIN1,   alarm1,   1,},//7
     {"rtctime", TOOLP,     fm_rtue,  1,},//8
-    {"end", 0xffff,    0xffff,   0,},//必须 以end 结束
+    {"end", 0xffff,    0xffff,   0,},//Must end with end
 };
 
 u8   taskindex[TASKTOTLE] = {0xff, 0, 1, 2, 3, 4, 5, 0xff, 0xff, 6, 7};
@@ -60,16 +60,16 @@ void findtaskexist(u8 tasksum)
     u8 ret;
     u8 n = 0;
     u8 appnumber = 0;
-    u16 taskexist = 0x0001; //必有 main task
+    u16 taskexist = 0x0001; //There must be a main task
     u8 taskfile[16];
 
     memset(&taskindex, 0xff, sizeof(taskindex));
-    for (i = 1; i < tasksum; i++) { //不用检查main task 0
+    for (i = 1; i < tasksum; i++) { //No need to check main task 0
         if (!strcmp(taskbuf[i].taskname, "end")) {
             break;
         }
         taskexist |= BIT(i);
-        if (taskbuf[i].showflag == 1) { //该task需显性显示
+        if (taskbuf[i].showflag == 1) { //This task needs to be displayed explicitly
             taskshow[n] = i;
             taskindex[i] = appnumber++;
             n++;
@@ -78,7 +78,7 @@ void findtaskexist(u8 tasksum)
     g_taskshowsum = n;
 }
 
-u8 Set_LeftTriangle(u8 Start_x, u8 Start_y)    //左三角标
+u8 Set_LeftTriangle(u8 Start_x, u8 Start_y)    //Left triangle mark
 {
     u8   x, y;
     u8   LeftTrianglePixelBuf[2][3] = {0x80, 0xC0, 0xE0,
@@ -97,7 +97,7 @@ u8 Set_LeftTriangle(u8 Start_x, u8 Start_y)    //左三角标
     return true;
 }
 
-u8 Set_RightTriangle(u8 Start_x, u8 Start_y)  //右三角标
+u8 Set_RightTriangle(u8 Start_x, u8 Start_y)  //right triangle
 {
     u8   x, y;
     u8   LeftTrianglePixelBuf[2][3] = {0xE0, 0xC0, 0x80,
@@ -125,9 +125,9 @@ void  draw_mainmenu(s8 scr_index, s8 start_task_num)
         if (n == scr_index) {
             clear_lcd_area(0, 1);
             ResShowMultiString(0, 0, taskbuf[taskshow[start_task_num]].strID);
-            ResShowPic(taskbuf[taskshow[start_task_num]].bmpID + 1, n * 24 + 4, 2 * 8); //选中的图标
+            ResShowPic(taskbuf[taskshow[start_task_num]].bmpID + 1, n * 24 + 4, 2 * 8); //selected icon
         } else {
-            ResShowPic(taskbuf[taskshow[start_task_num]].bmpID + 0, n * 24 + 4, 2 * 8);    //未选中的图标
+            ResShowPic(taskbuf[taskshow[start_task_num]].bmpID + 0, n * 24 + 4, 2 * 8);    //unchecked icon
         }
         start_task_num++;
     }
@@ -147,10 +147,10 @@ u8 UI_mainmenu(s8 apprun)
     u8 autoruntime = AUTORUNTIMEMAX;
     int msg[16] = {0};
 
-    s8 task_index;          //任务索引号
-    s8 screen_index;        //当前屏幕显示高亮图标的索引号0-4
-    s8 start_task_index;    //当前屏幕显示的第一个任务图标的索引号
-    s8 mem_task_app;        //传递进来的任务号
+    s8 task_index;          //Task index number
+    s8 screen_index;        //The current screen displays the index number of the highlighted icon 0 4
+    s8 start_task_index;    //The index number of the first task icon displayed on the current screen
+    s8 mem_task_app;        //The task number passed in
 
     mem_task_app = apprun;//6  1
     task_index = taskindex[apprun]; //5  0

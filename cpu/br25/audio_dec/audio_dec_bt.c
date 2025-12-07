@@ -29,9 +29,9 @@
 
 
 #ifdef TCFG_ESCO_NOISEGATE
-/*小于CONST_NOISE_GATE的当成噪声处理,防止清0近端声音*/
-#define LIMITER_NOISE_GATE  -55000 /*-12000 = -12dB,放大1000倍,(-30000参考)*/
-/*低于噪声门限阈值的增益 */
+/*Anything less than the const noise gate is treated as noise to prevent clearing of near-end sounds.*/
+#define LIMITER_NOISE_GATE  -55000 /*-12000 = -12dB, amplification 1000 times, (-30000 reference)*/
+/*Gain below noise floor threshold */
 #define LIMITER_NOISE_GAIN  (0 << 30) /*(0~1)*2^30*/
 
 #endif //TCFG_ESCO_NOISEGATE
@@ -39,14 +39,14 @@
 #if TCFG_APP_FM_EMITTER_EN
 #if !TCFG_PHONE_DRC_ENABLE
 #undef  TCFG_PHONE_DRC_ENABLE
-#define TCFG_PHONE_DRC_ENABLE  1 //做点烟器时，通话下行开启限幅器处理，need en TCFG_DRC_ENABLE
+#define TCFG_PHONE_DRC_ENABLE  1 //When making a cigarette lighter, enable limiter processing for downlink calls, need en TCFG_DRC_ENABLE
 #endif
 #endif /*TCFG_APP_FM_EMITTER_EN*/
 
 #ifndef  TCFG_PHONE_DRC_ENABLE
 #define TCFG_PHONE_DRC_ENABLE 0
 #endif
-#define ESCO_DRC_EN	TCFG_PHONE_DRC_ENABLE  //通话下行增加限幅器处理，默认关闭,need en TCFG_DRC_ENABLE
+#define ESCO_DRC_EN	TCFG_PHONE_DRC_ENABLE  //Add limiter processing for downlink calls, disabled by default, need en TCFG_DRC_ENABLE
 
 #if (!TCFG_DRC_ENABLE || !TCFG_PHONE_EQ_ENABLE)
 #undef ESCO_DRC_EN
@@ -68,38 +68,38 @@ extern const int config_mixer_en;
 
 
 struct a2dp_dec_hdl {
-    struct a2dp_decoder dec;		// a2dp解码句柄
-    struct audio_res_wait wait;		// 资源等待句柄
-    struct audio_mixer_ch mix_ch;	// 叠加句柄
-    struct audio_stream *stream;	// 音频流
+    struct a2dp_decoder dec;		// A2dp decoding handle
+    struct audio_res_wait wait;		// resource wait handle
+    struct audio_mixer_ch mix_ch;	// overlay handle
+    struct audio_stream *stream;	// audio stream
 
 #if AUDIO_SURROUND_CONFIG
-    surround_hdl *surround;         //环绕音效句柄
+    surround_hdl *surround;         //surround sound handler
 #endif
 #if AUDIO_VBASS_CONFIG
     struct aud_gain_process *vbass_prev_gain;
     NOISEGATE_API_STRUCT *ns_gate;
-    vbass_hdl *vbass;               //虚拟低音句柄
+    vbass_hdl *vbass;               //virtual bass handle
 #endif
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
     struct audio_eq  *high_bass;
-    struct audio_drc *hb_drc;//高低音后的drc
+    struct audio_drc *hb_drc;//drc after treble and bass
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     struct convert_data *hb_convert;
 #endif
 #endif
 
-    struct audio_eq *eq;    //eq drc句柄
-    struct audio_drc *drc;    // drc句柄
+    struct audio_eq *eq;    //eq drc handle
+    struct audio_drc *drc;    // Drc handle
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     struct convert_data *convert;
 #endif
 #if defined(MUSIC_EXT_EQ_AFTER_DRC) && MUSIC_EXT_EQ_AFTER_DRC
-    struct audio_eq *ext_eq;    //eq drc句柄 扩展eq
+    struct audio_eq *ext_eq;    //eq drc handle extended eq
 #endif
 
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
-    struct audio_eq *eq2;    //eq drc句柄
+    struct audio_eq *eq2;    //eq drc handle
     struct dynamic_eq_hdl *dy_eq;
     struct convert_data *convert2;
 #endif
@@ -118,29 +118,29 @@ struct a2dp_dec_hdl {
 };
 
 struct esco_dec_hdl {
-    struct esco_decoder dec;		// esco解码句柄
-    struct audio_res_wait wait;		// 资源等待句柄
-    struct audio_mixer_ch mix_ch;	// 叠加句柄
-    struct audio_stream *stream;	// 音频流
+    struct esco_decoder dec;		// Esco decoding handle
+    struct audio_res_wait wait;		// resource wait handle
+    struct audio_mixer_ch mix_ch;	// overlay handle
+    struct audio_stream *stream;	// audio stream
 
-    struct audio_eq *eq;    //eq drc句柄
-    struct audio_drc *drc;    // drc句柄
+    struct audio_eq *eq;    //eq drc handle
+    struct audio_drc *drc;    // Drc handle
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
-    struct convert_data *convert;//32转16bit
+    struct convert_data *convert;//32 to 16bit
 #endif
 
-    struct channel_switch *ch_switch;//声道变换
+    struct channel_switch *ch_switch;//vocal tract transformation
 
-    u32 tws_mute_en : 1;	// 静音
-    u32 remain : 1;			// 未输出完成
+    u32 tws_mute_en : 1;	// mute
+    u32 remain : 1;			// Not output completed
 
 #if TCFG_ESCO_PLC
-    void *plc;				// 丢包修护
+    void *plc;				// Packet loss repair
 #endif
 
 
 #ifdef TCFG_ESCO_NOISEGATE
-    void *noisegate;			// 噪声抑制
+    void *noisegate;			// Noise suppression
 #endif
     struct audio_wireless_sync *sync;
 };
@@ -237,7 +237,7 @@ static void audio_dec_slience_entry_free(struct a2dp_dec_hdl *dec)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    a2dp解码close
+/**@brief a2dp decodingclose
    @param
    @return
    @note
@@ -310,7 +310,7 @@ static void a2dp_audio_res_close(void)
     sys_digvol_group_ch_close("music_a2dp");
 #endif
 
-    // 先关闭各个节点，最后才close数据流
+    // Close each node first, and finally close the data stream.
     if (bt_a2dp_dec->stream) {
         audio_stream_close(bt_a2dp_dec->stream);
         bt_a2dp_dec->stream = NULL;
@@ -319,7 +319,7 @@ static void a2dp_audio_res_close(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    a2dp解码释放
+/**@brief a2dp decoding release
    @param
    @return
    @note
@@ -343,10 +343,10 @@ static void a2dp_dec_release()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    a2dp解码事件返回
-   @param    *decoder: 解码器句柄
-   @param    argc: 参数个数
-   @param    *argv: 参数
+/**@brief a2dp decoding event return
+   @param *decoder: decoder handle
+   @param argc: number of parameters
+   @param *argv: parameter
    @return
    @note
 */
@@ -363,8 +363,8 @@ static void a2dp_dec_event_handler(struct audio_decoder *decoder, int argc, int 
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    a2dp解码数据流激活
-   @param    *p: 私有句柄
+/**@brief a2dp decoding data stream activation
+   @param *p: private handle
    @return
    @note
 */
@@ -377,10 +377,10 @@ static void a2dp_dec_out_stream_resume(void *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    a2dp接受回调
+/**@brief a2dp accepts callback
    @param
    @return
-   @note	 蓝牙库里面接受到了a2dp音频
+   @note The Bluetooth library receives a2dp audio
 */
 /*----------------------------------------------------------------------------*/
 void a2dp_rx_notice_to_decode(void)
@@ -391,11 +391,11 @@ void a2dp_rx_notice_to_decode(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    a2dp解码输出到dac时的预处理
-   @param    *entry: 数据流节点
-   @param    *in: 输入数据
+/**@brief Preprocessing when a2dp decodes and outputs to dac
+   @param *entry: data flow node
+   @param *in: input data
    @return
-   @note	 应用在没有使用mixer情况下传输sync标志
+   @note Application transmits sync flag without using mixer
 */
 /*----------------------------------------------------------------------------*/
 static int a2dp_to_dac_probe_handler(struct audio_stream_entry *entry,  struct audio_data_frame *in)
@@ -410,17 +410,17 @@ static int a2dp_to_dac_probe_handler(struct audio_stream_entry *entry,  struct a
 }
 
 #if 0
-// 解码输出数据流节点数据处理回调示例
+// Decode output data stream node data processing callback example
 static int demo_decoder_data_handler(struct audio_stream_entry *entry,
                                      struct audio_data_frame *in,
                                      struct audio_data_frame *out)
 {
     struct audio_decoder *decoder = container_of(entry, struct audio_decoder, entry);
-    // 自定义数据处理
+    // Custom data processing
     // ...
     put_buf(in->data, 16);
-    // 输出到数据流示例。
-    // 如果不使用audio_stream流程，输出后，需要把实际输出长度更新到decoder->process_len
+    // Output to data flow example.
+    // If you do not use the audio_stream process, after output, you need to update the actual output length to decoder->process_len
     decoder->process_len = 0;
     audio_stream_run(&decoder->entry, in);
     int wlen = decoder->process_len;
@@ -429,38 +429,38 @@ static int demo_decoder_data_handler(struct audio_stream_entry *entry,
 #endif
 
 #if 0
-// 数据流预处理回调示例
-static int demo_stream_mix_prob_handler(struct audio_stream_entry *entry,  struct audio_data_frame *in)
+// Data stream preprocessing callback example
+static int demo_stream_mix_prob_handler(struct audio_stream_entry *entry, struct audio_data_frame *in)
 {
-    // 该函数中如果返回负数，数据流将截止运行，解码会被挂起
-    // 对数据进行处理，如打印一下数据
-    /* put_buf(in->data, in->data_len); */
+    // If a negative number is returned in this function, the data flow will stop running and decoding will be suspended.
+    // Process the data, such as printing the data
+    /*put_buf(in->data, in->data_len); */
     put_buf(in->data, 16);
-    /* memset(in->data, 0, in->data_len); */
+    /*memset(in->data, 0, in->data_len); */
     return 0;
 }
 #endif
 
 #if 0
-// 保存原来的数据流数据处理
+// Save the original data flow data processing
 static void *demo_data_handler_save;
-// 数据流data_handler处理
+// Data flow data_handler processing
 static int demo_new_data_handler(struct audio_stream_entry *entry,
                                  struct audio_data_frame *in,
                                  struct audio_data_frame *out)
 {
-    // 对数据进行处理
+    // Process the data
     put_buf(in->data, 8);
-    // 调用原来的接口输出，这里就可以保存一下是否输出完，就可以做比较多的处理了
+    // Call the original interface to output. Here you can save whether the output is complete, and then you can do more processing.
     int wlen = ((int (*)(struct audio_stream_entry *, struct audio_data_frame *, struct audio_data_frame *))demo_data_handler_save)(entry, in, out);
     return wlen;
 }
 #endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief    开始a2dp解码
+/**@brief Start a2dp decoding
    @param
-   @return   0: 成功
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -478,44 +478,44 @@ static int a2dp_dec_start(void)
 
     log_i("a2dp_dec_start: in\n");
 
-    // 打开a2dp解码
+    // Turn on a2dp decoding
     err = a2dp_decoder_open(&dec->dec, &decode_task);
     if (err) {
         goto __err1;
     }
-    // 使能事件回调
+    // Enable event callback
     audio_decoder_set_event_handler(&dec->dec.decoder, a2dp_dec_event_handler, 0);
 
-    // 获取解码格式
+    // Get decoding format
     err = audio_decoder_get_fmt(&dec->dec.decoder, &fmt);
     if (err) {
         goto __err2;
     }
 
-    // 设置输出声道数和声道类型
+    // Set the number of output channels and channel type
     ch_num = audio_output_channel_num();
     ch_type = audio_output_channel_type();
     a2dp_decoder_set_output_channel(&dec->dec, ch_num, ch_type);
 
     if (AUDIO_DEC_BT_MIXER_EN) {
         audio_mode_main_dec_open(AUDIO_MODE_MAIN_STATE_DEC_A2DP);
-        // 配置mixer通道参数
-        audio_mixer_ch_open_head(&dec->mix_ch, &mixer); // 挂载到mixer最前面
+        // Configure mixer channel parameters
+        audio_mixer_ch_open_head(&dec->mix_ch, &mixer); // Mount to the front of mixer
         audio_mixer_ch_set_src(&dec->mix_ch, 1, 0);
-        audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 20); // 超时自动丢数
-        audio_mixer_ch_sample_sync_enable(&dec->mix_ch, 1); // 标志为sync通道
+        audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 20); // Automatically lose numbers after timeout
+        audio_mixer_ch_sample_sync_enable(&dec->mix_ch, 1); // Flag for sync channel
         audio_mixer_ch_set_sample_rate(&dec->mix_ch, fmt->sample_rate);
     }
 
 
 #if AUDIO_SURROUND_CONFIG
-    //环绕音效
+    //surround sound
     dec->surround = surround_open_demo(AEID_MUSIC_SURROUND, ch_type);
 #endif
 #if AUDIO_VBASS_CONFIG
     dec->vbass_prev_gain = audio_gain_open_demo(AEID_MUSIC_VBASS_PREV_GAIN, ch_num);
     dec->ns_gate = audio_noisegate_open_demo(AEID_MUSIC_NS_GATE, fmt->sample_rate, ch_num);
-    //虚拟低音
+    //virtual bass
     dec->vbass = audio_vbass_open_demo(AEID_MUSIC_VBASS, fmt->sample_rate, ch_num);
 #endif
 
@@ -545,7 +545,7 @@ static int a2dp_dec_start(void)
 #endif
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
     dec->eq2 = music_eq2_open(fmt->sample_rate, ch_num);// eq
-    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, fmt->sample_rate, ch_num);//动态eq
+    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, fmt->sample_rate, ch_num);//Dynamic eq
     dec->convert2 = convet_data_open(0, 512);
 #endif/*TCFG_DYNAMIC_EQ_ENABLE*/
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
@@ -553,38 +553,38 @@ static int a2dp_dec_start(void)
 #endif
 #endif/*TCFG_BT_MUSIC_EQ_ENABLE*/
 
-    // sync初始化
+    // Sync initialization
     if (AUDIO_DEC_BT_MIXER_EN) {
         dec->sync = a2dp_output_sync_open(fmt->sample_rate, audio_mixer_get_sample_rate(&mixer), ch_num);
     } else {
         dec->sync = a2dp_output_sync_open(fmt->sample_rate, fmt->sample_rate, ch_num);
     }
 
-    /*使能同步，配置延时时间*/
+    /*Enable synchronization and configure delay time*/
     a2dp_decoder_stream_sync_enable(&dec->dec, dec->sync->context, fmt->sample_rate, CONFIG_A2DP_DELAY_TIME);
 
 #if 0
-    // 获取解码输出数据示例
-    // 可以重新实现data_handler，在data_handler中再调用数据流输出
-    // 或者可以查看紧接着dec->dec.decoder.entry之后的数据流预处理数据
+    // Get decoded output data example
+    // You can reimplement data_handler and call data flow output in data_handler.
+    // Or you can view the data stream preprocessing data immediately following dec->dec.decoder.entry
     dec->dec.decoder.entry.data_handler = demo_decoder_data_handler;
 #endif
 #if 0
-    // 获取节点数据示例1
-    // 获取传入数据流节点中的数据仅需实现prob_handler接口就可以了
-    // 该方式仅用于查看节点数据，或者做一些清零之类的简单动作
-    // 这里以获取传入mix节点的数据为例
+    // Get node data example 1
+    // To obtain the data in the incoming data flow node, you only need to implement the prob_handler interface.
+    // This method is only used to view node data, or do some simple actions such as clearing
+    // Here is an example of obtaining the data passed into the mix node.
     dec->mix_ch.entry.prob_handler = demo_stream_mix_prob_handler;
 #endif
 #if 0
-    // 获取节点数据示例2
-    // 可以用变量保存原来的数据处理接口，然后重新赋值新的数据处理
-    // 这里以获取mix节点的数据为例
+    // Get node data example 2
+    // You can use variables to save the original data processing interface, and then reassign new data processing interfaces.
+    // Here is an example of obtaining the data of the mix node.
     demo_data_handler_save = (void *)dec->mix_ch.entry.data_handler;
     dec->mix_ch.entry.data_handler = demo_new_data_handler;
 #endif
 
-    // 数据流串联
+    // Data stream concatenation
     struct audio_stream_entry *entries[16] = {NULL};
     u8 entry_cnt = 0;
     u8 rl_rr_entry_start = 0;
@@ -613,10 +613,10 @@ static int a2dp_dec_start(void)
     }
 #endif
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
-    if (dec->high_bass) { //高低音
+    if (dec->high_bass) { //high bass
         entries[entry_cnt++] = &dec->high_bass->entry;
     }
-    if (dec->hb_drc) { //高低音后drc
+    if (dec->hb_drc) { //high bass post drc
         entries[entry_cnt++] = &dec->hb_drc->entry;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
         if (dec->hb_convert) {
@@ -626,7 +626,7 @@ static int a2dp_dec_start(void)
     }
 #endif
 
-    rl_rr_entry_start = entry_cnt - 1;//记录eq的上一个节点
+    rl_rr_entry_start = entry_cnt - 1;//Record the previous node of eq
 
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
     if (dec->gain) {
@@ -686,26 +686,26 @@ static int a2dp_dec_start(void)
         default_dac.entry.prob_handler = a2dp_to_dac_probe_handler;
         entries[entry_cnt++] = &default_dac.entry;
     }
-    // 创建数据流，把所有节点连接起来
+    // Create a data flow and connect all nodes
     dec->stream = audio_stream_open(dec, a2dp_dec_out_stream_resume);
     audio_stream_add_list(dec->stream, entries, entry_cnt);
 
-    // 设置音频输出类型
+    // Set audio output type
     audio_output_set_start_volume(APP_AUDIO_STATE_MUSIC);
 
     log_i("dec->ch:%d, fmt->channel:%d\n", dec->dec.ch, fmt->channel);
 
-    // 关闭丢数
+    // Turn off numbers
     a2dp_drop_frame_stop();
 #if TCFG_USER_TWS_ENABLE
     if (tws_network_audio_was_started()) {
-        /*a2dp播放中副机加入*/
+        /*The secondary machine joins during A2dp playback*/
         tws_network_local_audio_start();
         a2dp_decoder_join_tws(&dec->dec);
     }
 #endif
 
-    // 开始解码
+    // Start decoding
     dec->dec.start = 1;
     err = audio_decoder_start(&dec->dec.decoder);
     if (err) {
@@ -773,7 +773,7 @@ __err3:
 #endif // SYS_DIGVOL_GROUP_EN
 
 
-    // 先关闭各个节点，最后才close数据流
+    // Close each node first, and finally close the data stream.
     if (dec->stream) {
         audio_stream_close(dec->stream);
         dec->stream = NULL;
@@ -789,11 +789,11 @@ __err1:
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    a2dp解码资源等待
-   @param    *wait: 句柄
-   @param    event: 事件
-   @return   0：成功
-   @note     用于多解码打断处理
+/**@brief a2dp decoding resources waiting
+   @param *wait: handle
+   @param event: event
+   @return 0: success
+   @note is used for multi-decoding interrupt processing
 */
 /*----------------------------------------------------------------------------*/
 static int a2dp_wait_res_handler(struct audio_res_wait *wait, int event)
@@ -814,9 +814,9 @@ static int a2dp_wait_res_handler(struct audio_res_wait *wait, int event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开a2dp解码
-   @param    media_type: 媒体类型
-   @return   0: 成功
+/**@brief Open a2dp decoding
+   @param media_type: media type
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -867,9 +867,9 @@ int a2dp_dec_open(int media_type)
     }
 
     bt_a2dp_dec = dec;
-    dec->wait.priority = 1;		// 解码优先级
-    dec->wait.preemption = 0;	// 不使能直接抢断解码
-    dec->wait.snatch_same_prio = 1;	// 可抢断同优先级解码
+    dec->wait.priority = 1;		// Decoding priority
+    dec->wait.preemption = 0;	// Disable direct steal decoding
+    dec->wait.snatch_same_prio = 1;	// Can steal the same priority decoding
     dec->wait.handler = a2dp_wait_res_handler;
     audio_decoder_task_add_wait(&decode_task, &dec->wait);
 
@@ -881,10 +881,10 @@ int a2dp_dec_open(int media_type)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭a2dp解码
+/**@brief Turn off a2dp decoding
    @param
-   @return   0: 没有a2dp解码
-   @return   1: 成功
+   @return 0: No a2dp decoding
+   @return 1: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -911,9 +911,9 @@ int a2dp_dec_close(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    a2dp挂起
-   @param    *p: 私有参数
-   @return   0: 成功
+/**@brief a2dp hangs
+   @param *p: private parameters
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -948,7 +948,7 @@ int a2dp_tws_dec_suspend(void *p)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    a2dp挂起激活
+/**@brief a2dp pending activation
    @param
    @return
    @note
@@ -986,9 +986,9 @@ void a2dp_tws_dec_resume(void)
 
 #if TCFG_ESCO_PLC
 /*----------------------------------------------------------------------------*/
-/**@brief    esco丢包修护初始化
+/**@brief esco packet loss repair initialization
    @param
-   @return   丢包修护句柄
+   @return packet loss repair handle
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1009,8 +1009,8 @@ static void *esco_plc_init(void)
     return plc;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    esco丢包修护关闭
-   @param    *plc: 丢包修护句柄
+/**@brief esco packet loss repair is closed
+   @param *plc: packet loss repair handle
    @return
    @note
 */
@@ -1020,10 +1020,10 @@ static void esco_plc_close(void *plc)
     free(plc);
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    esco丢包修护运行
-   @param    *data: 数据
-   @param    len: 数据长度
-   @param    repair: 修护标记
+/**@brief esco packet loss repair operation
+   @param *data: data
+   @param len: data length
+   @param repair: repair mark
    @return
    @note
 */
@@ -1061,11 +1061,11 @@ static void esco_plc_run(s16 *data, u16 len, u8 repair)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    esco解码输出数据处理
-   @param    *entry: 数据流入口
-   @param    *in: 输入数据
-   @param    *out: 输出数据
-   @return   处理了多长数据
+/**@brief esco decoding output data processing
+   @param *entry: data flow entry
+   @param *in: input data
+   @param *out: output data
+   @return How long the data was processed
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1113,7 +1113,7 @@ static int esco_dec_data_handler(struct audio_stream_entry *entry,
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    esco解码释放
+/**@brief esco decoding release
    @param
    @return
    @note
@@ -1136,10 +1136,10 @@ void esco_dec_release()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    esco解码事件返回
-   @param    *decoder: 解码器句柄
-   @param    argc: 参数个数
-   @param    *argv: 参数
+/**@brief esco decoding event return
+   @param *decoder: decoder handle
+   @param argc: number of parameters
+   @param *argv: parameter
    @return
    @note
 */
@@ -1166,7 +1166,7 @@ static int esco_to_dac_probe_handler(struct audio_stream_entry *entry,  struct a
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    esco解码close
+/**@brief    esco decoding close
    @param
    @return
    @note
@@ -1176,8 +1176,8 @@ extern void audio_aec_ref_src_close();
 static void esco_audio_res_close(void)
 {
     /*
-     *先关闭aec，里面有复用到enc的buff，再关闭enc，
-     *如果没有buf复用，则没有先后顺序要求。
+     *Close aec first, which contains buffs that are reused in enc, and then close enc.
+     *If there is no buf reuse, there is no order requirement.
      */
     if (!bt_esco_dec->dec.start) {
         return ;
@@ -1198,7 +1198,7 @@ static void esco_audio_res_close(void)
     convet_data_close(bt_esco_dec->convert);
 #endif
 #endif
-    spectrum_switch_demo(1);//打开频谱计算
+    spectrum_switch_demo(1);//Turn on spectrum calculation
     channel_switch_close(&bt_esco_dec->ch_switch);
     esco_output_sync_close(bt_esco_dec->sync);
     bt_esco_dec->sync = NULL;
@@ -1230,14 +1230,14 @@ static void esco_audio_res_close(void)
 #endif // SYS_DIGVOL_GROUP_EN
 
 
-    // 先关闭各个节点，最后才close数据流
+    // Close each node first, and finally close the data stream.
     if (bt_esco_dec->stream) {
         audio_stream_close(bt_esco_dec->stream);
         bt_esco_dec->stream = NULL;
     }
 
 #if TCFG_ESCO_USE_SPEC_MIX_LEN
-    /*恢复mix_buf的长度*/
+    /*Restore the length of mix buf*/
     audio_mixer_set_output_buf(&mixer, mix_buff, AUDIO_MIXER_LEN);
 #endif /*TCFG_ESCO_USE_SPEC_MIX_LEN*/
     app_audio_state_exit(APP_AUDIO_STATE_CALL);
@@ -1245,8 +1245,8 @@ static void esco_audio_res_close(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    esco解码数据流激活
-   @param    *p: 私有句柄
+/**@brief esco decoding data stream activation
+   @param *p: private handle
    @return
    @note
 */
@@ -1259,10 +1259,10 @@ static void esco_dec_out_stream_resume(void *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    esco接受回调
+/**@brief esco accepts callback
    @param
    @return
-   @note	 蓝牙库里面接受到了esco音频
+   @note The Bluetooth library receives esco audio
 */
 /*----------------------------------------------------------------------------*/
 void esco_rx_notice_to_decode(void)
@@ -1277,9 +1277,9 @@ void esco_rx_notice_to_decode(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    开始esco解码
+/**@brief starts esco decoding
    @param
-   @return   0: 成功
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1291,28 +1291,28 @@ static int esco_dec_start()
     if (!bt_esco_dec) {
         return -EINVAL;
     }
-    // 打开esco解码
+    // Open esco decoding
     err = esco_decoder_open(&dec->dec, &decode_task);
     if (err) {
         goto __err1;
     }
-    // 使能事件回调
+    // Enable event callback
     audio_decoder_set_event_handler(&dec->dec.decoder, esco_dec_event_handler, 0);
 
 #if TCFG_ESCO_USE_SPEC_MIX_LEN
     /*
-     *(1)bt_esco_dec输出是120或者240，所以通话的时候，修改mix_buff的长度，提高效率
-     *(2)其他大部分时候解码输出是512的倍数，通话结束，恢复mix_buff的长度，提高效率
+     *(1) The output of bt_esco_dec is 120 or 240, so during the call, modify the length of mix_buff to improve efficiency.
+     *(2) Most of the time, the decoding output is a multiple of 512. When the call ends, the length of mix_buff is restored to improve efficiency.
      */
     audio_mixer_set_output_buf(&mixer, mix_buff, AUDIO_MIXER_LEN / 240 * 240);
 #endif /*TCFG_ESCO_USE_SPEC_MIX_LEN*/
 
     if (AUDIO_DEC_BT_MIXER_EN) {
         audio_mode_main_dec_open(AUDIO_MODE_MAIN_STATE_DEC_ESCO);
-        // 配置mixer通道参数
-        audio_mixer_ch_open_head(&dec->mix_ch, &mixer); // 挂载到mixer最前面
+        // Configure mixer channel parameters
+        audio_mixer_ch_open_head(&dec->mix_ch, &mixer); // Mount to the front of mixer
         audio_mixer_ch_set_src(&dec->mix_ch, 1, 0);
-        audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 10); // 超时自动丢数
+        audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 10); // Automatically lose numbers after timeout
         audio_mixer_ch_sample_sync_enable(&dec->mix_ch, 1);
         audio_mixer_ch_set_sample_rate(&dec->mix_ch, dec->dec.sample_rate);
         audio_mixer_ch_set_aud_ch_out(&dec->mix_ch, 0, BIT(0) | BIT(1));
@@ -1329,7 +1329,7 @@ static int esco_dec_start()
 
     }
 
-    // eq、drc音效
+    // Eq, drc sound effects
 #if TCFG_EQ_ENABLE && TCFG_PHONE_EQ_ENABLE
     u8 bit_wide = 0;
     if (ESCO_DRC_EN) {
@@ -1348,19 +1348,19 @@ static int esco_dec_start()
 #endif/*TCFG_DRC_ENABLE && ESCO_DRC_EN*/
 #endif/*TCFG_PHONE_EQ_ENABLE*/
 
-    spectrum_switch_demo(0);//关闭频谱计算
+    spectrum_switch_demo(0);//Turn off spectrum calculation
     dec->dec.decoder.entry.data_handler = esco_dec_data_handler;
 
-    // sync初始化
+    // Sync initialization
     if (AUDIO_DEC_BT_MIXER_EN) {
         dec->sync = esco_output_sync_open(dec->dec.sample_rate, audio_mixer_get_sample_rate(&mixer), dec->dec.ch_num);
     } else {
         dec->sync = esco_output_sync_open(dec->dec.sample_rate, dec->dec.sample_rate, dec->dec.ch_num);
 
     }
-    /*使能同步，配置延时时间*/
+    /*Enable synchronization and configure delay time*/
     esco_decoder_stream_sync_enable(&dec->dec, dec->sync->context, dec->dec.sample_rate, 25);
-    // 数据流串联
+    // Data stream concatenation
     struct audio_stream_entry *entries[16] = {NULL};
     u8 entry_cnt = 0;
     entries[entry_cnt++] = &dec->dec.decoder.entry;
@@ -1399,15 +1399,15 @@ static int esco_dec_start()
         default_dac.entry.prob_handler = esco_to_dac_probe_handler;
         entries[entry_cnt++] = &default_dac.entry;
     }
-    // 创建数据流，把所有节点连接起来
+    // Create a data flow and connect all nodes
     dec->stream = audio_stream_open(dec, esco_dec_out_stream_resume);
     audio_stream_add_list(dec->stream, entries, entry_cnt);
 
-    // 设置音频输出类型
+    // Set audio output type
     audio_output_set_start_volume(APP_AUDIO_STATE_CALL);
 
 #if TCFG_ESCO_PLC
-    // 丢包修护
+    // Packet loss repair
     dec->plc = esco_plc_init();
 #endif
 
@@ -1432,7 +1432,7 @@ static int esco_dec_start()
     }
 #endif
     lmp_private_esco_suspend_resume(2);
-    // 开始解码
+    // Start decoding
     dec->dec.start = 1;
     err = audio_decoder_start(&dec->dec.decoder);
     if (err) {
@@ -1469,7 +1469,7 @@ __err3:
 #endif
 #endif
 
-    spectrum_switch_demo(1);//打开频谱计算
+    spectrum_switch_demo(1);//Turn on spectrum calculation
     channel_switch_close(&dec->ch_switch);
     if (AUDIO_DEC_BT_MIXER_EN) {
         audio_mixer_ch_close(&dec->mix_ch);
@@ -1502,11 +1502,11 @@ __err1:
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    esco解码资源等待
-   @param    *wait: 句柄
-   @param    event: 事件
-   @return   0：成功
-   @note     用于多解码打断处理
+/**@brief esco decoding resources waiting
+   @param *wait: handle
+   @param event: event
+   @return 0: success
+   @note is used for multi-decoding interrupt processing
 */
 /*----------------------------------------------------------------------------*/
 static int esco_wait_res_handler(struct audio_res_wait *wait, int event)
@@ -1526,10 +1526,10 @@ static int esco_wait_res_handler(struct audio_res_wait *wait, int event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开esco解码
-   @param    *param: 媒体信息
-   @param    mutw: 静音
-   @return   0: 成功
+/**@brief Open esco decoding
+   @param *param: media information
+   @param mutw: mute
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1569,9 +1569,9 @@ int esco_dec_open(void *param, u8 mute)
         clock_add(DEC_CVSD_CLK);
     }
 
-    dec->wait.priority = 2;		// 解码优先级
-    dec->wait.preemption = 0;	// 不使能直接抢断解码
-    dec->wait.snatch_same_prio = 1;	// 可抢断同优先级解码
+    dec->wait.priority = 2;		// Decoding priority
+    dec->wait.preemption = 0;	// Disable direct steal decoding
+    dec->wait.snatch_same_prio = 1;	// Can steal the same priority decoding
     dec->wait.handler = esco_wait_res_handler;
     err = audio_decoder_task_add_wait(&decode_task, &dec->wait);
     if (bt_esco_dec && (bt_esco_dec->dec.start == 0)) {
@@ -1588,8 +1588,8 @@ int esco_dec_open(void *param, u8 mute)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭esco解码
-   @param    :
+/**@brief Turn off esco decoding
+   @param :
    @return
    @note
 */
@@ -1615,9 +1615,9 @@ void esco_dec_close()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙音频正在运行
+/**@brief Bluetooth audio is running
    @param
-   @return   1: 正在运行
+   @return 1: running
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1626,9 +1626,9 @@ u8 bt_audio_is_running(void)
     return (bt_a2dp_dec || bt_esco_dec);
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙播放正在运行
+/**@brief Bluetooth playback is running
    @param
-   @return   1: 正在运行
+   @return 1: running
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1637,9 +1637,9 @@ u8 bt_media_is_running(void)
     return bt_a2dp_dec != NULL;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙电话正在运行
+/**@brief Bluetooth phone is running
    @param
-   @return   1: 正在运行
+   @return 1: running
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1650,10 +1650,10 @@ u8 bt_phone_dec_is_running()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙解码idle判断
+/**@brief Bluetooth decoding idle judgment
    @param
-   @return   1: idle
-   @return   0: busy
+   @return 1: idle
+   @return 0: busy
    @note
 */
 /*----------------------------------------------------------------------------*/

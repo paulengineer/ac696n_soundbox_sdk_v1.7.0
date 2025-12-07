@@ -20,7 +20,7 @@
 #define FULL_ADC   			0x3ffL
 
 #define ADC_FULL(x)          (x)
-#define ADC_VOLTAGE(x,y,z)   ((x*y) / (y + z))              //x当前满幅电压，y分压电阻，z上拉电阻
+#define ADC_VOLTAGE(x,y,z)   ((x*y) / (y + z))              //X current full-scale voltage, y voltage dividing resistor, z pull-up resistor
 #define ADC_ZERRO(x)         (0)
 
 u16 ad_rtcvdd_key_table[ADC_KEY_NUMBER + 1] = {0};
@@ -40,14 +40,14 @@ static const struct adkey_rtcvdd_platform_data *__this = NULL;
 
 
 u8 adkey_rtcvdd_get_key_value(void);
-//按键驱动扫描参数列表
+//Button driver scan parameter list
 struct key_driver_para adkey_rtcvdd_scan_para = {
-    .scan_time 	  	  = 10,				//按键扫描频率, 单位: ms
-    .last_key 		  = NO_KEY,  		//上一次get_value按键值, 初始化为NO_KEY;
-    .filter_time  	  = 2,				//按键消抖延时;
-    .long_time 		  = 75,  			//按键判定长按数量
-    .hold_time 		  = (75 + 15),  	//按键判定HOLD数量
-    .click_delay_time = 20,				//按键被抬起后等待连击延时数量
+    .scan_time 	  	  = 10,				//Key scanning frequency, unit: ms
+    .last_key 		  = NO_KEY,  		//The last get_value key value is initialized to NO_KEY;
+    .filter_time  	  = 2,				//Button debounce delay;
+    .long_time 		  = 75,  			//Key press to determine the number of long presses
+    .hold_time 		  = (75 + 15),  	//Key press to determine the number of holds
+    .click_delay_time = 20,				//The number of delays to wait for combos after the button is lifted
     .key_type		  = KEY_DRIVER_TYPE_RTCVDD_AD,
     .get_value 		  = adkey_rtcvdd_get_key_value,
 };
@@ -57,7 +57,7 @@ static void set_rtcvdd_table(u16 adc_rtcvdd)
     u8 i;
     u32 extern_up_res_value = __this->extern_up_res_value;
 
-    if (extern_up_res_value == 0) {  //使用内部上拉
+    if (extern_up_res_value == 0) {  //Use internal pull-up
         extern_up_res_value = 100;
     }
 
@@ -105,11 +105,11 @@ static void POST_ADKEY_LOCK_CNT(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   ad按键初始化
-   @param   void
-   @param   void
-   @return  void
-   @note    void ad_key0_init(void)
+/**@brief ad button initialization
+   @param void
+   @param void
+   @return void
+   @note void ad_key0_init(void)
 */
 /*----------------------------------------------------------------------------*/
 int adkey_rtcvdd_init(const struct adkey_rtcvdd_platform_data *adkey_data)
@@ -121,7 +121,7 @@ int adkey_rtcvdd_init(const struct adkey_rtcvdd_platform_data *adkey_data)
         return -EINVAL;
     }
 
-    if (__this->extern_up_res_value == 0) {    //使用内部上拉
+    if (__this->extern_up_res_value == 0) {    //Use internal pull-up
         gpio_set_pull_up(__this->adkey_pin, 1);
     } else {
         gpio_set_pull_up(__this->adkey_pin, 0);
@@ -130,7 +130,7 @@ int adkey_rtcvdd_init(const struct adkey_rtcvdd_platform_data *adkey_data)
     gpio_set_pull_down(__this->adkey_pin, 0);
     gpio_set_die(__this->adkey_pin, 0);
 
-    adc_add_sample_ch(__this->ad_channel);          //注意：初始化AD_KEY之前，先初始化ADC
+    adc_add_sample_ch(__this->ad_channel);          //Note: Before initializing ad key, initialize adc first.
     adc_add_sample_ch(AD_CH_RTCVDD);
 
     set_rtcvdd_table(FULL_ADC);
@@ -139,7 +139,7 @@ int adkey_rtcvdd_init(const struct adkey_rtcvdd_platform_data *adkey_data)
 }
 
 
-/*把cnt个值里的最大值和最小值去掉，求剩余cnt-2个数的平均值*/
+/*Remove the maximum and minimum values ​​from the cnt values, and find the average of the remaining cnt 2 numbers.*/
 static u16 rtcvdd_full_vaule_update(u16 value)
 {
     u16 full_value = FULL_ADC;
@@ -157,7 +157,7 @@ static u16 rtcvdd_full_vaule_update(u16 value)
         }
         total_value += value;
 
-        if (rtcvdd_full_cnt > 10 - 1) { //算10个数
+        if (rtcvdd_full_cnt > 10 - 1) { //Count 10 numbers
             full_value = (total_value - max_value - min_value) / (rtcvdd_full_cnt - 2);
             rtcvdd_full_cnt = 0;
             max_value = 0;
@@ -183,17 +183,17 @@ void set_rtcvdd_level(u8 level)
     }
     RTCVDD_VOL_SEL(level);
 }
-/*检测到RTCVDD 比 VDDIO 高的时候自动把RTCVDD降一档*/
+/*When it detects that RTCVDD is higher than VDDIO, it automatically lowers RTCVDD by one level.*/
 static u8 rtcvdd_auto_match_vddio_lev(u32 rtcvdd_value)
 {
     u8 rtcvdd_lev = 0;
-    if (rtcvdd_value >= FULL_ADC) { //trim rtcvdd < vddio
+    if (rtcvdd_value >= FULL_ADC) { //three rtcvdd < vddio
         if (rtcvdd_cnt > 10) {
             rtcvdd_cnt = 0;
             rtcvdd_lev = get_rtcvdd_level();
             if (rtcvdd_lev < 8) {
-                rtcvdd_lev++;  //降一档
-                /* rtcvdd_lev--;  //降一档 */
+                rtcvdd_lev++;  //Downshift
+                /* rtcvdd_lev--; //Downgrade by one gear */
                 set_rtcvdd_level(rtcvdd_lev);
                 SET_ADKEY_LOCK_CNT(50);
                 return 1;
@@ -211,11 +211,11 @@ static u8 rtcvdd_auto_match_vddio_lev(u32 rtcvdd_value)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   获取ad按键值
-   @param   void
-   @param   void
-   @return  key_number
-   @note    tu8 adkey_rtcvdd_get_key_value(void)
+/**@brief Get ad key value
+   @param void
+   @param void
+   @return key_number
+   @note tu8 adkey_rtcvdd_get_key_value(void)
 */
 /*----------------------------------------------------------------------------*/
 u8 adkey_rtcvdd_get_key_value(void)

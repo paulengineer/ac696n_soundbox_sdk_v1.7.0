@@ -7,27 +7,27 @@
 #include "asm/sfc_norflash_api.h"
 
 /*
-* 波特率默认为 115200
-* 对于物理串口,且是异步形式的协议,封包方式如下
+*The default baud rate is 115200
+*For a physical serial port and an asynchronous protocol, the packetization method is as follows
 *
-* CRC是 CRC16(L + T + SQ + DATA)
-* 其中,L是指(T+SQ+DATA)的长度
-* DATA包含CMD与具体的数据流
+*CRC is CRC16(L + T + SQ + DATA)
+*Among them, L refers to the length of (T+SQ+DATA)
+*DATA includes CMD and specific data flow
 *
 * +----+----+----+--+--+---+---+----+---....---+
-* | 5A | AA | A5 | CRC | L | T | SQ |   DATA   |
+*| 5A | AA | A5 | CRC | L | T | SQ | DATA |
 * +----+----+----+--+--+---+---+----+---....---+
 *
-* T 表示包的类型，其中
-*		0x00 -- 表示回复,其中SQ是对应需要回应的包的序号
-* 				无论哪种模式下,回复包都用该种类型
-* 		0x12 -- 表示配置文件通道,是主动发送数据
-*			 	例如，在配置工具中,PC往小机或者小机往PC主动发都用这个
+*T represents the type of package, where
+*0x00 --indicates reply, where SQ is the sequence number corresponding to the packet that needs to be responded to
+*No matter which mode, the reply package uses this type
+*0x12 --Indicates the configuration file channel, which actively sends data
+*For example, in the configuration tool, use this to automatically send data from PC to mini computer or from mini computer to PC.
 */
 
-/*T 表示包的类型*/
-#define REPLY_STYLE 		0x00	//无论哪种模式下，回复包都用该种类型
-#define INITIATIVE_STYLE 	0x12	//主动发送数据的包用该类型
+/*T represents the type of package*/
+#define REPLY_STYLE 		0x00	//No matter which mode, the reply package uses this type
+#define INITIATIVE_STYLE 	0x12	//Use this type for packets that actively send data.
 
 /*
  *0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
@@ -35,182 +35,182 @@
  |   VERSION |AT| X| X| X| X| X| X| X| X| X| X| X|
  +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+
 */
-#define PROTOCOL_VER_AT_NEW		0x0001  //使用新模式
-#define PROTOCOL_VER_AT_OLD		0x0011  //使用旧模式
+#define PROTOCOL_VER_AT_NEW		0x0001  //Use new mode
+#define PROTOCOL_VER_AT_OLD		0x0011  //Use old mode
 
-/*该文件所属文件ID为0*/
+/*The file id to which this file belongs is 0*/
 #define CFG_TOOL_FILEID		0x00000000
 
-/*该文件所属文件ID为0*/
+/*The file id to which this file belongs is 0*/
 #if ((defined CONFIG_NEW_CFG_TOOL_ENABLE) && (defined CONFIG_SOUNDBOX))
 #define CFG_TOOL_FILE		SDFILE_RES_ROOT_PATH"cfg_tool.bin"
 #else
 #define CFG_TOOL_FILE		SDFILE_APP_ROOT_PATH"cfg_tool.bin"
 #endif
 
-/*旧调音工具eq文件所属文件ID为1*/
+/*The file id of the old tuning tool eq file is 1*/
 #define CFG_OLD_EQ_FILEID		0x00000001
 #define CFG_OLD_EQ_FILE			SDFILE_RES_ROOT_PATH"eq_cfg_hw.bin"
 
-/*旧调音工具混响文件所属文件ID为2*/
+/*The old mixing tool reverb file belongs to file id 2*/
 #define CFG_OLD_EFFECT_FILEID	0x00000002
 #define CFG_OLD_EFFECT_FILE		SDFILE_RES_ROOT_PATH"effects_cfg.bin"
 
-/*新调音工具eq文件所属文件ID为3*/
+/*The file id of the new tuning tool eq file is 3*/
 #define CFG_EQ_FILEID			0x00000003
 #define CFG_EQ_FILE				SDFILE_RES_ROOT_PATH"eq_cfg_hw.bin"
 
 /*****************************************************************/
-/****PC与小机使用到的CMD，CMD包含在DATA中，为DATA的第一个Byte*****/
+/****CMD used by PCs and small computers. CMD is included in DATA and is the first Byte of DATA*****/
 /*****************************************************************/
 
-#define ONLINE_SUB_OP_QUERY_BASIC_INFO 			0x00000023	//查询固件的基本信息
-#define ONLINE_SUB_OP_QUERY_FILE_SIZE 			0x0000000B	//查询文件大小
-#define ONLINE_SUB_OP_QUERY_FILE_CONTENT	 	0x0000000C	//读取文件内容
-#define ONLINE_SUB_OP_PREPARE_WRITE_FILE	    0x00000022	//准备写入文件
-#define ONLINE_SUB_OP_READ_ADDR_RANGE			0x00000027	//读取地址范围内容
-#define ONLINE_SUB_OP_ERASE_ADDR_RANGE			0x00000024	//擦除地址范围内容
-#define ONLINE_SUB_OP_WRITE_ADDR_RANGE			0x00000025	//写入地址范围内容
-#define ONLINE_SUB_OP_ENTER_UPGRADE_MODE		0x00000026	//进入升级模式
+#define ONLINE_SUB_OP_QUERY_BASIC_INFO 			0x00000023	//Query basic information of firmware
+#define ONLINE_SUB_OP_QUERY_FILE_SIZE 			0x0000000B	//Query file size
+#define ONLINE_SUB_OP_QUERY_FILE_CONTENT	 	0x0000000C	//Read file contents
+#define ONLINE_SUB_OP_PREPARE_WRITE_FILE	    0x00000022	//Prepare to write file
+#define ONLINE_SUB_OP_READ_ADDR_RANGE			0x00000027	//Read the contents of the address range
+#define ONLINE_SUB_OP_ERASE_ADDR_RANGE			0x00000024	//Erase address range contents
+#define ONLINE_SUB_OP_WRITE_ADDR_RANGE			0x00000025	//Write the contents of the address range
+#define ONLINE_SUB_OP_ENTER_UPGRADE_MODE		0x00000026	//Enter upgrade mode
 
-/*收到其他工具的数据*/
-#define DEFAULT_ACTION							0x000000FF	//其他工具的数据
+/*Receive data from other tools*/
+#define DEFAULT_ACTION							0x000000FF	//Data from other tools
 
 /*****************************************************************/
-/*****小机接收PC的DATA,具体携带的数据,依据命令不同而不同**********/
+/*****The minicomputer receives the DATA of the PC. The specific data carried varies according to the command**********/
 /*****************************************************************/
 
-//查询固件的基本信息
+//Query basic information of firmware
 typedef struct {
-    uint32_t cmd_id; 		//命令号,为0x23
+    uint32_t cmd_id; 		//The command number is 0x23
 } R_QUERY_BASIC_INFO;
 
-//查询文件大小
+//Query file size
 typedef struct {
-    uint32_t cmd_id; 		//命令号,为0x0B
-    uint32_t file_id; 		//查询的文件的ID,配置文件的ID为0
+    uint32_t cmd_id; 		//The command number is 0x0 b
+    uint32_t file_id; 		//The id of the queried file, the id of the configuration file is 0
 } R_QUERY_FILE_SIZE;
 
-//读取文件内容
+//Read file contents
 typedef struct {
-    uint32_t cmd_id;  		//命令号,为0x0C
-    uint32_t file_id; 		//文件ID
-    uint32_t offset;  		//偏移
+    uint32_t cmd_id;  		//The command number is 0x0 c
+    uint32_t file_id; 		//file id
+    uint32_t offset;  		//offset
     uint32_t size;
 } R_QUERY_FILE_CONTENT;
 
-//准备写入文件
+//Prepare to write file
 typedef struct {
-    uint32_t cmd_id; 		//命令号,为0x22
-    uint32_t file_id; 		//文件ID
-    uint32_t size; 			//文件大小
+    uint32_t cmd_id; 		//The command number is 0x22
+    uint32_t file_id; 		//file id
+    uint32_t size; 			//file size
 } R_PREPARE_WRITE_FILE;
 
-//读取地址范围内容
+//Read the contents of the address range
 typedef struct {
-    uint32_t cmd_id; 		//命令号,为0x23
-    uint32_t addr;   		//flash的物理地址
-    uint32_t size;   		//读取的范围大小
+    uint32_t cmd_id; 		//The command number is 0x23
+    uint32_t addr;   		//Flash physical address
+    uint32_t size;   		//Read range size
 } R_READ_ADDR_RANGE;
 
-//擦除地址范围内容
+//Erase address range contents
 typedef struct {
-    uint32_t cmd_id;  		//命令号,为0x24
-    uint32_t addr;    		//起始地址
-    uint32_t size;    		//擦除大小
+    uint32_t cmd_id;  		//The command number is 0x24
+    uint32_t addr;    		//starting address
+    uint32_t size;    		//erase size
 } R_ERASE_ADDR_RANGE;
 
-//写入地址范围内容
+//Write the contents of the address range
 typedef struct {
-    uint32_t cmd_id;  		//命令号,为0x25
-    uint32_t addr;    		//物理地址
-    uint32_t size;    		//内容大小
-    /*uint8_t  body[0];*/ 	//具体内容,大小为size
+    uint32_t cmd_id;  		//The command number is 0x25
+    uint32_t addr;    		//physical address
+    uint32_t size;    		//Content size
+    /*uint8_t body[0];*///Specific content, size is size
 } R_WRITE_ADDR_RANGE;
 
-//进入升级模式
+//Enter upgrade mode
 typedef struct {
-    uint32_t cmd_id; 		//命令号,为0x26
+    uint32_t cmd_id; 		//The command number is 0x26
 } R_ENTER_UPGRADE_MODE;
 
 /*****************************************************************/
-/*******小机返回PC发送的DATA,具体的内容,依据命令不同而不同********/
+/*******The minicomputer returns the DATA sent by the PC. The specific content varies depending on the command*******/
 /*****************************************************************/
 
-//(1)查询固件的基本信息
+//(1) Query basic information of firmware
 typedef struct {
-    uint16_t protocolVer; 	//协议版本，目前为1
-    char progCrc[32]; 		//固件的CRC，返回字符串，\0 结尾
-    char sdkName[32]; 		//SDK名字，\0 结尾
-    char pid[16];     		//PID，\0 结尾（注意最长是16字节，16字节的时候，末尾不需要0）
-    char vid[16];     		//VID，\0 结尾
+    uint16_t protocolVer; 	//Protocol version, currently 1
+    char progCrc[32]; 		//CRC of firmware, return string, terminated by \0
+    char sdkName[32]; 		//SDK name, ends with \0
+    char pid[16];     		//PID, ends with \0 (note that the maximum length is 16 bytes, and when it is 16 bytes, there is no need for 0 at the end)
+    char vid[16];     		//VID, ends with \0
 } S_QUERY_BASIC_INFO;
 
 /***************************/
-// 其中 protocolVer 格式如下：
-// 小端格式
-// 低位  ->  高位
+// The format of protocolVer is as follows:
+// little endian format
+// Low position -> High position
 /*
- *0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
+ *0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
  +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+
- |   VERSION |AT| X| X| X| X| X| X| X| X| X| X| X|
+ |   VERSION |AT|
  +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+
 */
-// X 表示未使用
-// VERSION  目前为 1
-// AT 表示是否禁用ATK，
+// X means not used
+// VERSION is currently 1
+// AT indicates whether to disable ATK,
 
-//(2)查询文件大小
+//(2) Query file size
 typedef struct {
-    uint32_t file_size;		//文件大小
+    uint32_t file_size;		//file size
 } S_QUERY_FILE_SIZE;
 
-//(3)读取文件内容
+//(3) Read the file content
 /*
- *  返回：具体的文件内容,长度为命令中的size参数
- *	注：PC工具在获取配置文件的大小后,会自行决定拆分成几次命令读取
+ *Return: specific file content, the length is the size parameter in the command
+ *Note: After the PC tool obtains the size of the configuration file, it will decide to split it into several commands to read.
  */
 
-//(4)准备写入文件
+//(4) Prepare to write files
 /*
- * 例如，cfg_tool.bin 本身的物理地址可能是 100，而擦除单元是 4K（4096），cfg_tool.bin 本身大小是 3999 字节，则
- * file_addr = 100, file_size = 3999, earse_unit = 4096。
- * 注意，接下来，PC 端会读取```[0, 8192)```这个范围的内容，修改掉```[100,4099]```的内容，然后再通过其他命令，
- * 把```[0,8192)```这范围的内容写回去。
+ *For example, the physical address of cfg_tool.bin itself may be 100, and the erase unit is 4K (4096), and the size of cfg_tool.bin itself is 3999 bytes, then
+ *file_addr = 100, file_size = 3999, earse_unit = 4096.
+ *Note that next, the PC will read the contents of the range ```[0, 8192)```, modify the contents of ```[100,4099]```, and then pass other commands.
+ *Write back the contents of the range ```[0,8192)```.
  */
 typedef struct {
-    uint32_t file_addr;    //配置文件真实物理地址
-    uint32_t file_size;    //配置文件（cfg_tool.bin）本身的大小
-    uint32_t earse_unit;   //flash 擦除单元（如 4K 的时候，填 4096）
+    uint32_t file_addr;    //Configuration file real physical address
+    uint32_t file_size;    //The size of the configuration file (cfg tool.bin) itself
+    uint32_t earse_unit;   //flash erase unit (if 4K, fill in 4096)
 } S_PREPARE_WRITE_FILE;
 
 
-//(5)读取地址范围内容
+//(5) Read the contents of the address range
 /*
- *  返回：具体的文件内容,长度为命令中的size参数
- *	注：PC工具在获取配置文件的大小后,会自行决定拆分成几次命令读取
+ *Return: specific file content, the length is the size parameter in the command
+ *Note: After the PC tool obtains the size of the configuration file, it will decide to split it into several commands to read.
  */
 
-//(6)擦除地址范围内容
+//(6) Erase the contents of the address range
 /*
- *返回两个字节的内容,"FA"或者"OK",表示失败或者成功
+ *Return two bytes of content, "FA" or "OK", indicating failure or success
  */
 
-//(7)写入地址范围内容
+//(7)Write the contents of the address range
 /*
- *返回两个字节的内容,"FA"或者"OK",表示失败或者成功
+ *Return two bytes of content, "FA" or "OK", indicating failure or success
  */
 
-//(8)进入升级模式
+//(8)Enter upgrade mode
 /*
- *小机收到命令后,进入升级模式
+ *After receiving the command, the small computer enters the upgrade mode
  */
 
 #if (TCFG_SOUNDBOX_TOOL_ENABLE || TCFG_ONLINE_ENABLE)
-/*usb或者串口收到的数据流通过这个接口传入进行数据解析*/
+/*The data stream received by Usb or serial port is passed in through this interface for data analysis.*/
 void online_cfg_tool_data_deal(void *buf, u32 len);
 
-/*传入data 组包发送给PC*/
+/*Incoming data package is sent to PC*/
 void all_assemble_package_send_to_pc(u8 id, u8 sq, u8 *buf, u32 len);
 #endif
 

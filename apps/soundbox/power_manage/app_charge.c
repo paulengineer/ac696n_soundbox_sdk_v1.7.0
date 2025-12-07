@@ -57,7 +57,7 @@ void charge_start_deal(void)
 {
     log_info("%s\n", __FUNCTION__);
 
-    power_set_mode(PWR_LDO15);  //充电切到LDO模式，DCDC模式会直接消耗VBat的电
+    power_set_mode(PWR_LDO15);  //Switch to the ldo mode for charging. The dcdc mode will directly consume the power of the v bat.
 
     u8 app = app_get_curr_task();
     if (app == APP_IDLE_TASK) {
@@ -88,7 +88,7 @@ static void ldo5v_keep_delay_deal(void *priv)
     pwm_led_mode_set(PWM_LED1_ON);
     os_time_dly(40);
 
-    //兼容一些充电仓5v输出慢的时候会导致无法充电的问题
+    //Compatible with some charging stations, when the 5V output is slow, it may cause the problem of being unable to charge.
     if (get_lvcmp_det()) {
         log_info("...charge ing...\n");
         cpu_reset();
@@ -110,17 +110,17 @@ static void ldo5v_keep_delay_deal(void *priv)
 }
 
 
-/*ldoin电压大于拔出电压(0.6V左右)且小于VBat电压时调用该函数进行一些错误提示或其他处理*/
+/*When the Ldoin voltage is greater than the pull-out voltage (about 0.6 V) and less than the vbat voltage, this function is called for some error prompts or other processing.*/
 void ldo5v_keep_deal(void)
 {
 
     log_info("%s\n", __func__);
 
-    //插入交换
+    //insert swap
     power_event_to_user(POWER_EVENT_POWER_CHANGE);
 
 #if TCFG_GSENSOR_ENABLE
-    //在舱关闭gSensor
+    //Turn off the g sensor in the cabin
     gSensor_wkupup_disable();
 #endif
 
@@ -141,13 +141,13 @@ void ldo5v_keep_deal(void)
 
     if (get_charge_poweron_en() == 0) {
 #if TCFG_CHARGESTORE_ENABLE
-        //智能充电舱不处理充电err
+        //Smart charging compartment does not handle charging err
         u8 app = app_get_curr_task();
         if (app == APP_IDLE_TASK) {
             ui_update_status(STATUS_CHARGE_LDO5V_OFF);
         }
 
-#else //TCFG_CHARGESTORE_ENABLE
+#else //Tcfg chargestore enable
 
 #if defined(TCFG_CHARGE_KEEP_UPDATA) && TCFG_CHARGE_KEEP_UPDATA
         if (dual_bank_update_exist_flag_get() || classic_update_task_exist_flag_get()) {
@@ -157,13 +157,13 @@ void ldo5v_keep_deal(void)
 
 #if TCFG_TEST_BOX_ENABLE
         if (ldo5v_keep_timer == 0) {
-            //延时执行避免测试盒通信不上
+            //Delayed execution avoids failure of test box communication
             ldo5v_keep_timer = sys_timeout_add(NULL, ldo5v_keep_delay_deal, 250);
         }
 #else
         ldo5v_keep_delay_deal(NULL);
-#endif//TCFG_TEST_BOX_ENABLE
-#endif//TCFG_CHARGESTORE_ENABLE
+#endif//Tcfg test box enable
+#endif//Tcfg chargestore enable
     } else {
         ui_update_status(STATUS_CHARGE_ERR);
     }
@@ -175,9 +175,9 @@ void charge_full_deal(void)
 
     charge_full_flag = 1;
 
-    /* charge_close(); */
+    /* Charge close(); */
     if (get_charge_poweron_en() == 0) {
-        /* power_set_soft_poweroff(); */
+        /* Power set soft poweroff(); */
 #if TCFG_USER_TWS_ENABLE
 
 #else
@@ -199,7 +199,7 @@ void charge_close_deal(void)
     power_set_mode(TCFG_LOWPOWER_POWER_SEL);
 
 #if TCFG_USER_TWS_ENABLE
-    //在idle的时候才执行充电关闭的UI
+    //The UI for charging shutdown is only executed when idle.
     u8 app = app_get_curr_task();
     if (app == APP_IDLE_TASK) {
         ui_update_status(STATUS_CHARGE_LDO5V_OFF);
@@ -219,13 +219,13 @@ void charge_ldo5v_in_deal(void)
     }
 #endif
 
-    //插入交换
+    //insert swap
     power_event_to_user(POWER_EVENT_POWER_CHANGE);
 
     charge_full_flag = 0;
 
 #if TCFG_GSENSOR_ENABLE
-    //入舱关闭gSensor
+    //Turn off the g sensor after entering the cabin
     gSensor_wkupup_disable();
 #endif
 
@@ -274,7 +274,7 @@ void charge_ldo5v_in_deal(void)
             }
 #endif
         } else {
-            //添加cpu_reset防止刚开机app还是NULL的时候,进这里导致无法进idle充电
+            //Add cpu reset to prevent the idle charging from entering here when the app is still null when the app is just started.
             extern int cpu_reset_by_soft();
             if (cpu_reset_by_soft()) {
                 charge_start();
@@ -292,7 +292,7 @@ void charge_ldo5v_in_deal(void)
     return;
 
 _check_reset:
-    //防止耳机低电时,插拔充电有几率出现关机不充电问题
+    //Prevent the problem of shutting down and not charging when the headset is plugged in and out for charging when the battery is low.
     if (app_var.goto_poweroff_flag) {
         cpu_reset();
     }
@@ -303,7 +303,7 @@ void charge_ldo5v_off_deal(void)
     log_info("%s\n", __FUNCTION__);
 
 
-    //拨出交换
+    //dial out exchange
     power_event_to_user(POWER_EVENT_POWER_CHANGE);
 #if (TCFG_CHARGESTORE_ENABLE && TCFG_USER_TWS_ENABLE)
     if (TWS_ROLE_SLAVE == tws_api_get_role()) {
@@ -360,19 +360,19 @@ void charge_ldo5v_off_deal(void)
                     log_info("ldo5v off,lowpower,need enter softpoweroff\n");
                     power_set_soft_poweroff();
                 }
-#else //TCFG_SYS_LVD_EN
+#else //Tcfg sys lvd one
                 task_switch_to_bt();
-#endif //TCFG_SYS_LVD_EN
+#endif //Tcfg sys lvd one
             }
-#else //TCFG_CHARGE_OFF_POWERON_NE
+#else //Tcfg charge off poweron ne
             log_info("ldo5v off,enter softpoweroff\n");
             power_set_soft_poweroff();
-#endif //TCFG_CHARGE_OFF_POWERON_NE
+#endif //Tcfg charge off poweron ne
 #if TCFG_CHARGESTORE_ENABLE
         } else {
             log_info("ldo5v off,enter softpoweroff\n");
             if (app != APP_IDLE_TASK) {
-                sys_enter_soft_poweroff(NULL);//软关机
+                sys_enter_soft_poweroff(NULL);//Soft shutdown
             } else {
                 power_set_soft_poweroff();
             }
@@ -384,7 +384,7 @@ void charge_ldo5v_off_deal(void)
         }
     }
 #if TCFG_GSENSOR_ENABLE
-    //出舱使能gSensor
+    //E-cabin enable g sensor
     gSensor_wkupup_enable();
 #endif
 

@@ -1,15 +1,15 @@
 
 /*************************************************************
-   此文件函数主要是record模式按键处理和事件处理
+   This file function is mainly record mode key processing and event processing
 
 	void app_record_task()
-   record模式主函数
+   record mode main function
 
 	static int record_sys_event_handler(struct sys_event *event)
-   record模式系统事件所有处理入口
+   All processing entrances for system events in record mode
 
 	static void record_task_close(void)
-	record模式退出
+	record mode exit
 
 **************************************************************/
 #include "system/app_core.h"
@@ -51,9 +51,9 @@
 #include "debug.h"
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    mic录音启动
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief mic recording starts
+   @param None
    @return
    @note
 */
@@ -61,38 +61,38 @@
 static void record_mic_start(void)
 {
     struct record_file_fmt fmt = {0};
-    /* char logo[] = {"sd0"}; */		//可以指定设备
-    char folder[] = {REC_FOLDER_NAME};         //录音文件夹名称
-    char filename[] = {"AC69****"};     //录音文件名，不需要加后缀，录音接口会根据编码格式添加后缀
+    /* char logo[] = {"sd0"}; *///You can specify the device
+    char folder[] = {REC_FOLDER_NAME};         //Recording folder name
+    char filename[] = {"AC69****"};     //The recording file name does not need to be added with a suffix. The recording interface will add a suffix according to the encoding format.
 
 #if (TCFG_NOR_REC)
-    char logo[] = {"rec_nor"};		//外挂flash录音
+    char logo[] = {"rec_nor"};		//External flash recording
 #elif (FLASH_INSIDE_REC_ENABLE)
-    char logo[] = {"rec_sdfile"};		//内置flash录音
+    char logo[] = {"rec_sdfile"};		//Built-in flash recording
 #else
-    char *logo = dev_manager_get_phy_logo(dev_manager_find_active(0));//普通设备录音，获取最后活动设备
+    char *logo = dev_manager_get_phy_logo(dev_manager_find_active(0));//Normal device recording, get the last active device
 #endif
 
     fmt.dev = logo;
     fmt.folder = folder;
     fmt.filename = filename;
 #if (RECORDER_MIX_EN)
-    //如果开了混合录音这里获取编码类型是为了使得保存的录音文件格式一致，主要指针对695
+    //If mixed recording is turned on, the encoding type obtained here is to make the saved recording file format consistent, mainly for 695
     fmt.coding_type = recorder_mix_get_coding_type();
 #else
-    fmt.coding_type = AUDIO_CODING_MP3; //编码格式：AUDIO_CODING_WAV, AUDIO_CODING_MP3
+    fmt.coding_type = AUDIO_CODING_MP3; //Coding format: AUDIO_CODING_WAV, AUDIO_CODING_MP3
 #endif/*RECORDER_MIX_EN*/
-    fmt.channel = 1;                    //声道数： 1：单声道 2：双声道
-    fmt.cut_head_time = 300;            //录音文件去头时间,单位ms
-    fmt.cut_tail_time = 300;            //录音文件去尾时间,单位ms
-    fmt.limit_size = 3000;              //录音文件大小最小限制， 单位byte
+    fmt.channel = 1;                    //Number of channels: 1: Mono 2: Dual channel
+    fmt.cut_head_time = 300;            //Heading time of recording file, unit: ms
+    fmt.cut_tail_time = 300;            //Tail-off time of recording file, unit: ms
+    fmt.limit_size = 3000;              //Minimum limit on recording file size, unit: byte
     fmt.gain = 8;
 #if (TCFG_MIC_EFFECT_ENABLE && (RECORDER_MIX_EN == 0))
-    fmt.sample_rate = 16000;            //采样率：8000，16000，32000，44100
-    fmt.source = ENCODE_SOURCE_MIX;     //录音输入源
+    fmt.sample_rate = 16000;            //Sampling rate: 8000, 16000, 32000, 44100
+    fmt.source = ENCODE_SOURCE_MIX;     //Recording input source
 #else
-    fmt.sample_rate = 44100;            //采样率：8000，16000，32000，44100
-    fmt.source = ENCODE_SOURCE_MIC;     //录音输入源
+    fmt.sample_rate = 44100;            //Sampling rate: 8000, 16000, 32000, 44100
+    fmt.source = ENCODE_SOURCE_MIC;     //Recording input source
 #endif//TCFG_MIC_EFFECT_ENABLE
     fmt.err_callback = NULL;
     int ret = recorder_encode_start(&fmt);
@@ -102,9 +102,9 @@ static void record_mic_start(void)
         log_i("record_mic_start succ !!, dev = %s\n", logo);
     }
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    mic 录音停止
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief mic recording stops
+   @param None
    @return
    @note
 */
@@ -114,9 +114,9 @@ static void record_mic_stop(void)
     recorder_encode_stop();
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    mic 录音与回放切换
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief mic switching between recording and playback
+   @param None
    @return
    @note
 */
@@ -134,9 +134,9 @@ static void record_key_pp()
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    录音模式提示音结束处理
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief Recording mode prompt sound end processing
+   @param None
    @return
    @note
 */
@@ -155,10 +155,10 @@ static void  record_tone_play_end_callback(void *priv, int flag)
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    record 按键消息入口
-  @param    无
-  @return   1、消息已经处理，不需要发送到common  0、消息发送到common处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief record key message entry
+  @param None
+  @return 1. The message has been processed and does not need to be sent to common 0. The message is sent to common for processing
   @note
  */
 /*----------------------------------------------------------------------------*/
@@ -197,9 +197,9 @@ static int record_key_event_opr(struct sys_event *event)
 
     return ret;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    record 模式初始化
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief record mode initialization
+   @param None
    @return
    @note
 */
@@ -214,9 +214,9 @@ static void record_task_start(void)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    record 退出
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief record exit
+   @param None
    @return
    @note
 */
@@ -225,19 +225,19 @@ static void record_task_start(void)
 static void record_task_close()
 {
     UI_HIDE_CURR_WINDOW();
-    //停止播放模式提示音
+    //Stop playback mode tone
     tone_play_stop_by_path(tone_table[IDEX_TONE_RECORD]);
-    ///停止mic录音
+    ///Stop mic recording
     record_mic_stop();
-    ///停止回放
+    ///Stop playback
     record_file_close();
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    record 模式活跃状态 所有消息入口
-   @param    无
-   @return   1、当前消息已经处理，不需要发送comomon
-   			 0、当前消息不是linein处理的，发送到common统一处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief record mode active status all message entries
+   @param None
+   @return 1. The current message has been processed and there is no need to send comomon.
+   			 0. The current message is not processed by linein and is sent to common for unified processing.
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -249,7 +249,7 @@ static int record_sys_event_handler(struct sys_event *event)
     case SYS_KEY_EVENT:
         return record_key_event_opr(event);
     case SYS_DEVICE_EVENT:
-        ///所有设备相关的事件不能返回true， 必须给留给公共处理的地方响应设备上下线
+        ///All device-related events cannot return true and must be left for public processing to respond to the device going online and offline.
         switch ((u32)event->arg) {
         case DRIVER_EVENT_FROM_SD0:
         case DRIVER_EVENT_FROM_SD1:
@@ -262,7 +262,7 @@ static int record_sys_event_handler(struct sys_event *event)
 
             if (event->u.dev.event == DEVICE_EVENT_IN) {
             } else if (event->u.dev.event == DEVICE_EVENT_OUT) {
-                //判断是否是正在录音的设备掉线
+                //Determine whether the recording device is offline
                 recorder_device_offline_check(logo);
             }
             break;//DEVICE_EVENT_FROM_USB_HOST
@@ -275,10 +275,10 @@ static int record_sys_event_handler(struct sys_event *event)
     return false;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    record 在线检测  切换模式判断使用
-   @param    无
-   @return   1 设备在线 0 设备不在线
+//*------------------------------------------------------------------------------------------*/
+/**@brief record Online detection Switch mode judgment use
+   @param None
+   @return 1 The device is online 0 The device is not online
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -296,10 +296,10 @@ int record_app_check(void)
     return false;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    record 主任务
-   @param    无
-   @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief record main task
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -316,7 +316,7 @@ void app_record_task()
         switch (msg[0]) {
         case APP_MSG_SYS_EVENT:
             if (record_sys_event_handler((struct sys_event *)(&msg[1])) == false) {
-                app_default_event_deal((struct sys_event *)(&msg[1]));    //由common统一处理
+                app_default_event_deal((struct sys_event *)(&msg[1]));    //Processed uniformly by common
             }
             break;
         default:

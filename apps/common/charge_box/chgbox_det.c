@@ -24,64 +24,64 @@
 
 #define LOW_LEVEL     0
 #define HIGHT_LEVEL   1
-#define DETECT_PERIOD   20//ms
+#define DETECT_PERIOD   20//Ms
 
-//USB上下线检测时间配置
-#define USB_DET_ONLINE_LEVEL    (HIGHT_LEVEL)//高电平表示在线
+//USB online and offline detection time configuration
+#define USB_DET_ONLINE_LEVEL    (HIGHT_LEVEL)//High level means online
 #define USB_DET_OFFLINE_TIME    (500/DETECT_PERIOD)
 #define USB_DET_ONLINE_TIME     (200/DETECT_PERIOD)
 
-//HALL开关检测时间配置
-#define HALL_DET_OPEN_LEVEL     (HIGHT_LEVEL)//高电平表示开盖
+//Hall switch detection time configuration
+#define HALL_DET_OPEN_LEVEL     (HIGHT_LEVEL)//High level indicates opening the cover
 #define HALL_DET_OPEN_TIME      (100/DETECT_PERIOD)
 #define HALL_DET_CLOSE_TIME     (300/DETECT_PERIOD)
 
-//升压检测电压及时间配置
+//Boost detection voltage and time configuration
 #define LDO_SUCC_VOLTAGE        (4300)
 #define LDO_DET_ON_TIME         (60/DETECT_PERIOD)
 #define LDO_DET_OFF_TIME        (60/DETECT_PERIOD)
 
-//满电检测时间
-#define CHARGE_FULL_LEVEL       (HIGHT_LEVEL)//高电平表示充满
+//Full power detection time
+#define CHARGE_FULL_LEVEL       (HIGHT_LEVEL)//High level means full
 #define STAT_FULL_POWER_TIME    (1000/DETECT_PERIOD)
 
-//给耳机充电电流限制
+//Limit the charging current of headphones
 #define CURRENT_DETECT_PERIOD   (1000)
-#define CHARGE_CURRENT_LIMIT    (200)//mA
-#define CHARGE_CURRENT_RES      (500)//500mΩ
+#define CHARGE_CURRENT_LIMIT    (200)//M a
+#define CHARGE_CURRENT_RES      (500)//500m oh
 
-//充电温度限制
-#define CHARGE_TEMP_DETECT_PERIOD   (10000)//温度检测周期
-#define CHARGE_TEMP_ABNORMAL_LOW    (330)//温度异常的低值33k
-#define CHARGE_TEMP_NORMAL_LOW      (250)//温度正常的低值25k
-#define CHARGE_TEMP_NORMAL_HIGH      (53)//温度正常的低值5.3k
-#define CHARGE_TEMP_ABNORMAL_HIGH    (43)//温度异常的低值4.3k
-#define CHARGE_TEMP_AVG_COUNTS       (10)//取10次平均值
+//Charging temperature limit
+#define CHARGE_TEMP_DETECT_PERIOD   (10000)//Temperature detection cycle
+#define CHARGE_TEMP_ABNORMAL_LOW    (330)//Abnormally low temperature value of 33k
+#define CHARGE_TEMP_NORMAL_LOW      (250)//The normal low value of temperature is 25k
+#define CHARGE_TEMP_NORMAL_HIGH      (53)//The normal low value of temperature is 5.3k
+#define CHARGE_TEMP_ABNORMAL_HIGH    (43)//Temperature anomaly low value 4.3k
+#define CHARGE_TEMP_AVG_COUNTS       (10)//Take the average of 10 times
 
-//充电舱欠压,不开机电压
+//Charging compartment is under voltage, no power on voltage
 #define POWER_ON_SHUTDOWN_VOLT  (2800)
 
-//电池电压检测,进入退出低电检测电压及时间配置
+//Battery voltage detection, entry and exit low battery detection voltage and time configuration
 #define POWER_DETECT_PERIOD     (10000)
 #define LOWPOWER_ENTER_VOLTAGE  (3300)
 #define LOWPOWER_EXIT_VOLTAGE   (3320)
-#define BAT_AVE_COUNTS          (10) //检测n次
-#define BAT_CUT_COUNTS          (2)  //首尾各去n个后计算均值
+#define BAT_AVE_COUNTS          (10) //Detect n times
+#define BAT_CUT_COUNTS          (2)  //Calculate the average after removing n numbers from the beginning and the end.
 static u16 battery_value_tab[BAT_AVE_COUNTS];
-static volatile u16 cur_bat_volt = 0;//当前充电盒子的电量
-static volatile u8 battery_detect_skip = 0;//在USB插拔期间电压不稳定,不采集电压
+static volatile u16 cur_bat_volt = 0;//Current battery level of the charging box
+static volatile u8 battery_detect_skip = 0;//The voltage is unstable during USB plugging and unplugging, and the voltage is not collected.
 static volatile u8 detect_init_ok;
-static u16 cur_ear_curr, ear_static_current;//耳机端充电电流检测静态值
+static u16 cur_ear_curr, ear_static_current;//Headphone side charging current detection static value
 
 extern void delay_2ms(int cnt);
 extern u8 get_cur_total_ad_ch(void);
 extern void clr_wdt(void);
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    电池电量检测
-   @param    无
-   @return   无
-   @note     用于检测电池的电量,作出低电判断等
+/**@brief battery power detection
+   @param None
+   @return None
+   @note is used to detect battery power and make low-battery judgments, etc.
 */
 /*------------------------------------------------------------------------------------*/
 static int power_det_timer;
@@ -98,9 +98,9 @@ static void power_detect_func(void *priv)
         return;
     }
 
-    battery_value_tab[bat_cnt++] = adc_get_voltage(TCFG_BAT_DET_AD_CH) * 4; //注意电路分压
+    battery_value_tab[bat_cnt++] = adc_get_voltage(TCFG_BAT_DET_AD_CH) * 4; //Pay attention to the circuit voltage division
 
-    if (bat_cnt == BAT_AVE_COUNTS) { //n次检测后排序
+    if (bat_cnt == BAT_AVE_COUNTS) { //Sorting after N tests
         for (i = 1; i < BAT_AVE_COUNTS; i++) {
             for (j = i; j > 0; j--) {
                 if (battery_value_tab[j] < battery_value_tab[j - 1]) {
@@ -114,8 +114,8 @@ static void power_detect_func(void *priv)
         for (k = BAT_CUT_COUNTS; k < (BAT_AVE_COUNTS - BAT_CUT_COUNTS); k++) {
             bat_volt_tmp = battery_value_tab[k] + bat_volt_tmp;
         }
-        bat_volt_tmp = (bat_volt_tmp / (BAT_AVE_COUNTS - (BAT_CUT_COUNTS * 2))); //均值
-        //更新电池电量,USB在线时只能增,USB不在线是只能减
+        bat_volt_tmp = (bat_volt_tmp / (BAT_AVE_COUNTS - (BAT_CUT_COUNTS * 2))); //mean
+        //Update the battery level. It can only be increased when the USB is online. It can only be decreased when the USB is not online.
         if (sys_info.status[USB_DET] == STATUS_ONLINE) {
             if (bat_volt_tmp > cur_bat_volt) {
                 cur_bat_volt = bat_volt_tmp;
@@ -130,7 +130,7 @@ static void power_detect_func(void *priv)
 
         log_info("vbat power: %dmV\n", cur_bat_volt);
 
-        //低电与退出低电检测
+        //Low battery and exit low battery detection
         if (sys_info.lowpower_flag) {
             if ((cur_bat_volt > LOWPOWER_EXIT_VOLTAGE) && (low_flag == 0)) {
                 sys_info.lowpower_flag = 0;
@@ -146,7 +146,7 @@ static void power_detect_func(void *priv)
         }
         usr_timer_del(power_det_timer);
         power_det_timer = 0;
-        bat_cnt = 0;//清0，进行下一次统计
+        bat_cnt = 0;//Clear to 0 and perform next statistics
     }
 }
 
@@ -165,9 +165,9 @@ static void power_detect_init(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    usb上下线检测
-   @param    无
-   @return   无
+/**@brief usb online and offline detection
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -184,8 +184,8 @@ static void usb_detect_func(void *priv)
 #endif
 
     battery_detect_skip = 1;
-    sys_info.life_cnt = 0;//状态变化时，清除休眠计时
-    if (((USB_DET_ONLINE_LEVEL == LOW_LEVEL) && (!io_level)) || ((USB_DET_ONLINE_LEVEL == HIGHT_LEVEL) && io_level)) {//插入
+    sys_info.life_cnt = 0;//When the status changes, clear the sleep timer
+    if (((USB_DET_ONLINE_LEVEL == LOW_LEVEL) && (!io_level)) || ((USB_DET_ONLINE_LEVEL == HIGHT_LEVEL) && io_level)) {//insert
         usb_in_det_cnt++;
         if (usb_in_det_cnt >= USB_DET_ONLINE_TIME) {
             usr_timer_del(usb_det_timer);
@@ -200,11 +200,11 @@ static void usb_detect_func(void *priv)
 #if (TCFG_CHARGE_MOUDLE_OUTSIDE)
                 usb_det_wakeup_set_edge(io_level);
 #else
-                LVCMP_EDGE_SEL(1);	//检测ldoin比vbat电压低的情况(充电仓给电池充满后会关断，此时电压会掉下来)
+                LVCMP_EDGE_SEL(1);	//Detect the situation where ldoin voltage is lower than vbat (the charging compartment will shut down after the battery is fully charged, and the voltage will drop at this time)
 #endif
             }
         }
-    } else {//拔出
+    } else {//pull out
         usb_out_det_cnt++;
         if (usb_out_det_cnt >= USB_DET_OFFLINE_TIME) {
             usr_timer_del(usb_det_timer);
@@ -213,14 +213,14 @@ static void usb_detect_func(void *priv)
             usb_out_det_cnt = 0;
             battery_detect_skip = 0;
             if (sys_info.status[USB_DET] == STATUS_ONLINE) {
-                sys_info.localfull = 0; ///充满标志清0
+                sys_info.localfull = 0; ///Full flag cleared to 0
                 sys_info.status[USB_DET] = STATUS_OFFLINE;
                 app_chargebox_event_to_user(CHGBOX_EVENT_USB_OUT);
                 log_info("usb offline!");
 #if (TCFG_CHARGE_MOUDLE_OUTSIDE)
                 usb_det_wakeup_set_edge(io_level);
 #else
-                LVCMP_EDGE_SEL(0);//拔出后重新检测插入
+                LVCMP_EDGE_SEL(0);//Retest the insertion after unplugging
 #endif
             }
         }
@@ -240,10 +240,10 @@ static void usb_detect_init(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    霍尔传感器开合盖检测
-   @param    无
-   @return   无
-   @note     传感器上下线处理，设置状态、发送相关事件
+/**@brief Hall sensor cover opening and closing detection
+   @param None
+   @return None
+   @note Handles sensor online and offline, sets status, and sends related events
 */
 /*------------------------------------------------------------------------------------*/
 static int hall_det_timer;
@@ -301,10 +301,10 @@ static void hall_detect_init(void)
 
 #if TCFG_LDO_DET_ENABLE
 /*------------------------------------------------------------------------------------*/
-/**@brief    LDO升压成功检测
-   @param    无
-   @return   无
-   @note     用于检测ldo升压是否正常
+/**@brief LDO boost successful detection
+   @param None
+   @return None
+   @note Used to detect whether ldo boost is normal
 */
 /*------------------------------------------------------------------------------------*/
 static int ldo_det_timer;
@@ -326,7 +326,7 @@ static void ldo_detect_func(void *priv)
             }
         }
     } else {
-        if (ldo_voltage < LDO_SUCC_VOLTAGE) { //注意分压
+        if (ldo_voltage < LDO_SUCC_VOLTAGE) { //Pay attention to partial pressure
             ldo_off_detect_cnt++;
             if (ldo_off_detect_cnt >= LDO_DET_OFF_TIME) {
                 usr_timer_del(ldo_det_timer);
@@ -342,7 +342,7 @@ static void ldo_detect_func(void *priv)
     }
 }
 
-//提供升压使能和关闭的时候调用下
+//Called when providing boost enable and shutdown
 void ldo_wakeup_deal(void *priv)
 {
     if (detect_init_ok && (!ldo_det_timer)) {
@@ -352,16 +352,16 @@ void ldo_wakeup_deal(void *priv)
 
 static void ldo_detect_init(void)
 {
-    sys_timer_add(NULL, ldo_wakeup_deal, 10000);//10s起来检测一次
+    sys_timer_add(NULL, ldo_wakeup_deal, 10000);//Get up and check once every 10 seconds
     ldo_det_timer = usr_timer_add(NULL, ldo_detect_func, DETECT_PERIOD, 1);
 }
 #endif
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    舱电池充满检测
-   @param    无
-   @return   无
-   @note     用于检测是否充满电池
+/**@brief cabin battery full detection
+   @param None
+   @return None
+   @note is used to detect whether the battery is full
 */
 /*------------------------------------------------------------------------------------*/
 static int usb_charge_full_det_timer;
@@ -386,7 +386,7 @@ static void usb_charge_full_detect_func(void *priv)
     if (((CHARGE_FULL_LEVEL == LOW_LEVEL) && (!io_level)) || ((CHARGE_FULL_LEVEL == HIGHT_LEVEL) && io_level)) {
         charge_full_det_cnt++;
         if (charge_full_det_cnt > STAT_FULL_POWER_TIME) {
-            sys_info.localfull = 1; ///注意清0动作在usb拔出动作那里
+            sys_info.localfull = 1; ///Note that the clearing action is where the USB pull-out action is.
             app_chargebox_event_to_user(CHGBOX_EVENT_LOCAL_FULL);
             log_info("Usb charge is Full\n");
             goto __detect_del;
@@ -421,10 +421,10 @@ static void usb_charge_full_detect_init(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    耳机充电电流检测
-   @param    无
-   @return   无
-   @note     用于检测给耳机充电电流是否正常
+/**@brief Headphone charging current detection
+   @param None
+   @return None
+   @note is used to detect whether the charging current for headphones is normal.
 */
 /*------------------------------------------------------------------------------------*/
 #if TCFG_CURRENT_LIMIT_ENABLE
@@ -501,10 +501,10 @@ void ear_current_detect_enable(u8 en)
 #endif
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    温度检测
-   @param    无
-   @return   无
-   @note     用于检测电池温度是否正常
+/**@brief temperature detection
+   @param None
+   @return None
+   @note is used to detect whether the battery temperature is normal
 */
 /*------------------------------------------------------------------------------------*/
 #if TCFG_TEMPERATURE_ENABLE
@@ -560,9 +560,9 @@ static void charge_temperatue_detect_init(void)
 #endif
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    获取当前仓电池电量
-   @param    无
-   @return   电量
+/**@brief Get the battery power of the current warehouse
+   @param None
+   @return power
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -577,9 +577,9 @@ u16 get_vbat_voltage(void)
 
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    获取当前给耳机充电的充电电流
-   @param    无
-   @return   电流mA
+/**@brief Get the current charging current for charging the headset
+   @param None
+   @return current mA
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -590,11 +590,11 @@ u16 get_ear_current(void)
 
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电舱检测初始化
-   @param    无
-   @return   无
-   @note     初始化电池电量检测、5v升压、升压检测、usb在线检测、满电检测
-             的IO初始化。检测usb是否在线、电池的初始电量情况
+/**@brief Charging cabin detection initialization
+   @param None
+   @return None
+   @note Initialization battery power detection, 5v boost, boost detection, USB online detection, full power detection
+             IO initialization. Check whether the USB is online and the initial battery level
 */
 /*------------------------------------------------------------------------------------*/
 void chargebox_det_init(void)
@@ -615,7 +615,7 @@ void chargebox_det_init(void)
     sys_info.status[USB_DET] = STATUS_OFFLINE;
     sys_info.status[LID_DET] = STATUS_OFFLINE;
 
-    //电池电量检测初始化
+    //Battery power detection initialization
 #if (TCFG_BAT_DET_AD_CH != AD_CH_VBAT)
     gpio_set_die(TCFG_BAT_DET_IO, 0);
     gpio_set_direction(TCFG_BAT_DET_IO, 1);
@@ -628,7 +628,7 @@ void chargebox_det_init(void)
     adc_set_sample_freq(AD_CH_LDOREF, 2);
 #endif
 
-    //耳机充电电流检测初始化
+    //Headphone charging current detection initialization
 #if TCFG_CURRENT_LIMIT_ENABLE
     gpio_set_die(TCFG_CURRENT_DET_IO, 0);
     gpio_set_direction(TCFG_CURRENT_DET_IO, 1);
@@ -637,7 +637,7 @@ void chargebox_det_init(void)
     adc_add_sample_ch(TCFG_CURRENT_DET_AD_CH);
 #endif
 
-    //温度检测初始化
+    //Temperature detection initialization
 #if TCFG_TEMPERATURE_ENABLE
     gpio_set_pull_down(TCFG_CHARGE_TEMP_IO, 0);
     gpio_set_pull_up(TCFG_CHARGE_TEMP_IO, !TCFG_CHARGE_EXTERN_UP_ENABLE);
@@ -646,14 +646,14 @@ void chargebox_det_init(void)
     adc_add_sample_ch(TCFG_CHARGE_TEMP_AD_CH);
 #endif
 
-    //hall开合盖检测初始化
+    //Hall opening and closing cover detection initialization
     gpio_set_direction(TCFG_HALL_PORT, 1);
     gpio_set_die(TCFG_HALL_PORT, 1);
     gpio_set_pull_down(TCFG_HALL_PORT, 0);
     gpio_set_pull_up(TCFG_HALL_PORT, 0);
 
 #if TCFG_LDO_DET_ENABLE
-    //5v升压检测初始化
+    //5v boost detection initialization
     gpio_set_die(TCFG_CHG_LDO_DET_IO, 0);
     gpio_set_direction(TCFG_CHG_LDO_DET_IO, 1);
     gpio_set_pull_down(TCFG_CHG_LDO_DET_IO, 0);
@@ -661,24 +661,24 @@ void chargebox_det_init(void)
     adc_add_sample_ch(TCFG_CHG_LDO_DET_AD_CH);
 #endif
 
-    //usb在线检测IO初始化
+    //Usb online detection io initialization
 #if TCFG_CHARGE_MOUDLE_OUTSIDE
     gpio_set_direction(TCFG_USB_ONLE_DET_IO, 1);
     gpio_set_die(TCFG_USB_ONLE_DET_IO, 1);
     gpio_set_pull_down(TCFG_USB_ONLE_DET_IO, 0);
     gpio_set_pull_up(TCFG_USB_ONLE_DET_IO, 0);
 
-    //满电检测IO初始化
+    //Full power detection io initialization
     gpio_set_direction(TCFG_CHARGE_FULL_DET_IO, 1);
     gpio_set_die(TCFG_CHARGE_FULL_DET_IO, 1);
     gpio_set_pull_down(TCFG_CHARGE_FULL_DET_IO, 0);
     gpio_set_pull_up(TCFG_CHARGE_FULL_DET_IO, 1);
 #endif
 
-    total_ad_ch = get_cur_total_ad_ch();//ad总通道数
+    total_ad_ch = get_cur_total_ad_ch();//Ad total number of channels
     sys_info.init_ok = 1;
 
-    //检测hall是否开盖
+    //Check whether the hall is open or not
     status_init_cnt = 0;
     for (i = 0; i < 20; i++) {
         io_level = gpio_read(TCFG_HALL_PORT);
@@ -691,7 +691,7 @@ void chargebox_det_init(void)
     }
     hall_det_wakeup_set_edge(io_level);
 
-    //检测usb是否在线
+    //Check if USB is online
     status_init_cnt = 0;
     for (i = 0; i < 20; i++) {
 #if TCFG_CHARGE_MOUDLE_OUTSIDE
@@ -714,7 +714,7 @@ void chargebox_det_init(void)
 #endif
 
 #if TCFG_CHARGE_MOUDLE_OUTSIDE
-    //usb在线且默认充电开启时判断是否充满
+    //Determine whether Usb is fully charged when it is online and charging is on by default
     if ((sys_info.status[USB_DET] == STATUS_ONLINE) && chargebox_get_charge_en()) {
         status_init_cnt = 0;
         for (i = 0; i < 20; i++) {
@@ -730,11 +730,11 @@ void chargebox_det_init(void)
     }
 #endif
 
-    //检测是否处于低电量状态
+    //Detect whether it is in a low battery state
     for (i = 0; i < 5; i++) {
         clr_wdt();
-        delay_2ms(total_ad_ch + 2);//等待所有通道采完
-        val = adc_get_voltage(TCFG_BAT_DET_AD_CH) * 4; //注意电路分压
+        delay_2ms(total_ad_ch + 2);//Wait for all channels to be collected
+        val = adc_get_voltage(TCFG_BAT_DET_AD_CH) * 4; //Pay attention to the circuit voltage division
         volt_sum += val;
         log_info("Volt:%d", val);
 
@@ -749,10 +749,10 @@ void chargebox_det_init(void)
 #endif
     }
 
-    cur_bat_volt = volt_sum / 5; //电池电压初始值
-    if (cur_bat_volt < LOWPOWER_ENTER_VOLTAGE) {//是否小于低电电压
+    cur_bat_volt = volt_sum / 5; //Initial value of battery voltage
+    if (cur_bat_volt < LOWPOWER_ENTER_VOLTAGE) {//Is it less than the low power voltage?
         sys_info.lowpower_flag = 1;
-        //判断是否小于关机电压,直接关机
+        //Determine whether it is less than the shutdown voltage and shut down directly
         if ((cur_bat_volt < POWER_ON_SHUTDOWN_VOLT) && (sys_info.status[USB_DET] == STATUS_OFFLINE)) {
             if (sys_info.wireless_wakeup == 0) {
                 sys_info.init_ok = 0;

@@ -110,13 +110,13 @@ void smartbox_set_vol_for_find_device(u8 vol_flag)
         return ;
     }
     if (vol_flag) {
-        // 停止媒体
+        // stop media
         vol = app_audio_get_volume(APP_AUDIO_CURRENT_STATE);
-        // 最大声
+        // loudest
         app_audio_set_volume(app_audio_get_state(), get_max_sys_vol(), 1);
 
     } else {
-        // 恢复
+        // recover
         app_audio_set_volume(app_audio_get_state(), vol, 1);
     }
 
@@ -137,7 +137,7 @@ static void set_vol_info(u8 *vol_info)
 
 static void update_vol_vm_value(u8 *vol_info)
 {
-    // 不需要写vm操作，5s后会自动保持音量值
+    // No need to write vm operation, the volume value will be automatically maintained after 5s.
     //syscfg_write(CFG_MUSIC_VOL, vol_setting, sizeof(vol_setting));
 }
 
@@ -152,7 +152,7 @@ static void vol_setting_sync(u8 *vol_info)
 
 static void vol_state_update(void)
 {
-    // 更新操作，包含写vm操作
+    // Update operations, including write vm operations
     struct smartbox *smart = smartbox_handle_get();
     if (smart == NULL) {
         return ;
@@ -198,7 +198,7 @@ static SMARTBOX_SETTING_OPT vol_setting_opt = {
     .deal_opt_setting = deal_vol_setting,
     .set_setting = set_vol_info,
     .get_setting = smartbox_get_vol_info,
-    .custom_setting_init = vol_setting_init, // 初始化不需要vm操作，所以重新实现
+    .custom_setting_init = vol_setting_init, // Initialization does not require vm operations, so reimplement it
     .custom_setting_release = NULL,
     .custom_vm_info_update = NULL,
     .custom_setting_update = NULL,

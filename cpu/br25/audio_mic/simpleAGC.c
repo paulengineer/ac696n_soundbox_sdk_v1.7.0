@@ -89,7 +89,7 @@ int peak_calc(const short *mono_pcm, int npoint)
     return peak;
 }
 
-//初始化的fs应该是level_follower_process调用的频率.如果是ADC中断里面调用,fs应该是 采样率/adc中断点数
+//The initialized fs should be the frequency of level_follower_process calls. If it is called in the ADC interrupt, fs should be the sampling rate/adc interrupt points.
 /* void level_follower_init(level_follower *lvl_flw,float attack_time,float release_time,float fs) */
 level_follower *level_follower_init(float attack_time, float release_time, float fs, s8 gain)
 {

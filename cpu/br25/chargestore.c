@@ -23,7 +23,7 @@ static struct chargestore_handle hdl;
 u8 uart_dma_buf[DMA_BUF_LEN] __attribute__((aligned(4)));
 volatile u8 send_busy;
 
-//串口时钟和串口超时时钟是分开的
+//The serial port clock and serial port timeout clock are separate
 #define UART_SRC_CLK    clk_get("uart")
 #define UART_OT_CLK     clk_get("lsb")
 
@@ -77,7 +77,7 @@ static u8 chargestore_get_f95_det_res(u32 equ_res)
     return det_res;
 }
 
-//br25, LDOIN电压为2V时等效电阻约1M, 功耗约1.8uA
+//br25, when the LDOIN voltage is 2V, the equivalent resistance is about 1M, and the power consumption is about 1.8uA.
 u8 chargestore_get_det_level(u8 chip_type)
 {
     switch (chip_type) {
@@ -105,7 +105,7 @@ static void uart_isr(void)
         chargestore_data_deal(CMD_COMPLETE, NULL, 0);
     }
     if ((__this->UART->CON0 & BIT(3)) && (__this->UART->CON0 & BIT(14))) {
-        __this->UART->CON0 |= BIT(12);//清RX PND
+        __this->UART->CON0 |= BIT(12);//Clear RX PND
         chargestore_data_deal(CMD_RECVDATA, uart_dma_buf, DMA_ISR_LEN);
         memset((void *)uart_dma_buf, 0, sizeof(uart_dma_buf));
         __this->UART->RXSADR = (u32)uart_dma_buf;
@@ -114,11 +114,11 @@ static void uart_isr(void)
     }
     if ((__this->UART->CON0 & BIT(5)) && (__this->UART->CON0 & BIT(11))) {
         //OTCNT PND
-        __this->UART->CON0 |= BIT(7);//DMA模式
-        __this->UART->CON0 |= BIT(10);//清OTCNT PND
+        __this->UART->CON0 |= BIT(7);//DM mode
+        __this->UART->CON0 |= BIT(10);//Clear OTCNT PND
         asm volatile("nop");
-        rx_len = __this->UART->HRXCNT;//读当前串口接收数据的个数
-        __this->UART->CON0 |= BIT(12);//清RX PND(这里的顺序不能改变，这里要清一次)
+        rx_len = __this->UART->HRXCNT;//Read the number of data received by the current serial port
+        __this->UART->CON0 |= BIT(12);//Clear RX PND (the order here cannot be changed, you need to clear it once)
         chargestore_data_deal(CMD_RECVDATA, uart_dma_buf, rx_len);
         memset((void *)uart_dma_buf, 0, sizeof(uart_dma_buf));
         __this->UART->RXSADR = (u32)uart_dma_buf;
@@ -130,7 +130,7 @@ static void uart_isr(void)
 void chargestore_write(u8 *data, u8 len)
 {
     u32 data_addr = (u32)data;
-    if (data_addr % 4) {//4byte对齐
+    if (data_addr % 4) {//4byte alignment
         ASSERT(0, "%s: unaligned accesses!", __func__);
     }
     send_busy = 1;
@@ -144,7 +144,7 @@ void chargestore_open(u8 mode)
     __this->UART->CON0 = BIT(13) | BIT(12) | BIT(10);
     if (mode == MODE_RECVDATA) {
         gpio_uart_rx_input(__this->data->io_port, __this->ut_chl, __this->input_chl);
-        //避免插入普通充电舱,舱体不升压 only for br23/br25
+        //Avoid inserting into ordinary charging cabin, the cabin will not boost pressure only for br23/br25
         if (__this->data->io_port == IO_PORTB_05) {
             charge_reset_pb5_pd_status();
         }
@@ -244,10 +244,10 @@ void chargestore_init(const struct chargestore_platform_data *data)
 static void clock_critical_enter(void)
 {
     u8 cmp_buf[2] = {0x55, 0xAA};
-    //等待数据收完
+    //Wait for data to be received
     extern void *memmem(void *srcmem, int src_len, void *desmem, int des_len);
     while (memmem(uart_dma_buf, sizeof(uart_dma_buf), cmp_buf, sizeof(cmp_buf)));
-    //等待数据发完
+    //Wait for data to be sent
     while (send_busy);
 }
 

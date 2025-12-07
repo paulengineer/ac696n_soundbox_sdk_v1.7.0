@@ -18,31 +18,31 @@ late_initcall(smart_misc_opt##_setting_init);
 enum {
     MISC_SETTING_REVERBERATION = 0,
     MISC_SETTING_DRC_VAL = 1,
-    MISC_SETTING_MASK_MAX, // 最多只支持32个
+    MISC_SETTING_MASK_MAX, // Only supports up to 32
 };
 
 #pragma pack(1)
 typedef struct _SMARTBOX_MISC_SETTING_OPT {
     struct _SMARTBOX_MISC_SETTING_OPT *next;
-    bool be_notify_app;	// 接收到数据并更新效果完后是否需要通知app, 如果需要通知app则置1
+    bool be_notify_app;	// Whether it is necessary to notify the app after receiving the data and updating the effect. If it is necessary to notify the app, set it to 1
     u32 misc_data_len;
     int misc_setting_type;
     int misc_syscfg_id;
 
-    // misc_set_setting函数参数：
-    // misc_setting : 传入数据
-    // is_conversion : 1 - 需要转换，从大端转为小端
-    // 				   0 - 不需要转换
+    // misc_set_setting function parameters:
+    // misc_setting: incoming data
+    // is_conversion: 1 -Conversion is required, from big endian to little endian
+    // 				   0 -no conversion required
     int (*misc_set_setting)(u8 *misc_setting, u8 is_conversion);
 
-    // misc_get_setting函数参数：
-    // misc_setting : 传出数据
-    // is_conversion : 1 - 需要转换，从小端转为大端
-    // 				   0 - 不需要转换
+    // misc_get_setting function parameters:
+    // misc_setting: outgoing data
+    // is_conversion: 1 -Conversion required, from little endian to big endian
+    // 				   0 -no conversion required
     int (*misc_get_setting)(u8 *misc_setting, u8 is_conversion);
-    int (*misc_state_update)(u8 *misc_setting);	// 参数用于判断当前更新是设置状态(非空)还是初始化/同步(未空)
+    int (*misc_state_update)(u8 *misc_setting);	// Parameters are used to determine whether the current update is setting state (not empty) or initialization/synchronization (not empty)
 
-    // 上面是必填，下面是选填
+    // The above is required, the following is optional
     int (*misc_custom_setting_init)(void);
     int (*misc_custom_write_vm)(u8 *misc_setting);
     int (*misc_custom_key_event_callback_deal)(int event, void *param);

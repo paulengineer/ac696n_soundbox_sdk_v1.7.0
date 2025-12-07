@@ -76,21 +76,21 @@ static int bt_status_handler(const char *type, u32 arg)
 
 
 /************************************************************
-    窗口app与ui的消息交互注册 app可以发生消息到ui进行显示
+    Message interaction registration between window app and UI. The app can send messages to UI for display.
  ************************************************************/
 
 static const struct uimsg_handl ui_msg_handler[] = {
-    { "bt_status",        bt_status_handler     }, /* 设置音量 */
-    { "music_vol",        music_vol_handler     }, /* 显示音量 */
-    { NULL, NULL},      /* 必须以此结尾！ */
+    { "bt_status",        bt_status_handler     }, /* Set volume */
+    { "music_vol",        music_vol_handler     }, /* Show volume */
+    { NULL, NULL},      /* It must end with this! */
 };
 
 
 
 
 /************************************************************
-                         蓝牙主页窗口控件
-              可以在这个窗口注册各个布局需要用的资源
+                         Bluetooth Home Window Control
+              You can register the resources needed for each layout in this window.
  ************************************************************/
 
 
@@ -101,9 +101,9 @@ static int bt_mode_onchange(void *ctr, enum element_change_event e, void *arg)
     switch (e) {
     case ON_CHANGE_INIT:
         puts("\n***!!!!!!!!!!!! >>>>>>>>>>>>>>>>>>bt_mode_onchange***\n");
-        ui_register_msg_handler(ID_WINDOW_BT, ui_msg_handler);//注册消息交互的回调
+        ui_register_msg_handler(ID_WINDOW_BT, ui_msg_handler);//Register callbacks for message interaction
         /*
-          * 注册APP消息响应
+          *Register APP message response
           */
         break;
     case ON_CHANGE_RELEASE:
@@ -164,7 +164,7 @@ static int bt_layout_onchange(void *ctr, enum element_change_event e, void *arg)
         break;
 
     case ON_CHANGE_SHOW_POST:
-        //有显示动作
+        //Show action
         break;
 
     case ON_CHANGE_RELEASE:
@@ -273,7 +273,7 @@ static int bt_vol_layout_onchange(void *ctr, enum element_change_event e, void *
         if (!bt_timer) {
             bt_timer  = sys_timeout_add((void *)layout->elm.id, bt_vol_timeout, 3000);
         }
-        layout_on_focus(layout);//设置焦点在本布局(如果布局下还有列表，焦点会最后显示出的列表这里，防止焦点不在，可以把焦点控制在本布局)
+        layout_on_focus(layout);//Set the focus to this layout (if there is a list under the layout, the focus will be the last list displayed, to prevent the focus from being lost, you can control the focus to this layout)
         break;
 
     case ON_CHANGE_FIRST_SHOW:
@@ -281,7 +281,7 @@ static int bt_vol_layout_onchange(void *ctr, enum element_change_event e, void *
         break;
 
     case ON_CHANGE_SHOW_POST:
-        //有显示动作
+        //Show action
         break;
 
     case ON_CHANGE_RELEASE:
@@ -289,7 +289,7 @@ static int bt_vol_layout_onchange(void *ctr, enum element_change_event e, void *
             sys_timeout_del(bt_timer);
             bt_timer = 0;
         }
-        layout_lose_focus(layout);//失去本焦点
+        layout_lose_focus(layout);//lose focus
         break;
     default:
         return FALSE;
@@ -473,26 +473,26 @@ REGISTER_UI_EVENT_HANDLER(BT_EQ_MENU_LIST)
 };
 
 /************************************************************
-                         电池控件事件
+                         Battery control events
  ************************************************************/
 
 static void battery_timer(void *priv)
 {
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
     int id = (int)(priv);
     static u8 percent = 0;
     static u8 percent_last = 0;
-    if (1 || get_charge_online_flag()) { //充电时候图标动态效果
+    if (1 || get_charge_online_flag()) { //Dynamic effect of icon during charging
         if (percent > get_vbat_percent()) {
             percent = 0;
         }
-        ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标
+        ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons
         percent += 20;
     } else {
 
         percent = get_vbat_percent();
         if (percent != percent_last) {
-            ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标,需要工具设置
+            ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons, tool settings are required
             percent_last = percent;
         }
 
@@ -503,13 +503,13 @@ static int battery_onchange(void *ctr, enum element_change_event e, void *arg)
 {
     struct ui_battery *battery = (struct ui_battery *)ctr;
     static u32 timer = 0;
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
 
     switch (e) {
     case ON_CHANGE_INIT:
         ui_battery_set_level(battery, get_vbat_percent(), incharge);
         if (!timer) {
-            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //传入的id就是BT_BAT
+            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //The incoming id is bt bat
         }
         break;
     case ON_CHANGE_FIRST_SHOW:

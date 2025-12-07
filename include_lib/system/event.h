@@ -242,12 +242,12 @@ struct chargebox_event {
 };
 
 struct matrix_key_event {
-    u16 args[6];            //最多推6个按键出来，如果需要推多个按键需要自行修改，每个u16 低八位标识row 高八位标识col
+    u16 args[6];            //Up to 6 buttons can be pushed out. If you need to push multiple buttons, you need to modify them yourself. Each u16 has the low eight-digit identifier row and the high eight-digit identifier col.
     u8 *map;
 };
 
 struct touchpad_event {
-    u8 gesture_event;       //手势事件
+    u8 gesture_event;       //Gesture event
     s8 x;
     s8 y;
 };
@@ -315,7 +315,7 @@ void unregister_sys_event_handler(void (*handler)(struct sys_event *));
 
 
 /*
- * 事件通知函数,系统有事件发生时调用此函数
+ *Event notification function, this function is called when an event occurs in the system
  */
 void sys_event_notify(struct sys_event *e);
 
@@ -336,7 +336,7 @@ void sys_touch_event_disable();
 void sys_touch_event_enable();
 
 /*
- *下面四个为系统事件消耗函数，调用此函数后则对应的事件不在分发给其它任务
+ *The following four are system event consumption functions. After calling this function, the corresponding events will no longer be distributed to other tasks.
  *
  */
 void sys_event_consume(struct sys_event *e);
@@ -351,11 +351,11 @@ void sys_device_event_consume(struct device_event *e);
 
 
 /*
- * 下面两个函数为按键和触摸事件接管函数，调用此函数后则对应的事件只发到当前任务
+ *The following two functions are key and touch event takeover functions. After calling this function, the corresponding events will only be sent to the current task.
  *
- * on=true: 开始接管， on=false: 取消接管
+ *on=true: start takeover, on=false: cancel takeover
  *
- * once:  on = false 时有效，当前这次不接管, 事件可以继续发送到其它任务
+ *Once: Valid when on = false, it will not be taken over this time, and events can continue to be sent to other tasks.
  *
  */
 void sys_key_event_takeover(bool on, bool once);

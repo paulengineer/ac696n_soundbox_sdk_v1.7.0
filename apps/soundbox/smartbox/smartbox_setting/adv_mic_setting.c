@@ -97,7 +97,7 @@ static void deal_mic_setting(u8 *mic_setting_info, u8 write_vm, u8 tws_sync)
 }
 
 
-//通话时,固定mic的位置,mode--esco state
+//During a call, fix the position of the mic, mode--esco state
 void rcsp_user_mic_fixed_deal(u8 mode)
 {
     u8 channel = tws_api_get_local_channel();

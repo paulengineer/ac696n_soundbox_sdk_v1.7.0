@@ -30,7 +30,7 @@
 #define    DB_TMP_PACKET_LEN   (660)
 #define    DB_PRINT_BUFF_LEN   (128)
 
-#define    DB_PRINT_DATA_EN        0//是否上报串口打印数据，某些场景就导致死机，不建议使用
+#define    DB_PRINT_DATA_EN        0//Whether to report serial port printing data, some scenarios will cause a crash, and it is not recommended to use it.
 #define    DB_PRINT_DELAY_TYPE     0//0-timeout check,1-time check
 
 #define    cbuf_get_space(a)    (a)->total_len
@@ -82,7 +82,7 @@ static void db_data_send_msg(int evt_msg);
 static void db_print_test_function(void);
 static void db_timeout_handle(int type);
 //-----------------------------------------------------
-//获取cbuff 数据
+//Get cbuff data
 static u16 db_data_read_sub(u8 *buf, u16 buf_size)
 {
     u16 ret_len;
@@ -102,7 +102,7 @@ static u16 db_data_read_sub(u8 *buf, u16 buf_size)
     return ret_len;
 }
 
-//尝试发送cbuff 数据
+//Try sending cbuff data
 static void db_data_try_send(void)
 {
     u16 send_len;
@@ -142,7 +142,7 @@ static void db_data_try_send(void)
     }
 }
 
-//写入数据到cbuff
+//Write data to cbuff
 static u32 db_data_write_sub(u8 *head, u8 head_size, u8 *data, u16 len)
 {
     u16 wlen = 0;
@@ -183,7 +183,7 @@ static u32 db_data_write_sub(u8 *head, u8 head_size, u8 *data, u16 len)
     return wlen;
 }
 
-//处理协议栈来数，分发到已注册模块解析处理
+//Process the protocol stack and distribute it to the registered module for parsing and processing.
 static void db_packet_handle(u8 *packet, u8 size)
 {
     struct db_head_t *db_ptr = (void *)packet;
@@ -195,7 +195,7 @@ static void db_packet_handle(u8 *packet, u8 size)
     }
 
 
-    //判读是否需要缓存组包
+    //Determine whether cache group package is needed
     if (__this->tmp_recieve_len) {
         if (__this->tmp_recieve_len + size > DB_ONE_PACKET_LEN) {
             log_error("rx_len_err:%d", __this->tmp_recieve_len + size);
@@ -246,7 +246,7 @@ static void db_packet_handle(u8 *packet, u8 size)
         }
 
         size -= 3;
-        //整理对齐
+        //Organize and align
         memcpy(tmp_buf_pt, db_ptr->data, size);
         db_parse_data(tmp_buf_pt, size, &db_ptr->type, 2);
         free(tmp_buf_pt);
@@ -254,7 +254,7 @@ static void db_packet_handle(u8 *packet, u8 size)
 }
 
 
-//打印数据推送处理，需要临界保护
+//Print data push processing requires critical protection
 static void db_print_send_deal(void)
 {
     static volatile u8 send_flag = 0;
@@ -266,7 +266,7 @@ static void db_print_send_deal(void)
         return;
     }
 
-    //乒乓buffer
+    //ping pong buffer
     OS_ENTER_CRITICAL();
     send_flag = 1;
     if (__this->print_count) { //check again
@@ -287,7 +287,7 @@ static void db_print_send_deal(void)
 
 }
 
-//截取串口打印数据处理
+//Interception of serial port printing data processing
 static int db_hook_put_byte(char a)
 {
     static volatile repeat_cnt = 0;
@@ -316,11 +316,11 @@ static int db_hook_put_byte(char a)
 }
 
 #if(1 == DB_PRINT_DELAY_TYPE)
-//定义检测打印数据是否需要超时推送到上位机
+//Define whether the detection print data needs to be pushed to the host computer over time
 static void db_print_timer_handle(void)
 {
     if (__this->print_count) {
-        if (print_record_count == __this->print_count) { //第二次检查相同才输出打印
+        if (print_record_count == __this->print_count) { //If the second check is the same, the output will be printed.
             db_print_send_deal();
         } else {
             print_record_count = __this->print_count;
@@ -330,7 +330,7 @@ static void db_print_timer_handle(void)
 }
 #endif
 
-//检测打印数据是否需要超时推送到上位机
+//Detect whether the print data needs to be pushed to the host computer over time
 static void db_timeout_handle(int type)
 {
 #if(0 == DB_PRINT_DELAY_TYPE)
@@ -340,8 +340,8 @@ static void db_timeout_handle(int type)
 
     /* putchar('&'); */
     if (type == DB_TO_TYPE_PRINT) {
-        if (__this->print_count) { //第二次检查相同才输出打印
-            if (print_record_count == __this->print_count) { //第二次检查相同才输出打印
+        if (__this->print_count) { //If the second check is the same, the output will be printed.
+            if (print_record_count == __this->print_count) { //If the second check is the same, the output will be printed.
                 db_timeout_type &= (~BIT(DB_TO_TYPE_PRINT));
                 db_print_send_deal();
             } else {
@@ -361,7 +361,7 @@ static void db_timeout_handle(int type)
 /* app_online_db_send_more(0, test_buffer_data22, 512); */
 /* } */
 
-//上位机连上初始化
+//Host computer connection initialization
 static void db_init(db_com_e conn_type)
 {
     cbuf_init(&__this->send_cbuf, __this->db_mem_buffer, DB_MEM_BUF_LEN);
@@ -390,7 +390,7 @@ static void db_init(db_com_e conn_type)
     /* printf_buf(test_buffer_data22, 512); */
 }
 
-//上位断开，退出
+//Disconnect the upper position and exit
 void db_exit(void)
 {
     __this->active = DB_COM_TYPE_NULL;
@@ -412,13 +412,13 @@ void db_exit(void)
 }
 
 
-//注册协议栈发送接口
+//Register protocol stack sending interface
 static void db_register_send_data(void *send_api_call)
 {
     __this->send_api = send_api_call;
 }
 
-//协议栈发送完成，唤醒
+//The protocol stack is sent and wakes up
 static void db_wakeup_send_data(void *send_api_call)
 {
     db_send_busy = 0;//
@@ -443,13 +443,13 @@ struct db_online_api_t de_online_api_table = {
     .send_wake_up = db_wakeup_send_data,
 };
 
-//获取接口列表
+//Get interface list
 struct db_online_api_t *app_online_get_api_table(void)
 {
     return &de_online_api_table;
 }
 
-//注册模块解析函数
+//Register module parsing function
 void app_online_db_register_handle(db_pkt_e type, int (*db_parse_data)(u8 *packet, u8 size, u8 *ext_data, u16 ext_size))
 {
     if (type == 0 || type >= DB_PKT_TYPE_MAX) {
@@ -460,7 +460,7 @@ void app_online_db_register_handle(db_pkt_e type, int (*db_parse_data)(u8 *packe
     __this->db_cb_api_table[type] = (int)db_parse_data;
 }
 
-//获取可发送数据的长度
+//Get the length of data that can be sent
 int app_online_get_buf_remain(db_pkt_e type)
 {
     if (!__this->active) {
@@ -486,7 +486,7 @@ int app_online_get_buf_remain(db_pkt_e type)
     return w_len;
 }
 
-//发送包，发送
+//send package, send
 int app_online_db_send(db_pkt_e type, u8 *packet, u8 size)
 {
     struct db_head_t db_ptr;
@@ -505,7 +505,7 @@ int app_online_db_send(db_pkt_e type, u8 *packet, u8 size)
     }
 
 #if 0//
-    head_size = 0;//不发送头
+    head_size = 0; //Do not send header
 #endif
 
     log_info("tx_data(%d):,type=%d", size, type);
@@ -518,7 +518,7 @@ int app_online_db_send(db_pkt_e type, u8 *packet, u8 size)
     return 0;
 }
 
-//发送包，发送
+//send package, send
 int app_online_db_send_more(db_pkt_e type, u8 *packet, u16 size)
 {
     struct db_head_t db_ptr;
@@ -577,7 +577,7 @@ int app_online_db_send_more(db_pkt_e type, u8 *packet, u16 size)
 }
 
 
-//应答包，发送
+//Reply packet, send
 int app_online_db_ack(u8 seq, u8 *packet, u8 size)
 {
     struct db_head_t db_ptr;

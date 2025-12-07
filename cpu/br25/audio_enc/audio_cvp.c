@@ -1,11 +1,11 @@
 /*
 *********************************************************************
-*                  		Audio CVP APIs
+*Audio CVP APIs
 
-* Description:CVP用户调用接口
-* Note(s)    :ANS等级和AEC滤波器长度可根据实际需要进行配置
-*			  (1)CONST_ANS_MODE:ANS降噪等级配置
-*			  (2)AEC_TAIL_LENGTH:AEC滤波器长度配置
+*Description: CVP user calling interface
+*Note(s): ANS level and AEC filter length can be configured according to actual needs
+*(1)CONST_ANS_MODE: ANS noise reduction level configuration
+*(2)AEC_TAIL_LENGTH: AEC filter length configuration
 *********************************************************************
 */
 #include "system/includes.h"
@@ -28,42 +28,42 @@
 
 #define CVP_USER_MALLOC_ENABLE	1
 
-/*CVP_TOGGLE:CVP模块使能开关，Disable则数据完全不经过处理，CVP模块不占用资源*/
+/*Cvp toggle: cvp module enable switch, disable means the data is not processed at all, and the cvp module does not occupy resources.*/
 #define CVP_TOGGLE			1
 
 #if (TCFG_EQ_ENABLE == 1)
 #include "media/audio_eq.h"
-#define CVP_DCCS_EN			1 /*mic去直流滤波eq*/
-#define CVP_UL_EQ_EN		1 /*mic 普通eq*/
+#define CVP_DCCS_EN			1 /*Mic removes DC filter eq*/
+#define CVP_UL_EQ_EN		1 /*mic ordinary eq*/
 #else
 #define CVP_DCCS_EN			0
 #define CVP_UL_EQ_EN		0
 #endif/*TCFG_EQ_ENABLE*/
 
-/*使能即可跟踪通话过程的内存情况*/
+/*Enable to track the memory status of the call process*/
 #define CVP_MEM_TRACE_ENABLE	0
 
 /*
- *ANS等级:0~2,
- *等级1比等级0多6k左右的ram
- *等级2比等级1多3k左右的ram
+ *ANS level: 0~2,
+ *Level 1 has about 6k more ram than level 0
+ *Level 2 has about 3k more ram than level 1
  */
 static const u8 CONST_ANS_MODE = 1;
 
 /*
- *AEC复杂等级，等级越高，ram和mips越大，适应性越好
- *回音路径不定/回音失真等情况才需要比较高的等级
- *音箱建议使用等级:4
- *耳机建议使用等级:2
+ *AEC complexity level. The higher the level, the larger the ram and mips, and the better the adaptability.
+ *A higher level is required only when the echo path is uncertain/echo distortion, etc.
+ *Recommended speaker level: 4
+ *Recommended use level of headphones: 2
  */
 #define AEC_TAIL_LENGTH			4 /*range:2~10,default:4*/
 
 
-/*单工连续清0的帧数*/
+/*The number of frames that simplex continuously clears to 0*/
 #define AEC_SIMPLEX_TAIL 	15
 /*
- *远端数据大于CONST_AEC_SIMPLEX_THR,即清零近端数据
- *越小，回音限制得越好，同时也就越容易卡
+ *The remote data is greater than CONST_AEC_SIMPLEX_THR, that is, the local data is cleared
+ The smaller the *, the better the echo is limited and the easier it is to get stuck.
  */
 #define AEC_SIMPLEX_THR		100000	/*default:260000*/
 
@@ -72,10 +72,10 @@ static const u8 CONST_ANS_MODE = 1;
 
 //////////////////////////= EDN =//////////////////////////////////////
 
-/*数据输出开头丢掉的数据包数*/
+/*Number of packets dropped at the beginning of data output*/
 #define CVP_OUT_DUMP_PACKET		10
 
-/**数据输出开头丢掉的数据包数*/
+/**Number of packets dropped at the beginning of data output*/
 #define CVP_IN_DUMP_PACKET		1
 
 extern struct adc_platform_data adc_data;
@@ -105,20 +105,20 @@ static void cvp_param_dump(struct aec_s_attr *param)
 }
 
 struct audio_cvp_hdl {
-    u8 start;					//cvp模块状态
-    u8 inbuf_clear_cnt;			//cvp输入数据丢掉
-    u8 output_fade_in;			//cvp输出淡入使能
-    u8 output_fade_in_gain;		//cvp输出淡入增益
+    u8 start;					//cvp module status
+    u8 inbuf_clear_cnt;			//Cvp input data is lost
+    u8 output_fade_in;			//Cvp output fade-in enable
+    u8 output_fade_in_gain;		//Cvp output fade gain
 #if CVP_UL_EQ_EN
-    struct audio_eq *ul_eq;		//上行数据eq处理
+    struct audio_eq *ul_eq;		//Upstream data eq processing
 #endif/*CVP_UL_EQ_EN*/
 #if CVP_DCCS_EN
-    struct audio_eq *dccs_eq;	//省电容mic去直流滤波
+    struct audio_eq *dccs_eq;	//Capacitor-saving mic to remove DC filter
 #endif/*CVP_DCCS_EN*/
-    u16 dump_packet;			//前面如果有杂音，丢掉几包
-    u8 output_buf[1000];		//cvp数据输出缓存
+    u16 dump_packet;			//If there is any noise in the front, throw away a few packets
+    u8 output_buf[1000];		//Cvp data output cache
     cbuffer_t output_cbuf;
-    struct aec_s_attr attr;		//cvp模块参数属性
+    struct aec_s_attr attr;		//Cvp module parameter properties
 };
 #if CVP_USER_MALLOC_ENABLE
 struct audio_cvp_hdl *cvp_hdl = NULL;
@@ -175,12 +175,12 @@ static int ul_eq_output(void *priv, void *data, u32 len)
 
 /*
 *********************************************************************
-*                  Audio CVP Process_Probe
-* Description: CVP模块数据前处理回调
-* Arguments  : data 数据地址
-*			   len	数据长度
-* Return	 : 0 成功 其他 失败
-* Note(s)    : 在源数据经过AEC模块前，可以增加自定义处理
+*Audio CVP Process_Probe
+*Description: CVP module data preprocessing callback
+*Arguments: data data address
+*len data length
+*Return: 0 success other failure
+*Note(s): Custom processing can be added before the source data passes through the AEC module.
 *********************************************************************
 */
 static int audio_cvp_probe(s16 *data, u16 len)
@@ -195,12 +195,12 @@ static int audio_cvp_probe(s16 *data, u16 len)
 
 /*
 *********************************************************************
-*                  Audio CVP Process_Post
-* Description: CVP模块数据后处理回调
-* Arguments  : data 数据地址
-*			   len	数据长度
-* Return	 : 0 成功 其他 失败
-* Note(s)    : 在数据处理完毕，可以增加自定义后处理
+*Audio CVP Process_Post
+*Description: CVP module data post-processing callback
+*Arguments: data data address
+*len data length
+*Return: 0 success other failure
+*Note(s): After data processing is completed, custom post-processing can be added
 *********************************************************************
 */
 static int audio_cvp_post(s16 *data, u16 len)
@@ -213,7 +213,7 @@ static int audio_cvp_post(s16 *data, u16 len)
     return 0;
 }
 
-/*跟踪系统内存使用情况:physics memory size xxxx bytes*/
+/*Track system memory usage: physics memory size xxxx bytes*/
 static void sys_memory_trace(void)
 {
     static int cnt = 0;
@@ -225,12 +225,12 @@ static void sys_memory_trace(void)
 
 /*
 *********************************************************************
-*                  Audio CVP Output Handle
-* Description: CVP模块数据输出回调
-* Arguments  : data 输出数据地址
-*			   len	输出数据长度
-* Return	 : 数据输出消耗长度
-* Note(s)    : None.
+*Audio CVP Output Handle
+*Description: CVP module data output callback
+*Arguments: data output data address
+*len output data length
+*Return: Data output consumption length
+*Note(s): None.
 *********************************************************************
 */
 extern void esco_enc_resume(void);
@@ -276,12 +276,12 @@ static int audio_cvp_output(s16 *data, u16 len)
 
 /*
 *********************************************************************
-*                  Audio CVP Output Read
-* Description: 读取cvp模块的输出数据
-* Arguments  : buf  读取数据存放地址
-*			   len	读取数据长度
-* Return	 : 数据读取长度
-* Note(s)    : None.
+*Audio CVP Output Read
+*Description: Read the output data of the cvp module
+*Arguments: buf reads the data storage address
+*len read data length
+*Return: data read length
+*Note(s): None.
 *********************************************************************
 */
 int audio_cvp_output_read(s16 *buf, u16 len)
@@ -318,14 +318,14 @@ static void dumpModulaStatus(int EnableBit)
 
 /*
 *********************************************************************
-*                  Audio CVP Open
-* Description: 初始化CVP模块
-* Arguments  : sr 			    采样率(8000/16000)
-*			   enablebit	    使能模块(AEC/NLP/AGC/ANS...)
-*			   out_hdl		    自定义回调函数，NULL则用默认的回调
-*			   param_hdl        自定义参数回调函数，NULL则用默认的参数
-* Return	 : 0 成功 其他 失败
-* Note(s)    : null
+*Audio CVP Open
+*Description: Initialize CVP module
+*Arguments: sr sampling rate (8000/16000)
+*enablebit enable module (AEC/NLP/AGC/ANS...)
+*out_hdl custom callback function, NULL uses the default callback
+*param_hdl custom parameter callback function, NULL uses the default parameters
+*Return: 0 success other failure
+*Note(s): null
 *********************************************************************
 */
 int audio_cvp_open(u16 sample_rate, s16 enablebit, int (*out_hdl)(s16 *data, u16 len), void (*param_hdl)(struct aec_s_attr *p))
@@ -378,18 +378,18 @@ int audio_cvp_open(u16 sample_rate, s16 enablebit, int (*out_hdl)(s16 *data, u16
     cvp_param->AGC_echo_hold = 400;
 
     /*AEC*/
-    cvp_param->AEC_DT_AggressiveFactor = 1.f;	/*范围：1~5，越大追踪越好，但会不稳定,如破音*/
-    cvp_param->AEC_RefEngThr = -70.f; /*范围：-90 ~ -60 dB*/
+    cvp_param->AEC_DT_AggressiveFactor = 1.f;	/*Range: 1~5, the larger the value, the better the tracking, but it will be unstable, such as broken sound.*/
+    cvp_param->AEC_RefEngThr = -70.f; /*Range: -90 ~ -60 dB*/
 
     /*ES*/
-    cvp_param->ES_AggressFactor = -3.0f;	/*范围：-1 ~ -5*/
-    cvp_param->ES_MinSuppress = 4.f;		/*范围：0 ~ 10*/
+    cvp_param->ES_AggressFactor = -3.0f;	/*Range: -1 ~ -5*/
+    cvp_param->ES_MinSuppress = 4.f;		/*Range: 0 ~ 10*/
     cvp_param->ES_Unconverge_OverDrive = cvp_param->ES_MinSuppress;
 
     /*ANS*/
     cvp_param->ANS_mode = CONST_ANS_MODE;
-    cvp_param->ANS_AggressFactor = 1.25f;	/*范围：1~2,动态调整,越大越强(1.25f)*/
-    cvp_param->ANS_MinSuppress = 0.04f;	/*范围：0~1,静态定死最小调整,越小越强(0.09f)*/
+    cvp_param->ANS_AggressFactor = 1.25f;	/*Range: 1~2, dynamic adjustment, the bigger the stronger (1.25f)*/
+    cvp_param->ANS_MinSuppress = 0.04f;	/*Range: 0~1, static fixed minimum adjustment, the smaller, the stronger (0.09f)*/
     cvp_param->ANS_NoiseLevel = 2.2e4f;
 
     cvp_param->wn_en = 0;
@@ -480,11 +480,11 @@ int audio_cvp_open(u16 sample_rate, s16 enablebit, int (*out_hdl)(s16 *data, u16
 
 /*
 *********************************************************************
-*                  Audio CVP Close
-* Description: 关闭CVP模块
-* Arguments  : None.
-* Return	 : None.
-* Note(s)    : None.
+*Audio CVP Close
+*Description: Close CVP module
+*Arguments: None.
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_cvp_close(void)
@@ -534,12 +534,12 @@ void audio_cvp_close(void)
 
 /*
 *********************************************************************
-*                  Audio CVP Input
-* Description: CVP源数据输入
-* Arguments  : buf	输入源数据地址
-*			   len	输入源数据长度
-* Return	 : None.
-* Note(s)    : 输入一帧数据，唤醒一次运行任务处理数据，默认帧长256点
+*Audio CVP Input
+*Description: CVP source data input
+*Arguments: buf input source data address
+*len input source data length
+*Return: None.
+*Note(s): Enter one frame of data and wake up a running task to process the data. The default frame length is 256 points.
 *********************************************************************
 */
 void audio_cvp_inbuf(s16 *buf, u16 len)
@@ -570,12 +570,12 @@ void audio_cvp_inbuf(s16 *buf, u16 len)
 
 /*
 *********************************************************************
-*                  Audio CVP Reference
-* Description: CVP模块参考数据输入
-* Arguments  : buf	输入参考数据地址
-*			   len	输入参考数据长度
-* Return	 : None.
-* Note(s)    : 声卡设备是DAC，默认不用外部提供参考数据
+*Audio CVP Reference
+*Description: CVP module reference data input
+*Arguments: buf input reference data address
+*len input reference data length
+*Return: None.
+*Note(s): The sound card device is a DAC and does not need to provide external reference data by default.
 *********************************************************************
 */
 void audio_cvp_refbuf(s16 *buf, u16 len)

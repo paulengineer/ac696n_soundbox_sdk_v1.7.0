@@ -18,7 +18,7 @@
 #include "debug.h"
 
 /*****************************algorithm 1*******************************/
-//反序映射表
+//Reverse mapping table
 static const unsigned long ReserveSeries[256] = {
     0, 128, 64, 192, 32, 160, 96, 224, 16, 144, 80, 208, 48, 176, 112, 240, 8, 136, 72, 200,
     40, 168, 104, 232, 24, 152, 88, 216, 56, 184, 120, 248, 4, 132, 68, 196, 36, 164, 100, 228,
@@ -35,7 +35,7 @@ static const unsigned long ReserveSeries[256] = {
     15, 143, 79, 207, 47, 175, 111, 239, 31, 159, 95, 223, 63, 191, 127, 255
 };
 
-//旋转因子，为了适应整数运算，这里进行归一化
+//Rotation factor, in order to adapt to integer operations, normalization is performed here
 /* WN[i]_Reality = WN[i]/100000   */
 static const ComplexNum WN[128] = {
     {100000, 0}, {99969, 2454}, {99879, 4906}, {99729, 7356}, {99518, 9801},
@@ -67,7 +67,7 @@ static const ComplexNum WN[128] = {
 };
 
 
-//蝶形运算，计算过程中进行了归一化，否则数据溢出，发生削波现象
+//Butterfly operation, normalization is performed during the calculation process, otherwise the data will overflow and clipping will occur.
 static void  FunButterFlyCalculate(ComplexNum *Xi1, ComplexNum *Xi2, ComplexNum *Xo1, ComplexNum *Xo2, int WN_n)
 {
     ComplexNum TimesPool = {0, 0};
@@ -121,7 +121,7 @@ static void IFFT_256(ComplexNum *XI, ComplexNum *XO)
 
 
 
-/*==================== 心率计算相关函数 ==================*/
+/*==================== Heart rate calculation related functions ==================*/
 u32  RedBuffer[256] = {0};
 u32  IrBuffer[256] = {0};
 u32   RedAverageTemp[256] = {0};
@@ -136,10 +136,10 @@ ComplexNum      XO[256] = {{0, 0}};
 u64    FFT_Power[256] = {0};
 
 /*
- * * 函数：FirstOrderDifferential(u32 *PPG_In,const u32 Len, s32 *PPG_Out)
- * * 描述：一阶高通滤波器，即一阶微分
- * * 参数：*PPG_In：待处理的PPG信号序列；  Len：待处理的PPG信号长度；  *PPG_Out：处理后的序列
- * * 返回：无
+ **Function: FirstOrderDifferential(u32 *PPG_In,const u32 Len, s32 *PPG_Out)
+ **Description: First-order high-pass filter, that is, first-order differential
+ **Parameters: *PPG_In: PPG signal sequence to be processed; Len: PPG signal length to be processed; *PPG_Out: processed sequence
+ **Return: None
  * */
 static void  FirstOrderDifferential(u32 *PPG_In, const u32 Len, s32 *PPG_Out)
 {
@@ -152,10 +152,10 @@ static void  FirstOrderDifferential(u32 *PPG_In, const u32 Len, s32 *PPG_Out)
 }
 
 /*
- * * 函数：TreeNumMin(MAX30102_S16 x, MAX30102_S16 y, MAX30102_S16 z)
- * * 描述：三阶最小值函数，获取三者中的最小值
- * * 参数：x,y,z三个有符号整数
- * * 返回：最小值
+ **Function: TreeNumMin(MAX30102_S16 x, MAX30102_S16 y, MAX30102_S16 z)
+ **Description: Third-order minimum value function, obtains the minimum value among the three
+ **Parameters: x, y, z three signed integers
+ **Return: minimum value
  * */
 static s32 TreeNumMin(s32 x, s32 y, s32 z)
 {
@@ -173,10 +173,10 @@ static s32 TreeNumMin(s32 x, s32 y, s32 z)
 }
 
 /*
- * * 函数：MinFilter3Rank(s32 *Fx,const u32 Len,s32 *Fo)
- * * 描述：三阶最小值滤波器，用于去除椒盐噪声
- * * 参数：*Fx：待处理的序列； Len：序列的长度； *Fo：处理后的序列
- * * 返回：无
+ **Function: MinFilter3Rank(s32 *Fx,const u32 Len,s32 *Fo)
+ **Description: Third-order minimum filter, used to remove salt and pepper noise
+ **Parameters: *Fx: sequence to be processed; Len: length of sequence; *Fo: processed sequence
+ **Return: None
  * */
 static void  MinFilter3Rank(s32 *Fx, const u32 Len, s32 *Fo)
 {
@@ -188,10 +188,10 @@ static void  MinFilter3Rank(s32 *Fx, const u32 Len, s32 *Fo)
     }
 }
 /*
- * * 函数：AverageFilter4Rank(MAX30102_S16 *Fx,const u16 Len, MAX30102_S16 *Fx_Out)
- * * 描述：二阶均值滤波器
- * * 参数：*Fx：待处理的序列； Len：序列的长度； *Fo：处理后的序列
- * * 返回：无
+ **Function: AverageFilter4Rank(MAX30102_S16 *Fx, const u16 Len, MAX30102_S16 *Fx_Out)
+ **Description: Second-order mean filter
+ **Parameters: *Fx: sequence to be processed; Len: length of sequence; *Fo: processed sequence
+ **Return: None
  * */
 static void AverageFilter2Rank(s32 *Fx, const u32 Len, s32 *Fo)
 {
@@ -203,10 +203,10 @@ static void AverageFilter2Rank(s32 *Fx, const u32 Len, s32 *Fo)
     }
 }
 /*
- * * 函数：FindFirstPeak(MAX30102_S64 *FFT_Power)
- * * 描述：找出第一个峰值，即找出基波频率点
- * * 参数：FFT_Power ： FFT后的幅值
- * * 返回：第一个峰值，即基波频率点
+ **Function: FindFirstPeak(MAX30102_S64 *FFT_Power)
+ **Description: Find the first peak, that is, find the fundamental frequency point
+ **Parameter: FFT_Power: Amplitude after FFT
+ **Return: the first peak, that is, the fundamental frequency point
  * */
 static u16 FindFirstPeak(u64 *FFT_Power)
 {
@@ -238,10 +238,10 @@ static u16 FindFirstPeak(u64 *FFT_Power)
 }
 
 /*
- * * 函数：MAX30102_GetHeartRate(void)
- * * 描述：获取心率
- * * 参数：无
- * * 返回：HR：计算出的心率
+ **Function: MAX30102_GetHeartRate(void)
+ **Description: Get heart rate
+ **Parameters: none
+ **Returns: HR: calculated heart rate
  * */
 u16  MAX30102_GetHeartRate()
 {
@@ -270,8 +270,8 @@ u16  MAX30102_GetHeartRate()
     /* log_info("collect time:%dms",SampTimeMs); */
     FirstOrderDifferential(RedBuffer, 256, RedAnalysisBuff);
     // MinFilter3Rank(RedAnalysisBuff,499,RedAnalysisBuff);
-    // 经过试验测试，使用均值滤波的心率计算效果要好些，这里不使用最小值滤波
-    // 最小值滤波的适用于在椒盐噪声较大的环境中使用，一般情况下使用均值滤波即可
+    // After experimental testing, the heart rate calculation effect using mean filtering is better. Minimum filtering is not used here.
+    // Minimum filtering is suitable for use in environments with large salt and pepper noise. Generally, mean filtering can be used.
     AverageFilter2Rank(RedAnalysisBuff, 255, RedAnalysisBuff);
     for (i = 0; i < 256; i++) {
         XI[i].RealNum = (float)RedAnalysisBuff[i];
@@ -289,7 +289,7 @@ u16  MAX30102_GetHeartRate()
 
     Temp = HR * 60000;
     HR = (u16)(Temp / SampTimeMs);
-    if ((Temp - HR * SampTimeMs) > SampTimeMs / 2) { //进行四舍五入
+    if ((Temp - HR * SampTimeMs) > SampTimeMs / 2) { //perform rounding
         HR += 1;
     }
 
@@ -299,10 +299,10 @@ u16  MAX30102_GetHeartRate()
 
 #include <math.h>
 /*
- * * 函数：GetRedAcAndDc(u32 *PPG_Red ,u32 *RedAC, u32 *RedDC)
- * * 描述：计算Red中的交流分量和直流分量
- * * 参数：*PPG_Red:PPG信号中的Red序列，*RedAc:PPG中的RED的交流分量； *RedDc：PPG中的RED直流分量
- * * 返回：无
+ **Function: GetRedAcAndDc(u32 *PPG_Red, u32 *RedAC, u32 *RedDC)
+ **Description: Calculate the AC component and DC component in Red
+ **Parameters: *PPG_Red: Red sequence in PPG signal, *RedAc: AC component of RED in PPG; *RedDc: DC component of RED in PPG
+ **Return: None
  * */
 static void  GetRedAcAndDc(u32 *PPG_Red, double *RedAC, double *RedDC)
 {
@@ -350,10 +350,10 @@ static void Average5Filter(u32 *PPG_RedIn, u32 *PPG_IrIn, u32 *PPG_RedOut, u32 *
 }
 
 /*
- * * 函数：GetIrAcAndDc(u32 *PPG_Ir ,u32 *IrAC, u32 *IrDC)
- * * 描述：计算IR中的交流分量和直流分量
- * * 参数：*PPG_RIr:PPG信号中的IR序列，*IrAc:PPG中的IR的交流分量； *IrDc：PPG中的IR直流分量
- * * 返回：无
+ **Function: GetIrAcAndDc(u32 *PPG_Ir,u32 *IrAC, u32 *IrDC)
+ **Description: Calculate the AC component and DC component in IR
+ **Parameters: *PPG_RIr: IR sequence in PPG signal, *IrAc: AC component of IR in PPG; *IrDc: DC component of IR in PPG
+ **Return: None
  * */
 static void  GetIrAcAndDc(u32 *PPG_Ir, double *IrAC, double *IrDC)
 {
@@ -377,10 +377,10 @@ static void  GetIrAcAndDc(u32 *PPG_Ir, double *IrAC, double *IrDC)
 }
 
 /*
- * * 函数：MAX30102_GetSPO2
- * * 描述：获取MAX30102血氧浓度
- * * 参数：无
- * * 返回：SPO2
+ **Function: MAX30102_GetSPO2
+ **Description: Get MAX30102 blood oxygen concentration
+ **Parameters: none
+ **Return: SPO2
  **/
 float MAX30102_GetSPO2(void)
 {
@@ -493,8 +493,8 @@ static void max301x_find_peaks(int *pn_locs, int *pn_npks, int *pn_x, int n_size
 }
 
 
-static const u16 auw_hamm[31] = { 41,    276,    512,    276,     41 }; //Hamm=  long16(512* hamming(5)');
-//uch_spo2_table is computed as  -45.060*ratioAverage* ratioAverage + 30.354 *ratioAverage + 94.845 ;
+static const u16 auw_hamm[31] = { 41,    276,    512,    276,     41 }; //Hamm=  long16(512*hamming(5)');
+//uch_spo2_table is computed as  -45.060*ratioAverage*ratioAverage + 30.354 *ratioAverage + 94.845 ;
 static const u8 uch_spo2_table[184] = { 95, 95, 95, 96, 96, 96, 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 99, 99, 99, 99,
                                         99, 99, 99, 99, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
                                         100, 100, 100, 100, 99, 99, 99, 99, 99, 99, 99, 99, 98, 98, 98, 98, 98, 98, 97, 97,
@@ -506,19 +506,19 @@ static const u8 uch_spo2_table[184] = { 95, 95, 95, 96, 96, 96, 97, 97, 97, 97, 
                                         28, 27, 26, 25, 23, 22, 21, 20, 19, 17, 16, 15, 14, 12, 11, 10, 9, 7, 6, 5,
                                         3, 2, 1
                                       } ;
-static  int an_dx[ BUFFER_SIZE - MA4_SIZE]; // delta
-static  int an_x[ BUFFER_SIZE]; //ir
-static  int an_y[ BUFFER_SIZE]; //red
+static  int an_dx[ BUFFER_SIZE - MA4_SIZE]; // Delta
+static  int an_x[ BUFFER_SIZE]; //And
+static  int an_y[ BUFFER_SIZE]; //Red
 
 
 /** Calculate the heart rate and SpO2 level
-* \param[in]    *pun_ir_buffer           - IR sensor data buffer
-* \param[in]    n_ir_buffer_length      - IR sensor data buffer length
-* \param[in]    *pun_red_buffer          - Red sensor data buffer
-* \param[out]   *pn_spo2                - Calculated SpO2 value
-* \param[out]   *pch_spo2_valid         - 1 if the calculated SpO2 value is valid
-* \param[out]   *pn_heart_rate          - Calculated heart rate value
-* \param[out]   *pch_hr_valid           - 1 if the calculated heart rate value is valid
+* \param[in]    *pun_ir_buffer           -IR sensor data buffer
+* \param[in]    n_ir_buffer_length      -IR sensor data buffer length
+* \param[in]    *pun_red_buffer          -Red sensor data buffer
+* \param[out]   *pn_spo2                -Calculated SpO2 value
+* \param[out]   *pch_spo2_valid         -1 if the calculated SpO2 value is valid
+* \param[out]   *pn_heart_rate          -Calculated heart rate value
+* \param[out]   *pch_hr_valid           -1 if the calculated heart rate value is valid
 */
 #if Calculate_type
 void max301x_heart_rate_and_oxygen_saturation(u32 *pun_ir_buffer,  int n_ir_buffer_length, u32 *pun_red_buffer, int *pn_spo2, char *pch_spo2_valid, int *pn_heart_rate, char  *pch_hr_valid)
@@ -630,14 +630,14 @@ void max301x_heart_rate_and_oxygen_saturation(u32 *pun_ir_buffer,  int n_ir_buff
         *pch_spo2_valid  = 0;
         return;
     }
-    /* 4 pt MA */
+    /* 4 Fri MA */
     for (k = 0; k < BUFFER_SIZE - MA4_SIZE; k++) {
         an_x[k] = (an_x[k] + an_x[k + 1] + an_x[k + 2] + an_x[k + 3]) / (int)4;
         an_y[k] = (an_y[k] + an_y[k + 1] + an_y[k + 2] + an_y[k + 3]) / (int)4;
     }
 
     /*using an_exact_ir_valley_locs , find ir-red DC andir-red AC for SPO2 calibration ratio */
-    /*finding AC/DC maximum of raw ir * red between two valley locations */
+    /*finding AC/DC maximum of raw ir *red between two valley locations */
     n_ratio_average = 0;
     n_i_ratio_count = 0;
 
@@ -667,17 +667,17 @@ void max301x_heart_rate_and_oxygen_saturation(u32 *pun_ir_buffer,  int n_ir_buff
                     n_y_dc_max_idx = i;
                 }
             }
-            n_y_ac = (an_y[an_exact_ir_valley_locs[k + 1]] - an_y[an_exact_ir_valley_locs[k] ]) * (n_y_dc_max_idx - an_exact_ir_valley_locs[k]); //red
+            n_y_ac = (an_y[an_exact_ir_valley_locs[k + 1]] - an_y[an_exact_ir_valley_locs[k] ]) * (n_y_dc_max_idx - an_exact_ir_valley_locs[k]); //Red
             n_y_ac =  an_y[an_exact_ir_valley_locs[k]] + n_y_ac / (an_exact_ir_valley_locs[k + 1] - an_exact_ir_valley_locs[k])  ;
 
             n_y_ac =  an_y[n_y_dc_max_idx] - n_y_ac;   // subracting linear DC compoenents from raw
-            n_x_ac = (an_x[an_exact_ir_valley_locs[k + 1]] - an_x[an_exact_ir_valley_locs[k] ]) * (n_x_dc_max_idx - an_exact_ir_valley_locs[k]); // ir
+            n_x_ac = (an_x[an_exact_ir_valley_locs[k + 1]] - an_x[an_exact_ir_valley_locs[k] ]) * (n_x_dc_max_idx - an_exact_ir_valley_locs[k]); // And
             n_x_ac =  an_x[an_exact_ir_valley_locs[k]] + n_x_ac / (an_exact_ir_valley_locs[k + 1] - an_exact_ir_valley_locs[k]);
             n_x_ac =  an_x[n_y_dc_max_idx] - n_x_ac;     // subracting linear DC compoenents from raw
             n_nume = (n_y_ac * n_x_dc_max) >> 7 ; //prepare X100 to preserve floating value
             n_denom = (n_x_ac * n_y_dc_max) >> 7;
             if (n_denom > 0  && n_i_ratio_count < 5 &&  n_nume != 0) {
-                an_ratio[n_i_ratio_count] = (n_nume * 100) / n_denom ; //formular is ( n_y_ac *n_x_dc_max) / ( n_x_ac *n_y_dc_max) ;
+                an_ratio[n_i_ratio_count] = (n_nume * 100) / n_denom ; //formular is ( n_y_ac *n_x_dc_max) /( n_x_ac *n_y_dc_max) ;
                 n_i_ratio_count++;
             }
         }
@@ -695,7 +695,7 @@ void max301x_heart_rate_and_oxygen_saturation(u32 *pun_ir_buffer,  int n_ir_buff
     if (n_ratio_average > 2 && n_ratio_average < 184) {
         n_spo2_calc = uch_spo2_table[n_ratio_average] ;
         *pn_spo2 = n_spo2_calc ;
-        *pch_spo2_valid  = 1;//  float_SPO2 =  -45.060*n_ratio_average* n_ratio_average/10000 + 30.354 *n_ratio_average/100 + 94.845 ;  // for comparison with table
+        *pch_spo2_valid  = 1;//  float_SPO2 =  -45.060*n_ratio_average*n_ratio_average/10000 + 30.354 *n_ratio_average/100 + 94.845 ;  //for comparison with table
     } else {
         *pn_spo2 =  -999 ; // do not use SPO2 since signal ratio is out of range
         *pch_spo2_valid  = 0;
@@ -807,16 +807,16 @@ void max301x_heart_rate_and_oxygen_saturation(u32 *pun_ir_buffer,  int n_ir_buff
                     n_y_dc_max_idx = i;
                 }
             }
-            n_y_ac = (an_y[an_ir_valley_locs[k + 1]] - an_y[an_ir_valley_locs[k] ]) * (n_y_dc_max_idx - an_ir_valley_locs[k]); //red
+            n_y_ac = (an_y[an_ir_valley_locs[k + 1]] - an_y[an_ir_valley_locs[k] ]) * (n_y_dc_max_idx - an_ir_valley_locs[k]); //Red
             n_y_ac =  an_y[an_ir_valley_locs[k]] + n_y_ac / (an_ir_valley_locs[k + 1] - an_ir_valley_locs[k])  ;
             n_y_ac =  an_y[n_y_dc_max_idx] - n_y_ac;   // subracting linear DC compoenents from raw
-            n_x_ac = (an_x[an_ir_valley_locs[k + 1]] - an_x[an_ir_valley_locs[k] ]) * (n_x_dc_max_idx - an_ir_valley_locs[k]); // ir
+            n_x_ac = (an_x[an_ir_valley_locs[k + 1]] - an_x[an_ir_valley_locs[k] ]) * (n_x_dc_max_idx - an_ir_valley_locs[k]); // And
             n_x_ac =  an_x[an_ir_valley_locs[k]] + n_x_ac / (an_ir_valley_locs[k + 1] - an_ir_valley_locs[k]);
             n_x_ac =  an_x[n_y_dc_max_idx] - n_x_ac;     // subracting linear DC compoenents from raw
             n_nume = (n_y_ac * n_x_dc_max) >> 7 ; //prepare X100 to preserve floating value
             n_denom = (n_x_ac * n_y_dc_max) >> 7;
             if (n_denom > 0  && n_i_ratio_count < 5 &&  n_nume != 0) {
-                an_ratio[n_i_ratio_count] = (n_nume * 100) / n_denom ; //formular is ( n_y_ac *n_x_dc_max) / ( n_x_ac *n_y_dc_max) ;
+                an_ratio[n_i_ratio_count] = (n_nume * 100) / n_denom ; //formular is ( n_y_ac *n_x_dc_max) /( n_x_ac *n_y_dc_max) ;
                 n_i_ratio_count++;
             }
         }
@@ -834,7 +834,7 @@ void max301x_heart_rate_and_oxygen_saturation(u32 *pun_ir_buffer,  int n_ir_buff
     if (n_ratio_average > 2 && n_ratio_average < 184) {
         n_spo2_calc = uch_spo2_table[n_ratio_average] ;
         *pn_spo2 = n_spo2_calc ;
-        *pch_spo2_valid  = 1;//  float_SPO2 =  -45.060*n_ratio_average* n_ratio_average/10000 + 30.354 *n_ratio_average/100 + 94.845 ;  // for comparison with table
+        *pch_spo2_valid  = 1;//  float_SPO2 =  -45.060*n_ratio_average*n_ratio_average/10000 + 30.354 *n_ratio_average/100 + 94.845 ;  //for comparison with table
     } else {
         *pn_spo2 =  -999 ; // do not use SPO2 since signal an_ratio is out of range
         *pch_spo2_valid  = 0;
@@ -848,7 +848,7 @@ int32_t hrValidCnt[2] = {0};
 int32_t hrTimeout[2] = {0};
 int32_t hrSum;
 int32_t hrThrowOutSamp = 0;
-//data_type:0:spo2;1:heart_rate
+//Data type:0:spo2;1:heart rate
 int32_t calculate_average(int pn_data, char  *pch_data_valid, u8 data_type)
 {
     u8 i;

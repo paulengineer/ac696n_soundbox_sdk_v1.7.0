@@ -6,13 +6,13 @@
 #define NORFS_DATA_LEN  16
 #define FLASH_PAGE_SIZE 256
 
-//文件索引
+//File index
 typedef struct __NOR_RECF_INDEX_INFO {
-    u16 index;  //文件索引号
-    u16 sector; //文件所在扇区
+    u16 index;  //File index number
+    u16 sector; //The sector where the file is located
 } NOR_RECF_INDEX_INFO;
 
-//文件系统句柄
+//file system handle
 typedef struct __NOR_RECFILESYSTEM {
     NOR_RECF_INDEX_INFO index;
     u8 buf[FLASH_PAGE_SIZE];
@@ -26,7 +26,7 @@ typedef struct __NOR_RECFILESYSTEM {
     s32(*write)(void *device, u8 *buf, u32 addr, u32 len);
 } NOR_RECFILESYSTEM, *NOR_PRECFILESYSTEM ;
 
-//文件句柄
+//file handle
 typedef struct __NOR_REC_FILE {
     NOR_RECF_INDEX_INFO index;
     NOR_RECFILESYSTEM *pfs;

@@ -19,13 +19,13 @@
 #include "audio_effect/audio_eff_default_parm.h"
 
 
-#define FILE_DEC_REPEAT_EN			0 // 无缝循环播放
+#define FILE_DEC_REPEAT_EN			0 // Seamless loop playback
 
-#define FILE_DEC_AB_REPEAT_EN		0 // AB点复读
+#define FILE_DEC_AB_REPEAT_EN		0 // Ab point review
 
-#define FILE_DEC_DEST_PLAY			0 // 指定时间播放
+#define FILE_DEC_DEST_PLAY			0 // Play at specified time
 
-#define FILE_DEC_SAVE_FAT_TABLE_EN  1//seek 加速， 优化ape/m4a歌曲卡音问题
+#define FILE_DEC_SAVE_FAT_TABLE_EN  1//Seek speeds up and optimizes the sound jam problem of ape/m4a songs.
 #define FILE_DEC_SAVE_FAT_TABLE_SIZE	512
 
 enum {
@@ -34,78 +34,78 @@ enum {
 };
 
 struct file_dec_hdl {
-    struct audio_stream *stream;	// 音频流
-    struct file_decoder file_dec;	// file解码句柄
-    struct audio_res_wait wait;		// 资源等待句柄
-    struct audio_mixer_ch mix_ch;	// 叠加句柄
+    struct audio_stream *stream;	// audio stream
+    struct file_decoder file_dec;	// File decoding handle
+    struct audio_res_wait wait;		// resource wait handle
+    struct audio_mixer_ch mix_ch;	// overlay handle
 #if AUDIO_SURROUND_CONFIG
-    surround_hdl *surround;         //环绕音效句柄
+    surround_hdl *surround;         //surround sound handler
 #endif
 
 #if AUDIO_VBASS_CONFIG
     struct aud_gain_process *vbass_prev_gain;
     NOISEGATE_API_STRUCT *ns_gate;
-    vbass_hdl *vbass;               //虚拟低音句柄
+    vbass_hdl *vbass;               //virtual bass handle
 #endif
 
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
     struct audio_eq  *high_bass;
-    struct audio_drc *hb_drc;//高低音后的drc
+    struct audio_drc *hb_drc;//drc after treble and bass
     struct convert_data *hb_convert;
 #endif
 
-    struct audio_eq *eq;    //eq drc句柄
-    struct audio_drc *drc;    // drc句柄
+    struct audio_eq *eq;    //eq drc handle
+    struct audio_drc *drc;    // Drc handle
     struct convert_data *convert;
 #if defined(MUSIC_EXT_EQ_AFTER_DRC) && MUSIC_EXT_EQ_AFTER_DRC
-    struct audio_eq *ext_eq;    //eq drc句柄 扩展eq
+    struct audio_eq *ext_eq;    //eq drc handle extended eq
 #endif
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
-    struct audio_eq *eq2;    //eq drc句柄
+    struct audio_eq *eq2;    //eq drc handle
     struct dynamic_eq_hdl *dy_eq;
     struct convert_data *convert2;
 #endif
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
     struct aud_gain_process *gain;
 #endif
-    struct audio_dec_breakpoint *dec_bp; // 断点
-    s_pitchspeed_hdl *p_pitchspeed_hdl; // 变速变调句柄
+    struct audio_dec_breakpoint *dec_bp; // breakpoint
+    s_pitchspeed_hdl *p_pitchspeed_hdl; // Variable speed and pitch handle
 
 
-    u32 id;					// 唯一标识符，随机值
-    void *file;				// 文件句柄
-    u32 pick_flag : 1;		// 挑出数据帧发送（如MP3等)。不是输出pcm，后级不能接任何音效处理等
-    u32 pcm_enc_flag : 1;	// pcm压缩成数据帧发送（如WAV等）
-    u32 read_err : 2;		// 读数出错 0:no err， 1:fat err,  2:disk err
-    u32 ab_repeat_status : 3;	// AB复读状态
+    u32 id;					// Unique identifier, random value
+    void *file;				// file handle
+    u32 pick_flag : 1;		// Pick out data frames to send (such as mp3, etc.). It is not output to PCM, and the post-stage cannot be connected to any sound effects processing, etc.
+    u32 pcm_enc_flag : 1;	// Pcm is compressed into data frames and sent (such as wav, etc.)
+    u32 read_err : 2;		// Reading error 0:no err, 1:fat err, 2:disk err
+    u32 ab_repeat_status : 3;	// Ab repeat status
     u32 wait_add : 1;
 
 #if TCFG_DEC_DECRYPT_ENABLE
-    CIPHER mply_cipher;		// 解密播放
+    CIPHER mply_cipher;		// Decryption play
 #endif
 #if TCFG_DEC_ID3_V1_ENABLE
-    MP3_ID3_OBJ *p_mp3_id3_v1;	// id3_v1信息
+    MP3_ID3_OBJ *p_mp3_id3_v1;	// ID3 v1 information
 #endif
 #if TCFG_DEC_ID3_V2_ENABLE
-    MP3_ID3_OBJ *p_mp3_id3_v2;	// id3_v2信息
+    MP3_ID3_OBJ *p_mp3_id3_v2;	// ID3 v2 information
 #endif
 
 #if FILE_DEC_REPEAT_EN
-    u8 repeat_num;			// 无缝循环次数
-    struct fixphase_repair_obj repair_buf;	// 无缝循环句柄
+    u8 repeat_num;			// Number of seamless loops
+    struct fixphase_repair_obj repair_buf;	// seamless loop handle
 #endif
 
 #if FILE_DEC_SAVE_FAT_TABLE_EN
     u8	*fat_table;
 #endif//FILE_DEC_SAVE_FAT_TABLE_EN
 
-    struct audio_dec_breakpoint *bp;	// 断点信息
+    struct audio_dec_breakpoint *bp;	// Breakpoint information
 
-    void *evt_priv;			// 事件回调私有参数
-    void (*evt_cb)(void *, int argc, int *argv);	// 事件回调句柄
+    void *evt_priv;			// Event callback private parameters
+    void (*evt_cb)(void *, int argc, int *argv);	// Event callback handle
 
-    void (*stream_handler)(void *priv, int event, struct file_dec_hdl *);	// 数据流设置回调
-    void *stream_priv;						// 数据流设置回调私有句柄
+    void (*stream_handler)(void *priv, int event, struct file_dec_hdl *);	// Data flow setting callback
+    void *stream_priv;						// Data flow settings callback private handle
 
 };
 
@@ -124,25 +124,25 @@ struct file_decoder *file_dec_get_file_decoder_hdl(void);
 #define file_dec_get_cur_time()			file_decoder_get_cur_time(file_dec_get_file_decoder_hdl())
 #define file_dec_get_decoder_type()		file_decoder_get_decoder_type(file_dec_get_file_decoder_hdl())
 
-// 创建一个文件解码
+// Create a file to decode
 int file_dec_create(void *priv, void (*handler)(void *, int argc, int *argv));
-// 打开文件解码
+// Open file decoding
 int file_dec_open(void *file, struct audio_dec_breakpoint *bp);
-// 关闭文件解码
+// Turn off file decoding
 void file_dec_close();
 
-// 文件解码重新开始
+// File decoding restarts
 int file_dec_restart(int id);
-// 推送文件解码重新开始命令
+// Push file decoding restart command
 int file_dec_push_restart(void);
-// 获取file_dec状态
+// Get file dec status
 int file_dec_get_status(void);
 
-// 设置解码数据流设置回调接口
+// Set decoding data stream setting callback interface
 void file_dec_set_stream_set_hdl(struct file_dec_hdl *dec,
                                  void (*stream_handler)(void *priv, int event, struct file_dec_hdl *),
                                  void *stream_priv);
-// 获取文件解码hdl
+// Get file decoding hdl
 void *get_file_dec_hdl();
 
 #if (FILE_DEC_AB_REPEAT_EN)

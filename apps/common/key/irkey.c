@@ -7,14 +7,14 @@
 #if TCFG_IRKEY_ENABLE
 
 u8 ir_get_key_value(void);
-//按键驱动扫描参数列表
+//Button driver scan parameter list
 struct key_driver_para irkey_scan_para = {
-    .scan_time 	  	  = 10,				//按键扫描频率, 单位: ms
-    .last_key 		  = NO_KEY,  		//上一次get_value按键值, 初始化为NO_KEY;
-    .filter_time  	  = 2,				//按键消抖延时;
-    .long_time 		  = 75,  			//按键判定长按数量
-    .hold_time 		  = (75 + 15),  	//按键判定HOLD数量
-    .click_delay_time = 20,				//按键被抬起后等待连击延时数量
+    .scan_time 	  	  = 10,				//Key scanning frequency, unit: ms
+    .last_key 		  = NO_KEY,  		//The last get_value key value is initialized to NO_KEY;
+    .filter_time  	  = 2,				//Button debounce delay;
+    .long_time 		  = 75,  			//Key press to determine the number of long presses
+    .hold_time 		  = (75 + 15),  	//Key press to determine the number of holds
+    .click_delay_time = 20,				//The number of delays to wait for combos after the button is lifted
     .key_type		  = KEY_DRIVER_TYPE_IR,
     .get_value 		  = ir_get_key_value,
 };
@@ -32,11 +32,11 @@ const u8 IRTabFF00[] = {
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   获取ir按键值
-   @param   void
-   @param   void
-   @return  void
-   @note    void get_irkey_value(void)
+/**@brief Get the ir key value
+   @param void
+   @param void
+   @return void
+   @note void get_irkey_value(void)
 */
 /*----------------------------------------------------------------------------*/
 u8 ir_get_key_value(void)
@@ -52,11 +52,11 @@ u8 ir_get_key_value(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   ir按键初始化
-   @param   void
-   @param   void
-   @return  void
-   @note    void ir_key_init(void)
+/**@brief ir key initialization
+   @param void
+   @param void
+   @return void
+   @note void ir_key_init(void)
 */
 /*----------------------------------------------------------------------------*/
 int irkey_init(const struct irkey_platform_data *irkey_data)

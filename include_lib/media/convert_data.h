@@ -5,7 +5,7 @@
 #include "media/audio_stream.h"
 
 struct convert_data {
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
     u16 dat_len;
     u16 dat_total;
     u16 buf_len;

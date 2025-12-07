@@ -1,15 +1,15 @@
 
 /*************************************************************
-    此文件函数主要是pc模式按键处理和事件处理
+    This file function is mainly pc mode key processing and event processing
 
 	void app_pc_task()
-    pc模式主函数
+    pc mode main function
 
 	static int pc_sys_event_handler(struct sys_event *event)
-	pc模式系统事件所有处理入口
+	All processing entrances for system events in PC mode
 
 	static void pc_task_close()
-	pc模式退出
+	PC mode exit
 
 
 **************************************************************/
@@ -128,10 +128,10 @@ static void pc_hold()
 
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    pc 按键消息入口
-   @param    无
-   @return   1、消息已经处理，不需要发送到common  0、消息发送到common处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief pc key message entry
+   @param None
+   @return 1. The message has been processed and does not need to be sent to common 0. The message is sent to common for processing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -178,9 +178,9 @@ static int pc_key_event_opr(struct sys_event *event)
     return ret;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    pc 入口
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief pc entrance
+   @param None
    @return
    @note
 */
@@ -201,9 +201,9 @@ static void pc_task_start(void)
 #endif
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    pc 关闭
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief pc close
+   @param None
    @return
    @note
 */
@@ -219,15 +219,15 @@ static void pc_app_uninit(void)
         pc_hold();
     }
 
-    /* tone_play_stop(); */
-    tone_play_stop_by_path(tone_table[IDEX_TONE_PC]);//停止播放提示音
+    /* Tone play stop(); */
+    tone_play_stop_by_path(tone_table[IDEX_TONE_PC]);//Stop playing tone
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
     pc_dm_multiplex_exit();
 #endif
 
 #if (TCFG_DEV_MANAGER_ENABLE)
     dev_manager_list_check_mount();
-#endif/*TCFG_DEV_MANAGER_ENABLE*/
+#endif/*Tcfg dev manager enable*/
 
     UI_HIDE_CURR_WINDOW();
 }
@@ -256,11 +256,11 @@ bool pc_backmode_check(struct sys_event *event)
     }
     return false;
 }
-#endif//TCFG_PC_BACKMODE_ENABLE
+#endif//Tcfg pc backmode enable
 
-//*----------------------------------------------------------------------------*/
-/**@brief    pc模式 退出
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief pc mode exit
+   @param None
    @return
    @note
 */
@@ -276,10 +276,10 @@ static void pc_task_close()
     vddiom_set_dynamic(TCFG_LOWPOWER_VDDIOM_LEVEL);
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    pc 模式活跃状态 所有消息入口
-   @param    无
-   @return   1、当前消息已经处理，不需要发送comomon 0、当前消息不是linein处理的，发送到common统一处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief pc mode active status all message entries
+   @param None
+   @return 1. The current message has been processed and does not need to be sent to comomon. 0. The current message is not processed by linein. It is sent to common for unified processing.
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -292,7 +292,7 @@ static int pc_sys_event_handler(struct sys_event *event)
     case SYS_DEVICE_EVENT:
 #if TCFG_PC_ENABLE
         if (pc_device_event_handler(event) == 2) {
-            /* pc_stop(); */
+            /* Pc stop(); */
             app_task_switch_next();
         }
 #endif
@@ -304,10 +304,10 @@ static int pc_sys_event_handler(struct sys_event *event)
     return false;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    pc 在线检测  切换模式判断使用
-   @param    无
-   @return   1 linein设备在线 0 设备不在线
+//*------------------------------------------------------------------------------------------*/
+/**@brief pc online detection switch mode judgment use
+   @param None
+   @return 1 linein The device is online 0 The device is not online
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -315,7 +315,7 @@ int pc_app_check(void)
 {
 #if ((defined TCFG_PC_BACKMODE_ENABLE) && (TCFG_PC_BACKMODE_ENABLE))
     return false;
-#endif//TCFG_PC_BACKMODE_ENABLE
+#endif//Tcfg pc backmode enable
 
     u32 r = usb_otg_online(0);
     log_info("pc_app_check %d", r);
@@ -325,8 +325,8 @@ int pc_app_check(void)
     }
     return false;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    PC 模式提示音播放结束处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief PC mode prompt tone playback end processing
    @param
    @return
    @note
@@ -343,7 +343,7 @@ static void  pc_tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_PC:
-        ///提示音播放结束， 启动播放器播放
+        ///When the prompt tone ends, start the player to play.
         pc_task_start();
         break;
     default:
@@ -353,7 +353,7 @@ static void  pc_tone_play_end_callback(void *priv, int flag)
 
 void pc_app_init()
 {
-    /* 按键消息使能 */
+    /* Key message enable */
     pc_idle_flag = 0;
     sys_key_event_enable();
 
@@ -362,12 +362,12 @@ void pc_app_init()
     UI_SHOW_WINDOW(ID_WINDOW_PC);
     UI_SHOW_MENU(MENU_PC, 1000, 0, NULL);
     ui_update_status(STATUS_PC_MODE);
-    __this->volume =  app_audio_get_volume(APP_AUDIO_STATE_MUSIC);//记录下当前音量
+    __this->volume =  app_audio_get_volume(APP_AUDIO_STATE_MUSIC);//Record the current volume
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    pc 主任务
-   @param    无
-   @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief pc main task
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/

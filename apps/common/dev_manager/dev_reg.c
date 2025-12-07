@@ -1,163 +1,163 @@
 #include "dev_reg.h"
 #include "app_config.h"
 
-//*----------------------------------------------------------------------------*/
-/**@brief    设备配置表
-   @param	 具体配置项请看struct __dev_reg结构体描述
+//*------------------------------------------------------------------------------------------*/
+/**@brief device configuration table
+   @param For specific configuration items, please see the struct __dev_reg structure description.
    @return
-   @note	 注意：
-   			 例如logo逻辑盘符sd0_rec/sd1_rec/udisk_rec是做录音文件夹区分使用的,
-			 在定义新的设备逻辑盘发的时候， 注意避开"_rec"后缀作为设备逻辑盘符
+   @note Note:
+   			 For example, the logo logical drive letters sd0_rec/sd1_rec/udisk_rec are used to distinguish recording folders.
+			 When defining a new device logical drive, be careful to avoid the "_rec" suffix as the device logical drive letter.
 */
 /*----------------------------------------------------------------------------*/
 
 
 const struct __dev_reg dev_reg[] = {
 #if SDFILE_STORAGE && TCFG_CODE_FLASH_ENABLE
-    //内置flash
+    //Built-in flash
     {
-        /*logo*/			SDFILE_DEV,
-        /*name*/			NULL,
-        /*storage_path*/	SDFILE_MOUNT_PATH,
-        /*root_path*/		SDFILE_RES_ROOT_PATH,
-        /*fs_type*/			"sdfile",
+        /*Logo*/			SDFILE_DEV,
+        /*Name*/			NULL,
+        /*Storage path*/	SDFILE_MOUNT_PATH,
+        /*Root path*/		SDFILE_RES_ROOT_PATH,
+        /*Fs type*/			"sdfile",
     },
 #endif
 #if FLASH_INSIDE_REC_ENABLE
-    //内置录音
+    //Built-in recording
     {
-        /*logo*/			"rec_sdfile",
-        /*name*/			NULL,
-        /*storage_path*/	"mnt/rec_sdfile",
-        /*root_path*/		"mnt/rec_sdfile/C/",
-        /*fs_type*/			"rec_sdfile",
+        /*Logo*/			"rec_sdfile",
+        /*Name*/			NULL,
+        /*Storage path*/	"mnt/rec_sdfile",
+        /*Root path*/		"mnt/rec_sdfile/C/",
+        /*Fs type*/			"rec_sdfile",
     },
 #endif
 #if (TCFG_SD0_ENABLE)
-    //sd0
+    //Sd0
     {
-        /*logo*/			"sd0",
-        /*name*/			"sd0",
-        /*storage_path*/	"storage/sd0",
-        /*root_path*/		"storage/sd0/C/",
-        /*fs_type*/			"fat",
+        /*Logo*/			"sd0",
+        /*Name*/			"sd0",
+        /*Storage path*/	"storage/sd0",
+        /*Root path*/		"storage/sd0/C/",
+        /*Fs type*/			"fat",
     },
 #endif
 #if (TCFG_SD1_ENABLE)
-    //sd1
+    //Sd1
     {
-        /*logo*/			"sd1",
-        /*name*/			"sd1",
-        /*storage_path*/	"storage/sd1",
-        /*root_path*/		"storage/sd1/C/",
-        /*fs_type*/			"fat",
+        /*Logo*/			"sd1",
+        /*Name*/			"sd1",
+        /*Storage path*/	"storage/sd1",
+        /*Root path*/		"storage/sd1/C/",
+        /*Fs type*/			"fat",
     },
 #endif
 #if (TCFG_UDISK_ENABLE)
-    //u盘
+    //U disk
     {
-        /*logo*/			"udisk0",
-        /*name*/			"udisk0",
-        /*storage_path*/	"storage/udisk0",
-        /*root_path*/		"storage/udisk0/C/",
-        /*fs_type*/			"fat",
+        /*Logo*/			"udisk0",
+        /*Name*/			"udisk0",
+        /*Storage path*/	"storage/udisk0",
+        /*Root path*/		"storage/udisk0/C/",
+        /*Fs type*/			"fat",
     },
 #endif
 #if (TCFG_SD0_ENABLE && TCFG_RECORD_FOLDER_DEV_ENABLE)
-    //sd0录音文件夹分区
+    //Sd0 recording folder partition
     {
-        /*logo*/			"sd0_rec",
-        /*name*/			"sd0",
-        /*storage_path*/	"storage/sd0",
-        /*root_path*/		"storage/sd0/C/"REC_FOLDER_NAME,
-        /*fs_type*/			"fat",
+        /*Logo*/			"sd0_rec",
+        /*Name*/			"sd0",
+        /*Storage path*/	"storage/sd0",
+        /*Root path*/		"storage/sd0/C/"REC_FOLDER_NAME,
+        /*Fs type*/			"fat",
     },
 #endif
 #if (TCFG_SD1_ENABLE && TCFG_RECORD_FOLDER_DEV_ENABLE)
-    //sd1录音文件夹分区
+    //Sd1 recording folder partition
     {
-        /*logo*/			"sd1_rec",
-        /*name*/			"sd1",
-        /*storage_path*/	"storage/sd1",
-        /*root_path*/		"storage/sd1/C/"REC_FOLDER_NAME,
-        /*fs_type*/			"fat",
+        /*Logo*/			"sd1_rec",
+        /*Name*/			"sd1",
+        /*Storage path*/	"storage/sd1",
+        /*Root path*/		"storage/sd1/C/"REC_FOLDER_NAME,
+        /*Fs type*/			"fat",
     },
 #endif
 #if (TCFG_UDISK_ENABLE && TCFG_RECORD_FOLDER_DEV_ENABLE)
-    //u盘录音文件夹分区
+    //U disk recording folder partition
     {
-        /*logo*/			"udisk0_rec",
-        /*name*/			"udisk0",
-        /*storage_path*/	"storage/udisk0",
-        /*root_path*/		"storage/udisk0/C/"REC_FOLDER_NAME,
-        /*fs_type*/			"fat",
+        /*Logo*/			"udisk0_rec",
+        /*Name*/			"udisk0",
+        /*Storage path*/	"storage/udisk0",
+        /*Root path*/		"storage/udisk0/C/"REC_FOLDER_NAME,
+        /*Fs type*/			"fat",
     },
 #endif
 #if TCFG_NOR_FAT
-    //外挂fat分区
+    //External fat partition
     {
-        /*logo*/			"fat_nor",
-        /*name*/			"fat_nor",
-        /*storage_path*/	"storage/fat_nor",
-        /*root_path*/		"storage/fat_nor/C/",
-        /*fs_type*/			"fat",
+        /*Logo*/			"fat_nor",
+        /*Name*/			"fat_nor",
+        /*Storage path*/	"storage/fat_nor",
+        /*Root path*/		"storage/fat_nor/C/",
+        /*Fs type*/			"fat",
     },
 #endif
 #if TCFG_NOR_FS
-    //外挂flash资源分区
+    //External flash resource partition
     {
-        /*logo*/			"res_nor",
-        /*name*/			"res_nor",
-        /*storage_path*/	"storage/res_nor",
-        /*root_path*/		"storage/res_nor/C/",
-        /*fs_type*/			"nor_sdfile",
+        /*Logo*/			"res_nor",
+        /*Name*/			"res_nor",
+        /*Storage path*/	"storage/res_nor",
+        /*Root path*/		"storage/res_nor/C/",
+        /*Fs type*/			"nor_sdfile",
     },
 #endif
 #if TCFG_NOR_REC
-    ///外挂录音分区
+    ///External recording partition
     {
-        /*logo*/			"rec_nor",
-        /*name*/			"rec_nor",
-        /*storage_path*/	"storage/rec_nor",
-        /*root_path*/		"storage/rec_nor/C/",
-        /*fs_type*/			"rec_fs",
+        /*Logo*/			"rec_nor",
+        /*Name*/			"rec_nor",
+        /*Storage path*/	"storage/rec_nor",
+        /*Root path*/		"storage/rec_nor/C/",
+        /*Fs type*/			"rec_fs",
     },
 #endif
     {
-        /*logo*/			"nor_ui",
-        /*name*/			"nor_ui",
-        /*storage_path*/	"storage/nor_ui",
-        /*root_path*/		"storage/nor_ui/C/",
-        /*fs_type*/			"nor_sdfile",
+        /*Logo*/			"nor_ui",
+        /*Name*/			"nor_ui",
+        /*Storage path*/	"storage/nor_ui",
+        /*Root path*/		"storage/nor_ui/C/",
+        /*Fs type*/			"nor_sdfile",
     },
 #if TCFG_VIR_UDISK_ENABLE
-    // 虚拟U盘
+    // Virtual USB disk
     {
-        /*logo*/			"vir_udisk0",
-        /*name*/			"vir_udisk0",
-        /*storage_path*/	"storage/vir_udisk0",
-        /*root_path*/		"storage/vir_udisk0/C/",
-        /*fs_type*/			"fat",
+        /*Logo*/			"vir_udisk0",
+        /*Name*/			"vir_udisk0",
+        /*Storage path*/	"storage/vir_udisk0",
+        /*Root path*/		"storage/vir_udisk0/C/",
+        /*Fs type*/			"fat",
     },
 #endif
 #if TCFG_VIRFAT_FLASH_ENABLE
-    //flash 虚拟fat
+    //flash virtual fat
     {
-        /*logo*/			"virfat_flash",
-        /*name*/			"virfat_flash",
-        /*storage_path*/	"storage/virfat_flash",
-        /*root_path*/		"storage/virfat_flash/C/",
-        /*fs_type*/			"sdfile_fat",
+        /*Logo*/			"virfat_flash",
+        /*Name*/			"virfat_flash",
+        /*Storage path*/	"storage/virfat_flash",
+        /*Root path*/		"storage/virfat_flash/C/",
+        /*Fs type*/			"sdfile_fat",
     },
 #endif
-    //<新加设备参数请在reg end前添加!!
+    //<Please add new device parameters before reg end!!
     //<reg end
     {
-        /*logo*/			NULL,
-        /*name*/			NULL,
-        /*storage_path*/	NULL,
-        /*root_path*/		NULL,
-        /*fs_type*/			NULL,
+        /*Logo*/			NULL,
+        /*Name*/			NULL,
+        /*Storage path*/	NULL,
+        /*Root path*/		NULL,
+        /*Fs type*/			NULL,
     },
 };
 

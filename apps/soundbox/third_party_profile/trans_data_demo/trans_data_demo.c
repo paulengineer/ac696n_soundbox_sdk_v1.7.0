@@ -50,12 +50,12 @@ int trans_data_bt_state_tws_connected(int first_pair, u8 *comm_addr)
         /* bt_ble_adv_enable(0); */
         u8 tmp_ble_addr[6] = {0};
         lib_make_ble_address(tmp_ble_addr, comm_addr);
-        le_controller_set_mac(tmp_ble_addr);//将ble广播地址改成公共地址
+        le_controller_set_mac(tmp_ble_addr);//Change the ble broadcast address to a public address
         bt_update_mac_addr(comm_addr);
         /* bt_ble_adv_enable(1); */
 
 
-        /*新的连接，公共地址改变了，要重新将新的地址广播出去*/
+        /*For a new connection, the public address has changed and the new address needs to be broadcast again.*/
         if (tws_api_get_role() == TWS_ROLE_MASTER) {
             printf("\nNew Connect Master!!!\n\n");
             ble_app_disconnect();
@@ -63,7 +63,7 @@ int trans_data_bt_state_tws_connected(int first_pair, u8 *comm_addr)
             bt_ble_adv_enable(1);
         } else {
             printf("\nConnect Slave!!!\n\n");
-            /*从机ble关掉*/
+            /*Turn off the slave machine ble*/
             ble_app_disconnect();
             bt_ble_adv_enable(0);
         }
@@ -108,7 +108,7 @@ void trans_data_bt_tws_event_handler(struct bt_event *bt)
         if (tws_api_get_role() == TWS_ROLE_SLAVE) {
             //master enable
             printf("\nConnect Slave!!!\n\n");
-            /*从机ble关掉*/
+            /*Turn off the slave machine ble*/
             ble_app_disconnect();
             bt_ble_adv_enable(0);
         }
@@ -116,12 +116,12 @@ void trans_data_bt_tws_event_handler(struct bt_event *bt)
         break;
     case TWS_EVENT_PHONE_LINK_DETACH:
         /*
-         * 跟手机的链路LMP层已完全断开, 只有tws在连接状态才会收到此事件
+         *The LMP layer of the link with the mobile phone has been completely disconnected. Only tws will receive this event when it is connected.
          */
         break;
     case TWS_EVENT_CONNECTION_DETACH:
         /*
-         * TWS连接断开
+         *TWS connection disconnected
          */
         if (app_var.goto_poweroff_flag) {
             break;

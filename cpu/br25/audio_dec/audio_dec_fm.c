@@ -36,40 +36,40 @@
 //////////////////////////////////////////////////////////////////////////////
 
 struct fm_dec_hdl {
-    struct audio_stream *stream;	// 音频流
-    struct pcm_decoder pcm_dec;		// pcm解码句柄
-    struct audio_res_wait wait;		// 资源等待句柄
-    struct audio_mixer_ch mix_ch;	// 叠加句柄
+    struct audio_stream *stream;	// audio stream
+    struct pcm_decoder pcm_dec;		// Pcm decoding handle
+    struct audio_res_wait wait;		// resource wait handle
+    struct audio_mixer_ch mix_ch;	// overlay handle
 
 #if AUDIO_SURROUND_CONFIG
-    surround_hdl *surround;         //环绕音效句柄
+    surround_hdl *surround;         //surround sound handler
 #endif
 
 #if AUDIO_VBASS_CONFIG
     struct aud_gain_process *vbass_prev_gain;
     NOISEGATE_API_STRUCT *ns_gate;
-    vbass_hdl *vbass;               //虚拟低音句柄
+    vbass_hdl *vbass;               //virtual bass handle
 #endif
 
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
     struct audio_eq  *high_bass;
-    struct audio_drc *hb_drc;//高低音后的drc
+    struct audio_drc *hb_drc;//drc after treble and bass
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     struct convert_data *hb_convert;
 #endif
 #endif
 
-    struct audio_eq *eq;    //eq drc句柄
-    struct audio_drc *drc;    // drc句柄
+    struct audio_eq *eq;    //eq drc handle
+    struct audio_drc *drc;    // Drc handle
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     struct convert_data *convert;
 #endif
 #if defined(MUSIC_EXT_EQ_AFTER_DRC) && MUSIC_EXT_EQ_AFTER_DRC
-    struct audio_eq *ext_eq;    //eq drc句柄 扩展eq
+    struct audio_eq *ext_eq;    //eq drc handle extended eq
 #endif
 
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
-    struct audio_eq *eq2;    //eq drc句柄
+    struct audio_eq *eq2;    //eq drc handle
     struct dynamic_eq_hdl *dy_eq;
     struct convert_data *convert2;
 #endif
@@ -77,15 +77,15 @@ struct fm_dec_hdl {
     struct aud_gain_process *gain;
 #endif
 
-    u32 id;				// 唯一标识符，随机值
-    u32 start : 1;		// 正在解码
-    u32 source : 8;		// fm音频源
-    void *fm;			// 底层驱动句柄
+    u32 id;				// Unique identifier, random value
+    u32 start : 1;		// Decoding
+    u32 source : 8;		// Fm audio source
+    void *fm;			// Low-level driver handle
 };
 
 //////////////////////////////////////////////////////////////////////////////
 
-struct fm_dec_hdl *fm_dec = NULL;	// fm解码句柄
+struct fm_dec_hdl *fm_dec = NULL;	// Fm decoding handle
 
 
 //////////////////////////////////////////////////////////////////////////////
@@ -95,9 +95,9 @@ int linein_sample_total(void *hdl);
 //////////////////////////////////////////////////////////////////////////////
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm数据填充
-   @param    *data: 数据
-   @param    len: 数据长度
+/**@brief fm data filling
+   @param *data: data
+   @param len: data length
    @return
    @note
 */
@@ -112,7 +112,7 @@ void fm_sample_output_handler(s16 *data, int len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm解码释放
+/**@brief fm decoding release
    @param
    @return
    @note
@@ -131,10 +131,10 @@ void fm_dec_relaese(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm解码事件处理
-   @param    *decoder: 解码器句柄
-   @param    argc: 参数个数
-   @param    *argv: 参数
+/**@brief fm decoding event processing
+   @param *decoder: decoder handle
+   @param argc: number of parameters
+   @param *argv: parameter
    @return
    @note
 */
@@ -159,12 +159,12 @@ static void fm_dec_event_handler(struct audio_decoder *decoder, int argc, int *a
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm解码数据输出
-   @param    *entry: 音频流句柄
-   @param    *in: 输入信息
-   @param    *out: 输出信息
-   @return   输出长度
-   @note     *out未使用
+/**@brief fm decoded data output
+   @param *entry: audio stream handle
+   @param *in: input information
+   @param *out: output information
+   @return output length
+   @note *out is not used
 */
 /*----------------------------------------------------------------------------*/
 AT(.fm_data_code)
@@ -183,8 +183,8 @@ static int fm_dec_data_handler(struct audio_stream_entry *entry,
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm解码数据流激活
-   @param    *p: 私有句柄
+/**@brief fm decoding data stream activation
+   @param *p: private handle
    @return
    @note
 */
@@ -197,7 +197,7 @@ static void fm_dec_out_stream_resume(void *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm解码激活
+/**@brief fm decoding activation
    @param
    @return
    @note
@@ -212,9 +212,9 @@ static void fm_dec_resume(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    计算fm输入采样率
+/**@brief Calculate fm input sampling rate
    @param
-   @return   采样率
+   @return sampling rate
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -226,7 +226,7 @@ static int audio_fm_input_sample_rate(void *priv)
     int buf_size = linein_sample_size(dec->fm);
 #if TCFG_PCM_ENC2TWS_ENABLE
     if (dec->pcm_dec.dec_no_out_sound) {
-        /*TWS的上限在fm输入buffer，下限在tws push buffer*/
+        /*The upper limit of TWS is in the fm input buffer, and the lower limit is in the tws push buffer.*/
         if (buf_size >= linein_sample_total(dec->fm) / 2) {
             sample_rate += (sample_rate * 1 / 10000);
         } else if (tws_api_local_media_trans_check_ready_total() < 1024) {
@@ -244,10 +244,10 @@ static int audio_fm_input_sample_rate(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm解码开始
+/**@brief fm decoding starts
    @param
-   @return   0：成功
-   @return   非0：失败
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -266,7 +266,7 @@ int fm_dec_start(void)
         goto __err1;
     }
 
-    // 打开fm驱动
+    // Open fm driver
     dec->fm = fm_sample_open(dec->source, dec->pcm_dec.sample_rate);
     linein_sample_set_resume_handler(dec->fm, fm_dec_resume);
 
@@ -276,19 +276,19 @@ int fm_dec_start(void)
 
 #if TCFG_PCM_ENC2TWS_ENABLE
     {
-        // localtws使用sbc等编码转发
+        // Localtws uses sbc and other encodings to forward
         struct audio_fmt enc_f;
         memcpy(&enc_f, &dec->pcm_dec.decoder.fmt, sizeof(struct audio_fmt));
         enc_f.coding_type = AUDIO_CODING_SBC;
-        if (dec->pcm_dec.ch_num == 2) { // 如果是双声道数据，localtws在解码时才变成对应声道
+        if (dec->pcm_dec.ch_num == 2) { // If it is two-channel data, localtws becomes the corresponding channel when decoding.
             enc_f.channel = 2;
         }
         int ret = localtws_enc_api_open(&enc_f, LOCALTWS_ENC_FLAG_STREAM);
         if (ret == true) {
             dec->pcm_dec.dec_no_out_sound = 1;
-            // 重定向mixer
+            // Redirect mixer
             p_mixer = &g_localtws.mixer;
-            // 关闭资源等待。最终会在localtws解码处等待
+            // Close the resource and wait. Will eventually wait at localtws decoding
             audio_decoder_task_del_wait(&decode_task, &dec->wait);
             if (dec->pcm_dec.output_ch_num != enc_f.channel) {
                 dec->pcm_dec.output_ch_num = dec->pcm_dec.decoder.fmt.channel = enc_f.channel;
@@ -306,14 +306,14 @@ int fm_dec_start(void)
         audio_mode_main_dec_open(AUDIO_MODE_MAIN_STATE_DEC_FM);
     }
 
-    // 设置叠加功能
+    // Set up overlay functionality
     audio_mixer_ch_open_head(&dec->mix_ch, p_mixer);
-    audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 10); // 超时自动丢数
+    audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 10); // Automatically lose numbers after timeout
     audio_mixer_ch_follow_resample_enable(&dec->mix_ch, dec, audio_fm_input_sample_rate);
 
 
 #if AUDIO_SURROUND_CONFIG
-    //环绕音效
+    //surround sound
     dec->surround = surround_open_demo(AEID_MUSIC_SURROUND, dec->pcm_dec.output_ch_type);
 #endif
 
@@ -321,7 +321,7 @@ int fm_dec_start(void)
 #if AUDIO_VBASS_CONFIG
     dec->vbass_prev_gain = audio_gain_open_demo(AEID_MUSIC_VBASS_PREV_GAIN, dec->pcm_dec.output_ch_num);
     dec->ns_gate = audio_noisegate_open_demo(AEID_MUSIC_NS_GATE, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);
-    //虚拟低音
+    //virtual bass
     dec->vbass = audio_vbass_open_demo(AEID_MUSIC_VBASS, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);
 #endif
 
@@ -351,7 +351,7 @@ int fm_dec_start(void)
 #endif
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
     dec->eq2 = music_eq2_open(dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);// eq
-    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);//动态eq
+    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);//Dynamic eq
     dec->convert2 = convet_data_open(0, 512);
 #endif/*TCFG_DYNAMIC_EQ_ENABLE*/
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
@@ -386,10 +386,10 @@ int fm_dec_start(void)
 #endif
 
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
-    if (dec->high_bass) { //高低音
+    if (dec->high_bass) { //high bass
         entries[entry_cnt++] = &dec->high_bass->entry;
     }
-    if (dec->hb_drc) { //高低音后drc
+    if (dec->hb_drc) { //high bass post drc
         entries[entry_cnt++] = &dec->hb_drc->entry;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
         if (dec->hb_convert) {
@@ -399,7 +399,7 @@ int fm_dec_start(void)
     }
 #endif
 
-    rl_rr_entry_start = entry_cnt - 1;//记录eq的上一个节点
+    rl_rr_entry_start = entry_cnt - 1;//Record the previous node of eq
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
     if (dec->gain) {
         entries[entry_cnt++] = &dec->gain->entry;
@@ -449,14 +449,14 @@ int fm_dec_start(void)
 
 
     entries[entry_cnt++] = &dec->mix_ch.entry;
-    // 创建数据流，把所有节点连接起来
+    // Create a data flow and connect all nodes
     dec->stream = audio_stream_open(dec, fm_dec_out_stream_resume);
     audio_stream_add_list(dec->stream, entries, entry_cnt);
 
-    // 设置音频输出音量
+    // Set audio output volume
     audio_output_set_start_volume(APP_AUDIO_STATE_MUSIC);
 
-    // 开始解码
+    // Start decoding
     dec->start = 1;
     err = audio_decoder_start(&dec->pcm_dec.decoder);
     if (err) {
@@ -539,7 +539,7 @@ __err1:
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm解码关闭
+/**@brief fm decoding off
    @param
    @return
    @note
@@ -610,7 +610,7 @@ static void __fm_dec_close(void)
 #endif // SYS_DIGVOL_GROUP_EN
 
 
-        // 先关闭各个节点，最后才close数据流
+        // Close each node first, and finally close the data stream.
         if (fm_dec->stream) {
             audio_stream_close(fm_dec->stream);
             fm_dec->stream = NULL;
@@ -626,11 +626,11 @@ static void __fm_dec_close(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm解码资源等待
-   @param    *wait: 句柄
-   @param    event: 事件
-   @return   0：成功
-   @note     用于多解码打断处理
+/**@brief fm decoding resources waiting
+   @param *wait: handle
+   @param event: event
+   @return 0: success
+   @note is used for multi-decoding interrupt processing
 */
 /*----------------------------------------------------------------------------*/
 static int fm_wait_res_handler(struct audio_res_wait *wait, int event)
@@ -638,19 +638,19 @@ static int fm_wait_res_handler(struct audio_res_wait *wait, int event)
     int err = 0;
     log_i("fm_wait_res_handler, event:%d\n", event);
     if (event == AUDIO_RES_GET) {
-        // 启动解码
+        // Start decoding
         err = fm_dec_start();
     } else if (event == AUDIO_RES_PUT) {
-        // 被打断
+        // interrupted
         __fm_dec_close();
     }
 
     return err;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    暂停/启动 fm解码mix ch输出
-   @param    pause : 1:暂停   0：启动
-   @return   NULL
+/**@brief pause/start fm decoding mix ch output
+   @param pause: 1: Pause 0: Start
+   @return NULL
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -665,11 +665,11 @@ void fm_dec_pause_out(u8 pause)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开fm解码
-   @param    source: 音频源
-   @param    sample_rate: 采样率
-   @return   0：成功
-   @return   非0：失败
+/**@brief open fm decoding
+   @param source: audio source
+   @param sample_rate: sampling rate
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -701,7 +701,7 @@ int fm_dec_open(u8 source, u32 sample_rate)
 
 
 #if TCFG_DEC2TWS_ENABLE
-    // 设置localtws重播接口
+    // Set localtws replay interface
     localtws_globle_set_dec_restart(fm_dec_push_restart);
 #endif
 
@@ -710,7 +710,7 @@ int fm_dec_open(u8 source, u32 sample_rate)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭fm解码
+/**@brief Turn off fm decoding
    @param
    @return
    @note
@@ -729,10 +729,10 @@ void fm_dec_close(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm解码重新开始
-   @param    id: 文件解码id
-   @return   0：成功
-   @return   非0：失败
+/**@brief fm decoding restarts
+   @param id: file decoding id
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -749,10 +749,10 @@ int fm_dec_restart(int id)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    推送fm解码重新开始命令
+/**@brief Push fm decoding restart command
    @param
-   @return   true：成功
-   @return   false：失败
+   @return true：success
+   @return false：failure
    @note
 */
 /*----------------------------------------------------------------------------*/

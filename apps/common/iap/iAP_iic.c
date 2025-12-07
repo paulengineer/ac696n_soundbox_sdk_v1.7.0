@@ -91,9 +91,9 @@ void  iAP_iic_writen(u8 iic_addr, u8 *iic_dat, u8 len)
     //deg_string("\niic_dat=");
     for (; len > 1; len--) {
         //iap_put_u8hex(*iic_dat);
-        iic_wbyte(0, *iic_dat++); //写数据
+        iic_wbyte(0, *iic_dat++); //write data
     }
-    iic_wbyte(IIC_STOP_BIT, *iic_dat); //写数据
+    iic_wbyte(IIC_STOP_BIT, *iic_dat); //write data
 }
 
 u8 iAP_iic_read(u8 iic_addr)

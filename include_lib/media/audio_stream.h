@@ -5,8 +5,8 @@
 #include "media/audio_base.h"
 
 
-// 数据流IOCTRL命令
-#define AUDIO_STREAM_IOCTRL_CMD_CHECK_ACTIVE		(1) // 检查数据流是否活动
+// Data flow ioctrl command
+#define AUDIO_STREAM_IOCTRL_CMD_CHECK_ACTIVE		(1) // Check if the data stream is active
 
 
 struct audio_stream_entry;
@@ -14,102 +14,102 @@ struct audio_frame_copy;
 
 
 /*
- * 数据流中的传输内容
+ *Transmission content in the data stream
  */
 struct audio_data_frame {
-    u8 channel;				// 通道数
-    u16 stop : 1;			// 数据流停止标志
-    u16 data_sync : 1;		// 数据流同步标志
-    u16 no_subsequent : 1;	// 1-不再执行后续的数据流；0-正常执行
-    u32 sample_rate;		// 采样率
-    u16 offset;             // 数据偏移
-    u16 data_len;			// 数据长度
-    s16 *data;				// 数据地址
+    u8 channel;				// Number of channels
+    u16 stop : 1;			// Data flow stop flag
+    u16 data_sync : 1;		// Data stream synchronization flag
+    u16 no_subsequent : 1;	// 1 No further execution of subsequent data flow; 0 Normal execution
+    u32 sample_rate;		// Sampling rate
+    u16 offset;             // data offset
+    u16 data_len;			// Data length
+    s16 *data;				// Data address
 };
 
 
 /*
- * 数据流
- * 多个数据流节点组成一个数据流
+ *Data flow
+ *Multiple data flow nodes form a data flow
  */
 struct audio_stream {
-    struct audio_stream_entry *entry;	// 数据流节点
-    void *priv;							// resume私有参数
-    void (*resume)(void *priv);			// 激活回调接口
+    struct audio_stream_entry *entry;	// data flow node
+    void *priv;							// Resume private parameters
+    void (*resume)(void *priv);			// Activate callback interface
 };
 
 
 /*
- * 数据流群组
- * 用于串联多个数据流，在调用resume/clear等操作时依次处理各个数据流
- * 如数据流stream0最后一个节点是entry0_n，数据流1最后一个节点是entry1_n
- * 把这两个数据流加入到群组test_group中
- * audio_stream_group_add_entry(&test_group, &entry0_n);
- * audio_stream_group_add_entry(&test_group, &entry1_n);
- * 另一个数据流streamX的第一个节点是entryX_0，把群组关联到streamX数据流
- * entryX_0.group = &test_group;
- * 那么调用streamX中的resume就会依次调用stream0和stream1的resume了
+ *Data flow group
+ *Used to concatenate multiple data streams, and process each data stream in sequence when calling resume/clear and other operations.
+ *For example, the last node of data stream stream0 is entry0_n, and the last node of data stream 1 is entry1_n.
+ *Add these two data streams to the group test_group
+ *audio_stream_group_add_entry(&test_group, &entry0_n);
+ *audio_stream_group_add_entry(&test_group, &entry1_n);
+ *The first node of another data stream streamX is entryX_0, associate the group to the streamX data stream
+ *entryX_0.group = &test_group;
+ *Then calling the resume in streamX will call the resume of stream0 and stream1 in sequence.
  */
 struct audio_stream_group {
-    struct audio_stream_entry *entry;	// 数据流节点
+    struct audio_stream_entry *entry;	// data flow node
 };
 
 /*
- * 数据流节点
- * 数据流节点依次串联，数据依次往后传递
+ *Data flow node
+ *The data flow nodes are connected in series, and the data is passed backwards in sequence.
  */
 struct audio_stream_entry {
-    u8  pass_by;    // 1-同步处理（即往后传的buf就是上层传入的buf）；
-    // 0-异步处理（数据存到其他buf再往后传）
-    u8  remain;		// 1-上次数据没输出完。0-上次数据输出完
-    u16 offset;		// 同步处理时的数据偏移
-    struct audio_stream *stream;		// 所属的数据流
-    struct audio_stream_entry *input;	// 上一个节点
-    struct audio_stream_entry *output;	// 下一个节点
-    struct audio_stream_entry *sibling;	// 数据流群组中的数据流节点链表
-    struct audio_stream_group *group;	// 数据流群组节点
-    struct audio_frame_copy *frame_copy;	// 数据分支节点
-    int (*prob_handler)(struct audio_stream_entry *,  struct audio_data_frame *in);	// 预处理
+    u8  pass_by;    // 1-Synchronization processing (that is, the buf passed later is the buf passed in from the upper layer);
+    // 0-Asynchronous processing (data is stored in other buf and then transmitted later)
+    u8  remain;		// 1 The last data output was not completed. 0 The last data output is completed
+    u16 offset;		// Data offset during synchronization
+    struct audio_stream *stream;		// data flow to which it belongs
+    struct audio_stream_entry *input;	// Previous node
+    struct audio_stream_entry *output;	// next node
+    struct audio_stream_entry *sibling;	// Data flow node linked list in data flow group
+    struct audio_stream_group *group;	// data flow group node
+    struct audio_frame_copy *frame_copy;	// data branch node
+    int (*prob_handler)(struct audio_stream_entry *,  struct audio_data_frame *in);	// preprocessing
     int (*data_handler)(struct audio_stream_entry *,  struct audio_data_frame *in,
-                        struct audio_data_frame *out);					// 数据处理
-    void (*data_process_len)(struct audio_stream_entry *,  int len);	// 后级返回使用的数据长度
-    void (*data_clear)(struct audio_stream_entry *);					// 清除节点数据
-    int (*ioctrl)(struct audio_stream_entry *, int cmd, int *param);	// 节点IOCTRL
+                        struct audio_data_frame *out);					// Data processing
+    void (*data_process_len)(struct audio_stream_entry *,  int len);	// The subsequent stage returns the data length used
+    void (*data_clear)(struct audio_stream_entry *);					// Clear node data
+    int (*ioctrl)(struct audio_stream_entry *, int cmd, int *param);	// nodeioctrl
 };
 
 /*
- * 数据流分支
- * 支持一传多（分支）功能，内部自动生成struct audio_frame_copy来处理多个分支
- * 有多少个分支就会申请多少个空间，数据分别拷贝到对应分支空间然后往后传递
+ *Data flow branch
+ *Supports one pass to multiple (branch) function, and automatically generates struct audio_frame_copy internally to handle multiple branches
+ *How many spaces will be applied for as many branches as there are, and the data will be copied to the corresponding branch spaces and then transferred later.
  */
 struct audio_frame_copy {
-    struct list_head head;				// 链表。用于连接各个分支
-    struct audio_data_frame frame;		// 保存上层的传输内容
-    struct audio_stream_entry entry;	// 连接上层的节点
+    struct list_head head;				// linked list. Used to connect various branches
+    struct audio_data_frame frame;		// Save the transmission content of the upper layer
+    struct audio_stream_entry entry;	// Connect to upper-layer nodes
 };
 
 
 
 /*
 *********************************************************************
-*                  Audio Stream Open
-* Description: 创建一个数据流
-* Arguments  : *priv		resume回调的私有参数
-*              resume		模块唤醒数据流时的回调函数
-* Return	 : 数据流句柄
-* Note(s)    : None.
+*Audio Stream Open
+*Description: Create a data stream
+*Arguments: *private parameters of resume callback
+*The callback function when the resume module wakes up the data stream
+*Return: data stream handle
+*Note(s): None.
 *********************************************************************
 */
 struct audio_stream *audio_stream_open(void *priv, void (*resume)(void *priv));
 
 /*
 *********************************************************************
-*                  Audio Stream Add First
-* Description: 添加第一个数据流节点
-* Arguments  : *stream		数据流句柄
-*              *entry		数据流节点句柄
-* Return	 : None.
-* Note(s)    : 第一个节点一般为解码输出
+*Audio Stream Add First
+*Description: Add the first data flow node
+*Arguments: *stream data stream handle
+**entry data flow node handle
+*Return: None.
+*Note(s): The first node is generally the decoding output
 *********************************************************************
 */
 void audio_stream_add_first(struct audio_stream *stream,
@@ -117,12 +117,12 @@ void audio_stream_add_first(struct audio_stream *stream,
 
 /*
 *********************************************************************
-*                  Audio Stream Add Head
-* Description: 将节点插入到数据流的first节点后面
-* Arguments  : *stream		数据流句柄
-*              *entry		数据流节点句柄
-* Return	 : None.
-* Note(s)    : None.
+*Audio Stream Add Head
+*Description: Insert the node after the first node of the data stream
+*Arguments: *stream data stream handle
+**entry data flow node handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_stream_add_head(struct audio_stream *stream,
@@ -130,12 +130,12 @@ void audio_stream_add_head(struct audio_stream *stream,
 
 /*
 *********************************************************************
-*                  Audio Stream Add Tail
-* Description: 将节点放到数据流的最后
-* Arguments  : *stream		数据流句柄
-*              *entry		数据流节点句柄
-* Return	 : None.
-* Note(s)    : None.
+*Audio Stream Add Tail
+*Description: Place the node at the end of the data stream
+*Arguments: *stream data stream handle
+**entry data flow node handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_stream_add_tail(struct audio_stream *stream,
@@ -143,12 +143,12 @@ void audio_stream_add_tail(struct audio_stream *stream,
 
 /*
 *********************************************************************
-*                  Audio Stream Add Entry
-* Description: 将output节点添加到input节点之后
-* Arguments  : *input		数据流节点句柄
-*              *output		需要添加的数据流节点句柄
-* Return	 : None.
-* Note(s)    : 如果input节点后面已经连接有节点，将创建数据流分支处理
+*Audio Stream Add Entry
+*Description: Add the output node after the input node
+*Arguments: *input data flow node handle
+**output The handle of the data flow node that needs to be added
+*Return: None.
+*Note(s): If there is a node connected behind the input node, a data flow branch processing will be created.
 *********************************************************************
 */
 void audio_stream_add_entry(struct audio_stream_entry *input,
@@ -156,13 +156,13 @@ void audio_stream_add_entry(struct audio_stream_entry *input,
 
 /*
 *********************************************************************
-*                  Audio Stream Add List
-* Description: 将entry数组中节点按顺序添加到数据流中
-* Arguments  : *stream		数据流句柄
-*              *entry[]		数据流节点数组
-*              num			节点总个数
-* Return	 : None.
-* Note(s)    : None.
+*Audio Stream Add List
+*Description: Add the nodes in the entry array to the data stream in order
+*Arguments: *stream data stream handle
+**entry[] data flow node array
+*num total number of nodes
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_stream_add_list(struct audio_stream *stream,
@@ -170,11 +170,11 @@ void audio_stream_add_list(struct audio_stream *stream,
 
 /*
 *********************************************************************
-*                  Audio Stream Delete Entry
-* Description: 将节点从数据流中删除
-* Arguments  : *entry		数据流节点句柄
-* Return	 : None.
-* Note(s)    : None.
+*Audio Stream Delete Entry
+*Description: Remove the node from the data flow
+*Arguments: *entry data flow node handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_stream_del_entry(struct audio_stream_entry *entry);
@@ -182,12 +182,12 @@ void audio_stream_del_entry(struct audio_stream_entry *entry);
 
 /*
 *********************************************************************
-*                  Audio Stream Delete List Entry
-* Description: 依次将数组中的节点删除
-* Arguments  : *entry[]		数据流节点数组
-*              num			节点总个数
-* Return	 : None.
-* Note(s)    : None.
+*Audio Stream Delete List Entry
+*Description: Delete the nodes in the array one by one
+*Arguments: *entry[] array of data flow nodes
+*num total number of nodes
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_stream_del_list(struct audio_stream_entry *entry[], int num);
@@ -195,12 +195,12 @@ void audio_stream_del_list(struct audio_stream_entry *entry[], int num);
 
 /*
 *********************************************************************
-*                  Audio Stream Group Add Entry
-* Description: 将节点加入到群组之中
-* Arguments  : *group		数据流群组句柄
-*              *entry		数据流节点句柄
-* Return	 : None.
-* Note(s)    : None.
+*Audio Stream Group Add Entry
+*Description: Add the node to the group
+*Arguments: *group data flow group handle
+**entry data flow node handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_stream_group_add_entry(struct audio_stream_group *group,
@@ -208,12 +208,12 @@ void audio_stream_group_add_entry(struct audio_stream_group *group,
 
 /*
 *********************************************************************
-*                  Audio Stream Group Delete Entry
-* Description: 将节点从群组之中删除
-* Arguments  : *group		数据流群组句柄
-*              *entry		数据流节点句柄
-* Return	 : None.
-* Note(s)    : None.
+*Audio Stream Group Delete Entry
+*Description: Delete the node from the group
+*Arguments: *group data flow group handle
+**entry data flow node handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_stream_group_del_entry(struct audio_stream_group *group,
@@ -221,24 +221,24 @@ void audio_stream_group_del_entry(struct audio_stream_group *group,
 
 /*
 *********************************************************************
-*                  Audio Stream Group Get Entry Number
-* Description: 获取群组中的节点个数
-* Arguments  : *group		数据流群组句柄
-* Return	 : 节点个数
-* Note(s)    : None.
+*Audio Stream Group Get Entry Number
+*Description: Get the number of nodes in the group
+*Arguments: *group data flow group handle
+*Return: number of nodes
+*Note(s): None.
 *********************************************************************
 */
 int audio_stream_group_entry_num(struct audio_stream_group *group);
 
 /*
 *********************************************************************
-*                  Audio Stream Run
-* Description: 数据处理接口
-* Arguments  : *entry		数据流节点句柄
-*              *input		输入数据
-* Return	 : 负数-出错
-* Note(s)    : 数据流依次递归往后传输。直到最后一个节点，或者no_subsequent==1，
-*              或者prob_handler/data_handler处理错误返回负数
+*Audio Stream Run
+*Description: Data processing interface
+*Arguments: *entry data flow node handle
+**input input data
+*Return: Negative number -error
+*Note(s): The data flow is transmitted recursively and backward. Until the last node, or no_subsequent==1,
+*Or prob_handler/data_handler handles errors and returns a negative number
 *********************************************************************
 */
 int audio_stream_run(struct audio_stream_entry *from, struct audio_data_frame *input);
@@ -246,11 +246,11 @@ int audio_stream_run(struct audio_stream_entry *from, struct audio_data_frame *i
 
 /*
 *********************************************************************
-*                  Audio Stream Resume
-* Description: 唤醒数据流
-* Arguments  : *entry		数据流节点句柄
-* Return	 : 0-成功
-* Note(s)    : 最终会递归调用到struct audio_stream结构体中的.resume回调接口
+*Audio Stream Resume
+*Description: Wake up data stream
+*Arguments: *entry data flow node handle
+*Return: 0-success
+*Note(s): The .resume callback interface in the struct audio_stream structure will eventually be called recursively.
 *********************************************************************
 */
 int audio_stream_resume(struct audio_stream_entry *entry);
@@ -258,33 +258,33 @@ int audio_stream_resume(struct audio_stream_entry *entry);
 
 /*
 *********************************************************************
-*                  Audio Stream Clear From Entry
-* Description: 清除指定节点及后续所有节点的数据
-* Arguments  : *entry		数据流节点句柄
-* Return	 : None.
-* Note(s)    : 会清除offset/pass_by等记录，并且调用data_clear回调接口清除用户数据
+*Audio Stream Clear From Entry
+*Description: Clear the data of the specified node and all subsequent nodes
+*Arguments: *entry data flow node handle
+*Return: None.
+*Note(s): Offset/pass_by and other records will be cleared, and the data_clear callback interface will be called to clear user data.
 *********************************************************************
 */
 void audio_stream_clear_from(struct audio_stream_entry *entry);
 
 /*
 *********************************************************************
-*                  Audio Stream Clear
-* Description: 清除数据流所有节点数据
-* Arguments  : *stream		数据流句柄
-* Return	 : None.
-* Note(s)    : 会清除offset/pass_by等记录，并且调用data_clear回调接口清除用户数据
+*Audio Stream Clear
+*Description: Clear all node data in the data stream
+*Arguments: *stream data stream handle
+*Return: None.
+*Note(s): Offset/pass_by and other records will be cleared, and the data_clear callback interface will be called to clear user data.
 *********************************************************************
 */
 void audio_stream_clear(struct audio_stream *stream);
 
 /*
 *********************************************************************
-*                  Audio Stream Clear By Entry
-* Description: 通过数据流某个节点清除数据流所有节点数据
-* Arguments  : *entry		数据流节点句柄
-* Return	 : None.
-* Note(s)    : 先找到数据流起始位置，再调用audio_stream_clear()清除所有节点
+*Audio Stream Clear By Entry
+*Description: Clear all node data of the data flow through a certain node of the data flow.
+*Arguments: *entry data flow node handle
+*Return: None.
+*Note(s): First find the starting position of the data stream, then call audio_stream_clear() to clear all nodes
 *********************************************************************
 */
 void audio_stream_clear_by_entry(struct audio_stream_entry *entry);
@@ -292,11 +292,11 @@ void audio_stream_clear_by_entry(struct audio_stream_entry *entry);
 
 /*
 *********************************************************************
-*                  Audio Stream Check Active From Entry
-* Description: 检测指定节点及后续节点是否有活动情况
-* Arguments  : *entry		数据流节点句柄
-* Return	 : true 		活动
-* Note(s)    : 只要中间有某个节点活动就会返回数据流活动
+*Audio Stream Check Active From Entry
+*Description: Detect whether there is activity on the specified node and subsequent nodes
+*Arguments: *entry data flow node handle
+*Return : true activity
+*Note(s): Data flow activity will be returned as long as there is some node activity in the middle.
 *********************************************************************
 */
 int audio_stream_check_active_from(struct audio_stream_entry *entry);
@@ -304,11 +304,11 @@ int audio_stream_check_active_from(struct audio_stream_entry *entry);
 
 /*
 *********************************************************************
-*                  Audio Stream Close
-* Description: 关闭数据流
-* Arguments  : *stream		数据流句柄
-* Return	 : None.
-* Note(s)    : 需关闭所有数据流节点之后才能调用该函数
+*Audio Stream Close
+*Description: Close the data stream
+*Arguments: *stream data stream handle
+*Return: None.
+*Note(s): This function can only be called after all data flow nodes are closed.
 *********************************************************************
 */
 void audio_stream_close(struct audio_stream *stream);

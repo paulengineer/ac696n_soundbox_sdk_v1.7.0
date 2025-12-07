@@ -1,6 +1,6 @@
 /**
  * @file task_pc.c
- * @brief 从机模式
+ * @brief slave mode
  * @author chenrixin@zh-jieli.com
  * @version 1.0.0
  * @date 2020-02-29
@@ -65,8 +65,8 @@
 extern int usb_audio_demo_init(void);
 extern void usb_audio_demo_exit(void);
 
-static usb_dev usbfd = 0;//SEC(.usb_g_bss);
-static OS_MUTEX msd_mutex ;//SEC(.usb_g_bss);
+static usb_dev usbfd = 0;//Sec(.usb g bss);
+static OS_MUTEX msd_mutex ;//Sec(.usb g bss);
 static u8 msd_in_task;
 static u8 msd_run_reset;
 
@@ -167,8 +167,8 @@ static void usb_msd_free()
 #if TCFG_USB_SLAVE_CDC_ENABLE
 static void usb_cdc_wakeup(struct usb_device_t *usb_device)
 {
-    //回调函数在中断里，正式使用不要在这里加太多东西阻塞中断，
-    //或者先post到任务，由任务调用cdc_read_data()读取再执行后续工作
+    //The callback function is in the interrupt. For formal use, do not add too many things here to block the interrupt.
+    //Or post to the task first, and the task calls cdc_read_data() to read and then perform subsequent work.
     const usb_dev usb_id = usb_device2id(usb_device);
     u8 buf[64] = {0};
     static u8 buf_rx[256] = {0};
@@ -178,8 +178,8 @@ static void usb_cdc_wakeup(struct usb_device_t *usb_device)
     log_debug("cdc rx hook");
     rlen = cdc_read_data(usb_id, buf, 64);
 
-    /* put_buf(buf, rlen);//固件三部测试使用 */
-    /* cdc_write_data(usb_id, buf, rlen);//固件三部测试使用 */
+    /* put_buf(buf, rlen); //Firmware three parts used for testing */
+    /* cdc_write_data(usb_id, buf, rlen);//Three parts of the firmware are used for testing */
 
     if ((buf[0] == 0x5A) && (buf[1] == 0xAA) && (buf[2] == 0xA5)) {
         memset(buf_rx, 0, 256);
@@ -246,8 +246,8 @@ void usb_start()
 
 
 #if TCFG_USB_SLAVE_MSD_ENABLE
-    //没有复用时候判断 sd开关
-    //复用时候判断是否参与复用
+    //Determine the sd switch when there is no reuse
+    //Determine whether to participate in reuse during reuse
 #if (!TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0 && TCFG_SD0_ENABLE)\
      ||(TCFG_SD0_ENABLE && TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0 && TCFG_DM_MULTIPLEX_WITH_SD_PORT != 0)
     msd_register_disk("sd0", NULL);
@@ -350,7 +350,7 @@ int pc_device_event_handler(struct sys_event *event)
             usb_pause();
             mult_sdio_resume();
             switch_app_case = 0;
-#endif//TCFG_USB_CDC_BACKGROUND_RUN
+#endif//Tcfg usb cdc background run
 
 #else
 

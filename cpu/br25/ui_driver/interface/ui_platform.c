@@ -54,14 +54,14 @@ struct fb_map_user {
 };
 
 struct fb_var_screeninfo {
-    u16 s_xoffset;            //显示区域x坐标
-    u16 s_yoffset;            //显示区域y坐标
-    u16 s_xres;               //显示区域宽度
-    u16 s_yres;               //显示区域高度
-    u16 v_xoffset;      //屏幕的虚拟x坐标
-    u16 v_yoffset;      //屏幕的虚拟y坐标
-    u16 v_xres;         //屏幕的虚拟宽度
-    u16 v_yres;         //屏幕的虚拟高度
+    u16 s_xoffset;            //Display area x coordinate
+    u16 s_yoffset;            //Display area y coordinate
+    u16 s_xres;               //Display area width
+    u16 s_yres;               //Display area height
+    u16 v_xoffset;      //The virtual x-coordinate of the screen
+    u16 v_yoffset;      //The virtual y coordinate of the screen
+    u16 v_xres;         //The virtual width of the screen
+    u16 v_yres;         //virtual height of screen
     u16 rotate;
 };
 
@@ -207,8 +207,8 @@ static void draw_rect_range_check(struct rect *r, struct fb_map_user *map)
 }
 
 
-/* 透明色: 16bits 0x55aa      0101 0xxx 1011 01xx 0101 0xxx
- *         24bits 0x50b450    0101 0000 1011 0100 0101 0000 , 80 180 80
+/* Transparent color: 16bits 0x55aa 0101 0xxx 1011 01xx 0101 0xxx
+ *24bits 0x50b450 0101 0000 1011 0100 0101 0000 , 80 180 80
  * */
 void __font_pix_copy(struct draw_context *dc, int format, struct fb_map_user *map, u8 *pix, struct rect *draw, int x, int y,
                      int height, int width, int color)
@@ -220,10 +220,10 @@ void __font_pix_copy(struct draw_context *dc, int format, struct fb_map_user *ma
 
     osd_color = (format == DC_DATA_FORMAT_OSD8) || (format == DC_DATA_FORMAT_OSD8A) ? color & 0xff : color & 0xffff ;
 
-    for (j = 0; j < (height + 7) / 8; j++) { /* 纵向8像素为1字节 */
+    for (j = 0; j < (height + 7) / 8; j++) { /* 8 pixels vertically equals 1 byte */
         for (i = 0; i < width; i++) {
             if (((i + x) >= draw->left)
-                && ((i + x) <= (draw->left + draw->width - 1))) { /* x在绘制区域，要绘制 */
+                && ((i + x) <= (draw->left + draw->width - 1))) { /* X is in the drawing area, to be drawn */
                 u8 pixel = pix[j * width + i];
                 int hh = height - (j * 8);
                 if (hh > 8) {
@@ -231,7 +231,7 @@ void __font_pix_copy(struct draw_context *dc, int format, struct fb_map_user *ma
                 }
                 for (h = 0; h < hh; h++) {
                     if (((y + j * 8 + h) >= draw->top)
-                        && ((y + j * 8 + h) <= (draw->top + draw->height - 1))) { /* y在绘制区域，要绘制 */
+                        && ((y + j * 8 + h) <= (draw->top + draw->height - 1))) { /* Y is in the drawing area, to be drawn */
                         u16 clr = pixel & BIT(h) ? osd_color : 0;
                         if (clr) {
                             if (platform_api->draw_point) {
@@ -295,7 +295,7 @@ struct file_browser {
     struct vfscan *fscan;
     /* struct server *server; */
     struct ui_file_browser bro;
-    struct file_dev dev;//支持三个设备
+    struct file_dev dev;//Supports three devices
 };
 
 
@@ -329,7 +329,7 @@ static int platform_file_get_dev_total()
 static void platform_file_browser_get_dev_info(struct ui_file_browser *_bro, u8 index)
 {
     struct file_browser *bro = container_of(_bro, struct file_browser, bro);
-    struct file_dev *file_dev;//支持三个设备
+    struct file_dev *file_dev;//Supports three devices
 
 
     if (!bro) {
@@ -338,8 +338,8 @@ static void platform_file_browser_get_dev_info(struct ui_file_browser *_bro, u8 
     struct __dev *dev = dev_manager_find_by_index(index, 0);//storage_dev_find_by_index(index);
     if (dev) {
         file_dev = &bro->dev;
-        file_dev->logo = dev_manager_get_logo(dev);//获取设备logo
-        file_dev->root_path = dev_manager_get_root_path_by_logo(dev);//获取设备路径
+        file_dev->logo = dev_manager_get_logo(dev);//Get device logo
+        file_dev->root_path = dev_manager_get_root_path_by_logo(dev);//Get device path
     }
 }
 
@@ -359,7 +359,7 @@ static struct ui_file_browser *platform_file_browser_open(struct rect *r,
     bro->show_mode = show_mode;
 
     if (!path) {
-        dev = dev_manager_find_active(0);///storage_dev_last();//获取最后一个设备的路径
+        dev = dev_manager_find_active(0);///Storage dev last();//Get the path of the last device
         if (!dev) {
             free(bro);
             return NULL;
@@ -372,7 +372,7 @@ static struct ui_file_browser *platform_file_browser_open(struct rect *r,
     }
 
     bro->fscan = fscan(path, ftype, 9);
-    bro->bro.dev_num =  dev_manager_get_total(1);//获取在线设备总数
+    bro->bro.dev_num =  dev_manager_get_total(1);//Get the total number of online devices
 
     if (bro->fscan) {
         bro->bro.file_number = bro->fscan->file_number;
@@ -437,7 +437,7 @@ static int platform_get_file_attrs(struct ui_file_browser *_bro,
     /* printf("y =%d  m =%d d = %d,h = %d ,m = %d ,s =%d\n",time->year,time->month,time->day,time->hour,time->min,time->sec);  */
 
 
-    int len = fget_name(file, (u8 *)attrs->fname, 16);//长文件获取有问题
+    int len = fget_name(file, (u8 *)attrs->fname, 16);//Problem retrieving long files
     if (len < 0) {
         fclose(file);
         return -EINVAL;
@@ -455,7 +455,7 @@ static int platform_get_file_attrs(struct ui_file_browser *_bro,
 
 _next:
 
-#if 0//文件系统接口不完善，临时解决
+#if 0//The file system interface is not perfect and needs to be temporarily solved.
     for (i = 0; i < len; i++) {
         if (attrs->fname[i] == '.') {
             break;
@@ -640,11 +640,11 @@ static void *br23_load_widget_info(void *__head, u8 page)
         ui_rotate = rotate[head.rotate];
         ui_core_set_rotate(ui_rotate);
         switch (head.rotate) {
-        case 1: /* 旋转90度 */
+        case 1: /* Rotate 90 degrees */
             ui_hori_mirror = true;
             ui_vert_mirror = false;
             break;
-        case 3:/* 旋转270度 */
+        case 3:/* Rotate 270 degrees */
             ui_hori_mirror = false;
             ui_vert_mirror = true;
             break;
@@ -878,11 +878,11 @@ static void *br23_load_window(int id)
             ui_rotate = rotate[head.rotate];
             ui_core_set_rotate(ui_rotate);
             switch (head.rotate) {
-            case 1: /* 旋转90度 */
+            case 1: /* Rotate 90 degrees */
                 ui_hori_mirror = true;
                 ui_vert_mirror = false;
                 break;
-            case 3:/* 旋转270度 */
+            case 3:/* Rotate 270 degrees */
                 ui_hori_mirror = false;
                 ui_vert_mirror = true;
                 break;
@@ -1878,11 +1878,11 @@ static int br23_show_text(struct draw_context *dc, struct ui_text_attrs *text)
     struct image_file file;
 
 
-    /* 控件从绝对x,y 转成相对图层的x,y */
+    /* The control is converted from absolute x,y to relative layer x,y */
     int x = dc->rect.left;
     int y = dc->rect.top;
 
-    /* 绘制区域从绝对x,y 转成相对图层的x,y */
+    /* The drawing area is converted from absolute x,y to relative layer x,y */
     draw_r.left   = dc->draw.left;
     draw_r.top    = dc->draw.top;
     draw_r.width  = dc->draw.width;
@@ -1904,7 +1904,7 @@ static int br23_show_text(struct draw_context *dc, struct ui_text_attrs *text)
                 info->disp.color  = text->color;
             } else if (dc->data_format == DC_DATA_FORMAT_MONO) {
                 if (text->color == UI_RGB565(TEXT_MONO_INV)) {
-                    info->disp.color = 0x55aa;//清显示
+                    info->disp.color = 0x55aa;//clear display
                 } else {
                     info->disp.color = (text->color != UI_RGB565(TEXT_MONO_CLR)) ? (text->color ? text->color : 0xffff) : 0x55aa;
                 }
@@ -1915,7 +1915,7 @@ static int br23_show_text(struct draw_context *dc, struct ui_text_attrs *text)
             info->text_height = draw_r.height;
             info->flags       = text->flags;
             /* info->offset      = text->offset; */
-            int roll = 0;//需要滚动
+            int roll = 0;//Need to scroll
             int multi_line = 0;
             /* FONT_SHOW_MULTI_LINE */
             if (text->encode == FONT_ENCODE_ANSI) {
@@ -1954,7 +1954,7 @@ static int br23_show_text(struct draw_context *dc, struct ui_text_attrs *text)
                     x += (dc->rect.width - width);
                 }
 
-                if (dc->draw_img.en) {//指定坐标刷新
+                if (dc->draw_img.en) {//Specify coordinate refresh
                     x = dc->draw_img.x;
                     y = dc->draw_img.y;
                 }
@@ -2004,7 +2004,7 @@ static int br23_show_text(struct draw_context *dc, struct ui_text_attrs *text)
                         x += (dc->rect.width - width);
                     }
 
-                    if (dc->draw_img.en) {//指定坐标刷新
+                    if (dc->draw_img.en) {//Specify coordinate refresh
                         x = dc->draw_img.x;
                         y = dc->draw_img.y;
                     }
@@ -2041,7 +2041,7 @@ static int br23_show_text(struct draw_context *dc, struct ui_text_attrs *text)
                     x += (dc->rect.width - width);
                 }
 
-                if (dc->draw_img.en) {//指定坐标刷新
+                if (dc->draw_img.en) {//Specify coordinate refresh
                     x = dc->draw_img.x;
                     y = dc->draw_img.y;
                 }
@@ -2071,7 +2071,7 @@ static int br23_show_text(struct draw_context *dc, struct ui_text_attrs *text)
             x += (dc->rect.width - w_sum);
         }
 
-        if (dc->draw_img.en) {//指定坐标刷新
+        if (dc->draw_img.en) {//Specify coordinate refresh
             x = dc->draw_img.x;
             y = dc->draw_img.y;
         }
@@ -2092,7 +2092,7 @@ static int br23_show_text(struct draw_context *dc, struct ui_text_attrs *text)
                 color  = text->color;
             } else if (dc->data_format == DC_DATA_FORMAT_MONO) {
                 if (text->color == UI_RGB565(TEXT_MONO_INV)) {
-                    color = 0x55aa;//清显示
+                    color = 0x55aa;//clear display
                 } else {
                     color = (text->color != UI_RGB565(TEXT_MONO_CLR)) ? (text->color ? text->color : 0xffff) : 0x55aa;
                 }
@@ -2158,7 +2158,7 @@ static int br23_show_text(struct draw_context *dc, struct ui_text_attrs *text)
                     color  = text->color;
                 } else if (dc->data_format == DC_DATA_FORMAT_MONO) {
                     if (text->color == UI_RGB565(TEXT_MONO_INV)) {
-                        color = 0x55aa;//清显示
+                        color = 0x55aa;//clear display
                     } else {
                         color = (text->color != UI_RGB565(TEXT_MONO_CLR)) ? (text->color ? text->color : 0xffff) : 0x55aa;
                     }
@@ -2228,7 +2228,7 @@ static int br23_show_text(struct draw_context *dc, struct ui_text_attrs *text)
                         color  = text->color;
                     } else if (dc->data_format == DC_DATA_FORMAT_MONO) {
                         if (text->color == UI_RGB565(TEXT_MONO_INV)) {
-                            color = 0x55aa;//清显示
+                            color = 0x55aa;//clear display
                         } else {
                             color = (text->color != UI_RGB565(TEXT_MONO_CLR)) ? (text->color ? text->color : 0xffff) : 0x55aa;
                         }
@@ -2877,10 +2877,10 @@ int ui_style_file_version_compare(int version)
 int ui_upgrade_file_check_valid()
 {
 #if UI_UPGRADE_RES_ENABLE
-    //简单实现
-    //假设升级界面必须存在，调用了该接口证明资源不完整
-    //需要进行升级
-    smartbox_eflash_flag_set(1);//这个标志的清理需要注意
+    //Simple implementation
+    //It is assumed that the upgrade interface must exist. Calling this interface proves that the resources are incomplete.
+    //Need to upgrade
+    smartbox_eflash_flag_set(1);//Pay attention to the cleaning of this sign
     return 0;
 #endif
     return -ENOENT;

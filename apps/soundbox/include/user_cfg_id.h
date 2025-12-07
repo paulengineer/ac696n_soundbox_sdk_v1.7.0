@@ -1,9 +1,9 @@
 #ifndef _USER_CFG_ID_H_
 #define _USER_CFG_ID_H_
 
-//=================================================================================//
-//                            与APP CASE相关配置项[1 ~ 60]                         //
-//=================================================================================//
+//==================================================================================//
+//                            Configuration items related to APP CASE [1 ~ 60] //
+//==================================================================================//
 #define 	VM_FM_EMITTER_FREQ				 1
 // #define 	VM_FM_EMITTER_DIG_VOL		 	 2
 // #define 	VM_MUSIC_LAST_DEV	    		 3
@@ -134,7 +134,7 @@
 /**/
 #define    	CFG_EFF_SAVE_ID             252
 #define    	CFG_EFF_DATA_ID             253
-/*254 255 内部使用*/
+/*254 255 Internal use*/
 #endif//(VM_ITEM_MAX_NUM > 128)
 
 #endif /* #ifndef _USER_CFG_ID_H_ */

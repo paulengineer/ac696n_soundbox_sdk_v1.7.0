@@ -32,7 +32,7 @@ struct chargebox_platform_data {
     void (*set_baud)(u8 l_r, u32 baudrate);
 };
 
-/////handshake部分
+/////Handshake part
 enum {
     HS_CMD0,
     HS_CMD1,
@@ -61,10 +61,10 @@ enum {
     HS_DELAY_16US,
 };
 
-//自定义指令
+//Custom instructions
 enum {
     CMD_USER = 0xC0,
-    /*可添加自定义指令*/
+    /*Custom instructions can be added*/
 };
 
 struct _hs_hdl {
@@ -75,7 +75,7 @@ struct _hs_hdl {
 extern void handshake_ctrl_init(struct _hs_hdl *hs);
 extern void handshake_send_app(u8 cmd);
 
-//app层使用的接口
+//Interface used by App layer
 extern bool chargebox_api_write_read(u8 l_r, u8 *buf, u8 len, u8 timeout);
 extern void chargebox_api_init(const struct chargebox_platform_data *arg);
 extern void chargebox_api_uninit(void);
@@ -83,9 +83,9 @@ extern void chargebox_api_set_baud(u8 l_r, u32 baudrate);
 extern void chargebox_api_shutdown_port(u8 l_r);
 extern void chargebox_api_close_port(u8 l_r);
 extern void chargebox_api_open_port(u8 l_r);
-extern void chargebox_api_reset(void);//左右耳掉线时调用
+extern void chargebox_api_reset(void);//Called when the left and right ears are disconnected
 
-//协议层api
+//protocol layer api
 extern u8 chargebox_get_power(u8 lr);
 extern u8 chargebox_send_power_close(u8 lr, u8 power, u8 is_charge, u8 other_power);
 extern u8 chargebox_send_power_open(u8 lr, u8 power, u8 is_charge, u8 other_power);

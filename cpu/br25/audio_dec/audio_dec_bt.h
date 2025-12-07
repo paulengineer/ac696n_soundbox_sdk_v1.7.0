@@ -7,24 +7,24 @@
 #include "system/includes.h"
 #include "media/audio_decoder.h"
 
-// a2dp或者esco正在播放
+// A2dp or esco is playing
 u8 bt_audio_is_running(void);
-// a2dp正在播放
+// A2dp is playing
 u8 bt_media_is_running(void);
-// esco正在播放
+// Esco is playing
 u8 bt_phone_dec_is_running();;
 
-// 打开a2dp解码
+// Turn on a2dp decoding
 int a2dp_dec_open(int media_type);
-// 关闭a2dp解码
+// Turn off a2dp decoding
 int a2dp_dec_close();
 
-// 打开esco解码
+// Open esco decoding
 int esco_dec_open(void *, u8);
-// 关闭esco解码
+// Turn off esco decoding
 void esco_dec_close();
 
-// a2dp传输中止
+// A2dp transfer aborted
 void __a2dp_drop_frame(void *p);
 
 #endif

@@ -33,10 +33,10 @@ static u16 power_on_timer = 0;
 
 extern void app_status_handler(enum APP_STATUS status);
 
-//*----------------------------------------------------------------------------*/
-/**@brief    sleep 按键消息入口
-  @param    无
-  @return   1、消息已经处理，不需要发送到common  0、消息发送到common处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief sleep key message entry
+  @param None
+  @return 1. The message has been processed and does not need to be sent to common 0. The message is sent to common for processing
   @note
  */
 /*----------------------------------------------------------------------------*/
@@ -58,9 +58,9 @@ static int sleep_key_event_opr(struct sys_event *event)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    sleep 软关机处理
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief sleep soft shutdown processing
+   @param None
    @return
    @note
 */
@@ -75,9 +75,9 @@ static void sleep_power_off()
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    sleep 关机闪灯处理
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief sleep shutdown flash processing
+   @param None
    @return
    @note
 */
@@ -92,9 +92,9 @@ static void poweroff_led_blink2()
     app_status_handler(APP_STATUS_POWER_CLOSE);
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    sleep 开机闪灯处理
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief sleep boot flash processing
+   @param None
    @return
    @note
 */
@@ -105,9 +105,9 @@ static void poweron_led_blink()
 
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    sleep 模式初始化
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief sleep mode initialization
+   @param None
    @return
    @note
 */
@@ -124,9 +124,9 @@ static void sleep_task_start(void)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    sleep 退出
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief sleep exit
+   @param None
    @return
    @note
 */
@@ -140,11 +140,11 @@ static void sleep_task_close()
     return;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    sleep 模式活跃状态 所有消息入口
-   @param    无
-   @return   1、当前消息已经处理，不需要发送comomon
-   			 0、当前消息不是linein处理的，发送到common统一处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief sleep mode active state all message entries
+   @param None
+   @return 1. The current message has been processed and there is no need to send comomon.
+   			 0. The current message is not processed by linein and is sent to common for unified processing.
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -156,7 +156,7 @@ static int sleep_sys_event_handler(struct sys_event *event)
     case SYS_KEY_EVENT:
         return 1;
     case SYS_DEVICE_EVENT:
-        ///所有设备相关的事件不能返回true， 必须给留给公共处理的地方响应设备上下线
+        ///All device-related events cannot return true and must be left for public processing to respond to the device going online and offline.
         switch ((u32)event->arg) {
         case DRIVER_EVENT_FROM_SD0:
         case DRIVER_EVENT_FROM_SD1:
@@ -181,10 +181,10 @@ static int sleep_sys_event_handler(struct sys_event *event)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    sleep 主任务
-   @param    无
-   @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief sleep main task
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -200,7 +200,7 @@ void app_sleep_task()
         switch (msg[0]) {
         case APP_MSG_SYS_EVENT:
             if (sleep_sys_event_handler((struct sys_event *)(&msg[1])) == false) {
-                app_default_event_deal((struct sys_event *)(&msg[1]));    //由common统一处理
+                app_default_event_deal((struct sys_event *)(&msg[1]));    //Processed uniformly by common
             }
             break;
         default:

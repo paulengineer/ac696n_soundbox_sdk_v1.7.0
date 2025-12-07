@@ -55,7 +55,7 @@ static int stream_sync_data_handler(struct audio_stream_entry *entry,
     if (in->data_len) {
         out->no_subsequent = 1;
     }
-    //输出剩余数据
+    //Output remaining data
     if (stream->out_buf && (stream->out_points < stream->out_total)) {
         struct audio_data_frame frame;
         memset(&frame, 0, sizeof(frame));
@@ -78,7 +78,7 @@ static int stream_sync_data_handler(struct audio_stream_entry *entry,
             break;
 #endif
         }
-        //未输出完退出
+        //Exit without finishing output
         if (stream->out_points < stream->out_total) {
             return 0;
         }

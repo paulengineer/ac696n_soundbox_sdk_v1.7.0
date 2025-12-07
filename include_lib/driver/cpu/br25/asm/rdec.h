@@ -11,15 +11,15 @@ enum rdec_index {
 
 struct rdec_device {
     enum rdec_index index;
-    u8 sin_port0; 	//采样信号端口0
-    u8 sin_port1; 	//采样信号端口1
-    u8 key_value0; 	//键值1
-    u8 key_value1; 	//键值2
+    u8 sin_port0; 	//Sample signal port 0
+    u8 sin_port1; 	//Sampling signal port 1
+    u8 key_value0; 	//Key value 1
+    u8 key_value1; 	//Key value 2
 };
 
 struct rdec_platform_data {
     u8 enable;
-    u8 num; 	//rdec数量
+    u8 num; 	//Rdec quantity
     const struct rdec_device *rdec;
 };
 
@@ -29,7 +29,7 @@ struct rdec_platform_data {
 #define RDEC_PLATFORM_DATA_END() \
 };
 
-/*********************** rdec 初始化 ******************************/
+/*********************** rdec initialization ********************************/
 int rdec_init(const struct rdec_platform_data *user_data);
 s8 get_rdec_rdat(int i);
 

@@ -6,8 +6,8 @@
 #include "file_operate/file_bs_deal.h"
 #include "smartbox/event.h"
 
-#define FILE_BROWSE_BUF_LEN    			250//要小于RCSP MTU, 不要随意改大
-#define FILE_BROWSE_NAME_MAX_LIMIT  	128//限制最大文件夹名称大小
+#define FILE_BROWSE_BUF_LEN    			250//It should be smaller than the RCSP MTU, and do not change it to a larger size at will.
+#define FILE_BROWSE_NAME_MAX_LIMIT  	128//Limit maximum folder name size
 
 #define FILE_BROWSE_TASK_NAME			"file_bs"
 #define MAX_DEEPTH 						9/* 0~9 deepth of system */
@@ -119,7 +119,7 @@ char *smartbox_browser_dev_remap(u32 index)
 u16 file_name_cut(u8 *name, u16 len, u16 len_limit)
 {
     u8 ex_type[8];
-    u8 three_point_hex[] = {0x2E, 0x00, 0x2E, 0x00, 0x2E, 0x00}; //... 显示unicode码
+    u8 three_point_hex[] = {0x2E, 0x00, 0x2E, 0x00, 0x2E, 0x00}; //...display unicode code
     if (len > len_limit) {
         memcpy(name + len_limit - sizeof(three_point_hex), three_point_hex, sizeof(three_point_hex));
         return len_limit;
@@ -160,11 +160,11 @@ static bool browser_get_dir_info(FILE_BS_DEAL *fil_bs, u8 *path_buf, u16 len, u8
         printf("deep err : %d\n", deep);
         return false;
     }
-    /* printf("get deep%d data\n", deep - 1); */
+    /* printf("get deep%d data\n", deep -1); */
     for (i = 1; i < deep; i++) {
         memcpy((u8 *)&deep_clust, path_buf + 4 * i, 4);
         deep_clust = app_ntohl(deep_clust);
-        /* printf("deep_clust:%x\n", deep_clust); */
+        /* Printf ("Deep_clust:%x \ n", Deep_clust); */
         for (j = 1; j < ret + 1; j++) {
             /* file_browse_get_dir(obj, (void *)&dir_info, j, 1); */
             file_bs_get_dir_info(fil_bs, &dir_info, j, 1);
@@ -246,7 +246,7 @@ static u16 add_one_iterm_to_sendbuf(u8 *dest, u16 max_buf_len, u16 offset, FS_DI
         file_data.format = BS_UNICODE;
     }
 
-    ///限制文件名长度
+    ///Limit file name length
     p_dir_info->lfn_buf.lfn_cnt = file_name_cut((u8 *)p_dir_info->lfn_buf.lfn, p_dir_info->lfn_buf.lfn_cnt, FILE_BROWSE_NAME_MAX_LIMIT);
 
     file_data.device = dev_type;
@@ -306,7 +306,7 @@ static void smartbox_browser_task(void *p)
 
         file_printf_dir(&dir_info, 1);
         if (offset && ((offset + dir_info.lfn_buf.lfn_cnt + sizeof(struct JL_FILE_DATA)) > FILE_BROWSE_BUF_LEN)) {
-            ///如果buf不够填充了， 先将数据发送了先，再重新填充
+            ///If buf is not filled enough, send the data first and then refill it.
             ret = JL_DATA_send(JL_OPCODE_DATA, JL_OPCODE_FILE_BROWSE_REQUEST_START, path_data, offset, JL_NOT_NEED_RESPOND);
             if (ret) {
                 printf("send data err: %d, %d\n", ret, offset);
@@ -350,28 +350,28 @@ _EXIT:
 
 void smartbox_browser_start(u8 *data, u16 len)
 {
-    ///检查数据是否有效
+    ///Check if the data is valid
     if (len > sizeof(struct __browser)) {
         return ;
     }
-    ///创建数据解析句柄
+    ///Create data parsing handle
     browser = (struct __browser *)zalloc(sizeof(struct __browser));
     if (browser == NULL) {
         return ;
     }
-    ///解析数据
+    ///Parse data
     memcpy((u8 *)browser, data, sizeof(struct __browser));
     browser->start_num = app_ntohs(browser->start_num);
     browser->dev_handle = app_ntohl(browser->dev_handle);
     browser->path_len = app_ntohs(browser->path_len);
-    ///检查设备范围
+    ///Check device scope
     if (browser->dev_handle >= BS_DEV_MAX) {
         printf("bs dev hdl err !!\n");
         free(browser);
         browser = NULL;
         return ;
     }
-    ///检查是否是已经选定好文件播放
+    ///Check whether the file has been selected for playback
     if (browser->path_type) {
         u8 reason = 2;
         u32 play_file_clust = app_ntohl(browser->path_clust[0]);
@@ -384,7 +384,7 @@ void smartbox_browser_start(u8 *data, u16 len)
             (int)play_file_clust);
         return ;
     }
-    ///目录浏览线程创建
+    ///Directory browsing thread creation
     if (task_create(smartbox_browser_task, (void *)NULL, FILE_BROWSE_TASK_NAME)) {
         free(browser);
         browser = NULL;
@@ -404,7 +404,7 @@ bool smartbox_browser_busy(void)
 
 void smartbox_browser_stop(void)
 {
-    ///删除线程，释放资源
+    ///Delete threads and release resources
     task_kill(FILE_BROWSE_TASK_NAME);
     if (browser) {
         struct __dev *dev;

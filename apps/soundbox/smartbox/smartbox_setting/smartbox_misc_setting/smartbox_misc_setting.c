@@ -37,7 +37,7 @@ static u32 g_misc_setting_update_type = -1;
 
 int register_smartbox_setting_misc_setting(void *misc_setting)
 {
-    // 需要排序
+    // Need to sort
     SMARTBOX_MISC_SETTING_OPT *misc_opt = g_misc_opt_link_head;
     SMARTBOX_MISC_SETTING_OPT *item = (SMARTBOX_SETTING_OPT *)misc_setting;
     SMARTBOX_MISC_SETTING_OPT *existed_item = NULL;
@@ -65,7 +65,7 @@ int register_smartbox_setting_misc_setting(void *misc_setting)
 
 static int misc_setting_init(void)
 {
-    u32 total_len = sizeof(u32); // 1个mask的长度
+    u32 total_len = sizeof(u32); // The length of 1 mask
     SMARTBOX_MISC_SETTING_OPT *misc_opt = g_misc_opt_link_head;
     while (misc_opt) {
         u8 *data = zalloc(misc_opt->misc_data_len);

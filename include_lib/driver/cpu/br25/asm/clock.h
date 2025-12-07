@@ -7,16 +7,16 @@
 #include "asm/clock_define.h"
 /*
 typedef enum {
-    ///原生时钟源作系统时钟源
+    ///Native clock source as system clock source
     SYS_CLOCK_INPUT_RC,
-    SYS_CLOCK_INPUT_BT_OSC,          //BTOSC 双脚(12-26M)
+    SYS_CLOCK_INPUT_BT_OSC, //BTOSC feet (12-26M)
     SYS_CLOCK_INPUT_RTOSCH,
     SYS_CLOCK_INPUT_RTOSCL,
     SYS_CLOCK_INPUT_PAT,
 
-    SYS_CLOCK_INPUT_BT_OSCX2,          //BTOSC 双脚(12-26M)
+    SYS_CLOCK_INPUT_BT_OSCX2, //BTOSC feet (12-26M)
 
-    ///衍生时钟源作系统时钟源
+    ///Derived clock source as system clock source
     SYS_CLOCK_INPUT_PLL_RCL,
     SYS_CLOCK_INPUT_PLL_RCH,
     SYS_CLOCK_INPUT_PLL_BT_OSC,
@@ -26,7 +26,7 @@ typedef enum {
 */
 
 typedef enum {
-    SYS_ICLOCK_INPUT_BTOSC,          //BTOSC 双脚(12-26M)
+    SYS_ICLOCK_INPUT_BTOSC,          //BTOSC feet (12-26M)
     SYS_ICLOCK_INPUT_BTOSCX2,
     SYS_ICLOCK_INPUT_PAT,
 } SYS_ICLOCK_INPUT;
@@ -109,7 +109,7 @@ void clk_init_osc_cap(u8 sel_l, u8 sel_r);
 
 /**
  * @brief clock_set_sfc_max_freq
- * 使用前需要保证所使用的flash支持4bit 100Mhz 模式
+ *Before use, you need to ensure that the flash used supports 4bit 100Mhz mode
  *
  * @param dual_max_freq for cmd 3BH BBH
  * @param quad_max_freq for cmd 6BH EBH

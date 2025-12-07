@@ -4,16 +4,16 @@
 
 
 
-//app自定义消息发送接口
+//App custom message sending interface
 int app_task_put_usr_msg(int msg, int arg_num, ...);
 
-//app消息获取接口(block参数为0表示内部pend，1直接返回)
+//App message acquisition interface (the block parameter is 0 indicating internal pend, and 1 is returned directly)
 void app_task_get_msg(int *msg, int msg_size, int block);
 
-//app按键消息发送接口
+//App button message sending interface
 int app_task_put_key_msg(int msg, int value);
 
-//app清理按键消息接口
+//App cleans key message interface
 void app_task_clear_key_msg();
 
 #endif

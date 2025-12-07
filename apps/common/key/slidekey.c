@@ -67,7 +67,7 @@ void slidekey_update(void)
 {
     local_irq_disable();
     for (int i = 0; i < SLIDEKEY_MAX_CH; i++) {
-        __this->old_ad[i] = (u16) - 1; //设置重置,可实现手动更新一次， 更新通过消息通知
+        __this->old_ad[i] = (u16) - 1; //Settings can be reset to enable manual updates once, and updates will be notified via messages.
         __this->flit_cnt[i] = 0;
     }
     local_irq_enable();
@@ -79,7 +79,7 @@ int slidekey_init(const struct slidekey_platform_data *slidekey_data)
     u8 i = 0;
     //memset(__this, 0x0, sizeof(struct slide_key));
     for (i = 0; i < SLIDEKEY_MAX_CH; i++) {
-        __this->old_ad[i] = (u16) - 1; //设置初值， 防止第一次没有变化， 没有发出单位变化
+        __this->old_ad[i] = (u16) - 1; //Set the initial value to prevent the first time there is no change and no unit change is issued.
         __this->flit_cnt[i] = 0;
     }
     __this->parm = slidekey_data;
@@ -99,7 +99,7 @@ int slidekey_init(const struct slidekey_platform_data *slidekey_data)
         }
     }
 
-    sys_s_hi_timer_add(NULL, slide_key_scan, SLIDEKEY_SCAN_TIME); //注册按键扫描定时器
+    sys_s_hi_timer_add(NULL, slide_key_scan, SLIDEKEY_SCAN_TIME); //Register key scan timer
     return 0;
 }
 

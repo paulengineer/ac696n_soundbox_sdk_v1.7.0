@@ -18,12 +18,12 @@
 #define LOG_CLI_ENABLE
 #include "debug.h"
 
-//充电涓流转恒流的电压点--使用内置充电时有效
+//The voltage point at which charging trickles to constant current. Valid when using built-in charging.
 #define CHARGE_CURRENT_CHANGE   (3000)
 #define CHARGE_FULL_MA          (CHARGE_FULL_mA_30)
 #define CHARGE_SLOW_MA          (CHARGE_mA_40)
-#define CHARGE_WL_FAST_MA       (CHARGE_mA_200)//无线充电时,使用200mA充电电流
-#define CHARGE_FAST_MA          (CHARGE_mA_320)//线充是使用320mA充电电流
+#define CHARGE_WL_FAST_MA       (CHARGE_mA_200)//When charging wirelessly, use 200mA charging current
+#define CHARGE_FAST_MA          (CHARGE_mA_320)//Line charging uses 320mA charging current
 
 #if (TCFG_CHARGE_MOUDLE_OUTSIDE == DISABLE)
 static volatile u8 inside_ma;
@@ -36,10 +36,10 @@ extern void short_det_wakeup_enable();
 static volatile u8 charge_en;
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    根据电池电压设置电流档位
-   @param    无
-   @return   无
-   @note     开始充电时调用该接口切到对应档位
+/**@brief Set the current level according to the battery voltage
+   @param None
+   @return None
+   @note When starting charging, call this interface to switch to the corresponding gear.
 */
 /*------------------------------------------------------------------------------------*/
 #if (TCFG_CHARGE_MOUDLE_OUTSIDE == DISABLE)
@@ -57,7 +57,7 @@ void chargebox_charge_change_current(void *priv)
         CHARGE_mA_SEL(inside_target);
         inside_ma = inside_target;
     } else {
-        //涓流充电时,10s查看一次电量
+        //During trickle charging, check the battery level every 10 seconds.
         CHARGE_mA_SEL(CHARGE_SLOW_MA);
         inside_ma = CHARGE_SLOW_MA;
         charge_timer = sys_timeout_add(NULL, chargebox_charge_change_current, 10000);
@@ -66,9 +66,9 @@ void chargebox_charge_change_current(void *priv)
 #endif
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    开始对电池仓充电
-   @param    无
-   @return   无
+/**@brief Start charging the battery compartment
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -77,9 +77,9 @@ void chargebox_charge_start(void)
     log_info("charge start!\n");
 #if TCFG_CHARGE_MOUDLE_OUTSIDE
     gpio_direction_input(TCFG_STOP_CHARGE_IO);
-    usb_charge_full_wakeup_deal();//外挂充电,开充电时主动去查询一次是否充满
+    usb_charge_full_wakeup_deal();//Plug-in charging, take the initiative to check whether it is fully charged when charging
 #else
-    //先切根据电压切换电流档位,再开充电
+    //First switch the current level according to the voltage, and then start charging.
     chargebox_charge_change_current(NULL);
     charge_start();
 #endif
@@ -87,9 +87,9 @@ void chargebox_charge_start(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    停止对电池仓充电
-   @param    无
-   @return   无
+/**@brief Stop charging the battery compartment
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -111,9 +111,9 @@ void chargebox_charge_close(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    获取系统是否在充电
-   @param    无
-   @return   1:正在充电, 0:充电关闭
+/**@brief Get whether the system is charging
+   @param None
+   @return 1: Charging, 0: Charging is off
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -123,9 +123,9 @@ u8 chargebox_get_charge_en(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电升压开关
-   @param    无
-   @return   无
+/**@brief charging boost switch
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -144,7 +144,7 @@ void chargeIc_boost_ctrl(u8 en)
     sys_info.status[LDO_DET] = en ? STATUS_ONLINE : STATUS_OFFLINE;
 #endif
 #if TCFG_CURRENT_LIMIT_ENABLE
-    //开升压时才去检测耳机充电电流
+    //Only check the headphone charging current when boost is turned on.
     ear_current_detect_enable(en);
 #endif
 #if TCFG_SHORT_PROTECT_ENABLE
@@ -155,9 +155,9 @@ void chargeIc_boost_ctrl(u8 en)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    耳机充电电源开关
-   @param    无
-   @return   无
+/**@brief Headphone charging power switch
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -188,21 +188,21 @@ void chargeIc_pwr_ctrl(u8 en)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电IC初始化
-   @param    null
-   @return   null
-   @note     初始化充电IC相关的引脚
+/**@brief Charging IC initialization
+   @param null
+   @return null
+   @note Initialize the pins related to the charging IC
 */
 /*------------------------------------------------------------------------------------*/
 void chargeIc_init(void)
 {
-    //使能IO输出低电平
+    //Enable io output low level
     gpio_set_die(TCFG_BOOST_CTRL_IO, 0);
     gpio_set_pull_down(TCFG_BOOST_CTRL_IO, 0);
     gpio_set_pull_up(TCFG_BOOST_CTRL_IO, 0);
     gpio_direction_output(TCFG_BOOST_CTRL_IO, 0);
 
-    //PWR_CTRL初始化
+    //Pwr ctrl initialization
     gpio_set_die(TCFG_PWR_CTRL_IO, 0);
     gpio_set_pull_up(TCFG_PWR_CTRL_IO, 0);
     gpio_direction_input(TCFG_PWR_CTRL_IO);
@@ -213,7 +213,7 @@ void chargeIc_init(void)
 #endif
 
 #if TCFG_CHARGE_MOUDLE_OUTSIDE
-    //充电控制脚,高阻时正常充电,输出1时充电截止
+    //Charging control pin, normal charging when the resistance is high, charging is cut off when the output is 1
     charge_en = 1;
     gpio_set_die(TCFG_STOP_CHARGE_IO, 1);
     gpio_set_pull_down(TCFG_STOP_CHARGE_IO, 0);
@@ -224,7 +224,7 @@ void chargeIc_init(void)
         gpio_direction_output(TCFG_STOP_CHARGE_IO, 1);
     }
 #else
-    //内置充电初始化
+    //Built-in charging initialization
     CHGBG_EN(0);
     CHARGE_EN(0);
     CHARGE_WKUP_PND_CLR();

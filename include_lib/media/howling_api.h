@@ -6,33 +6,33 @@
 #include "pemafrow_api.h"
 #include "media/audio_stream.h"
 typedef struct s_howling_para {
-    float notch_Q;//陷波器 Q值
-    float notch_gain;//陷波器gain值
+    float notch_Q;//Notch Q value
+    float notch_gain;//Notch filter gain value
     int fade_time; //fade time
-    float threshold;  //初始化阈值
-    // int depth;  //陷波器深度
-    // int bandwidth;//陷波器带宽
+    float threshold;  //Initialization threshold
+    // int depth; //notch depth
+    // int bandwidth;//notch filter bandwidth
     int sample_rate;
     int channel;
-    // float mode;//陷波器是否降采样
+    // float mode;//Whether the notch filter downsamples
 } HOWLING_PARM_SET;
 
-//啸叫抑制 NotchHowling:
+//Howling suppression NotchHowling:
 typedef struct _NotchHowlingParam {
-    float Q;    	//Q值
-    float gain;		//增益
-    int fade_n;		//启动释放时间
+    float Q;    	//Q value
+    float gain;		//Gain
+    int fade_n;		//Start release time
     float threshold;
 } NotchHowlingParam;
 
 
 
 typedef struct _HOWLING_API_STRUCT_ {
-    HOWLING_PARM_SET 	parm;  //陷波参数
-    void				*ptr;    //运算buf指针
-    HOWLING_PITCHSHIFT_PARM 	parm_2;  //移频参数
-    HOWLING_PITCHSHIFT_FUNC_API *func_api;           //移频函数指针
-    struct audio_stream_entry entry;	// 音频流入口
+    HOWLING_PARM_SET 	parm;  //Notch parameters
+    void				*ptr;    //Arithmetic buf pointer
+    HOWLING_PITCHSHIFT_PARM 	parm_2;  //Frequency shift parameters
+    HOWLING_PITCHSHIFT_FUNC_API *func_api;           //frequency shift function pointer
+    struct audio_stream_entry entry;	// Audio streaming port
     s16 *pre_buf;
     u32 sample_rate;
     u8 run_en;

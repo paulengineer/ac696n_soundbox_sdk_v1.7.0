@@ -3,7 +3,7 @@
 
 
 #if TCFG_UI_LCD_SEG3X9_ENABLE
-//LCD_SEG3X9 真值表选择
+//LCD_SEG3X9 truth table selection
 #define UI_LCD_SEG3X9_TRUE_TABLE1
 
 enum HW_SEG_INDEX {
@@ -50,16 +50,16 @@ struct lcd_seg_icon_seg2pin {
     struct lcd_seg2pin seg2pin;
 };
 
-//=================================================================================//
-//                        		LCD段码屏配置 									   //
-//=================================================================================//
+//==================================================================================//
+//                        		LCD segment screen configuration //
+//==================================================================================//
 #ifdef UI_LCD_SEG3X9_TRUE_TABLE1
 
-/*********** 段码屏3x9真值表**************/
-/* 		0    1     2     3     4     5     6	 7 	   8
-COM0  	1D   1C    "1"   2D    2C    SD    3D	 3C    USB
-COM1  	1E   1G    VOL   2E    2G    MHz   3E	 3G    NONE
-COM2  	1F   1A    1B    2F    2A    2B    3F	 3A    3B
+/*********** Segment screen 3x9 truth table*******************/
+/* 		0 1 2 3 4 5 6 7 8
+COM0 1D 1C "1" 2D 2C SD 3D 3C USB
+COM1 1E 1G VOL 2E 2G MHz 3E 3G NONE
+COM2 1F 1A 1B 2F 2A 2B 3F 3A 3B
 */
 static const struct lcd_seg2pin lcd_seg3x9_seg2pin[] = {
     //com_index, seg_index

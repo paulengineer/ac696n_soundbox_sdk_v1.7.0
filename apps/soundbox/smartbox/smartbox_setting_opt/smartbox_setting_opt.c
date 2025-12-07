@@ -165,7 +165,7 @@ void deal_sibling_setting(u8 *buf)
             opt = opt->next;
         }
     }
-    // 发送事件
+    // Send event
     JL_rcsp_event_to_user(DEVICE_EVENT_FROM_RCSP, MSG_JL_ADV_SETTING_UPDATE, NULL, 0);
 }
 

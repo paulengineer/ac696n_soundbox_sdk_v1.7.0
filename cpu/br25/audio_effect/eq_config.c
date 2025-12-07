@@ -10,7 +10,7 @@
 #include "audio_eff_default_parm.h"
 
 
-//eq_cfg_hw.bin中播歌eq曲线，当作用户自定义模式，参与效果切换.
+//The eq curve played in Eq cfg hw.bin is used as a user-defined mode to participate in effect switching.
 #define EQ_FILE_CP_TO_CUSTOM  0
 
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE
@@ -106,11 +106,11 @@ struct eq_seg_info eq_tab_custom[] = {
     {9, EQ_IIR_TYPE_BAND_PASS, 16000, 0, 0.7f},
 };
 
-// 默认系数表,用户可修改
+// Default coefficient table, user can modify
 const struct eq_seg_info *eq_type_tab[EQ_MODE_MAX] = {
     eq_tab_normal, eq_tab_rock, eq_tab_pop, eq_tab_classic, eq_tab_jazz, eq_tab_country, eq_tab_custom
 };
-// 默认系数表，每个表对应的总增益,用户可修改
+// Default coefficient table, the total gain corresponding to each table, user can modify
 float global_gain_tab[EQ_MODE_MAX] = {0, 0, 0, 0, 0, 0, 0};
 static const u8 tab_section_num[] = {
     ARRAY_SIZE(eq_tab_normal), ARRAY_SIZE(eq_tab_rock),
@@ -122,8 +122,8 @@ static const u8 tab_section_num[] = {
 
 
 /*
- *mode:枚举型EQ_MODE
- *return 返回对应系数表的段数
+ *mode: enum type EQ_MODE
+ *return returns the number of segments corresponding to the coefficient table
  * */
 u8 eq_get_table_nsection(EQ_MODE mode)
 {
@@ -141,7 +141,7 @@ u8 eq_get_table_nsection(EQ_MODE mode)
 
 
 static u8 eq_mode = 0;
-//eq效果表切换
+//Eq effect table switching
 int eq_mode_sw(void)
 {
     eq_mode++;
@@ -158,13 +158,13 @@ int eq_mode_sw(void)
 
     struct audio_eq *eq = get_cur_eq_hdl_by_name(AEID_MUSIC_EQ);
     if (!eq) {
-        //eq未运行时，覆盖music eq的系数buf
+        //When eq is not running, overwrite the coefficient buf of music eq
         music_mode[nor_label].eq_parm.seg_num = nsection;
         music_mode[nor_label].eq_parm.global_gain = global_gain_tab[eq_mode];
         memcpy(music_mode[nor_label].eq_parm.seg, seg, sizeof(struct eq_seg_info)*nsection);
     }
 
-    //music eq运行时，直接设置更新
+    //When music eq is running, directly set the update
     cur_eq_set_global_gain(AEID_MUSIC_EQ, global_gain_tab[eq_mode]);
     for (int i = 0; i < nsection; i++) {
         cur_eq_set_update(AEID_MUSIC_EQ, &seg[i], nsection, 0);
@@ -172,7 +172,7 @@ int eq_mode_sw(void)
 
     return 0;
 }
-//指定设置某个eq效果表
+//Specify and set an eq effect table
 int eq_mode_set(EQ_MODE mode)
 {
 
@@ -190,12 +190,12 @@ int eq_mode_set(EQ_MODE mode)
     }
     struct audio_eq *eq = get_cur_eq_hdl_by_name(AEID_MUSIC_EQ);
     if (!eq) {
-        //eq未运行时，覆盖music eq的系数buf
+        //When eq is not running, overwrite the coefficient buf of music eq
         music_mode[nor_label].eq_parm.seg_num = nsection;
         music_mode[nor_label].eq_parm.global_gain = global_gain_tab[eq_mode];
         memcpy(music_mode[nor_label].eq_parm.seg, seg, sizeof(struct eq_seg_info)*nsection);
     }
-    //music eq运行时，直接设置更新
+    //When music eq is running, directly set the update
     cur_eq_set_global_gain(AEID_MUSIC_EQ, global_gain_tab[eq_mode]);
     for (int i = 0; i < nsection; i++) {
         cur_eq_set_update(AEID_MUSIC_EQ, &seg[i], nsection, 0);
@@ -203,21 +203,21 @@ int eq_mode_set(EQ_MODE mode)
 
     return 0;
 }
-//返回某个eq效果模式标号
+//Returns an eq effect mode label
 EQ_MODE eq_mode_get_cur(void)
 {
     return eq_mode;
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   设置custom系数表的某一段系数
-  @param   seg->index：第几段(从0开始)
-  @param   seg->iir_type:滤波器类型(EQ_IIR_TYPE_HIGH_PASS, EQ_IIR_TYPE_LOW_PASS, EQ_IIR_TYPE_BAND_PASS, EQ_IIR_TYPE_HIGH_SHELF,EQ_IIR_TYPE_LOW_SHELF)
-  @param   seg->freq:中心截止频率(20~22kHz)
-  @param   seg->gain:总增益(-18~18)
-  @param   seg->q : q值（0.3~30）
+/**@brief Set a certain coefficient of the custom coefficient table
+  @param seg->index: Which segment (starting from 0)
+  @param seg->iir_type: filter type (EQ_IIR_TYPE_HIGH_PASS, EQ_IIR_TYPE_LOW_PASS, EQ_IIR_TYPE_BAND_PASS, EQ_IIR_TYPE_HIGH_SHELF,EQ_IIR_TYPE_LOW_SHELF)
+  @param seg->freq: center cutoff frequency (20~22kHz)
+  @param seg->gain: total gain (-18~18)
+  @param seg->q: q value (0.3~30)
   @return
-  @note    外部使用
+  @note external use
   */
 /*----------------------------------------------------------------------------*/
 int eq_mode_set_custom_seg(struct eq_seg_info *seg)
@@ -232,10 +232,10 @@ int eq_mode_set_custom_seg(struct eq_seg_info *seg)
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    获取某个模式eq表内，某一段eq的信息
+/**@brief Get the information of a certain eq in a certain mode eq table
    @param
    @param
-   @return  返回eq信息
+   @return returns eq information
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -255,46 +255,46 @@ struct eq_seg_info *eq_mode_get_seg(EQ_MODE mode, u8 index)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   获取custom系数表的增益、频率
-  @param   index:哪一段
-  @param   freq:中心截止频率
-  @param   gain:增益
+/**@brief Get the gain and frequency of the custom coefficient table
+  @param index:which paragraph
+  @param freq: center cutoff frequency
+  @param gain: gain
   @return
-  @note    外部使用
+  @note external use
   */
 /*----------------------------------------------------------------------------*/
 int eq_mode_set_custom_info(u16 index, int freq, float gain)
 {
-    struct eq_seg_info *seg = eq_mode_get_seg(EQ_MODE_CUSTOM, index);//获取某段eq系数
+    struct eq_seg_info *seg = eq_mode_get_seg(EQ_MODE_CUSTOM, index);//Get the eq coefficient of a certain segment
     if (!seg) {
         return -1;
     }
-    seg->freq = freq;//修改freq gain
+    seg->freq = freq;//Modify freq gain
     seg->gain = gain;
-    eq_mode_set_custom_seg(seg);//重设系数
+    eq_mode_set_custom_seg(seg);//Reset coefficient
 
-    eq_mode_set(EQ_MODE_CUSTOM);//设置更新系数
+    eq_mode_set(EQ_MODE_CUSTOM);//Set update factor
     return 0;
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   设置用custom系数表一段eq的增益
-  @param   index:哪一段
-  @param   gain:增益
+/**@brief Set the gain of a segment of eq using custom coefficients
+  @param index:which paragraph
+  @param gain: gain
   @return
-  @note    外部使用
+  @note external use
   */
 /*----------------------------------------------------------------------------*/
 int eq_mode_set_custom_param(u16 index, int gain)
 {
-    struct eq_seg_info *seg = eq_mode_get_seg(EQ_MODE_CUSTOM, index);//获取某段eq系数
+    struct eq_seg_info *seg = eq_mode_get_seg(EQ_MODE_CUSTOM, index);//Get the eq coefficient of a certain segment
     if (!seg) {
         return -1;
     }
     seg->gain = gain;
-    eq_mode_set_custom_seg(seg);//重设系数
+    eq_mode_set_custom_seg(seg);//Reset coefficient
 
-    eq_mode_set(EQ_MODE_CUSTOM);//设置更新系数
+    eq_mode_set(EQ_MODE_CUSTOM);//Set update factor
     return 0;
 }
 
@@ -321,11 +321,11 @@ s8 eq_mode_get_gain(EQ_MODE mode, u16 index)
     return seg->gain;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief   获取某eq系数表一段eq的中心截止频率
-  @param   mode:EQ_MODE_NORMAL, EQ_MODE_ROCK,EQ_MODE_POP,EQ_MODE_CLASSIC,EQ_MODE_JAZZ,EQ_MODE_COUNTRY, EQ_MODE_CUSTOM
-  @param   index:哪一段
-  @return  中心截止频率
-  @note    外部使用
+/**@brief Get the center cutoff frequency of a section of eq in an eq coefficient table
+  @param mode:EQ_MODE_NORMAL, EQ_MODE_ROCK,EQ_MODE_POP,EQ_MODE_CLASSIC,EQ_MODE_JAZZ,EQ_MODE_COUNTRY, EQ_MODE_CUSTOM
+  @param index:which paragraph
+  @return center cutoff frequency
+  @note external use
   */
 /*----------------------------------------------------------------------------*/
 int eq_mode_get_freq(EQ_MODE mode, u16 index)
@@ -337,11 +337,11 @@ int eq_mode_get_freq(EQ_MODE mode, u16 index)
     return seg->freq;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief   设置用custom系数表一段eq的增益
-  @param   index:哪一段
-  @param   gain:增益
+/**@brief Set the gain of a segment of eq using custom coefficients
+  @param index:which paragraph
+  @param gain: gain
   @return
-  @note    外部使用
+  @note external use
   */
 /*----------------------------------------------------------------------------*/
 void set_global_gain(EQ_MODE mode, float global_gain)

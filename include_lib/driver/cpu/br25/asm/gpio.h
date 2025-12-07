@@ -193,14 +193,14 @@ struct gpio_platform_data {
 /**
  * @brief usb_iomode
  *
- * @param enable 1，使能；0，关闭
+ * @param enable 1, enable; 0, close
  */
 void usb_iomode(u32 enable);
 /**
  * @brief gpio_direction_input
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param dir 1，输入；0，输出
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param dir 1, input; 0, output
  *
  * @return
  */
@@ -210,8 +210,8 @@ int gpio_set_direction(u32 gpio, u32 dir);
 /**
  * @brief gpio_direction_input
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param value 1，输出1,  0，输出0
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param value 1, output 1, 0, output 0
  *
  * @return
  */
@@ -223,7 +223,7 @@ int gpio_set_output_value(u32 gpio, u32 dir);
  * @param gpio [GPIOA GPIOB GPIOC GPIOD GPIOR GPIOUSB]
  * @param start [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
  * @param len  [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
- * @param dat 1，输入；0，输出
+ * @param dat 1，enter；0，output
  *
  * @return
  */
@@ -232,8 +232,8 @@ u32 gpio_dir(u32 gpio, u32 start, u32 len, u32 dat, enum gpio_op_mode op);
 /**
  * @brief gpio_direction_output
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param value 1，输出1；0，输出0
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param value 1, output 1; 0, output 0
  *
  * @return
  */
@@ -245,7 +245,7 @@ int gpio_direction_output(u32 gpio, int value);
  * @param gpio [GPIOA GPIOB GPIOC GPIOD GPIOR GPIOUSB]
  * @param start [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
  * @param len  [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
- * @param dat 1，输入；0，输出
+ * @param dat 1, input; 0, output
  *
  * @return
  */
@@ -254,8 +254,8 @@ u32 gpio_out(u32 gpio, u32 start, u32 len, u32 dat);
 /**
  * @brief gpio_set_pull_up
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param value 1，上拉；0，不上拉
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param value 1, pull-up; 0, no pull-up
  *
  * @return
  */
@@ -268,7 +268,7 @@ int gpio_set_pull_up(u32 gpio, int value);
  * @param gpio [GPIOA GPIOB GPIOC GPIOD GPIOR GPIOUSB]
  * @param start [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
  * @param len  [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
- * @param dat 1，上拉；0，不上拉
+ * @param dat 1，Pull up；0，No pull-up
  *
  * @return
  */
@@ -277,8 +277,8 @@ u32 gpio_set_pu(u32 gpio, u32 start, u32 len, u32 dat, enum gpio_op_mode op);
 /**
  * @brief gpio_set_pull_down
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param value 1，下拉；0，不下拉
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param value 1, pull-down; 0, no pull-down
  *
  * @return
  */
@@ -290,7 +290,7 @@ int gpio_set_pull_down(u32 gpio, int value);
  * @param gpio [GPIOA GPIOB GPIOC GPIOD GPIOR GPIOUSB]
  * @param start [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
  * @param len  [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
- * @param dat 1，下拉；0，不下拉
+ * @param dat 1, pull down; 0, no pull down
  *
  * @return
  */
@@ -299,8 +299,8 @@ u32 gpio_set_pd(u32 gpio, u32 start, u32 len, u32 dat, enum gpio_op_mode op);
 /**
  * @brief gpio_set_hd0
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param value 1，增强输出；0，不增强输出
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param value 1, enhance output; 0, do not enhance output
  *
  * @return
  */
@@ -309,8 +309,8 @@ u32 gpio_set_hd0(u32 gpio, u32 value);
 /**
  * @brief gpio_set_hd
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param value 1，增强输出；0，不增强输出
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param value 1, enhance output; 0, do not enhance output
  *
  * @return
  */
@@ -319,8 +319,8 @@ int gpio_set_hd(u32 gpio, int value);
 /**
  * @brief gpio_set_die
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param value 1，IO普通输入；0，IO模拟输入
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param value 1, IO normal input; 0, IO analog input
  *
  * @return
  */
@@ -329,8 +329,8 @@ int gpio_set_die(u32 gpio, int value);
 /**
  * @brief gpio_set_dieh
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param value 1，IO普通输入；0，IO模拟输入
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param value 1, IO normal input; 0, IO analog input
  *
  * @return
  */
@@ -340,9 +340,9 @@ u32 gpio_set_dieh(u32 gpio, u32 value);
  * @brief gpio_die
  *
  * @param gpio [GPIOA GPIOB GPIOC GPIOD GPIOR GPIOUSB]
- * @param start [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
- * @param len  [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
- * @param dat 1，IO普通输入；0，IO模拟输入
+ * @param start [0-15], GPIOR[0-3], GPIOUSB[0-1]
+ * @param len [0-15], GPIOR[0-3], GPIOUSB[0-1]
+ * @param dat 1, IO normal input; 0, IO analog input
  *
  * @return
  */
@@ -352,9 +352,9 @@ u32 gpio_die(u32 gpio, u32 start, u32 len, u32 dat, enum gpio_op_mode op);
  * @brief gpio_dieh
  *
  * @param gpio [GPIOA GPIOB GPIOC GPIOD GPIOR GPIOUSB]
- * @param start [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
- * @param len  [0-15]，GPIOR[0-3]，GPIOUSB[0-1]
- * @param dat 1，IO普通输入；0，IO模拟输入
+ * @param start [0-15], GPIOR[0-3], GPIOUSB[0-1]
+ * @param len [0-15], GPIOR[0-3], GPIOUSB[0-1]
+ * @param dat 1, IO normal input; 0, IO analog input
  *
  * @return
  */
@@ -363,8 +363,8 @@ u32 gpio_dieh(u32 gpio, u32 start, u32 len, u32 dat, enum gpio_op_mode op);
 /**
  * @brief gpio_set_output_channle
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param clk 参考枚举CHx_UTx_TX，如CH0_UT0_TX
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param clk reference enumeration CHx_UTx_TX, such as CH0_UT0_TX
  *
  * @return
  */
@@ -373,7 +373,7 @@ u32 gpio_output_channle(u32 gpio, u32 clk);
 /**
  * @brief gpio_read
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
  *
  * @return
  */
@@ -390,8 +390,8 @@ u32 gpio_in(u32 gpio);
 /**
  * @brief gpio_write
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
- * @param value 1，输出1；0，输出0
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
+ * @param value 1, output 1; 0, output 0
  *
  * @return
  */
@@ -400,7 +400,7 @@ u32 gpio_write(u32 gpio, u32 value);
 /**
  * @brief gpio_wakeup0 use IN_CHNL0_SEL
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
  *
  * @return
  */
@@ -409,7 +409,7 @@ u32 gpio_wakeup0(u32 gpio);
 /**
  * @brief gpio_irflt_in use IN_CHNL1_SEL
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
  *
  * @return
  */
@@ -418,7 +418,7 @@ u32 gpio_irflt_in(u32 gpio);
 /**
  * @brief gpio_cap_mux use IN_CHNL2_SEL
  *
- * @param gpio 参考宏IO_PORTx_xx，如IO_PORTA_00
+ * @param gpio reference macro IO_PORTx_xx, such as IO_PORTA_00
  *
  * @return
  */
@@ -460,14 +460,14 @@ u32 gpio_close_uart2(void);
 /**
  * @brief gpio_set_uart0
  *
- * @param ch 0:3 选择对应IO br22
- *         |ch|tx|rx|
+ * @param ch 0:3 selects the corresponding IO br22
+ *|ch|tx|rx|
  *         |- |- |- |
- *         |0|PA5_TX|PA6_RX|
- *         |1|PB7_TX|PB8_RX|
- *         |2|PA7_TX|PA8_RX|
- *         |3|预留|预留|
- *         |-1|关闭对应的IO口串口功能|no|
+ *|0|PA5_TX|PA6_RX|
+ *|1|PB7_TX|PB8_RX|
+ *|2|PA7_TX|PA8_RX|
+ *|3|Reserved|Reserved|
+ *|-1|Close the corresponding IO port serial port function |no|
  *
  * @return
  */
@@ -475,14 +475,14 @@ u32 gpio_set_uart0(u32 ch);
 /**
  * @brief gpio_set_uart1
  *
- * @param ch 0:3 选择对应IO  br22
- *         |ch|tx|rx|
+ * @param ch 0:3 selects the corresponding IO br22
+ *|ch|tx|rx|
  *         |- |- |- |
- *         |0|PB5_TX|PB6_RX|
- *         |1|预留|预留|
- *         |2|PA1_TX|PA2_RX|
- *         |3|USBDP |USBDM |
- *         |-1|关闭对应的IO口串口功能|no|
+ *|0|PB5_TX|PB6_RX|
+ *|1|Reserved|Reserved|
+ *|2|PA1_TX|PA2_RX|
+ *|3|USBDP |USBDM |
+ *|-1|Close the corresponding IO port serial port function |no|
  *
  * @return
  */
@@ -490,14 +490,14 @@ u32 gpio_set_uart1(u32 ch);
 /**
  * @brief gpio_set_uart2
  *
- * @param ch 0:3 选择对应IO  br22
- *         |ch|tx|rx|
+ * @param ch 0:3 selects the corresponding IO br22
+ *|ch|tx|rx|
  *         |- |- |- |
- *         |0|PA3_TX|PA4_RX|
- *         |1|预留|预留|
- *         |2|预留|预留|
- *         |3|PA9_TX|PA10_RX|
- *         |-1|关闭对应的IO口串口功能|no|
+ *|0|PA3_TX|PA4_RX|
+ *|1|Reserved|Reserved|
+ *|2|Reserved|Reserved|
+ *|3|PA9_TX|PA10_RX|
+ *|-1|Close the corresponding IO port serial port function |no|
  *
  * @return
  */

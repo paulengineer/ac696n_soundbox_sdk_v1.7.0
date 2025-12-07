@@ -7,7 +7,7 @@
 #define CONFIG_FLASH_SIZE       (1024 * 1024)
 
 //*********************************************************************************//
-//                                 配置开始                                        //
+//                                 Configuration starts //
 //*********************************************************************************//
 #define ENABLE_THIS_MOUDLE					1
 #define DISABLE_THIS_MOUDLE					0
@@ -21,7 +21,7 @@
 #define NO_CONFIG_PORT						(-1)
 
 //*********************************************************************************//
-//                                  app 配置                                       //
+//                                  app configuration //
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
 #define TCFG_APP_MUSIC_EN			        1
@@ -32,47 +32,47 @@
 #define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
-//                               PCM_DEBUG调试配置                                 //
+//                               PCM_DEBUG debug configuration //
 //*********************************************************************************//
 
-//#define AUDIO_PCM_DEBUG					  	//PCM串口调试，写卡通话数据
+//#define AUDIO_PCM_DEBUG //PCM serial port debugging, writing card call data
 
 //*********************************************************************************//
-//                                 UART配置                                        //
+//                                 UART configuration //
 //*********************************************************************************//
-#define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
-#define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
-#define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //串口发送脚配置
-#define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
+#define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //Serial port printing module enable
+#define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //Serial port receiving pin configuration (no config port can be selected for printing)
+#define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //Serial port sending pin configuration
+#define TCFG_UART0_BAUDRATE  				1000000                                //Serial port baud rate configuration
 
 //*********************************************************************************//
-//                                 IIC配置                                        //
+//                                 IIC configuration //
 //*********************************************************************************//
-/*软件IIC设置*/
-#define TCHFG_SOFT_I2C_ENABLE               DISABLE_THIS_MOUDLE                     //软件IIC使能
-#define TCFG_SW_I2C0_CLK_PORT               IO_PORTB_00                             //软件IIC  CLK脚选择
-#define TCFG_SW_I2C0_DAT_PORT               IO_PORTB_03                             //软件IIC  DAT脚选择
-#define TCFG_SW_I2C0_DELAY_CNT              50                                      //IIC延时参数，影响通讯时钟频率
+/*Software IIC settings*/
+#define TCHFG_SOFT_I2C_ENABLE               DISABLE_THIS_MOUDLE                     //Software iic enable
+#define TCFG_SW_I2C0_CLK_PORT               IO_PORTB_00                             //Software IIC CLK pin selection
+#define TCFG_SW_I2C0_DAT_PORT               IO_PORTB_03                             //Software IIC DAT pin selection
+#define TCFG_SW_I2C0_DELAY_CNT              50                                      //Iic delay parameter affects communication clock frequency
 
-/*硬件IIC端口选择
-  SCL         SDA
-  'A': IO_PORT_DP   IO_PORT_DM
-  'B': IO_PORTC_04  IO_PORTC_05
-  'C': IO_PORTB_06  IO_PORTB_07
-  'D': IO_PORTA_05  IO_PORTA_06
+/*Hardware IIC port selection
+  SCL SDA
+  'A': IO_PORT_DP IO_PORT_DM
+  'B': IO_PORTC_04 IO_PORTC_05
+  'C': IO_PORTB_06 IO_PORTB_07
+  'D': IO_PORTA_05 IO_PORTA_06
  */
-#define TCHFG_HW_I2C_ENABLE                 DISABLE_THIS_MOUDLE                     //硬件IIC使能
+#define TCHFG_HW_I2C_ENABLE                 DISABLE_THIS_MOUDLE                     //Hardware iic enable
 #define TCFG_HW_I2C0_PORTS                  'B'
-#define TCFG_HW_I2C0_CLK                    100000                                  //硬件IIC波特率
+#define TCFG_HW_I2C0_CLK                    100000                                  //Hardware iic baud rate
 
 //*********************************************************************************//
-//                                  充电参数配置                                   //
+//                                  Charging parameter configuration //
 //*********************************************************************************//
-//是否支持芯片内置充电
+//Does it support chip built-in charging?
 #define TCFG_CHARGE_ENABLE					DISABLE_THIS_MOUDLE
-//是否支持开机充电
+//Whether to support power-on charging
 #define TCFG_CHARGE_POWERON_ENABLE			DISABLE
-//是否支持拔出充电自动开机功能
+//Does it support the automatic power-on function when unplugging and charging?
 #define TCFG_CHARGE_OFF_POWERON_NE			DISABLE
 
 #define TCFG_CHARGE_FULL_V					CHARGE_FULL_V_4202
@@ -83,32 +83,32 @@
 
 
 //*********************************************************************************//
-//                                  SD 配置                                        //
+//                                  SD configuration //
 //*********************************************************************************//
 #define     SD_CMD_DECT 	0
 #define     SD_CLK_DECT  	1
 #define     SD_IO_DECT 		2
 
 #define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
-//A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
-//B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
-//C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
+//Group A IO: CMD:PC4 CLK:PC5 DAT0:PC3 //Group D IO: CMD:PB2 CLK:PB0 DAT0:PB3
+//Group B IO: CMD:PB6 CLK:PB7 DAT0:PB5 //Group E IO: CMD:PA4 CLK:PC5 DAT0:DM
+//Group C IO: CMD:PA4 CLK:PA2 DAT0:PA3 //Group F IO: CMD:PB6 CLK:PB7 DAT0:PB4
 #define TCFG_SD0_PORTS						'D'
-#define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
+#define TCFG_SD0_DAT_MODE					1//A c696x does not support 4-wire mode
 #define TCFG_SD0_DET_MODE					SD_CLK_DECT
-#define TCFG_SD0_DET_IO 					IO_PORT_DM//当SD_DET_MODE为2时有效
-#define TCFG_SD0_DET_IO_LEVEL				0//IO检查，0：低电平检测到卡。 1：高电平(外部电源)检测到卡。 2：高电平(SD卡电源)检测到卡。
+#define TCFG_SD0_DET_IO 					IO_PORT_DM//Valid when sd det mode is 2
+#define TCFG_SD0_DET_IO_LEVEL				0//IO check, 0: Low level detects card. 1: High level (external power supply) card detected. 2: High level (SD card power supply) card detected.
 #define TCFG_SD0_CLK						(3000000*4L)
 
 
-#define TCFG_KEEP_CARD_AT_ACTIVE_STATUS      1 //保持卡活跃状态
+#define TCFG_KEEP_CARD_AT_ACTIVE_STATUS      1 //Keep card active
 #define TCFG_SD_ACTIVE_STATUS_CTL_EN         0
 
 //*********************************************************************************//
-//                                 USB 配置                                        //
+//                                 USB configuration //
 //*********************************************************************************//
-#define TCFG_PC_ENABLE						TCFG_APP_PC_EN//PC模块使能
-#define TCFG_UDISK_ENABLE					ENABLE_THIS_MOUDLE//U盘模块使能
+#define TCFG_PC_ENABLE						TCFG_APP_PC_EN//PC module enable
+#define TCFG_UDISK_ENABLE					ENABLE_THIS_MOUDLE//U disk module enable
 #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
 
 #include "usb_std_class_def.h"
@@ -119,11 +119,11 @@
 #define TCFG_USB_PORT_CHARGE            DISABLE_THIS_MOUDLE
 #define TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0       DISABLE
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
-//复用情况下，如果使用此USB口作为充电（即LDO5V_IN连接到此USB口），
-//TCFG_OTG_MODE需要或上TCFG_OTG_MODE_CHARGE，用来把charge从host区
-//分开；否则不需要，如果LDO5V_IN与其他IO绑定，则不能或上
+//In the case of reuse, if this USB port is used for charging (that is, LDO5V_IN is connected to this USB port),
+//TCFG_OTG_MODE requires or sets TCFG_OTG_MODE_CHARGE to remove charge from the host area.
+//separate; otherwise not required, if LDO5V_IN is bound to other IO, it cannot or
 //TCFG_OTG_MODE_CHARGE
-#define TCFG_DM_MULTIPLEX_WITH_SD_PORT      0//0:sd0  1:sd1 //dm 参与复用的sd配置
+#define TCFG_DM_MULTIPLEX_WITH_SD_PORT      0//0:sd0 1:sd1 //dm sd configuration participating in reuse
 #undef TCFG_OTG_MODE
 #define TCFG_OTG_MODE                       (TCFG_OTG_MODE_HOST|TCFG_OTG_MODE_SLAVE|TCFG_OTG_MODE_CHARGE|OTG_DET_DP_ONLY)
 #undef TCFG_SD0_DET_MODE
@@ -132,17 +132,17 @@
 #endif
 
 //*********************************************************************************//
-//                                 FLASH 配置                                      //
+//                                 FLASH configuration //
 //*********************************************************************************//
 #define TCFG_CODE_FLASH_ENABLE				DISABLE_THIS_MOUDLE
 
 
 
-//*********************************************************************************//
-//                                 key 配置                                        //
-//*********************************************************************************//
-//#define KEY_NUM_MAX                        	10
-//#define KEY_NUM                            	3
+//*******he shall
+//                                 < ⅍ ////
+//*******he shall
+//#jones of CONY_NOM_MO
+//#jones of CY_NUM 3
 #define KEY_IO_NUM_MAX						6
 #define KEY_AD_NUM_MAX						10
 #define KEY_IR_NUM_MAX						21
@@ -150,40 +150,40 @@
 #define KEY_RDEC_NUM_MAX                    6
 #define KEY_CTMU_TOUCH_NUM_MAX				6
 
-#define MULT_KEY_ENABLE						DISABLE 		//是否使能组合按键消息, 使能后需要配置组合按键映射表
+#define MULT_KEY_ENABLE						DISABLE 		//Whether to enable the combination key message, after enabling it, you need to configure the combination key mapping table
 //*********************************************************************************//
-//                                 iokey 配置                                      //
+//                                 iokey configuration //
 //*********************************************************************************//
-#define TCFG_IOKEY_ENABLE					DISABLE_THIS_MOUDLE //是否使能IO按键
+#define TCFG_IOKEY_ENABLE					DISABLE_THIS_MOUDLE //Whether to enable io button
 
-#define TCFG_IOKEY_POWER_CONNECT_WAY		ONE_PORT_TO_LOW    //按键一端接低电平一端接IO
+#define TCFG_IOKEY_POWER_CONNECT_WAY		ONE_PORT_TO_LOW    //One end of the button is connected to low level and the other end is connected to io
 
-#define TCFG_IOKEY_POWER_ONE_PORT			IO_PORTB_01        //IO按键端口
+#define TCFG_IOKEY_POWER_ONE_PORT			IO_PORTB_01        //Io key port
 
-#define TCFG_IOKEY_PREV_CONNECT_WAY			ONE_PORT_TO_LOW  //按键一端接低电平一端接IO
+#define TCFG_IOKEY_PREV_CONNECT_WAY			ONE_PORT_TO_LOW  //One end of the button is connected to low level and the other end is connected to io
 #define TCFG_IOKEY_PREV_ONE_PORT			IO_PORTB_00
 
-#define TCFG_IOKEY_NEXT_CONNECT_WAY 		ONE_PORT_TO_LOW  //按键一端接低电平一端接IO
+#define TCFG_IOKEY_NEXT_CONNECT_WAY 		ONE_PORT_TO_LOW  //One end of the button is connected to low level and the other end is connected to io
 #define TCFG_IOKEY_NEXT_ONE_PORT			IO_PORTB_02
 
 //*********************************************************************************//
-//                                 adkey 配置                                      //
+//                                 adkey configuration //
 //*********************************************************************************//
-#define TCFG_ADKEY_ENABLE                   ENABLE_THIS_MOUDLE//是否使能AD按键
-#define TCFG_ADKEY_LED_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 LED IO复用，led只能设置蓝灯显示
-#define TCFG_ADKEY_IR_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 红外IO复用
-#define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MOUDLE	//ADKEY 和 LED SPI IO复用
-#define TCFG_ADKEY_PORT                     IO_PORTA_06         //AD按键端口(需要注意选择的IO口是否支持AD功能)
+#define TCFG_ADKEY_ENABLE                   ENABLE_THIS_MOUDLE//Whether to enable the ad button
+#define TCFG_ADKEY_LED_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY and LED IO are multiplexed, and LED can only be set to blue light display.
+#define TCFG_ADKEY_IR_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY and infrared IO multiplexing
+#define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MOUDLE	//ADKEY and LED SPI IO multiplexing
+#define TCFG_ADKEY_PORT                     IO_PORTA_06         //Ad button port (you need to pay attention to whether the selected io port supports ad function)
 #define TCFG_ADKEY_AD_CHANNEL               AD_CH_PA6
-#define TCFG_ADKEY_EXTERN_UP_ENABLE         ENABLE_THIS_MOUDLE //是否使用外部上拉
+#define TCFG_ADKEY_EXTERN_UP_ENABLE         ENABLE_THIS_MOUDLE //Whether to use external pull-up
 
 #if TCFG_ADKEY_EXTERN_UP_ENABLE
-#define R_UP    220                 //22K，外部上拉阻值在此自行设置
+#define R_UP    220                 //22 k, the external pull-up resistance value can be set here
 #else
-#define R_UP    100                 //10K，内部上拉默认10K
+#define R_UP    100                 //10 k, internal pull-up defaults to 10 k
 #endif
 
-//必须从小到大填电阻，没有则同VDDIO,填0x3ffL
+//The resistors must be filled in from small to large, if not, it is the same as vddio, fill in 0x3ff l
 #define TCFG_ADKEY_AD0      (0)                                 //0R
 #define TCFG_ADKEY_AD1      (0x3ffL * 30   / (30   + R_UP))     //3k
 #define TCFG_ADKEY_AD2      (0x3ffL * 62   / (62   + R_UP))     //6.2k
@@ -219,101 +219,101 @@
 #define TCFG_ADKEY_VALUE9                   9
 
 //*********************************************************************************//
-//                                 irkey 配置                                      //
+//                                 irkey configuration //
 //*********************************************************************************//
-#define TCFG_IRKEY_ENABLE                   DISABLE_THIS_MOUDLE//是否使能ir按键
-#define TCFG_IRKEY_PORT                     IO_PORTA_02        //IR按键端口
+#define TCFG_IRKEY_ENABLE                   DISABLE_THIS_MOUDLE//Whether to enable the ir button
+#define TCFG_IRKEY_PORT                     IO_PORTA_02        //Ir key port
 
 //*********************************************************************************//
-//                             tocuh key 配置 (不支持)                                      //
+//                             tocuh key configuration (not supported) //
 //*********************************************************************************//
-//#define TCFG_TOUCH_KEY_ENABLE 				ENABLE_THIS_MOUDLE 		//是否使能触摸按键
-#define TCFG_TOUCH_KEY_ENABLE 				DISABLE_THIS_MOUDLE 		//是否使能触摸按键
+//#define TCFG_TOUCH_KEY_ENABLE ENABLE_THIS_MOUDLE //Whether to enable touch keys
+#define TCFG_TOUCH_KEY_ENABLE 				DISABLE_THIS_MOUDLE 		//Whether to enable touch buttons
 
-/* 触摸按键计数参考时钟选择, 频率越高, 精度越高
-** 可选参数:
+/* Touch key counting reference clock selection, the higher the frequency, the higher the accuracy
+**Optional parameters:
 	1.TOUCH_KEY_OSC_CLK,
-    2.TOUCH_KEY_MUX_IN_CLK,  //外部输入, ,一般不用, 保留
+    2.TOUCH_KEY_MUX_IN_CLK, //External input, generally not used, reserved
     3.TOUCH_KEY_PLL_192M_CLK,
     4.TOUCH_KEY_PLL_240M_CLK,
 */
-#define TCFG_TOUCH_KEY_CLK 					TOUCH_KEY_PLL_192M_CLK 	//触摸按键时钟配置
-#define TCFG_TOUCH_KEY_CHANGE_GAIN 			4 	//变化放大倍数, 一般固定
-#define TCFG_TOUCH_KEY_PRESS_CFG 			-100//触摸按下灵敏度, 类型:s16, 数值越大, 灵敏度越高
-#define TCFG_TOUCH_KEY_RELEASE_CFG0 		-50 //触摸释放灵敏度0, 类型:s16, 数值越大, 灵敏度越高
-#define TCFG_TOUCH_KEY_RELEASE_CFG1 		-80 //触摸释放灵敏度1, 类型:s16, 数值越大, 灵敏度越高
+#define TCFG_TOUCH_KEY_CLK 					TOUCH_KEY_PLL_192M_CLK 	//Touch button clock configuration
+#define TCFG_TOUCH_KEY_CHANGE_GAIN 			4 	//Variable magnification, generally fixed
+#define TCFG_TOUCH_KEY_PRESS_CFG 			-100//Touch press sensitivity, type: s16, the larger the value, the higher the sensitivity
+#define TCFG_TOUCH_KEY_RELEASE_CFG0 		-50 //Touch release sensitivity 0, type: s16, the larger the value, the higher the sensitivity
+#define TCFG_TOUCH_KEY_RELEASE_CFG1 		-80 //Touch release sensitivity 1, type: s16, the larger the value, the higher the sensitivity
 
-//key0配置
-#define TCFG_TOUCH_KEY0_PORT 				IO_PORTB_06  //触摸按键IO配置
-#define TCFG_TOUCH_KEY0_VALUE 				1 		 	 //触摸按键key0 按键值
+//Key0 configuration
+#define TCFG_TOUCH_KEY0_PORT 				IO_PORTB_06  //Touch button io configuration
+#define TCFG_TOUCH_KEY0_VALUE 				1 		 	 //Touch key key0 key value
 
-//key1配置
-#define TCFG_TOUCH_KEY1_PORT 				IO_PORTB_07  //触摸按键key1 IO配置
-#define TCFG_TOUCH_KEY1_VALUE 				2 		 	 //触摸按键key1按键值
-
-//*********************************************************************************//
-//                            ctmu tocuh key 配置 (不支持)                                     //
-//*********************************************************************************//
-#define TCFG_CTMU_TOUCH_KEY_ENABLE              DISABLE_THIS_MOUDLE             //是否使能CTMU触摸按键
-//key0配置
-#define TCFG_CTMU_TOUCH_KEY0_PORT 				IO_PORTB_06  //触摸按键key0 IO配置
-#define TCFG_CTMU_TOUCH_KEY0_VALUE 				0 		 	 //触摸按键key0 按键值
-
-//key1配置
-#define TCFG_CTMU_TOUCH_KEY1_PORT 				IO_PORTB_07  //触摸按键key1 IO配置
-#define TCFG_CTMU_TOUCH_KEY1_VALUE 				1 		 	 //触摸按键key1 按键值
+//Key1 configuration
+#define TCFG_TOUCH_KEY1_PORT 				IO_PORTB_07  //Touch button key1 IO configuration
+#define TCFG_TOUCH_KEY1_VALUE 				2 		 	 //Touch key key1 key value
 
 //*********************************************************************************//
-//                                 rdec_key 配置                                      //
+//                            ctmu tocuh key configuration (not supported) //
 //*********************************************************************************//
-#define TCFG_RDEC_KEY_ENABLE					DISABLE_THIS_MOUDLE //是否使能RDEC按键
-//RDEC0配置
+#define TCFG_CTMU_TOUCH_KEY_ENABLE              DISABLE_THIS_MOUDLE             //Whether to enable CTMU touch buttons
+//key0 configuration
+#define TCFG_CTMU_TOUCH_KEY0_PORT 				IO_PORTB_06  //Touch key key0 IO configuration
+#define TCFG_CTMU_TOUCH_KEY0_VALUE 				0 		 	 //Touch key key0 key value
+
+//Key1 configuration
+#define TCFG_CTMU_TOUCH_KEY1_PORT 				IO_PORTB_07  //Touch button key1 IO configuration
+#define TCFG_CTMU_TOUCH_KEY1_VALUE 				1 		 	 //Touch key key1 key value
+
+//*********************************************************************************//
+//                                 rdec_key configuration //
+//*********************************************************************************//
+#define TCFG_RDEC_KEY_ENABLE					DISABLE_THIS_MOUDLE //Whether to enable the RDEC button
+//RDEC0 configuration
 #define TCFG_RDEC0_ECODE1_PORT					IO_PORTA_03
 #define TCFG_RDEC0_ECODE2_PORT					IO_PORTA_04
 #define TCFG_RDEC0_KEY0_VALUE 				 	0
 #define TCFG_RDEC0_KEY1_VALUE 				 	1
 
-//RDEC1配置
+//Rde c1 configuration
 #define TCFG_RDEC1_ECODE1_PORT					IO_PORTB_02
 #define TCFG_RDEC1_ECODE2_PORT					IO_PORTB_03
 #define TCFG_RDEC1_KEY0_VALUE 				 	2
 #define TCFG_RDEC1_KEY1_VALUE 				 	3
 
-//RDEC2配置
+//Rde c2 configuration
 #define TCFG_RDEC2_ECODE1_PORT					IO_PORTB_04
 #define TCFG_RDEC2_ECODE2_PORT					IO_PORTB_05
 #define TCFG_RDEC2_KEY0_VALUE 				 	4
 #define TCFG_RDEC2_KEY1_VALUE 				 	5
 
 //*********************************************************************************//
-//                                 Audio配置                                       //
+//                                 Audio configuration //
 //*********************************************************************************//
 #define TCFG_AUDIO_ADC_ENABLE				ENABLE_THIS_MOUDLE
-//MIC只有一个声道，固定选择右声道
+//Mic has only one channel, and the right channel is always selected.
 #define TCFG_AUDIO_ADC_MIC_CHA				LADC_CH_MIC_R
-/*MIC LDO电流档位设置：
-    0:0.625ua    1:1.25ua    2:1.875ua    3:2.5ua*/
+/*MIC LDO current gear setting:
+    0:0.625ua 1:1.25ua 2:1.875ua 3:2.5ua*/
 #define TCFG_AUDIO_ADC_LDO_SEL				2
 
-// LADC通道
+// Ladc channel
 #define TCFG_AUDIO_ADC_LINE_CHA0			LADC_LINE1_MASK
 #define TCFG_AUDIO_ADC_LINE_CHA1			LADC_CH_LINE0_L
 
 #define TCFG_AUDIO_DAC_ENABLE				ENABLE_THIS_MOUDLE
 #define TCFG_AUDIO_DAC_LDO_SEL				1
 /*
-DACVDD电压设置(要根据具体的硬件接法来确定):
-    DACVDD_LDO_1_20V        DACVDD_LDO_1_30V        DACVDD_LDO_2_35V        DACVDD_LDO_2_50V
-    DACVDD_LDO_2_65V        DACVDD_LDO_2_80V        DACVDD_LDO_2_95V        DACVDD_LDO_3_10V*/
+DACVDD voltage setting (to be determined according to the specific hardware connection method):
+    DACVDD_LDO_1_20V DACVDD_LDO_1_30V DACVDD_LDO_2_35V DACVDD_LDO_2_50V
+    DACVDD_LDO_2_65V DACVDD_LDO_2_80V DACVDD_LDO_2_95V DACVDD_LDO_3_10V*/
 #define TCFG_AUDIO_DAC_LDO_VOLT				DACVDD_LDO_2_90V
-/*预留接口，未使用*/
+/*Reserved interface, not used*/
 #define TCFG_AUDIO_DAC_PA_PORT				NO_CONFIG_PORT
 /*
-DAC硬件上的连接方式,可选的配置：
-    DAC_OUTPUT_MONO_L               左声道
-    DAC_OUTPUT_MONO_R               右声道
-    DAC_OUTPUT_LR                   立体声
-    DAC_OUTPUT_MONO_LR_DIFF         单声道差分输出
+Connection method on DAC hardware, optional configuration:
+    DAC_OUTPUT_MONO_L left channel
+    DAC_OUTPUT_MONO_R right channel
+    DAC_OUTPUT_LR stereo
+    DAC_OUTPUT_MONO_LR_DIFF Mono differential output
 */
 #define TCFG_AUDIO_DAC_CONNECT_MODE    DAC_OUTPUT_LR
 
@@ -331,17 +331,17 @@ DAC硬件上的连接方式,可选的配置：
 
 #define AUDIO_OUTPUT_AUTOMUTE       0//ENABLE
 /*
- *系统音量类型选择
- *软件数字音量是指纯软件对声音进行运算后得到的
- *硬件数字音量是指dac内部数字模块对声音进行运算后输出
+ *System volume type selection
+ *Software digital volume refers to the sound obtained by pure software.
+ *Hardware digital volume refers to the digital module inside the DAC that calculates the sound and outputs it.
  */
-#define VOL_TYPE_DIGITAL		0	//软件数字音量
-#define VOL_TYPE_ANALOG			1	//硬件模拟音量
-#define VOL_TYPE_AD				2	//联合音量(模拟数字混合调节)
-#define VOL_TYPE_DIGITAL_HW		3  	//硬件数字音量
-#define VOL_TYPE_DIGGROUP       4   //独立通道数字音量
+#define VOL_TYPE_DIGITAL		0	//Software digital volume
+#define VOL_TYPE_ANALOG			1	//Hardware simulated volume
+#define VOL_TYPE_AD				2	//Combined volume (analog and digital hybrid adjustment)
+#define VOL_TYPE_DIGITAL_HW		3  	//Hardware digital volume
+#define VOL_TYPE_DIGGROUP       4   //Independent channel digital volume
 
-//每个解码通道都开启数字音量管理,音量类型为VOL_TYPE_DIGGROUP时要使能
+//Digital volume management is enabled for each decoding channel. It must be enabled when the volume type is vol type diggroup.
 #define SYS_DIGVOL_GROUP_EN     DISABLE
 
 #define SYS_VOL_TYPE            VOL_TYPE_ANALOG
@@ -352,26 +352,26 @@ DAC硬件上的连接方式,可选的配置：
 #endif
 
 /*
- *通话的时候使用数字音量
- *0：通话使用和SYS_VOL_TYPE一样的音量调节类型
- *1：通话使用数字音量调节，更加平滑
+ *Use digital volume during calls
+ *0: The call uses the same volume adjustment type as SYS_VOL_TYPE
+ *1: Calls use digital volume adjustment, which is smoother
  */
 #define TCFG_CALL_USE_DIGITAL_VOLUME		0
 
-// 使能改宏，提示音音量使用music音量
+// Enable changing macros, and use the music volume for the prompt volume.
 #define APP_AUDIO_STATE_WTONE_BY_MUSIC      (1)
-// 0:提示音不使用默认音量； 1:默认提示音音量值
+// 0: The prompt tone does not use the default volume; 1: The default prompt volume value
 #define TONE_MODE_DEFAULE_VOLUME            (0)
 
 /*
- *支持省电容MIC模块
- *(1)要使能省电容mic,首先要支持该模块:TCFG_SUPPORT_MIC_CAPLESS
- *(2)只有支持该模块，才能使能该模块:TCFG_MIC_CAPLESS_ENABLE
+ *Supports capacitor-saving MIC module
+ *(1) To enable the capacitor-saving mic, you must first support the module: TCFG_SUPPORT_MIC_CAPLESS
+ *(2) This module can only be enabled if it supports this module: TCFG_MIC_CAPLESS_ENABLE
  */
 #define TCFG_SUPPORT_MIC_CAPLESS			ENABLE_THIS_MOUDLE
-//省电容MIC使能
+//Capacitor saving mic enable
 #define TCFG_MIC_CAPLESS_ENABLE				DISABLE_THIS_MOUDLE
-//AudioEffects代码链接管理
+//Audio effects code link management
 #define AUDIO_EFFECTS_DRC_AT_RAM			0
 #define AUDIO_EFFECTS_REVERB_AT_RAM			0
 #define AUDIO_EFFECTS_ECHO_AT_RAM			0
@@ -384,143 +384,143 @@ DAC硬件上的连接方式,可选的配置：
 #define AUDIO_EFFECTS_SURROUND_AT_RAM       0
 
 //*********************************************************************************//
-//                                  充电仓配置  (不支持)                                   //
+//                                  Charging box configuration (not supported) //
 //*********************************************************************************//
-#define TCFG_CHARGESTORE_ENABLE				DISABLE_THIS_MOUDLE       //是否支持智能充点仓
+#define TCFG_CHARGESTORE_ENABLE				DISABLE_THIS_MOUDLE       //Whether to support smart recharge warehouse
 #define TCFG_TEST_BOX_ENABLE			    0
-#define TCFG_CHARGESTORE_PORT				IO_PORTA_02               //耳机和充点仓通讯的IO口
-#define TCFG_CHARGESTORE_UART_ID			IRQ_UART1_IDX             //通讯使用的串口号
+#define TCFG_CHARGESTORE_PORT				IO_PORTA_02               //The io port for communication between the headset and the charging station
+#define TCFG_CHARGESTORE_UART_ID			IRQ_UART1_IDX             //Serial number used for communication
 
 #ifdef AUDIO_PCM_DEBUG
 #ifdef	TCFG_TEST_BOX_ENABLE
 #undef 	TCFG_TEST_BOX_ENABLE
-#define TCFG_TEST_BOX_ENABLE				0		//因为使用PCM使用到了串口1
+#define TCFG_TEST_BOX_ENABLE				0		//Because using pcm uses serial port 1
 #endif
 #endif/*AUDIO_PCM_DEBUG*/
 
 //*********************************************************************************//
-//                                  LED 配置                                       //
+//                                  LED configuration //
 //******************************************************************************
 #if TCFG_ADKEY_LED_IO_REUSE
-//打开ADKEY和LED IO复用功能，LED使用ADKEY_IO
-#define TCFG_PWMLED_ENABLE					ENABLE_THIS_MOUDLE			//是否支持PMW LED推灯模块
-#define TCFG_PWMLED_IOMODE					LED_ONE_IO_MODE				//LED模式，单IO还是两个IO推灯
-#define TCFG_PWMLED_PIN						TCFG_ADKEY_PORT						//LED使用的IO口
+//Turn on ADKEY and LED IO multiplexing function, LED uses ADKEY_IO
+#define TCFG_PWMLED_ENABLE					ENABLE_THIS_MOUDLE			//Whether to support PMW LED push light module
+#define TCFG_PWMLED_IOMODE					LED_ONE_IO_MODE				//Led mode, single io or two io push lights
+#define TCFG_PWMLED_PIN						TCFG_ADKEY_PORT						//io port used by Led
 
 #else
 
-#define TCFG_PWMLED_ENABLE					DISABLE_THIS_MOUDLE			//是否支持PMW LED推灯模块
-#define TCFG_PWMLED_IOMODE					LED_ONE_IO_MODE				//LED模式，单IO还是两个IO推灯
-#define TCFG_PWMLED_PIN						IO_PORTB_06					//LED使用的IO口
+#define TCFG_PWMLED_ENABLE					DISABLE_THIS_MOUDLE			//Whether to support PMW LED push light module
+#define TCFG_PWMLED_IOMODE					LED_ONE_IO_MODE				//Led mode, single io or two io push lights
+#define TCFG_PWMLED_PIN						IO_PORTB_06					//io port used by Led
 
 #endif
 //*********************************************************************************//
-//                                  UI 配置                                        //
+//                                  UI configuration //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						DISABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						DISABLE_THIS_MOUDLE 	//Ui master switch
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
-#define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
-// #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
-// #define TCFG_LCD_ST7735S_ENABLE	        ENABLE_THIS_MOUDLE
-// #define TCFG_LCD_ST7789VW_ENABLE	        ENABLE_THIS_MOUDLE
-#define TCFG_SPI_LCD_ENABLE                 DISABLE_THIS_MOUDLE //spi lcd开关
-#define TCFG_TFT_LCD_DEV_SPI_HW_NUM			 1// 1: SPI1    2: SPI2 配置lcd选择的spi口
+#define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI uses LED7 display
+// #define TCFG_UI_LCD_SEG3X9_ENABLE ENABLE_THIS_MOUDLE //UI uses LCD segment code screen display
+// #define TCFG_LCD_ST7735S_ENABLE ENABLE_THIS_MOUDLE
+// #define TCFG_LCD_ST7789VW_ENABLE ENABLE_THIS_MOUDLE
+#define TCFG_SPI_LCD_ENABLE                 DISABLE_THIS_MOUDLE //spi lcd switch
+#define TCFG_TFT_LCD_DEV_SPI_HW_NUM			 1// 1: SPI1 2: SPI2 Configure the SPI port selected by LCD
 
 //*********************************************************************************//
-//                                  时钟配置                                       //
+//                                  Clock configuration //
 //*********************************************************************************//
-#define TCFG_CLOCK_SYS_SRC					SYS_CLOCK_INPUT_PLL_BT_OSC   //系统时钟源选择
-#define TCFG_CLOCK_SYS_HZ					24000000                     //系统时钟设置
-#define TCFG_CLOCK_OSC_HZ					24000000                     //外界晶振频率设置
+#define TCFG_CLOCK_SYS_SRC					SYS_CLOCK_INPUT_PLL_BT_OSC   //System clock source selection
+#define TCFG_CLOCK_SYS_HZ					24000000                     //System clock settings
+#define TCFG_CLOCK_OSC_HZ					24000000                     //External crystal oscillator frequency setting
 #define TCFG_CLOCK_MODE                     CLOCK_MODE_ADAPTIVE
 
 //*********************************************************************************//
-//                                  低功耗配置                                     //
+//                                  Low power configuration //
 //*********************************************************************************//
-#define TCFG_LOWPOWER_POWER_SEL				PWR_LDO15                    //电源模式设置，可选DCDC和LDO
-#define TCFG_LOWPOWER_BTOSC_DISABLE			0                            //低功耗模式下BTOSC是否保持
-#define TCFG_LOWPOWER_LOWPOWER_SEL			0//SLEEP_EN                     //SNIFF状态下芯片是否进入powerdown
+#define TCFG_LOWPOWER_POWER_SEL				PWR_LDO15                    //Power mode settings, optional dcdc and ldo
+#define TCFG_LOWPOWER_BTOSC_DISABLE			0                            //Whether btosc is maintained in low power mode
+#define TCFG_LOWPOWER_LOWPOWER_SEL			0//SLEEP_EN //Whether the chip enters powerdown in SNIFF state
 
-//VDDIO动态设置档位
-#define TCFG_VDDIO_SET_DYNAMIC_EN           DISABLE //使能后 切换的过程会有轻微杂音
+//Vddio dynamically sets gears
+#define TCFG_VDDIO_SET_DYNAMIC_EN           DISABLE //After enabling, there will be slight noise during the switching process.
 #define TCFG_VDDIO_DEV_MOUNT_LEVEL          VDDIOM_VOL_34V
 #define TCFG_VDDIO_DEV_ACCESS_LEVEL         VDDIOM_VOL_34V
 
-/*强VDDIO等级配置,可选：
-    VDDIOM_VOL_20V    VDDIOM_VOL_22V    VDDIOM_VOL_24V    VDDIOM_VOL_26V
-    VDDIOM_VOL_30V    VDDIOM_VOL_30V    VDDIOM_VOL_32V    VDDIOM_VOL_34V*/
+/*Strong VDDIO level configuration, optional:
+    VDDIOM_VOL_20V VDDIOM_VOL_22V VDDIOM_VOL_24V VDDIOM_VOL_26V
+    VDDIOM_VOL_30V VDDIOM_VOL_30V VDDIOM_VOL_32V VDDIOM_VOL_34V*/
 #if TCFG_VDDIO_SET_DYNAMIC_EN
-//VDDIO 设置的值要和vbat的压差要大于300mv左右，否则会出现DAC杂音，
-//VDDIO 动态加载在TCFG_VDDIO_DEV_MOUNT_LEVEL、TCFG_VDDIO_DEV_ACCESS_LEVEL、
-//TCFG_LOWPOWER_VDDIOM_LEVEL直接切换
+//The voltage difference between the value set by VDDIO and vbat must be greater than about 300mv, otherwise DAC noise will occur.
+//VDDIO is dynamically loaded in TCFG_VDDIO_DEV_MOUNT_LEVEL, TCFG_VDDIO_DEV_ACCESS_LEVEL,
+//TCFG_LOWPOWER_VDDIOM_LEVEL direct switch
 #define TCFG_LOWPOWER_VDDIOM_LEVEL			VDDIOM_VOL_30V
 #else
-//VDDIO 设置的值要和vbat的压差要大于300mv左右，否则会出现DAC杂音
+//The voltage difference between the value set by VDDIO and vbat must be greater than about 300mv, otherwise DAC noise will occur.
 #if ((TCFG_SD0_ENABLE) ||(TCFG_SD1_ENABLE))
-#define TCFG_LOWPOWER_VDDIOM_LEVEL			VDDIOM_VOL_34V    //VDDIO 设置的值要和vbat的压差要大于300mv左右，否则会出现DAC杂音
+#define TCFG_LOWPOWER_VDDIOM_LEVEL			VDDIOM_VOL_34V    //The voltage difference between the value set by VDDIO and vbat must be greater than about 300mv, otherwise DAC noise will occur.
 #else
-#define TCFG_LOWPOWER_VDDIOM_LEVEL			VDDIOM_VOL_32V    //VDDIO 设置的值要和vbat的压差要大于300mv左右，否则会出现DAC杂音
+#define TCFG_LOWPOWER_VDDIOM_LEVEL			VDDIOM_VOL_32V    //The voltage difference between the value set by VDDIO and vbat must be greater than about 300mv, otherwise DAC noise will occur.
 #endif
 #endif
-/*弱VDDIO等级配置，可选：
-    VDDIOW_VOL_21V    VDDIOW_VOL_24V    VDDIOW_VOL_28V    VDDIOW_VOL_32V*/
-#define TCFG_LOWPOWER_VDDIOW_LEVEL			VDDIOW_VOL_28V               //弱VDDIO等级配置
+/*Weak VDDIO level configuration, optional:
+    VDDIOW_VOL_21V VDDIOW_VOL_24V VDDIOW_VOL_28V VDDIOW_VOL_32V*/
+#define TCFG_LOWPOWER_VDDIOW_LEVEL			VDDIOW_VOL_28V               //Weak vddio level configuration
 
 //*********************************************************************************//
-//                                  EQ配置                                         //
+//                                  EQ configuration //
 //*********************************************************************************//
-#define TCFG_EQ_ENABLE                      	1     //支持EQ功能,EQ总使能
+#define TCFG_EQ_ENABLE                      	1     //Support eq function, eq is always enabled
 #if TCFG_EQ_ENABLE
-#define TCFG_BT_MUSIC_EQ_ENABLE             	1     //支持蓝牙音乐EQ
-#define TCFG_PHONE_EQ_ENABLE                	1     //支持通话近端EQ
+#define TCFG_BT_MUSIC_EQ_ENABLE             	1     //Support Bluetooth music eq
+#define TCFG_PHONE_EQ_ENABLE                	1     //Support call near-end eq
 #define TCFG_AEC_DCCS_EQ_ENABLE           	    1     // AEC DCCS
 #define TCFG_AEC_UL_EQ_ENABLE           	    1     // AEC UL
-#define TCFG_MUSIC_MODE_EQ_ENABLE           	1     //支持音乐模式EQ
-#define TCFG_LINEIN_MODE_EQ_ENABLE          	1     //支持linein近端EQ
-#define TCFG_FM_MODE_EQ_ENABLE              	0     //支持fm模式EQ
-#define TCFG_SPDIF_MODE_EQ_ENABLE           	1     //支持SPDIF模式EQ
-#define TCFG_PC_MODE_EQ_ENABLE              	1     //支持pc模式EQ
-#define TCFG_AUDIO_OUT_EQ_ENABLE				0 	  //高低音EQ
-#define TCFG_AUDIO_MIC_EFFECT_POST_EQ_ENABLE	0	  //MIC音效后置EQ使能(includes DRC)
+#define TCFG_MUSIC_MODE_EQ_ENABLE           	1     //Support music mode eq
+#define TCFG_LINEIN_MODE_EQ_ENABLE          	1     //Support linein near-end eq
+#define TCFG_FM_MODE_EQ_ENABLE              	0     //Support fm mode eq
+#define TCFG_SPDIF_MODE_EQ_ENABLE           	1     //Support spdif mode eq
+#define TCFG_PC_MODE_EQ_ENABLE              	1     //Support pc mode eq
+#define TCFG_AUDIO_OUT_EQ_ENABLE				0 	  //high bass eq
+#define TCFG_AUDIO_MIC_EFFECT_POST_EQ_ENABLE	0	  //MIC sound effect post-EQ enable (includes DRC)
 
 
-#define EQ_SECTION_MAX                      20//eq 段数
-#define TCFG_DYNAMIC_EQ_ENABLE              0     //动态eq使能，接在eq后，需输入32bit位宽数据
+#define EQ_SECTION_MAX                      20//eq number of segments
+#define TCFG_DYNAMIC_EQ_ENABLE              0     //Dynamic eq enable, connected after eq, 32bit width data needs to be input
 #endif//TCFG_EQ_ENABLE
 
-#define TCFG_DRC_ENABLE						0 	  //DRC 总使能
-#define TCFG_AUDIO_MDRC_ENABLE              0     //多带drc使能  0:关闭多带drc，  1：使能多带drc  2：使能多带drc 并且 多带drc后再做一次全带的drc
+#define TCFG_DRC_ENABLE						0 	  //DRC always enabled
+#define TCFG_AUDIO_MDRC_ENABLE              0     //Multi-band DRC enablement 0: Disable multi-band DRC, 1: Enable multi-band DRC 2: Enable multi-band DRC and do full-band DRC again after multi-band DRC
 #if TCFG_DRC_ENABLE
-#define TCFG_BT_MUSIC_DRC_ENABLE            1     //支持蓝牙音乐DRC
-#define TCFG_MUSIC_MODE_DRC_ENABLE          1     //支持音乐模式DRC
-#define TCFG_LINEIN_MODE_DRC_ENABLE         1     //支持LINEIN模式DRC
-#define TCFG_FM_MODE_DRC_ENABLE             0     //支持FM模式DRC
-#define TCFG_SPDIF_MODE_DRC_ENABLE          1     //支持SPDIF模式DRC
-#define TCFG_PC_MODE_DRC_ENABLE             1     //支持PC模式DRC
-#define TCFG_AUDIO_OUT_DRC_ENABLE			0 	  //高低音EQ后的drc
-#define TCFG_PHONE_DRC_ENABLE               0     //支持通话近端DRC(下行drc)
+#define TCFG_BT_MUSIC_DRC_ENABLE            1     //Support Bluetooth music drc
+#define TCFG_MUSIC_MODE_DRC_ENABLE          1     //Support music mode drc
+#define TCFG_LINEIN_MODE_DRC_ENABLE         1     //Support linein mode drc
+#define TCFG_FM_MODE_DRC_ENABLE             0     //Support fm mode drc
+#define TCFG_SPDIF_MODE_DRC_ENABLE          1     //Support spdif mode drc
+#define TCFG_PC_MODE_DRC_ENABLE             1     //Support pc mode drc
+#define TCFG_AUDIO_OUT_DRC_ENABLE			0 	  //drc after treble and bass eq
+#define TCFG_PHONE_DRC_ENABLE               0     //Support call near-end DRC (downlink DRC)
 #endif//TCFG_DRC_ENABLE
 
-#define LINEIN_MODE_SOLE_EQ_EN              0  //linein模式是否需要独立的eq与drc
+#define LINEIN_MODE_SOLE_EQ_EN              0  //Does Linein mode require independent eq and drc?
 
 //*********************************************************************************//
-//                          新音箱配置工具 && 调音工具                             //
+//                          New speaker configuration tool && tuning tool //
 //*********************************************************************************//
-#define TCFG_SOUNDBOX_TOOL_ENABLE			DISABLE		  	//是否支持音箱在线配置工具
-#define TCFG_EFFECT_TOOL_ENABLE				DISABLE		  	//是否支持在线音效调试,使能该项还需使能EQ总使能TCFG_EQ_ENABL,
-#define TCFG_NULL_COMM						0				//不支持通信
-#define TCFG_UART_COMM						1				//串口通信
-#define TCFG_USB_COMM						2				//USB通信
+#define TCFG_SOUNDBOX_TOOL_ENABLE			DISABLE		  	//Whether to support the speaker online configuration tool
+#define TCFG_EFFECT_TOOL_ENABLE				DISABLE		  	//Whether to support online audio debugging, to enable this item you also need to enable eq total enable tcfg eq enabl,
+#define TCFG_NULL_COMM						0				//unsupported communication
+#define TCFG_UART_COMM						1				//Serial communication
+#define TCFG_USB_COMM						2				//Usb communication
 #if (TCFG_SOUNDBOX_TOOL_ENABLE || TCFG_EFFECT_TOOL_ENABLE)
-#define TCFG_COMM_TYPE						TCFG_USB_COMM	//通信方式选择
+#define TCFG_COMM_TYPE						TCFG_USB_COMM	//Communication method selection
 #else
 #define TCFG_COMM_TYPE						TCFG_NULL_COMM
 #endif
-#define TCFG_ONLINE_TX_PORT					IO_PORT_DP      //UART模式调试TX口选择
-#define TCFG_ONLINE_RX_PORT					IO_PORT_DM      //UART模式调试RX口选择
-#define TCFG_ONLINE_ENABLE                  (TCFG_EFFECT_TOOL_ENABLE)    //是否支持音效在线调试功能
+#define TCFG_ONLINE_TX_PORT					IO_PORT_DP      //Uart mode debugging tx port selection
+#define TCFG_ONLINE_RX_PORT					IO_PORT_DM      //Uart mode debugging rx port selection
+#define TCFG_ONLINE_ENABLE                  (TCFG_EFFECT_TOOL_ENABLE)    //Whether to support the sound effect online debugging function
 
-/***********************************非用户配置区***********************************/
+/*************************************Non-user configuration area*************************************/
 #if (TCFG_SOUNDBOX_TOOL_ENABLE || TCFG_ONLINE_ENABLE)
 #if TCFG_COMM_TYPE == TCFG_UART_COMM
 #undef TCFG_UDISK_ENABLE
@@ -547,29 +547,29 @@ DAC硬件上的连接方式,可选的配置：
 
 
 //*********************************************************************************//
-//                                  混响配置                                   //
+//                                  Reverb configuration //
 //*********************************************************************************//
 #define TCFG_MIC_EFFECT_ENABLE       0//DISABLE
-#define TCFG_MIC_EFFECT_START_DIR    0//开机直接启动混响
+#define TCFG_MIC_EFFECT_START_DIR    0//Start the reverb directly when you turn on the computer
 
-#define MIC_EFFECT_REVERB             1//混响
-#define MIC_EFFECT_ECHO               2//回声
-#define MIC_EFFECT_REVERB_ECHO        3//混响+回声
-#define MIC_EFFECT_MEGAPHONE          4//大声公
-// #define TCFG_MIC_EFFECT_SEL           MIC_EFFECT_REVERB
+#define MIC_EFFECT_REVERB             1//reverberation
+#define MIC_EFFECT_ECHO               2//echo
+#define MIC_EFFECT_REVERB_ECHO        3//Reverb+Echo
+#define MIC_EFFECT_MEGAPHONE          4//Loudspeaker
+// #define TCFG_MIC_EFFECT_SEL MIC_EFFECT_REVERB
 #define TCFG_MIC_EFFECT_SEL           MIC_EFFECT_ECHO
 
 
-#define CALLING_MIC_EFFECT_DISABLE            DISABLE //通话过程中是否关闭混响 1关闭 0不关闭;//置1后会使用默认TCFG_AEC_ENABLE设置
-#define TCFG_MIC_VOICE_CHANGER_ENABLE         DISABLE  //变声模块使能
-#define TCFG_MIC_AUTOTUNE_ENABLE              DISABLE//电音模块使能
-#define TCFG_MIC_TUNNING_EQ_ENABLE            DISABLE//混响高低音使能
-/***********************************非用户配置区***********************************/
+#define CALLING_MIC_EFFECT_DISABLE            DISABLE //Whether to turn off reverberation during the call 1 turns off 0 does not turn off; //After setting to 1, the default TCFG_AEC_ENABLE setting will be used
+#define TCFG_MIC_VOICE_CHANGER_ENABLE         DISABLE  //Voice changing module enabled
+#define TCFG_MIC_AUTOTUNE_ENABLE              DISABLE//Electronic music module enable
+#define TCFG_MIC_TUNNING_EQ_ENABLE            DISABLE//Reverb treble and bass enable
+/*************************************Non-user configuration area*************************************/
 #if TCFG_MIC_EFFECT_ENABLE
 #undef EQ_SECTION_MAX
 #define EQ_SECTION_MAX 25
 #undef AUDIO_EFFECTS_DRC_AT_RAM
-#define AUDIO_EFFECTS_DRC_AT_RAM 1  //开混响DRC放ram
+#define AUDIO_EFFECTS_DRC_AT_RAM 1  //Turn on reverb, drc, put ram
 
 #if (!CALLING_MIC_EFFECT_DISABLE)
 #ifdef TCFG_AEC_ENABLE
@@ -589,17 +589,17 @@ DAC硬件上的连接方式,可选的配置：
 #endif
 #if !TCFG_EQ_ENABLE
 #undef TCFG_EQ_ENABLE
-#define TCFG_EQ_ENABLE 1//混响必开eq
+#define TCFG_EQ_ENABLE 1//Reverb must be turned on eq
 #endif
 #if !TCFG_DRC_ENABLE
 #undef TCFG_DRC_ENABLE
-#define TCFG_DRC_ENABLE 1//混响必开drc
+#define TCFG_DRC_ENABLE 1//Reverb must be turned on drc
 #endif
 
 #endif
 /**********************************************************************************/
 
-#define TCFG_MIC_DODGE_EN  0//闪避是否使能
+#define TCFG_MIC_DODGE_EN  0//Is dodge enabled?
 
 
 #define TCFG_REVERB_SAMPLERATE_DEFUAL  (44100)
@@ -617,39 +617,39 @@ DAC硬件上的连接方式,可选的配置：
 
 
 
-/*********扩音器功能使用mic_effect.c混响流程，功能选配在effect_reg.c中 ***********/
-/*********配置MIC_EFFECT_CONFIG宏定义即可********************************/
-#define TCFG_LOUDSPEAKER_ENABLE            DISABLE //扩音器功能使能
-#define TCFG_USB_MIC_ECHO_ENABLE           DISABLE //不能与TCFG_MIC_EFFECT_ENABLE同时打开
-#define TCFG_USB_MIC_DATA_FROM_MICEFFECT   DISABLE //要确保开usbmic前已经开启混响
+/*********The amplifier function uses the mic_effect.c reverberation process, and the function selection is in effect_reg.c ***********/
+/*********Configure the MIC_EFFECT_CONFIG macro definition*************************************/
+#define TCFG_LOUDSPEAKER_ENABLE            DISABLE //Amplifier function enabled
+#define TCFG_USB_MIC_ECHO_ENABLE           DISABLE //Cannot be turned on at the same time as tcfg mic effect enable
+#define TCFG_USB_MIC_DATA_FROM_MICEFFECT   DISABLE //Make sure the reverb is turned on before turning on the usbmic
 #define TCFG_KARAOKE_EARPHONE              DISABLE
 
 //*********************************************************************************//
-//                                  g-sensor配置                                   //
+//                                  g-sensor configuration //
 //*********************************************************************************//
-#define TCFG_GSENSOR_ENABLE                       0     //gSensor使能
+#define TCFG_GSENSOR_ENABLE                       0     //G sensor enable
 #define TCFG_DA230_EN                             0
 #define TCFG_SC7A20_EN                            0
 #define TCFG_STK8321_EN                           0
-#define TCFG_GSENOR_USER_IIC_TYPE                 0     //0:软件IIC  1:硬件IIC
+#define TCFG_GSENOR_USER_IIC_TYPE                 0     //0: Software IIC 1: Hardware IIC
 
 //*********************************************************************************//
-//                                  系统配置                                         //
+//                                  System configuration //
 //*********************************************************************************//
-#define TCFG_AUTO_SHUT_DOWN_TIME		    0   //没有蓝牙连接自动关机时间
-#define TCFG_SYS_LVD_EN						1   //电量检测使能
-#define TCFG_POWER_ON_NEED_KEY				0	  //是否需要按按键开机配置
-#define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
+#define TCFG_AUTO_SHUT_DOWN_TIME		    0   //Automatic shutdown time when there is no Bluetooth connection
+#define TCFG_SYS_LVD_EN						1   //Power detection enable
+#define TCFG_POWER_ON_NEED_KEY				0	  //Do you need to press the button to start the configuration?
+#define TWFG_APP_POWERON_IGNORE_DEV         4000//Ignore the mounted device when powering on. If it is 0, it will not be ignored. If it is not 0, it will be ignored for n milliseconds.
 
 //*********************************************************************************//
-//                                  蓝牙配置                                       //
+//                                  Bluetooth configuration //
 //*********************************************************************************//
-#define TCFG_USER_TWS_ENABLE                1   //tws功能使能
-#define TCFG_USER_BLE_ENABLE                0   //BLE功能使能
-#define TCFG_USER_BT_CLASSIC_ENABLE         1   //经典蓝牙功能使能
-#define TCFG_BT_SUPPORT_AAC                 0   //AAC格式支持
-#define TCFG_USER_EMITTER_ENABLE            0   //(暂不支持)emitter功能使能
-#define TCFG_BT_SNIFF_ENABLE                0   //bt sniff 功能使能
+#define TCFG_USER_TWS_ENABLE                1   //Tws function enabled
+#define TCFG_USER_BLE_ENABLE                0   //Ble function enabled
+#define TCFG_USER_BT_CLASSIC_ENABLE         1   //Classic Bluetooth function enabled
+#define TCFG_BT_SUPPORT_AAC                 0   //Aac format support
+#define TCFG_USER_EMITTER_ENABLE            0   //(Not supported yet) emitter function enabled
+#define TCFG_BT_SNIFF_ENABLE                0   //bt sniff function enabled
 
 
 #define USER_SUPPORT_PROFILE_SPP    0
@@ -662,30 +662,30 @@ DAC硬件上的连接方式,可选的配置：
 
 
 #if TCFG_USER_TWS_ENABLE
-#define TCFG_BD_NUM						    1   //连接设备个数配置
-#define TCFG_AUTO_STOP_PAGE_SCAN_TIME       0   //配置一拖二第一台连接后自动关闭PAGE SCAN的时间(单位分钟)
-#define TCFG_USER_ESCO_SLAVE_MUTE           1   //对箱通话slave出声音
+#define TCFG_BD_NUM						    1   //Configuration of the number of connected devices
+#define TCFG_AUTO_STOP_PAGE_SCAN_TIME       0   //Configure the time for automatically closing PAGE SCAN after the first one-to-two device is connected (unit: minutes)
+#define TCFG_USER_ESCO_SLAVE_MUTE           1   //The slave makes a sound when talking to the box
 #else
-#define TCFG_BD_NUM						    1   //连接设备个数配置
-#define TCFG_AUTO_STOP_PAGE_SCAN_TIME       0 //配置一拖二第一台连接后自动关闭PAGE SCAN的时间(单位分钟)
-#define TCFG_USER_ESCO_SLAVE_MUTE           0   //对箱通话slave出声音
+#define TCFG_BD_NUM						    1   //Configuration of the number of connected devices
+#define TCFG_AUTO_STOP_PAGE_SCAN_TIME       0 //Configure the time for automatically closing PAGE SCAN after the first one-to-two device is connected (unit: minutes)
+#define TCFG_USER_ESCO_SLAVE_MUTE           0   //The slave makes a sound when talking to the box
 #endif
 
 
-#define BT_INBAND_RINGTONE                  0   //是否播放手机自带来电铃声
-#define BT_PHONE_NUMBER                     1   //是否播放来电报号
-#define BT_SYNC_PHONE_RING                  1   //是否TWS同步播放来电铃声
-#define BT_SUPPORT_DISPLAY_BAT              1   //是否使能电量检测
-#define BT_SUPPORT_MUSIC_VOL_SYNC           1   //是否使能音量同步
+#define BT_INBAND_RINGTONE                  0   //Whether to play the phone’s own ringtone
+#define BT_PHONE_NUMBER                     1   //Whether to play the incoming call number
+#define BT_SYNC_PHONE_RING                  1   //Whether tws plays ringtones for incoming calls simultaneously
+#define BT_SUPPORT_DISPLAY_BAT              1   //Whether to enable power detection
+#define BT_SUPPORT_MUSIC_VOL_SYNC           1   //Whether to enable volume synchronization
 
-#define TCFG_BLUETOOTH_BACK_MODE			1	//后台模式,不支持FM
+#define TCFG_BLUETOOTH_BACK_MODE			1	//Background mode, does not support fm
 
 // #if(TCFG_BLUETOOTH_BACK_MODE)
 // #error "ont support background mode!!!!"
 // #endif
 
 #if (TCFG_BLUETOOTH_BACK_MODE == 0)
-//696非后台解码库空间使用overlay
+//696 Non-background decoding library space uses overlay
 #ifdef TCFG_MEDIA_LIB_USE_MALLOC
 #undef TCFG_MEDIA_LIB_USE_MALLOC
 #define TCFG_MEDIA_LIB_USE_MALLOC			0
@@ -695,10 +695,10 @@ DAC硬件上的连接方式,可选的配置：
 #define CONFIG_LOCAL_TWS_ENABLE				1
 
 #if (TCFG_USER_TWS_ENABLE && TCFG_BLUETOOTH_BACK_MODE) && (TCFG_BT_SNIFF_ENABLE==0) && (CONFIG_LOCAL_TWS_ENABLE)
-#define TCFG_DEC2TWS_ENABLE					1	// 本地解码转发
-#define TCFG_PCM_ENC2TWS_ENABLE				1	// pcm编码转发
-#define TCFG_TONE2TWS_ENABLE				1	// 提示音转发
-#define TCFG_DEC2TWS_TASK_ENABLE			0	// localtws使用单独task
+#define TCFG_DEC2TWS_ENABLE					1	// Local decoding and forwarding
+#define TCFG_PCM_ENC2TWS_ENABLE				1	// Pcm code forwarding
+#define TCFG_TONE2TWS_ENABLE				1	// Prompt tone forwarding
+#define TCFG_DEC2TWS_TASK_ENABLE			0	// Localtws uses separate tasks
 #else
 #define TCFG_DEC2TWS_ENABLE					0
 #define TCFG_PCM_ENC2TWS_ENABLE				0
@@ -711,23 +711,23 @@ DAC硬件上的连接方式,可选的配置：
 #endif
 
 //*********************************************************************************//
-//                                  linein配置                                     //
+//                                  linein configuration //
 //*********************************************************************************//
-#define TCFG_LINEIN_ENABLE					TCFG_APP_LINEIN_EN	// linein使能
-// #define TCFG_LINEIN_LADC_IDX				0					// linein使用的ladc通道，对应ladc_list
+#define TCFG_LINEIN_ENABLE					TCFG_APP_LINEIN_EN	// linein enable
+// #define TCFG_LINEIN_LADC_IDX 0 //ladc channel used by linein, corresponding to ladc_list
 #define TCFG_LINEIN_LR_CH					AUDIO_LIN0L_CH
-#define TCFG_LINEIN_CHECK_PORT				IO_PORTB_01			// linein检测IO
-#define TCFG_LINEIN_PORT_UP_ENABLE        	1					// 检测IO上拉使能
-#define TCFG_LINEIN_PORT_DOWN_ENABLE       	0					// 检测IO下拉使能
-#define TCFG_LINEIN_AD_CHANNEL             	NO_CONFIG_PORT		// 检测IO是否使用AD检测
-#define TCFG_LINEIN_VOLTAGE                	0					// AD检测时的阀值
+#define TCFG_LINEIN_CHECK_PORT				IO_PORTB_01			// Linein detectionio
+#define TCFG_LINEIN_PORT_UP_ENABLE        	1					// Detect io pull-up enable
+#define TCFG_LINEIN_PORT_DOWN_ENABLE       	0					// Detect io pull-down enable
+#define TCFG_LINEIN_AD_CHANNEL             	NO_CONFIG_PORT		// Detect whether io uses ad detection
+#define TCFG_LINEIN_VOLTAGE                	0					// Threshold during Ad detection
 #define TCFG_LINEIN_INPUT_WAY               LINEIN_INPUT_WAY
-#define TCFG_LINEIN_MULTIPLEX_WITH_FM		DISABLE 				// linein 脚与 FM 脚复用
-#define TCFG_LINEIN_MULTIPLEX_WITH_SD		DISABLE 				// linein 检测与 SD cmd 复用
-#define TCFG_LINEIN_SD_PORT		            0// 0:sd0 1:sd1     //选择复用的sd
+#define TCFG_LINEIN_MULTIPLEX_WITH_FM		DISABLE 				// Linein foot and FM foot are reused
+#define TCFG_LINEIN_MULTIPLEX_WITH_SD		DISABLE 				// Linein detection and SD cmd reuse
+#define TCFG_LINEIN_SD_PORT		            0// 0:sd0 1:sd1 //Select the reused sd
 
 //*********************************************************************************//
-//                                  music 配置                                     //
+//                                  music configuration //
 //*********************************************************************************//
 #define TCFG_DEC_G729_ENABLE                ENABLE
 #define TCFG_DEC_MP3_ENABLE					ENABLE
@@ -750,49 +750,49 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_DEC_DECRYPT_ENABLE				DISABLE
 #define TCFG_DEC_DECRYPT_KEY				(0x12345678)
 
-////<变速变调
+////<variable speed and pitch
 #define TCFG_SPEED_PITCH_ENABLE             DISABLE//
 //*********************************************************************************//
-//                                  fm 配置                                     //
+//                                  fm configuration //
 //*********************************************************************************//
-#define TCFG_FM_ENABLE							TCFG_APP_FM_EN // fm 使能
+#define TCFG_FM_ENABLE							TCFG_APP_FM_EN // fm enable
 #define TCFG_FM_INSIDE_ENABLE					DISABLE
-#define TCFG_FM_RDA5807_ENABLE					DISABLE //需要使能软件IIC模块
-#define TCFG_FM_BK1080_ENABLE					DISABLE //需要使能软件IIC模块
-#define TCFG_FM_QN8035_ENABLE					DISABLE //需要使能软件IIC模块
+#define TCFG_FM_RDA5807_ENABLE					DISABLE //Need to enable software iic module
+#define TCFG_FM_BK1080_ENABLE					DISABLE //Need to enable software iic module
+#define TCFG_FM_QN8035_ENABLE					DISABLE //Need to enable software iic module
 
-#define TCFG_FMIN_LADC_IDX				1				// linein使用的ladc通道，对应ladc_list
+#define TCFG_FMIN_LADC_IDX				1				// The ladc channel used by Linein corresponds to ladc list
 #define TCFG_FMIN_LR_CH					AUDIO_LIN1_LR
 #define TCFG_FM_INPUT_WAY               LINEIN_INPUT_WAY_ADC //LINEIN_INPUT_WAY_ANALOG
 
 #if (TCFG_FM_INSIDE_ENABLE && TCFG_FM_ENABLE)
 #if ((RECORDER_MIX_EN && RECORDER_MIX_BT_PHONE_EN) || (TCFG_MIC_EFFECT_ENABLE) || (TCFG_USER_TWS_ENABLE))
-#define TCFG_CODE_RUN_RAM_FM_MODE 					ENABLE_THIS_MOUDLE  	//FM模式 代码跑ram
+#define TCFG_CODE_RUN_RAM_FM_MODE 					ENABLE_THIS_MOUDLE  	//FM mode code running ram
 #else
-#define TCFG_CODE_RUN_RAM_FM_MODE 					ENABLE_THIS_MOUDLE  	//FM模式 代码跑ram
+#define TCFG_CODE_RUN_RAM_FM_MODE 					ENABLE_THIS_MOUDLE  	//FM mode code running ram
 #endif
 #else
-#define TCFG_CODE_RUN_RAM_FM_MODE 					DISABLE_THIS_MOUDLE 	//FM模式 代码跑ram
+#define TCFG_CODE_RUN_RAM_FM_MODE 					DISABLE_THIS_MOUDLE 	//FM mode code running ram
 #endif /*(TCFG_FM_INSIDE_ENABLE && TCFG_FM_ENABLE)*/
 
 #if (TCFG_CODE_RUN_RAM_FM_MODE && TCFG_UI_ENABLE)
 #if ((RECORDER_MIX_EN && RECORDER_MIX_BT_PHONE_EN))
 #undef TCFG_LED7_RUN_RAM
-#define TCFG_LED7_RUN_RAM 					        DISABLE_THIS_MOUDLE 	//led7跑ram 不屏蔽中断(需要占据2k附近ram)
+#define TCFG_LED7_RUN_RAM 					        DISABLE_THIS_MOUDLE 	//LED7 runs ram without blocking interrupts (needs to occupy around 2k ram)
 #else
 #undef TCFG_LED7_RUN_RAM
-#define TCFG_LED7_RUN_RAM 					        ENABLE_THIS_MOUDLE 	//led7跑ram 不屏蔽中断(需要占据2k附近ram)
+#define TCFG_LED7_RUN_RAM 					        ENABLE_THIS_MOUDLE 	//LED7 runs ram without blocking interrupts (needs to occupy around 2k ram)
 #endif
 #endif /*(TCFG_CODE_RUN_RAM_FM_MODE && TCFG_UI_ENABLE)*/
 
 #if TCFG_CODE_RUN_RAM_FM_MODE
-#define TCFG_CODE_RUN_OVERLAY_FM_MODE               ENABLE_THIS_MOUDLE      //使能后FM模代码跑overlay_ram，否则跑malloc_ram
+#define TCFG_CODE_RUN_OVERLAY_FM_MODE               ENABLE_THIS_MOUDLE      //After enabling, the fm module code runs overlay ram, otherwise it runs malloc ram.
 #else
 #define TCFG_CODE_RUN_OVERLAY_FM_MODE               DISABLE_THIS_MOUDLE
 #endif
 
 //*********************************************************************************//
-//                                  fm emitter 配置 (不支持)                                    //
+//                                  fm emitter configuration (not supported) //
 //*********************************************************************************//
 #define TCFG_APP_FM_EMITTER_EN                  DISABLE_THIS_MOUDLE
 #define TCFG_FM_EMITTER_INSIDE_ENABLE			DISABLE
@@ -801,7 +801,7 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_FM_EMITTER_QN8027_ENABLE			DISABLE
 
 //*********************************************************************************//
-//                                  rtc 配置(不支持)                               //
+//                                  rtc configuration (not supported) //
 //*********************************************************************************//
 #define TCFG_RTC_ENABLE						TCFG_APP_RTC_EN
 
@@ -813,15 +813,15 @@ DAC硬件上的连接方式,可选的配置：
 
 
 //*********************************************************************************//
-//                                  SPDIF & ARC 配置(不支持)                                     //
+//                                  SPDIF & ARC configuration (not supported) //
 //*********************************************************************************//
 #define TCFG_SPDIF_ENABLE                       TCFG_APP_SPDIF_EN
 #define TCFG_SPDIF_OUTPUT_ENABLE                ENABLE
 #define TCFG_HDMI_ARC_ENABLE                    ENABLE
 #define TCFG_HDMI_CEC_PORT                      IO_PORTA_02
-//*********************************************************************************//
-//                                  IIS 配置                                     //
-//*********************************************************************************//
+//*************************************************************************************************//
+//                                  IIS deployment //
+//*************************************************************************************************//
 #define TCFG_IIS_ENABLE                       DISABLE_THIS_MOUDLE
 #define TCFG_IIS_OUTPUT_EN                    ENABLE //
 #define TCFG_IIS_OUTPUT_PORT                  (0) // 0:portA  1:portB
@@ -835,12 +835,12 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_IIS_INPUT_SR                    44100
 #define TCFG_IIS_INPUT_DATAPORT_SEL          (BIT(0))
 //*********************************************************************************//
-//                                  fat 文件系统配置                                       //
+//                                  fat file system configuration //
 //*********************************************************************************//
 #define CONFIG_FATFS_ENABLE					ENABLE
 
 //*********************************************************************************//
-//                                  REC 配置                                       //
+//                                  REC configuration //
 //*********************************************************************************//
 #define TCFG_LINEIN_REC_EN					DISABLE
 #define	 TCFG_MIXERCH_REC_EN				DISABLE
@@ -849,7 +849,7 @@ DAC硬件上的连接方式,可选的配置：
 
 
 //*********************************************************************************//
-//                                  encoder 配置                                   //
+//                                  encoder configuration //
 //*********************************************************************************//
 #define TCFG_ENC_CVSD_ENABLE                ENABLE
 #define TCFG_ENC_MSBC_ENABLE                ENABLE
@@ -873,29 +873,29 @@ DAC硬件上的连接方式,可选的配置：
 #endif
 
 //*********************************************************************************//
-//                                 电源切换配置                                    //
+//                                 Power switching configuration //
 //*********************************************************************************//
 
 #define CONFIG_PHONE_CALL_USE_LDO15	    1
 //*********************************************************************************//
-//                                人声消除使能
+//                                Vocal cancellation enabled
 //*********************************************************************************//
 #define AUDIO_VOCAL_REMOVE_EN       0
 
 ///*********************************************************************************//
-//          等响度 开启后，需要固定模拟音量,调节软件数字音量
-//          等响度使用eq实现，同个数据流中，若打开等响度，请开eq总使能，关闭其他eq,例如蓝牙模式eq
+//          After equal loudness is turned on, you need to fix the analog volume and adjust the software digital volume.
+//          Equal loudness is implemented using eq. In the same data stream, if equal loudness is turned on, please enable eq and turn off other eq, such as Bluetooth mode eq.
 //*********************************************************************************//
-#define AUDIO_EQUALLOUDNESS_CONFIG  0  //等响度, 不支持四声道
+#define AUDIO_EQUALLOUDNESS_CONFIG  0  //Equal loudness, does not support four channels
 
 ///*********************************************************************************//
-//          环绕音效使能
+//          Surround sound enabled
 //*********************************************************************************//
-#define AUDIO_SURROUND_CONFIG     0//3d环绕
+#define AUDIO_SURROUND_CONFIG     0//3d surround
 
-#define AUDIO_VBASS_CONFIG        0//虚拟低音,虚拟低音不支持四声道
-#define AUDIO_SPECTRUM_CONFIG     0  //频响能量值获取接口
-#define AUDIO_MIDI_CTRL_CONFIG    0  //midi电子琴接口使能
+#define AUDIO_VBASS_CONFIG        0//Virtual bass, virtual bass does not support four channels
+#define AUDIO_SPECTRUM_CONFIG     0  //Frequency response energy value acquisition interface
+#define AUDIO_MIDI_CTRL_CONFIG    0  //Midi electronic keyboard interface enable
 
 
 #if AUDIO_VBASS_CONFIG
@@ -923,12 +923,12 @@ DAC硬件上的连接方式,可选的配置：
 #endif
 
 //*********************************************************************************//
-//                               解码独立任务设置，需要消耗额外的ram，慎用！
+//                               Decoding independent task settings requires additional RAM, use with caution!
 //*********************************************************************************//
 #if (TCFG_MIC_EFFECT_ENABLE && (TCFG_DEC_APE_ENABLE || TCFG_DEC_FLAC_ENABLE || TCFG_DEC_DTS_ENABLE))
-#define TCFG_AUDIO_DEC_OUT_TASK				1	// 解码使用单独任务做输出
+#define TCFG_AUDIO_DEC_OUT_TASK				1	// Decoding uses a separate task for output
 #else
-#define TCFG_AUDIO_DEC_OUT_TASK				0	// 解码使用单独任务做输出
+#define TCFG_AUDIO_DEC_OUT_TASK				0	// Decoding uses a separate task for output
 #endif
 #if TCFG_EFFECT_TOOL_ENABLE
 #undef TCFG_MEDIA_LIB_USE_MALLOC
@@ -936,7 +936,7 @@ DAC硬件上的连接方式,可选的配置：
 #endif
 
 //*********************************************************************************//
-//                                 编译警告                                         //
+//                                 Compilation warning //
 //*********************************************************************************//
 #if ((ANCS_CLIENT_EN || TRANS_DATA_EN || ((TCFG_ONLINE_TX_PORT == IO_PORT_DP) && (TCFG_COMM_TYPE == TCFG_UART_COMM) && TCFG_ONLINE_ENABLE) || ((TCFG_ONLINE_TX_PORT == IO_PORT_DP) && (TCFG_COMM_TYPE == TCFG_UART_COMM) && TCFG_SOUNDBOX_TOOL_ENABLE)) && (TCFG_PC_ENABLE || TCFG_UDISK_ENABLE || TCFG_SD0_PORTS == 'E'))
 #error "eq online adjust enable, plaease close usb marco  and sdcard port not e!!!"
@@ -978,19 +978,19 @@ DAC硬件上的连接方式,可选的配置：
 #include "app_config.h"
 #if ((TCFG_SD0_ENABLE) && (TCFG_SD0_PORTS == 'D') && ((RECORDER_MIX_EN) || (TCFG_SD0_DET_MODE == SD_CMD_DECT)))
 /*
- 1.如果有FM模式下录音的功能，即FM和SD同时工作的情况，那么SD IO就不能用PB0,PB2,PB3这组口。
- 2.如果FM模式没有录音的功能，即FM和SD不会有同时工作的情况，那么 SD IO可以使用PB0,PB2,PB3这组口，
-   但SD就不能使用CMD检测。要用CLK或IO检测，这样就要有硬件上的支持，如3.3K电阻或者牺牲另一个引脚做IO检测*
+ 1. If there is a recording function in FM mode, that is, when FM and SD work at the same time, then the SD IO cannot use the PB0, PB2, and PB3 ports.
+ 2. If the FM mode does not have the recording function, that is, FM and SD will not work at the same time, then the SD IO can use the PB0, PB2, and PB3 ports.
+   But SD cannot use CMD detection. To use CLK or IO detection, this requires hardware support, such as a 3.3K resistor or sacrificing another pin for IO detection*
  */
 #error "SD IO使用D组口 引脚干扰FM的问题 ！！！"
 #endif
 
 
 /* #if (TCFG_EQ_ONLINE_ENABLE && (!TCFG_EFFECT_TOOL_ENABLE) || (!TCFG_EQ_ONLINE_ENABLE && (TCFG_EFFECT_TOOL_ENABLE))) */
-// #error "音效在线调试需使能调音工具宏TCFG_EFFECT_TOOL_ENABLE"
+// #error "Online debugging of sound effects requires enabling the tuning tool macro TCFG_EFFECT_TOOL_ENABLE"
 /* #endif */
 
-#if TCFG_DYNAMIC_EQ_ENABLE && !TCFG_DRC_ENABLE //动态eq使能后，需接入drc进行幅度控制
+#if TCFG_DYNAMIC_EQ_ENABLE && !TCFG_DRC_ENABLE //After dynamic eq is enabled, drc needs to be connected for amplitude control.
 #error "动态eq使能后，需使能TCFG_DRC_ENABLE接入drc进行幅度控制"
 #endif
 #if TCFG_DYNAMIC_EQ_ENABLE && !TCFG_AUDIO_MDRC_ENABLE
@@ -1006,7 +1006,7 @@ DAC硬件上的连接方式,可选的配置：
 #error  "2.1/2.2声道，需使能宏TCFG_EQ_DIVIDE_ENABLE"
 #endif
 /* #if SOUND_TRACK_2_P_X_CH_CONFIG && TCFG_AUDIO_MDRC_ENABLE */
-// #error  "2.1/2.2声道，不支持多带drc"
+// #error "2.1/2.2 channel, multi-band drc is not supported"
 /* #endif */
 #if TCFG_MIC_VOICE_CHANGER_ENABLE && (TCFG_MIC_EFFECT_SEL != MIC_EFFECT_ECHO)
 #error  "变声目前支持加载ECHO音效下"
@@ -1057,12 +1057,12 @@ DAC硬件上的连接方式,可选的配置：
 #if ((RECORDER_MIX_EN && RECORDER_MIX_BT_PHONE_EN) && (TCFG_SOUNDBOX_TOOL_ENABLE || TCFG_EFFECT_TOOL_ENABLE) && (TCFG_LED7_RUN_RAM))
 #error "AC696N 不支持混合录音、在线调试工具、UI代码放ram同时使用"
 #endif
-///<<<<所有宏定义不要在编译警告后面定义！！！！！！！！！！！！！！！！！！！！！！！！！！
-///<<<<所有宏定义不要在编译警告后面定义！！！！！！！！！！！！！！！！！！！！！！！！！！
+///<<<<Do not define all macro definitions after compilation warnings! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !
+///<<<<Do not define all macro definitions after compilation warnings! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !
 
 
 //*********************************************************************************//
-//                                 配置结束                                         //
+//                                 End of configuration //
 //*********************************************************************************//
 
 

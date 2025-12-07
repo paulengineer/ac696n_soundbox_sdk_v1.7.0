@@ -6,72 +6,72 @@
 #include <stdint.h>
 #include "btstack/le/att.h"
 
-//搜索匹配连接方式
+//Search for matching connection methods
 typedef enum {
-    CLI_CREAT_BY_ADDRESS = 0,//指定地址创建连接
-    CLI_CREAT_BY_NAME,//指定设备名称创建连接
-    CLI_CREAT_BY_TAG,//匹配厂家标识创建连接
+    CLI_CREAT_BY_ADDRESS = 0,//Create a connection at the specified address
+    CLI_CREAT_BY_NAME,//Create a connection by specifying the device name
+    CLI_CREAT_BY_TAG,//Match manufacturer ID to create connection
 } cli_creat_mode_e;
 
-//主机事件
+//host events
 typedef enum {
-    CLI_EVENT_MATCH_DEV = 1,//搜索到匹配的设备
-    CLI_EVENT_CONNECTED, //设备连接成功
-    CLI_EVENT_DISCONNECT,//设备连接断开
-    CLI_EVENT_MATCH_UUID,//搜索到匹配的UUID
-    CLI_EVENT_SEARCH_PROFILE_COMPLETE, //搜索profile服务结束
+    CLI_EVENT_MATCH_DEV = 1,//Matching device found
+    CLI_EVENT_CONNECTED, //Device connection successful
+    CLI_EVENT_DISCONNECT,//Device disconnected
+    CLI_EVENT_MATCH_UUID,//Search matching uuid
+    CLI_EVENT_SEARCH_PROFILE_COMPLETE, //Search profile service ends
 } le_client_event_e;
 
 
 typedef struct {
-    //服务16bit uuid,非0 代表uuid16格式，0--代表是uuid128格式,services_uuid128
+    //Service 16bit uuid, non-0 represents uuid16 format, 0--represents uuid128 format, services_uuid128
     u16 services_uuid16;
-    //服务16bit uuid,非0 代表uuid16格式，0--代表是uuid128格式,characteristic_uuid128
+    //Service 16bit uuid, non-0 represents uuid16 format, 0--represents uuid128 format, characteristic_uuid128
     u16 characteristic_uuid16;
     u8  services_uuid128[16];
     u8  characteristic_uuid128[16];
-    u16 opt_type; //属性
-    u8 read_long_enable: 1; //en
-    u8 read_report_reference: 1; //en
+    u16 opt_type; //property
+    u8 read_long_enable: 1; //In
+    u8 read_report_reference: 1; //In
     u8 res_bits: 6; //
 } target_uuid_t;
 
-//搜索操作记录的 handle
+//Search handle for operation records
 #define OPT_HANDLE_MAX   16
 typedef struct {
-    //匹配的UUID
+    //matching uuid
     target_uuid_t *search_uuid;
-    //可操作的handle
+    //Operable handle
     u16 value_handle;
 } opt_handle_t;
 
-//最大匹配的设备个数
+//Maximum number of matching devices
 #define CLIENT_MATCH_CONN_MAX    3
 
 typedef struct {
-    u8 create_conn_mode;   //cli_creat_mode_e
-    u8 bonding_flag;       //连接过后会绑定，默认快连，不搜索设备
-    u8 compare_data_len;   //匹配信息长度
-    const u8 *compare_data;//匹配信息，若是地址内容,由高到低位
+    u8 create_conn_mode;   //Cli creat mode e
+    u8 bonding_flag;       //It will be bound after connection. The default is quick connection and no device search.
+    u8 compare_data_len;   //Match message length
+    const u8 *compare_data;//Matching information, if it is address content, from high to low
 } client_match_cfg_t;
 
 
 typedef struct {
-    //搜索匹配信息
+    //Search for matching information
     const client_match_cfg_t *match_dev_cfg[CLIENT_MATCH_CONN_MAX];
-    //加密保定配置 0 or 1
+    //Encryption security configuration 0 or 1
     u8 security_en;
-    //搜索服务的个数
+    //Number of search services
     u8 search_uuid_cnt; // <= OPT_HANDLE_MAX
-    //搜索服务
+    //Search service
     const target_uuid_t *search_uuid_table;
-    //回调处理接收到的 notify or indicate 数据
+    //The callback handles the received notify or indicate data
     void (*report_data_callback)(att_data_report_t *data_report, target_uuid_t *search_uuid);
-    //主机一些事件回调处理
+    //Host event callback processing
     void (*event_callback)(le_client_event_e event, u8 *packet, int size);
 } client_conn_cfg_t;
 
-//清除绑定配对信息
+//Clear binding pairing information
 void client_clear_bonding_info(void);
 void client_send_conn_param_update(void);
 void ble_module_enable(u8 en);

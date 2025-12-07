@@ -17,15 +17,15 @@ const u8 iAP2_message_name[] = {
 
     //Name--can alter
     0x00, 4 + IAP2_ACCESSORY_NAME_LEN, 0x00, 0x00, IAP2_ACCESSORY_NAME,
-    //ModelIdentifier(模式描述符)--can alter
+    //ModelIdentifier (mode descriptor)--can alter
     0x00, 4 + IAP2_ACCESSORY_MODEL_IDENTIFIER_LEN, 0x00, 0x01, IAP2_ACCESSORY_MODEL_IDENTIFIER,
-    //Manufacturer(制造商)--can alter
+    //Manufacturer--can alter
     0x00, 4 + IAP2_ACCESSORY_MANUFACTURER_LEN, 0x00, 0x02, IAP2_ACCESSORY_MANUFACTURER,
-    //SerialNumber(序列号)--can alter
+    //SerialNumber(serial number)--can alter
     0x00, 4 + IAP2_ACCESSORY_SERIALNUMBER_LEN, 0x00, 0x03, IAP2_ACCESSORY_SERIALNUMBER,
-    //FirmwareVersion(固件版本)--can alter
+    //FirmwareVersion (firmware version)--can alter
     0x00, 4 + IAP2_ACCESSORY_FIRMWARE_VER_LEN, 0x00, 0x04, IAP2_ACCESSORY_FIRMWARE_VER,
-    //HardwareVersion(硬件版本)--can alter
+    //HardwareVersion (hardware version)--can alter
     0x00, 4 + IAP2_ACCESSORY_HARDWARE_VER_LEN, 0x00, 0x05, IAP2_ACCESSORY_HARDWARE_VER,
 };
 
@@ -43,6 +43,6 @@ const IAP_USB_DEVICE_STRING IAP_USB_string_set[] = {
 };
 #endif
 
-#endif /* TCFG_USB_APPLE_DOCK_EN */
+#endif /* Tcfg usb apple dock en */
 
 

@@ -1,19 +1,19 @@
-//=================================================================================//
-//                        			RTC模式数据结构                    			   //
-//=================================================================================//
+//==================================================================================//
+//                        			RTC mode data structure //
+//==================================================================================//
 /*
-显示内容, 每个模式下显示内容是固定的, 枚举是有穷的;
+Display content, the display content is fixed in each mode, and the enumeration is finite;
 */
 enum rtc_menu_mode {
-    UI_RTC_ACTION_SHOW_TIME,   //显示时间
-    UI_RTC_ACTION_SHOW_DATE,   //显示日期
-    UI_RTC_ACTION_YEAR_SET,    //年设置
-    UI_RTC_ACTION_MONTH_SET,   //月设置
-    UI_RTC_ACTION_DAY_SET,     //日设置
-    UI_RTC_ACTION_HOUR_SET,    //时设置
-    UI_RTC_ACTION_MINUTE_SET,  //分设置
-    UI_RTC_ACTION_ALARM_UP,    //闹铃响
-    UI_RTC_ACTION_STRING_SET,//设置字符
+    UI_RTC_ACTION_SHOW_TIME,   //Show time
+    UI_RTC_ACTION_SHOW_DATE,   //Show date
+    UI_RTC_ACTION_YEAR_SET,    //year setting
+    UI_RTC_ACTION_MONTH_SET,   //Month settings
+    UI_RTC_ACTION_DAY_SET,     //day setting
+    UI_RTC_ACTION_HOUR_SET,    //time setting
+    UI_RTC_ACTION_MINUTE_SET,  //Settings
+    UI_RTC_ACTION_ALARM_UP,    //Alarm rings
+    UI_RTC_ACTION_STRING_SET,//Set character
 };
 
 struct ui_rtc_time {
@@ -27,7 +27,7 @@ struct ui_rtc_time {
 
 
 struct ui_rtc_display {
-    enum rtc_menu_mode rtc_menu; //用于选择是否闪烁/常亮;
+    enum rtc_menu_mode rtc_menu; //Used to choose whether to flash/steady on;
     struct ui_rtc_time time;
     const char *str;
 };

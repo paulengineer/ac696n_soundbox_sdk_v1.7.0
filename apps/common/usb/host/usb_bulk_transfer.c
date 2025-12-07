@@ -113,13 +113,13 @@ s32 usb_bulk_only_receive_async(struct device *device, u8 host_ep, u16 rxmaxp, u
 }
 
 /**
- * @brief usb_bulk_receive_async_no_wait 启动USB Bulk 异步预读
- *        不用等信号量，启动传输后返回
- * @param device 设备句柄
- * @param pBuf 读buffer缓冲区，芯片所有memory都可以
- * @param len 需要预读的长度
+ * @brief usb_bulk_receive_async_no_wait starts USB Bulk asynchronous read-ahead
+ *No need to wait for the semaphore, return after starting the transmission
+ * @param device device handle
+ * @param pBuf reads the buffer buffer, all memories of the chip can be used
+ * @param len The length to be read in advance
  *
- * @return 负数表示失败
+ * @return negative number indicates failure
  */
 s32 usb_bulk_receive_async_no_wait(struct device *device, u8 host_ep, u16 rxmaxp, u8 target_ep, u8 *pBuf, u32 len)
 {
@@ -238,13 +238,13 @@ s32 usb_bulk_only_send_async(struct device *device, u8 host_ep, u16 txmaxp, u8 t
  * @brief usb_bulk_only_send
  *
  * @param device
- * @param host_ep   主机的端点号
- * @param target_ep 目标设备的端点号
+ * @param host_ep The endpoint number of the host
+ * @param target_ep The endpoint number of the target device
  * @param pBuf
- * @param len
+ * @paramlen
  *
- * @return 负数失败
- * 		正数发送的字节数
+ * @return negative number failed
+ *Positive number of bytes sent
  */
 static s32 _usb_bulk_only_send(struct device *device, u8 host_ep, u16 txmaxp, u8 target_ep, const u8 *pBuf, u32 len)
 {

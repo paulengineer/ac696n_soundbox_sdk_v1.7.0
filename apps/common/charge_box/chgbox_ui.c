@@ -19,27 +19,27 @@
 
 #if (TCFG_CHARGE_BOX_UI_ENABLE)
 
-//关于仓ui的说明，分为三个部分
-//1.ui状态层
-//2.ui中间层
-//3.ui驱动层
-//状态层主要就是外部把仓的状态传进来，中间层是一个过渡，如不想用本驱动，可以自己更换中间层
-//或者只使用本驱动层作其他使用
+//The description of warehouse ui is divided into three parts
+//1.ui status layer
+//2.ui middle layer
+//3.ui driver layer
+//The status layer mainly transmits the status of the warehouse from the outside. The middle layer is a transition. If you don’t want to use this driver, you can replace the middle layer yourself.
+//Or just use this driver layer for other purposes
 
 /////////////////////////////////////////////////////////////////////////////////////////////
-//ui状态层
+//ui state layer
 typedef struct _chgbox_ui_var_ {
     int ui_timer;
-    u8  ui_power_on; //上电标志
+    u8  ui_power_on; //Power on sign
 } _chgbox_ui_var;
 
 static _chgbox_ui_var chgbox_ui_var;
 #define __this  (&chgbox_ui_var)
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    UI超时函数
-   @param    priv:ui状态
-   @return   无
+/**@brief UI timeout function
+   @param priv:ui status
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -51,11 +51,11 @@ void chgbox_ui_update_timeout(void *priv)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    UI超时设置
-   @param    priv:传到func的参数
-             func:超时后的回调函数
-             msec:N毫秒后调用func
-   @return   无
+/**@brief UI timeout setting
+   @param priv: parameters passed to func
+             func: callback function after timeout
+             msec: Call func after N milliseconds
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -72,9 +72,9 @@ u16 chgbox_ui_timeout_add(int priv, void (*func)(void *priv), u32 msec)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    设置ui上电标志位
-   @param    无
-   @return   无
+/**@brief Set the ui power-on flag
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -84,9 +84,9 @@ void chgbox_ui_set_power_on(u8 flag)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    获取ui上电标志位
-   @param    无
-   @return   无
+/**@brief Get the ui power-on flag
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -96,28 +96,28 @@ u8 chgbox_get_ui_power_on(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电仓电量态ui更新
-   @param    无
-   @return   无
+/**@brief Charging box battery status UI update
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
 void chgbox_ui_update_local_power(void)
 {
-    //配对状态,不显示舱电量UI
+    //Pairing status, does not display the battery level UI
     if (sys_info.pair_status) {
         return;
     }
     if (sys_info.status[USB_DET] == STATUS_ONLINE) {
         chgbox_ui_timeout_add(0, NULL, 0);
         if (sys_info.localfull) {
-            chgbox_led_set_mode(CHGBOX_LED_GREEN_ON);//充满后绿灯常亮
+            chgbox_led_set_mode(CHGBOX_LED_GREEN_ON);//Green light stays on after full charge
         } else {
-            chgbox_led_set_mode(CHGBOX_LED_RED_SLOW_BRE);//充电中灯慢闪
+            chgbox_led_set_mode(CHGBOX_LED_RED_SLOW_BRE);//Charging light flashes slowly
         }
     } else {
         if (sys_info.lowpower_flag) {
-            chgbox_led_set_mode(CHGBOX_LED_RED_FAST_BRE); //快闪4秒
+            chgbox_led_set_mode(CHGBOX_LED_RED_FAST_BRE); //Flash for 4 seconds
             chgbox_ui_timeout_add(CHGBOX_LED_RED_OFF, chgbox_ui_update_timeout, 4000);
         } else {
             chgbox_led_set_mode(CHGBOX_LED_GREEN_ON);
@@ -127,9 +127,9 @@ void chgbox_ui_update_local_power(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电仓公共态ui更新
-   @param    status:UI状态
-   @return   无
+/**@brief charging station public UI update
+   @param status:UI status
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -151,9 +151,9 @@ void chgbox_ui_updata_default_status(u8 status)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电仓合盖充电ui更新
-   @param    status:UI状态
-   @return   无
+/**@brief Charging compartment lid closed charging ui update
+   @param status:UI status
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -183,7 +183,7 @@ void chgbox_ui_updata_charge_status(u8 status)
         if (sys_info.status[USB_DET] == STATUS_ONLINE) {
             chgbox_ui_update_local_power();
         } else {
-            chgbox_led_set_mode(CHGBOX_LED_RED_FAST_BRE); //快闪4秒
+            chgbox_led_set_mode(CHGBOX_LED_RED_FAST_BRE); //Flash for 4 seconds
             chgbox_ui_timeout_add(CHGBOX_LED_RED_OFF, chgbox_ui_update_timeout, 4000);
         }
         break;
@@ -194,9 +194,9 @@ void chgbox_ui_updata_charge_status(u8 status)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电仓开盖通信ui更新
-   @param    status:UI状态
-   @return   无
+/**@brief Charging compartment cover opening communication ui update
+   @param status:UI status
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -266,9 +266,9 @@ void chgbox_ui_updata_comm_status(u8 status)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电仓低电量ui更新
-   @param    status:UI状态
-   @return   无
+/**@brief Charging compartment low battery UI update
+   @param status:UI status
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -291,11 +291,11 @@ void chgbox_ui_updata_lowpower_status(u8 status)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电仓UI更新仓状态
-   @param    mode:  充电仓当前的UI模式（与充电仓的三个模式对应）
-             status:充电仓当前状态
+/**@brief Charging bin UI updates the bin status
+   @param mode: The current UI mode of the charging box (corresponding to the three modes of the charging box)
+             status: current status of charging bin
    @return
-   @note     各个模式根据状态控制ui变化
+   @note Each mode controls UI changes based on status.
 */
 /*------------------------------------------------------------------------------------*/
 void chgbox_ui_update_status(u8 mode, u8 status)
@@ -315,9 +315,9 @@ void chgbox_ui_update_status(u8 mode, u8 status)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电仓UI初始化
-   @param    无
-   @return   无
+/**@brief Charging compartment UI initialization
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -328,13 +328,13 @@ void chgbox_ui_manage_init(void)
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////
-//ui中间层
+//ui middle layer
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    充电仓设置呼吸灯模式
-   @param    mode: 灯模式
-   @return   无
-   @note     设置充电仓灯的状态,不同的亮暗或闪烁可以调配
+/**@brief Charging box sets breathing light mode
+   @param mode: light mode
+   @return None
+   @note Set the status of the charging compartment light. Different brightness or flashing can be configured.
 */
 /*------------------------------------------------------------------------------------*/
 void chgbox_led_set_mode(u8 mode)
@@ -342,13 +342,13 @@ void chgbox_led_set_mode(u8 mode)
     u8 i;
     log_info("CHG_LED_mode:%d\n", mode);
     switch (mode) {
-    case CHGBOX_LED_RED_OFF://红灯
+    case CHGBOX_LED_RED_OFF://red light
         chgbox_set_led_stu(CHG_LED_RED, 0, 0, 1);
         break;
     case CHGBOX_LED_RED_FAST_OFF:
         chgbox_set_led_stu(CHG_LED_RED, 0, 0, 0);
         break;
-    case CHGBOX_LED_RED_ON://红灯
+    case CHGBOX_LED_RED_ON://red light
         chgbox_set_led_stu(CHG_LED_RED, 1, 0, 1);
         break;
     case CHGBOX_LED_RED_FAST_ON:

@@ -8,7 +8,7 @@
 
 #define AUDIO_DEC_TONE_AT_CODE_EVENT_CB		AT(.audio_dec_tone_event_callback)
 
-#define AUDIO_DEC_TONE_WAIT_USE_PRIO			0 // 采用优先级顺序播放方式
+#define AUDIO_DEC_TONE_WAIT_USE_PRIO			0 // Play in priority order
 
 extern struct audio_dac_hdl dac_hdl;
 extern struct audio_dac_channel default_dac;
@@ -25,8 +25,8 @@ static int tone_dec_list_play(struct tone_dec_handle *dec, u8 next);
 //////////////////////////////////////////////////////////////////////////////
 
 /*----------------------------------------------------------------------------*/
-/**@brief    tone解码数据流推送stop
-   @param    *dec: 解码句柄
+/**@brief tone decoding data stream push stop
+   @param *dec: decoding handle
    @return
    @note
 */
@@ -52,10 +52,10 @@ struct tone_dec_list_protect {
     struct audio_res_wait wait;
 };
 /*----------------------------------------------------------------------------*/
-/**@brief    tone链表播放保护用的临时解码资源等待
-   @param    *wait: 句柄
-   @param    event: 事件
-   @return   0：成功
+/**@brief tone linked list playback protection temporary decoding resource waiting
+   @param *wait: handle
+   @param event: event
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -65,8 +65,8 @@ static int tone_dec_list_protect_res_handler(struct audio_res_wait *wait, int ev
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    tone链表播放保护用的临时解码释放
-   @param    *dec: 解码链表句柄
+/**@brief tone linked list playback protection temporary decoding release
+   @param *dec: decode linked list handle
    @return
    @note
 */
@@ -83,8 +83,8 @@ static void tone_dec_list_protect_release(struct tone_dec_list_handle *dec_list)
     dec_list->list_protect = NULL;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    tone链表播放保护用的临时解码处理
-   @param    *dec_list: 解码链表句柄
+/**@brief tone linked list playback protection temporary decoding processing
+   @param *dec_list: decode linked list handle
    @return
    @note
 */
@@ -119,9 +119,9 @@ static void tone_dec_list_protect_deal(struct tone_dec_list_handle *dec_list)
 #endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取文件名后缀
-   @param    *name: 文件名
-   @return   后缀
+/**@brief Get the file name suffix
+   @param *name: file name
+   @return suffix
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -143,11 +143,11 @@ static char *get_file_ext_name(char *name)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音list解码事件
-   @param    *dec_list: list句柄
-   @param    end_flag: 结束类型
-   @return   true: 成功
-   @return   false: 成功
+/**@brief Prompt list decoding event
+   @param *dec_list: list handle
+   @param end_flag: end type
+   @return true: success
+   @return false: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -161,7 +161,7 @@ static int tone_dec_list_event_handler(struct tone_dec_list_handle *dec_list, u8
     argv[0] = (int)dec_list->evt_handler;
     argv[1] = 2;
     argv[2] = (int)dec_list->evt_priv;
-    argv[3] = (int)end_flag; //0正常关闭，1被打断关闭
+    argv[3] = (int)end_flag; //0 closes normally, 1 closes interrupted
 
     int ret = os_taskq_post_type(dec_list->evt_owner, Q_CALLBACK, 4, argv);
     if (ret) {
@@ -171,9 +171,9 @@ static int tone_dec_list_event_handler(struct tone_dec_list_handle *dec_list, u8
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    创建提示音播放句柄
+/**@brief Create a prompt playback handle
    @param
-   @return   提示音句柄
+   @return prompt handle
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -189,9 +189,9 @@ struct tone_dec_handle *tone_dec_create(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置sine数组获取回调
-   @param    *dec: 提示音句柄
-   @param    *get_sine: sine数组获取
+/**@brief Set the sine array to get the callback
+   @param *dec: prompt tone handle
+   @param *get_sine: sine array acquisition
    @return
    @note
 */
@@ -204,8 +204,8 @@ void tone_dec_set_sin_get_hdl(struct tone_dec_handle *dec, struct sin_param * (*
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音解码器释放
-   @param    *dec: 提示音句柄
+/**@brief Prompt tone decoder release
+   @param *dec: prompt tone handle
    @return
    @note
 */
@@ -225,10 +225,10 @@ static void tone_dec_hdl_release(struct tone_dec_handle *dec)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音list释放
-   @param    *dec_list: list句柄
-   @param    push_event: 普通提示音是否推送消息
-   @param    end_flag: 结束类型
+/**@brief prompt sound list release
+   @param *dec_list: list handle
+   @param push_event: Whether to push messages with normal prompt sound
+   @param end_flag: end type
    @return
    @note
 */
@@ -252,8 +252,8 @@ static void tone_dec_list_release(struct tone_dec_list_handle *dec_list, u8 push
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音解码结束处理
-   @param    *dec: 提示音句柄
+/**@brief Prompt sound decoding end processing
+   @param *dec: prompt tone handle
    @return
    @note
 */
@@ -261,17 +261,17 @@ static void tone_dec_list_release(struct tone_dec_list_handle *dec_list, u8 push
 static void tone_dec_end_ctrl(struct tone_dec_handle *dec)
 {
     os_mutex_pend(&dec->mutex, 0);
-    // 检查循环播放
+    // Check loop
     int ret = tone_dec_list_play(dec, 1);
     if (ret == true) {
         os_mutex_post(&dec->mutex);
         return ;
     }
-    // 发送播放完成
+    // Send playback completed
     tone_dec_list_release(dec->cur_list, 1, TONE_DEC_STOP_NOR);
     dec->cur_list = NULL;
 
-    // 检查链表播放
+    // Check linked list play
     struct list_head *list_entry = dec->head.next;
     if (list_entry && (list_entry != &dec->head)) {
         struct tone_dec_list_handle *dec_list = container_of(list_entry, struct tone_dec_list_handle, list_entry);
@@ -282,11 +282,11 @@ static void tone_dec_end_ctrl(struct tone_dec_handle *dec)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    file提示音解码回调
-   @param    *priv: 私有句柄
-   @param    event: 事件
-   @param    *param: 事件参数
-   @return   0: 成功
+/**@brief file prompt sound decoding callback
+   @param *priv: private handle
+   @param event: event
+   @param *param: event parameters
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -312,7 +312,7 @@ static int tone_dec_file_app_evt_cb(void *priv, enum audio_dec_app_event event, 
     case AUDIO_DEC_APP_EVENT_START_INIT_OK:
         log_i("tone_file start init ok\n");
         if (dec->cur_list->stream_handler) {
-            // 删除原有的数据流，需要在回调中重新设置
+            // To delete the original data stream, you need to reset it in the callback.
             if (file_dec->dec->stream) {
                 audio_stream_del_entry(&file_dec->dec->mix_ch.entry);
                 audio_stream_del_entry(&file_dec->dec->decoder.entry);
@@ -366,7 +366,7 @@ static int tone_dec_file_app_evt_cb(void *priv, enum audio_dec_app_event event, 
             .vol_start = get_max_sys_vol(),
             .vol_max =  get_max_sys_vol(),
             .ch_total = 2,
-            .fade_en = 0,   //提示音不能淡入淡出
+            .fade_en = 0,   //The prompt tone cannot fade in and out
             .fade_points_step = 5,
             .fade_gain_step = 10,
             .vol_list = NULL,
@@ -385,10 +385,10 @@ static int tone_dec_file_app_evt_cb(void *priv, enum audio_dec_app_event event, 
             if (dec->hb_drc) {
                 dec->hb_convert = convet_data_open(0, 512);
             }
-            if (dec->high_bass) { //高低音
+            if (dec->high_bass) { //high bass
                 (entries_hdl->entries_addr)[entries_hdl->entries_cnt++] = &dec->high_bass->entry;
             }
-            if (dec->hb_drc) { //高低音后drc
+            if (dec->hb_drc) { //high bass post drc
                 (entries_hdl->entries_addr)[entries_hdl->entries_cnt++] = &dec->hb_drc->entry;
                 if (dec->hb_convert) {
                     (entries_hdl->entries_addr)[entries_hdl->entries_cnt++] = &dec->hb_convert->entry;
@@ -411,11 +411,11 @@ static int tone_dec_file_app_evt_cb(void *priv, enum audio_dec_app_event event, 
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    sine提示音解码回调
-   @param    *priv: 私有句柄
-   @param    event: 事件
-   @param    *param: 事件参数
-   @return   0: 成功
+/**@brief sine prompt sound decoding callback
+   @param *priv: private handle
+   @param event: event
+   @param *param: event parameters
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -440,7 +440,7 @@ static int tone_dec_sine_app_evt_cb(void *priv, enum audio_dec_app_event event, 
     case AUDIO_DEC_APP_EVENT_START_INIT_OK:
         log_i("tone_sine start init ok\n");
         if (dec->cur_list->stream_handler) {
-            // 删除原有的数据流，需要在回调中重新设置
+            // To delete the original data stream, you need to reset it in the callback.
             if (sine_dec->dec->stream) {
                 audio_stream_del_entry(&sine_dec->dec->mix_ch.entry);
                 audio_stream_del_entry(&sine_dec->dec->decoder.entry);
@@ -493,7 +493,7 @@ static int tone_dec_sine_app_evt_cb(void *priv, enum audio_dec_app_event event, 
             .vol_start = get_max_sys_vol(),
             .vol_max =  get_max_sys_vol(),
             .ch_total = 2,
-            .fade_en = 0,   //提示音不能淡入淡出
+            .fade_en = 0,   //The prompt tone cannot fade in and out
             .fade_points_step = 5,
             .fade_gain_step = 10,
             .vol_list = NULL,
@@ -512,10 +512,10 @@ static int tone_dec_sine_app_evt_cb(void *priv, enum audio_dec_app_event event, 
             if (dec->hb_drc && dec->hb_drc->run32bit) {
                 dec->hb_convert = convet_data_open(0, 512);
             }
-            if (dec->high_bass) { //高低音
+            if (dec->high_bass) { //high bass
                 (entries_hdl->entries_addr)[entries_hdl->entries_cnt++] = &dec->high_bass->entry;
             }
-            if (dec->hb_drc) { //高低音后drc
+            if (dec->hb_drc) { //high bass post drc
                 (entries_hdl->entries_addr)[entries_hdl->entries_cnt++] = &dec->hb_drc->entry;
                 if (dec->hb_convert) {
                     (entries_hdl->entries_addr)[entries_hdl->entries_cnt++] = &dec->hb_convert->entry;
@@ -548,11 +548,11 @@ static void _tone_dec_app_comm_deal(struct audio_dec_app_hdl *dec, struct tone_d
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音list播放
-   @param    *dec: 句柄
-   @param    next: 播放下一个
-   @return   true: 成功
-   @return   false: 成功
+/**@brief Prompt sound list play
+   @param *dec: handle
+   @param next: play next
+   @return true: success
+   @return false: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -661,15 +661,15 @@ static int tone_dec_list_play(struct tone_dec_handle *dec, u8 next)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    创建提示音播放list句柄
-   @param    *dec: 提示音句柄
-   @param    **file_list: 文件名
-   @param    preemption: 打断标记
-   @param    *evt_handler: 事件回调接口
-   @param    *evt_priv: 事件回调私有句柄
-   @param    *stream_handler: tone数据流设置回调
-   @param    *stream_priv: tone数据流设置回调私有句柄
-   @return   list句柄
+/**@brief Create prompt sound playback list handle
+   @param *dec: prompt tone handle
+   @param **file_list: file name
+   @param preemption: break mark
+   @param *evt_handler: event callback interface
+   @param *evt_priv: event callback private handle
+   @param *stream_handler: tone data stream setting callback
+   @param *stream_priv: tone data stream setting callback private handle
+   @return list handle
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -709,12 +709,12 @@ struct tone_dec_list_handle *tone_dec_list_create(struct tone_dec_handle *dec,
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音list开始播放
-   @param    *dec: 提示音句柄
-   @param    *dec_list: list句柄
-   @return   true: 成功
-   @return   false: 成功
-   @note     当前没有播放，马上开始播放。当前有播放，挂载到链表后面等待播放
+/**@brief The prompt list starts to play
+   @param *dec: prompt tone handle
+   @param *dec_list: list handle
+   @return true: success
+   @return false: success
+   @note There is no playback at the moment. It will start playing now. Currently playing, mount it to the back of the linked list and wait for playback.
 */
 /*----------------------------------------------------------------------------*/
 int tone_dec_list_add_play(struct tone_dec_handle *dec, struct tone_dec_list_handle *dec_list)
@@ -729,11 +729,11 @@ int tone_dec_list_add_play(struct tone_dec_handle *dec, struct tone_dec_list_han
     list_add_tail(&dec_list->list_entry, &dec->head);
 
     if (dec->cur_list == NULL) {
-        // 当前没有播放，开始播放
+        // Not currently playing, start playing
         dec->cur_list = dec_list;
         ret = tone_dec_list_play(dec, 0);
     } else {
-        // 当前有播放，等播放完自动播放
+        // There is currently playing, and it will automatically play when it is finished.
         ret = true;
     }
 
@@ -744,10 +744,10 @@ int tone_dec_list_add_play(struct tone_dec_handle *dec, struct tone_dec_list_han
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音播放停止
-   @param    **ppdec: 提示音句柄
-   @param    push_event: 普通提示音是否推送消息
-   @param    end_flag: 结束类型
+/**@brief Prompt tone playback stops
+   @param **ppdec: prompt tone handle
+   @param push_event: Whether to push messages with normal prompt sound
+   @param end_flag: end type
    @return
    @note
 */
@@ -779,12 +779,12 @@ void tone_dec_stop(struct tone_dec_handle **ppdec,
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    指定提示音播放停止
-   @param    **ppdec: 提示音句柄
-   @param    push_event: 普通提示音是否推送消息
-   @param    end_flag: 结束类型
+/**@brief Specifies that the prompt sound playback stops
+   @param **ppdec: prompt tone handle
+   @param push_event: Whether to push messages with normal prompt sound
+   @param end_flag: end type
    @return
-   @note     如果该提示音正在播，停止播放并且播放下一个。如果不在播放，只从链表中删除
+   @note If the prompt is playing, stop playing and play the next one. If it is not playing, just delete it from the linked list
 */
 /*----------------------------------------------------------------------------*/
 void tone_dec_stop_spec_file(struct tone_dec_handle **ppdec,
@@ -810,20 +810,20 @@ void tone_dec_stop_spec_file(struct tone_dec_handle **ppdec,
             } else if (strcmp(dec->cur_list->file_list[0], file_name)) {
                 break;
             }
-            // 当前正在播放，停止播放
+            // Currently playing, stop playing
             tone_dec_hdl_release(dec);
             tone_dec_list_release(dec->cur_list, push_event, end_flag);
             dec->cur_list = NULL;
-            // 检查链表播放
+            // Check linked list play
             struct list_head *list_entry = dec->head.next;
             if (list_entry && (list_entry != &dec->head)) {
-                // 如果还有，则继续播放
+                // If there are more, continue playing
                 struct tone_dec_list_handle *dec_list = container_of(list_entry, struct tone_dec_list_handle, list_entry);
                 dec->cur_list = dec_list;
                 tone_dec_list_play(dec, 0);
                 os_mutex_post(&dec->mutex);
             } else {
-                // 如果没有，释放
+                // If not, release
                 os_mutex_post(&dec->mutex);
                 free(dec);
                 *ppdec = NULL;
@@ -832,7 +832,7 @@ void tone_dec_stop_spec_file(struct tone_dec_handle **ppdec,
         } while (0);
     }
 
-    // 从链表中删除，不停止解码
+    // Remove from linked list without stopping decoding
     list_for_each_entry_safe(p, n, &dec->head, list_entry) {
         do {
             if (IS_DEFAULT_SINE(file_name)) {

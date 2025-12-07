@@ -12,33 +12,33 @@ SDIO_GRP_1|SDIO_PORT_2: PD6-PD11->D2,D3,CMD,CLK,D0,D1
 SDIO_GRP_1|SDIO_PORT_3: PA10-PA15->D2,D3,CMD,CLK,D0,D1
 */
 
-//选择SDIO0? SDIO1? 作为输出,默认为SDIO1
+//Select SDIO0? SDIO1? as output, the default is SDIO1
 #define SDIO_GRP_0  0
 #define SDIO_GRP_1  (1 << 31)
 #define SDIO_GRP_2  (1 << 30)
 #define SDIO_GRP_MASK  (1 << 31|1 << 30)
 
-//选择SDIOx的哪个出口作为输出,默认为出口0
+//Select which outlet of sdi ox is used as the output. The default is outlet 0.
 #define SDIO_PORT_0  0
 #define SDIO_PORT_1  (1 << 29)
 #define SDIO_PORT_2  (1 << 28)
 #define SDIO_PORT_3  (1 << 29|1 << 28)
 #define SDIO_PORT_MASK  (1 << 29|1 << 28)
 
-//是否使用四线模式, 默认为单线模式
+//Whether to use four-wire mode, the default is single-wire mode
 #define SDIO_1_BIT_DATA  0
 #define SDIO_4_BIT_DATA  (1 << 27)
 #define SDIO_4_BIT_DATA_MASK  (1 << 27)
 
-//是否使用硬件中断检测外设事件,例如接收到数据. , 默认使用轮询方式查询事件, //对接收速度不敏感使用SDIO_POLLING即可 ,使用SDIO_DATA1_IRQ如果接收数据量过大会导致CPU不足的问题.
+//Whether to use hardware interrupts to detect peripheral events, such as receiving data. By default, the polling method is used to query events. //If it is not sensitive to the receiving speed, use SDIO_POLLING. Using SDIO_DATA1_IRQ will cause insufficient CPU if the amount of received data is too large.
 #define SDIO_POLLING  0
 #define SDIO_DATA1_IRQ  (1 << 26)
 #define SDIO_DATA1_IRQ_MASK  (1 << 26)
 
-//配置SDIO时钟(HZ), 默认为40MHZ
+//Configure SDIO clock (HZ), the default is 40MHZ
 #define SDIO_MAX_CLK_MASK ((1 << 26)-1)
 
-#define SDIO_CLOCK_80M  (0) //80M 写0
+#define SDIO_CLOCK_80M  (0) //80M write 0
 #define SDIO_CLOCK_40M  (40 * 1000000)
 #define SDIO_CLOCK_26M  (26 * 1000000)
 #define SDIO_CLOCK_20M  (20 * 1000000)

@@ -59,7 +59,7 @@ u32 norflash_update_verify(u32 loader_len, u32 loader_crc)
     u32 len = loader_len;
     u32 crc_temp = 0;
     if (fd) {
-        fseek(fd, NOR_FS_SEEK_SET, 0);          //偏移到文件起始
+        fseek(fd, NOR_FS_SEEK_SET, 0);          //Offset to the beginning of the file
         u16 r_len;
 
         u8 *temp_buf = malloc(512);

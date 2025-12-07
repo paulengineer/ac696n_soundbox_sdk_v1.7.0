@@ -5,12 +5,12 @@
 
 #define D_LFN_MAX_SIZE 		512
 
-#define LFN_MAX_SIZE 	D_LFN_MAX_SIZE   	//不能超过512		//必须4byte对齐
+#define LFN_MAX_SIZE 	D_LFN_MAX_SIZE   	//Cannot exceed 512 //Must be 4byte aligned
 
 typedef struct _LONG_FILE_NAME {
     u16     lfn_cnt;
-    char    lfn[LFN_MAX_SIZE];             //长文件名buffer
-} LONG_FILE_NAME; //整理后的长文件名
+    char    lfn[LFN_MAX_SIZE];             //Long file name buffer
+} LONG_FILE_NAME; //Organized long file names
 
 typedef struct _FS_DIR_INFO {
     u32 sclust;					//dir sclust
@@ -27,9 +27,9 @@ typedef struct _FS_DISP_INFO {
 } FS_DISP_INFO;
 
 typedef struct _FLASH_FAT_ADDRINFO {
-    u32 saddr; //当前连续簇块文件起始实际物理地址
-    u32 end_addr; //当前连续簇块结束位置
-    u32 file_len; //文件长度,如 JL.res文件的
+    u32 saddr; //The actual physical address of the starting point of the current continuous cluster block file
+    u32 end_addr; //The end position of the current continuous cluster block
+    u32 file_len; //File length, such as JL.res file
 } FLASH_FAT_ADDRINFO;
 #endif  /* __FS_FILE_NAME_H__ */
 

@@ -9,10 +9,10 @@
 
 #if (TCFG_UI_ENABLE&&(CONFIG_UI_STYLE == STYLE_UI_SIMPLE))
 
-s8  MenuItemSelectOnNum;		 //当前屏幕活动page序号:0--(MENUITEMSUMPERSCR-1)
-s8  CurrentScreenNum;			 //当前所处屏幕数,从0序号开始
-u8  NeedScreenSumViaItem;		 //菜单项目总数将占用屏幕的屏数
-u8  LaseScreenRemainMenuItem;	 //最后一屏只需显示的菜单项目数
+s8  MenuItemSelectOnNum;		 //Current screen active page number: 0 (menuitemsumperscr 1)
+s8  CurrentScreenNum;			 //The number of screens you are currently on, starting from 0
+u8  NeedScreenSumViaItem;		 //The total number of menu items will occupy the number of screens on the screen
+u8  LaseScreenRemainMenuItem;	 //The number of menu items that only need to be displayed on the last screen
 
 #define  LCDPAGE  8
 #define  LCDCOLUMN   128
@@ -22,9 +22,9 @@ u8  LaseScreenRemainMenuItem;	 //最后一屏只需显示的菜单项目数
 
 
 extern u8 LCDBuff[8][128];
-extern u8  LanguageMode ;	 //语言模式，ID号
+extern u8  LanguageMode ;	 //Language mode, id number
 
-//滑动块//
+//slider//
 u8 SetSlider(u8 start_x, u8 start_y, u8 length)
 {
     start_x = start_x;
@@ -75,17 +75,17 @@ u8 SetSlideBlock1(u8 Start_x, u8 Start_y)
 
 u8 draw_slider(s8 currentpos, u8 slider_y_pos, u8 sliderlength)
 {
-    if ((currentpos > sliderlength) || (slider_y_pos > LCDPAGE) || (sliderlength > SLIDERLENGTH)) { //判断滑动条是否超出屏幕范围
+    if ((currentpos > sliderlength) || (slider_y_pos > LCDPAGE) || (sliderlength > SLIDERLENGTH)) { //Determine whether the slider bar exceeds the screen range
         return false;
     }
 
-    if (currentpos <= 0) {    //界限判断
+    if (currentpos <= 0) {    //Boundary judgment
         currentpos = 0;
     } else if (currentpos > SLIDERLENGTH) {
         currentpos = SLIDERLENGTH;
     }
 
-    //ClearLcdBuf_Page(slider_y_pos,1);
+    //Clear lcd buf page(slider y pos,1);
     clear_lcd_area(slider_y_pos, slider_y_pos + 1);
     SetSlider((SCR_WIDTH - sliderlength) / 2, slider_y_pos, sliderlength);
     SetSlideBlock1((SCR_WIDTH - sliderlength) / 2 + currentpos, slider_y_pos);
@@ -108,7 +108,7 @@ u8 UI_Slider(FUN gslider)
     draw_lcd(0, LCDPAGE);
 
     while (1) {
-        int ret = os_taskq_pend(NULL, msg, ARRAY_SIZE(msg)); //500ms_reflash
+        int ret = os_taskq_pend(NULL, msg, ARRAY_SIZE(msg)); //500ms reflash
         if (ret != OS_TASKQ) {
             continue;
         }
@@ -118,11 +118,11 @@ u8 UI_Slider(FUN gslider)
         }
 
 
-        switch (msg[1]) { //action
+        switch (msg[1]) { //Action
         case KEY_OK:
             return 0x00;
 
-        case KEY_UP: //HOLD
+        case KEY_UP: //Hold
             autoruntime = SLIDER_NOMOVE_TIMEEXIT;
             clear_lcd_area(1, 4);
             currentpos = gslider(UI_SLIDER_DEC);
@@ -130,7 +130,7 @@ u8 UI_Slider(FUN gslider)
             draw_lcd(0, 8);
             break;
 
-        case KEY_DOWN:	//HOLD
+        case KEY_DOWN:	//Hold
             autoruntime = SLIDER_NOMOVE_TIMEEXIT;
             clear_lcd_area(1, 4);
             currentpos = gslider(UI_SLIDER_INC);
@@ -154,7 +154,7 @@ u8 UI_Slider(FUN gslider)
 
 
 
-//进度条//
+//progress bar//
 u8 UI_Progress(u8 currentpos, u8 progress_y_pos, u8 progresslength)
 {
     u8  i;
@@ -162,7 +162,7 @@ u8 UI_Progress(u8 currentpos, u8 progress_y_pos, u8 progresslength)
         return false;
     }
     memset(&LCDBuff[0][0], 0x00, sizeof(LCDBuff));
-    //while(1)
+    //While(1)
     {
         SetProgress((SCR_WIDTH - progresslength) / 2, progress_y_pos, progresslength);
         for (i = 1; i < currentpos + 1; i++) {
@@ -208,13 +208,13 @@ void Scrol_String(u16 StringID)
     fseek(file, sizeof(res_head_t) + 2 * sizeof(res_entry_t) + BMPID_SUM * sizeof(res_infor_t) + ((StringID - 1)*LANGUAGEID_SUM + LanguageMode - 1)*sizeof(res_infor_t), SEEK_SET);
     fread(file, (u8 *)&stringinfor, sizeof(res_infor_t));
 
-    stringinfor.dwOffset = ntohl(stringinfor.dwOffset); //res文件保存为大端模式,PC为小端模式,故加此三句,单片机下应该不加此三句
+    stringinfor.dwOffset = ntohl(stringinfor.dwOffset); //The Res file is saved in big-endian mode, and the pc is in little-endian mode, so these three sentences are added. These three sentences should not be added under the microcontroller.
     stringinfor.wWidth   = ntoh(stringinfor.wWidth);
 
     sdimageaddr = stringinfor.dwOffset;
 
-    if (stringinfor.wWidth > SCR_WIDTH - MENUICONWIDTH - SCROLLBARWIDTH) { //字符串图片宽度 > 屏幕所能显示最大宽度(减去菜单Icon占用的宽度)
-        //需要进行滚屏处理
+    if (stringinfor.wWidth > SCR_WIDTH - MENUICONWIDTH - SCROLLBARWIDTH) { //String image width > Maximum width that can be displayed on the screen (minus the width occupied by the menu icon)
+        //Scroll processing is required
         for (yy = 0; yy < MENUITEMHEIGHT / 8 ; yy++) {
             fseek(file, sdimageaddr + ScrolOffset, SEEK_SET);
             fread(file, &LCDBuff[MenuItemSelectOnNum * 2 + yy][MENUICONWIDTH], (SCR_WIDTH - MENUICONWIDTH - SCROLLBARWIDTH));
@@ -249,7 +249,7 @@ u8 SetScrollBar(u8 Start_x)
                                      0xFF, 0x00, 0x00, 0x00, 0x00, 0xFF,
                                      0x3F, 0x40, 0x80, 0x80, 0x40, 0x3F
                                    };
-    if (Start_x > SCR_WIDTH - 6) { //6为滚动条的象ç´ 宽度
+    if (Start_x > SCR_WIDTH - 6) { //6 is the width of the scroll bar icon
         return false;
     }
 
@@ -280,7 +280,7 @@ u8 TurnPixelReverse_Page(u8 startpage, u8 pagelen)
 
 u8 TurnPixelReverse_Rect(u8 left, u8 top, u8 right, u8 bottom)
 {
-    //left、right取值范围：0--(SCR_WIDTH-1)  ;  top、bottom取值范围：0--(SCR_HEIGHT/8-1)
+    //The value range of left and right: 0--(SCR_WIDTH-1); the value range of top and bottom: 0--(SCR_HEIGHT/8-1)
     u8   hnum, l;
     if ((left > SCR_WIDTH) || (top > SCR_HEIGHT) || (left >= right) || (top >= bottom)) {
         return false;

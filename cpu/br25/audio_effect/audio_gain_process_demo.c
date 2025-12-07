@@ -3,8 +3,8 @@
 #include "audio_eff_default_parm.h"
 
 #if GAIN_PROCESS_EN
-Gain_Process_TOOL_SET rl_gain_parm[mode_add];//rl通道gain parm
-Gain_Process_TOOL_SET gain_parm[mode_add];//音乐模式尾部的增益调节
+Gain_Process_TOOL_SET rl_gain_parm[mode_add];//rl channel gain parm
+Gain_Process_TOOL_SET gain_parm[mode_add];//Gain adjustment at the end of music mode
 #endif
 
 #undef TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE

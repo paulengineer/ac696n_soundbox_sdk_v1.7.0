@@ -10,7 +10,7 @@ date : 2014-07-03 09:09
 
 #define OS_TIME_SLICE_EN          1
 
-#define OS_PRIORITY_INVERSION     1     /*是否处理优先级翻转*/
+#define OS_PRIORITY_INVERSION     1     /*Whether to handle priority flipping*/
 
 /* ---------------------- MISCELLANEOUS ----------------------- */
 #define OS_ARG_CHK_EN             0    /* Enable (1) or Disable (0) argument checking                  */
@@ -30,9 +30,9 @@ date : 2014-07-03 09:09
 
 #define OS_TICKS_PER_SEC          100    /* Set the number of ticks in one second                        */
 
-#define OS_PARENT_TCB             1    /* 是否记录父任务的TCB */
+#define OS_PARENT_TCB             1    /* Whether to record the tcb of the parent task */
 
-#define OS_CHILD_TCB              0    /* 是否记录子任务的TCB */
+#define OS_CHILD_TCB              0    /* Whether to record the tcb of the subtask */
 
 /* ----------------------TASK MESSAGE QUEUES ---------------------- */
 #define OS_TASKQ_EN               1   /* Enable (1) or Disable (0) code generation for QUEUES         */

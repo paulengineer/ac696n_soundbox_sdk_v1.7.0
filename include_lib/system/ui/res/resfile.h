@@ -49,7 +49,7 @@ int res_fread(FILE *_file, void *buf, u32 len);
 int res_fseek(FILE *_file, int offset, int fromwhere);
 int res_flen(FILE *file);
 int res_fclose(FILE *file);
-int _norflash_read_watch(u8 *buf, u32 addr, u32 len, u8 wait);//加速读
+int _norflash_read_watch(u8 *buf, u32 addr, u32 len, u8 wait);//accelerated reading
 
 struct ui_load_info {
     u8    pj_id;

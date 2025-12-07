@@ -276,7 +276,7 @@ int app_common_key_msg_deal(struct sys_event *event)
         } else {
             printf("get_call_status() %d\n", get_call_status());
             if (get_call_status() == BT_CALL_INCOMING) {
-                //来电响铃声过程，不允许打开混响，
+                //During the ringing process of an incoming call, reverberation is not allowed to be turned on.
                 log_i("phone ringring, not alloc open mic_effect\n");
             } else {
                 mic_effect_start();
@@ -299,16 +299,16 @@ int app_common_key_msg_deal(struct sys_event *event)
 
     case KEY_TONE_PLAY:
         extern void linein_tone_play(u8 index, u8 preemption);
-        //下面是叠加播放的
-        tone_play_by_path(TONE_NORMAL, 0);   //播放一段正弦波
-        /* tone_play_by_path(TONE_BT_CONN, 0); */  //播放一个文件提示音
-        /* linein_tone_play(IDEX_TONE_NORMAL,0);//模拟linein模式下提示音的时候用这个接口,播正弦波 */
-        /* linein_tone_play(IDEX_TONE_BT_CONN,0);//模拟linein模式下提示音的时候用这个接口 ,播提示音文件 */
-        //下面是打断播放的
-        /* tone_play_by_path(TONE_NORMAL, 1); */   //播放一段正弦波
-        /* tone_play_by_path(TONE_BT_CONN, 1); */  //播放一个文件提示音
-        /* linein_tone_play(IDEX_TONE_NORMAL,1);//模拟linein模式下播提示音的时候要用这个接口,播正弦波 */
-        /* linein_tone_play(IDEX_TONE_BT_CONN,1);//模拟linein模式下播提示音的时候要用这个接口,播提示音文件 */
+        //The following is superimposed playback
+        tone_play_by_path(TONE_NORMAL, 0);   //Play a sine wave
+        /* tone_play_by_path(TONE_BT_CONN, 0); *///Play a file prompt tone
+        /* linein_tone_play(IDEX_TONE_NORMAL,0);//Use this interface to play sine waves when simulating the prompt tone in linein mode */
+        /* linein_tone_play(IDEX_TONE_BT_CONN,0);//Use this interface when simulating the prompt tone in linein mode and play the prompt tone file */
+        //The following is to interrupt the playback
+        /* tone_play_by_path(TONE_NORMAL, 1); *///Play a sine wave
+        /* tone_play_by_path(TONE_BT_CONN, 1); *///Play a file prompt tone
+        /* linein_tone_play(IDEX_TONE_NORMAL,1); //Use this interface when playing prompt tone in simulated linein mode, playing sine wave */
+        /* linein_tone_play(IDEX_TONE_BT_CONN,1);//When simulating the prompt tone in linein mode, use this interface to play the prompt tone file */
         break;
 
     default:
@@ -395,10 +395,10 @@ static void app_common_device_event_handler(struct sys_event *event)
 
 
     case DEVICE_EVENT_FROM_OTG:
-        ///先分析OTG设备类型
+        ///First analyze the otg device type
         usb_msg = (const char *)event->u.dev.value;
         if (usb_msg[0] == 's') {
-            ///是从机
+            ///It is a slave machine
 #if (TCFG_PC_ENABLE || TCFG_USB_CDC_BACKGROUND_RUN)
             ret = pc_device_event_handler(event);
             if (ret == true) {
@@ -407,7 +407,7 @@ static void app_common_device_event_handler(struct sys_event *event)
 #endif
             break;
         } else if (usb_msg[0] == 'h') {
-            ///是主机, 统一于SD卡等响应主机处理，这里不break
+            ///It is the host, unified with SD card and other response host processing, there is no break here
         } else {
             log_e("unknow otg devcie !!!\n");
             break;
@@ -416,10 +416,10 @@ static void app_common_device_event_handler(struct sys_event *event)
     case DRIVER_EVENT_FROM_SD1:
     case DRIVER_EVENT_FROM_SD2:
 #if TCFG_APP_MUSIC_EN
-        ret = dev_status_event_filter(event);///解码设备上下线， 设备挂载等处理
+        ret = dev_status_event_filter(event);///Decoding equipment goes online and offline, device mounting and other processing
         if (ret == true) {
             if (event->u.dev.event == DEVICE_EVENT_IN) {
-                ///设备上线， 非解码模式切换到解码模式播放
+                ///The device is online, and the non-decoding mode is switched to the decoding mode for playback.
                 if (app_get_curr_task() != APP_MUSIC_TASK) {
                     app = APP_MUSIC_TASK;
                 }
@@ -460,7 +460,7 @@ static void app_common_device_event_handler(struct sys_event *event)
     if (app != 0xff) {
         if ((true != app_check_curr_task(APP_PC_TASK)) || alarm_flag) {
 
-            //PC 不响应因为设备上线引发的模式切换
+            //PC does not respond to mode switch caused by device going online
 #if TWFG_APP_POWERON_IGNORE_DEV
             if ((timer_get_ms() - app_var.start_time) <= TWFG_APP_POWERON_IGNORE_DEV) {
                 vddiom_set_dynamic(TCFG_LOWPOWER_VDDIOM_LEVEL);
@@ -484,21 +484,21 @@ static void app_common_device_event_handler(struct sys_event *event)
 }
 
 
-///公共事件处理， 各自模式没有处理的事件， 会统一在这里处理
+///Public event processing, events that are not processed by respective modes will be processed here.
 void app_default_event_deal(struct sys_event *event)
 {
     int ret;
     SYS_EVENT_HANDLER_SPECIFIC(event);
     switch (event->type) {
     case SYS_DEVICE_EVENT:
-        /*默认公共设备事件处理*/
+        /*Default public device event handling*/
         /* printf(">>>>>>>>>>>>>%s %d \n", __FUNCTION__, __LINE__); */
         app_common_device_event_handler(event);
         break;
 #if TCFG_APP_BT_EN
     case SYS_BT_EVENT:
         if (true != app_check_curr_task(APP_BT_TASK)) {
-            /*默认公共BT事件处理*/
+            /*Default public bt event handling*/
             bt_background_event_handler(event);
         }
         break;

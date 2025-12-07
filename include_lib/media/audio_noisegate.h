@@ -5,10 +5,10 @@
 #include "media/noisegate_api.h"
 
 typedef struct _NOISEGATE_API_STRUCT_ {
-    void				*workbuf;    //运算buf指针
-    NoiseGateParam 	parm;  //参数
+    void				*workbuf;    //Arithmetic buf pointer
+    NoiseGateParam 	parm;  //parameter
 
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
     struct list_head hentry;                         //
     u32 ns_name;
     u8 status;

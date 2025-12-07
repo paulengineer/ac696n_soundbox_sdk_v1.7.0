@@ -24,8 +24,8 @@ static u8 led_spi_sus = 0;
 ___interrupt
 void led_spi_isr()
 {
-    LED_SPI->CON &= ~BIT(13);   //关闭中断
-    LED_SPI->CON |=  BIT(14);   //清pnding
+    LED_SPI->CON &= ~BIT(13);   //Turn off interrupts
+    LED_SPI->CON |=  BIT(14);   //Clear pnding
     os_sem_post(&led_spi_sem);
     led_spi_busy = 0;
 }
@@ -76,7 +76,7 @@ void led_spi_rest()
     LED_SPI->CON |= BIT(14);
 }
 
-void led_spi_send_rgbbuf(u8 *rgb_buf, u16 led_num) //rgb_buf的大小 至少要等于 led_num * 24
+void led_spi_send_rgbbuf(u8 *rgb_buf, u16 led_num) //The size of rgb_buf must be at least equal to led_num *24
 {
     if (!led_num) {
         return;
@@ -95,7 +95,7 @@ void led_spi_send_rgbbuf(u8 *rgb_buf, u16 led_num) //rgb_buf的大小 至少要�
     led_spi_busy = 0;
 }
 
-void led_spi_send_rgbbuf_isr(u8 *rgb_buf, u16 led_num) //rgb_buf的大小 至少要等于 led_num * 24
+void led_spi_send_rgbbuf_isr(u8 *rgb_buf, u16 led_num) //The size of rgb_buf must be at least equal to led_num *24
 {
     if (!led_num) {
         return;
@@ -110,7 +110,7 @@ void led_spi_send_rgbbuf_isr(u8 *rgb_buf, u16 led_num) //rgb_buf的大小 至少
     LED_SPI->CON |= BIT(14);
     LED_SPI->ADR = (u32)rgb_buf;
     LED_SPI->CNT = led_num * 24;
-    LED_SPI->CON |= BIT(13);//打开中断
+    LED_SPI->CON |= BIT(13);//Turn on interrupts
 }
 
 u8 led_spi_suspend(void)
@@ -155,9 +155,9 @@ void led_spi_test(void)
         led_spi_rgb_to_24byte(cnt, 255 - cnt, 0, spi_dat_buf, 0);
         led_spi_rgb_to_24byte(0, 0, cnt, spi_dat_buf, 1);
 #if 1
-        led_spi_send_rgbbuf(spi_dat_buf, 2);        //等待的方式，建议用在发的数据量小的场合
+        led_spi_send_rgbbuf(spi_dat_buf, 2);        //The waiting method is recommended when the amount of data to be sent is small.
 #else
-        led_spi_send_rgbbuf_isr(spi_dat_buf, 2);    //中断的方式，建议用在发的数据量大的场合
+        led_spi_send_rgbbuf_isr(spi_dat_buf, 2); //Interrupt method is recommended when the amount of data sent is large.
 #endif
         os_time_dly(2);
         wdt_clear();

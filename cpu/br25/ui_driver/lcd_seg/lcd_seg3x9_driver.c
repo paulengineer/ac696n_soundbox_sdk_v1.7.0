@@ -19,7 +19,7 @@ struct ui_lcd_seg3x9_env {
     u8 init;
     LCD_SEG3X9_VAR lcd_seg_var;
     const struct lcd_seg3x9_platform_data *user_data;
-    u32 flash_timer; //500ms亮灭, 周期时钟
+    u32 flash_timer; //500ms on and off, periodic clock
 };
 
 static struct ui_lcd_seg3x9_env _lcd_seg_env = {0};
@@ -35,7 +35,7 @@ static struct ui_lcd_seg3x9_env _lcd_seg_env = {0};
 #define LED_F	BIT(5)
 #define LED_G	BIT(6)
 #define LED_H	BIT(7)
-//数字'0' ~ '9'显示段码表
+//Numbers '0' ~ '9' display segment code table
 static const  u8 LCD_SEG_NUMBER_2_SEG[10] = {
     (u8)(LED_A | LED_B | LED_C | LED_D | LED_E | LED_F), 		 //'0'
     (u8)(LED_B | LED_C), 										 //'1'
@@ -49,7 +49,7 @@ static const  u8 LCD_SEG_NUMBER_2_SEG[10] = {
     (u8)(LED_A | LED_B | LED_C | LED_D | LED_F | LED_G), 		 //'9'
 };
 
-//字母'A' ~ 'Z'显示段码表
+//Letters 'A' ~ 'Z' display segment code table
 static const  u8 LCD_SEG_LARGE_LETTER_2_SEG[26] = {
     0x77, 0x40, 0x39, 0x3f, 0x79, ///<ABCDE
     0x71, 0x40, 0x76, 0x06, 0x40, ///<FGHIJ
@@ -59,7 +59,7 @@ static const  u8 LCD_SEG_LARGE_LETTER_2_SEG[26] = {
     0x40 ///<Z
 };
 
-//字母'a' ~ 'z'显示段码表
+//Letters 'a' ~ 'z' display segment code table
 static const  u8 LCD_SEG_SMALL_LETTER_2_SEG[26] = {
     0x77, 0x7c, 0x58, 0x5e, 0x79, ///<abcde
     0x71, 0x40, 0x40, 0x40, 0x40, ///<fghij
@@ -69,9 +69,9 @@ static const  u8 LCD_SEG_SMALL_LETTER_2_SEG[26] = {
     0x40 ///<z
 };
 
-//=================================================================================//
-//                        		与IC芯片相关配置 								   //
-//=================================================================================//
+//==================================================================================//
+//                        		Configuration related to IC chip //
+//==================================================================================//
 struct HW_PIN2SEG {
     enum HW_SEG_INDEX seg_index;
     u8 pin_index;
@@ -184,7 +184,7 @@ static void __lcd_seg3x9_reflash_string()
     }
 }
 
-//刷新icon常亮显示
+//The refresh icon is always on
 static void __lcd_seg3x9_reflash_icon()
 {
     //show icon
@@ -212,7 +212,7 @@ static void __lcd_seg3x9_reflash_icon()
 }
 
 
-//刷新icon闪烁显示
+//Refresh icon flashing display
 static void __lcd_seg3x9_flash_show_icon(u8 is_on)
 {
     //show/off icon
@@ -295,14 +295,14 @@ static void __lcd_seg3x9_clear_screen()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   lcd_seg 单个字符显示函数
-   @param   chardata：显示字符
-   @return  void
-   @note    void __lcd_seg3x9_show_char(u8 chardata)
-   @ display:
-	   ___    ___    ___
-	  |___|  |___|  |___|
-	  |___|  |___|  |___|
+/**@brief lcd_seg single character display function
+   @param chardata: display characters
+   @return void
+   @note void __lcd_seg3x9_show_char(u8 chardata)
+   @display:
+	   ___ ___ ___
+	  |___| |___| |___|
+	  |___| |___| |___|
 	 ---0------1------2----> X
 */
 /*----------------------------------------------------------------------------*/
@@ -327,7 +327,7 @@ static void __lcd_seg3x9_show_char(u8 chardata)
     } else if (chardata == ' ') {
         __this->lcd_seg_var.bShowBuff[__this->lcd_seg_var.bCoordinateX++] = 0;
     } else {
-        __this->lcd_seg_var.bShowBuff[__this->lcd_seg_var.bCoordinateX++] = LED_G; //显示'-'
+        __this->lcd_seg_var.bShowBuff[__this->lcd_seg_var.bCoordinateX++] = LED_G; //show' '
     }
 
     __lcd_seg3x9_reflash_char(__this->lcd_seg_var.bCoordinateX - 1);
@@ -410,10 +410,10 @@ void lcd_seg3x9_show_null(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   字符串显示函数, 默认左对齐, 从x = 0开始显示
-   @param   *str：字符串的指针
-   @return  void
-   @note    void lcd_seg_show_string_left(u8 *str)
+/**@brief string display function, left-aligned by default, starting from x = 0
+   @param *str: pointer to string
+   @return void
+   @note void lcd_seg_show_string_left(u8 *str)
 */
 /*----------------------------------------------------------------------------*/
 void lcd_seg3x9_show_string_reset_x(u8 *str)
@@ -462,7 +462,7 @@ void lcd_seg3x9_show_number(u16 val)
     lcd_seg3x9_show_string_reset_x(&tmp_buf[1]);
 }
 
-//数字显示函数, 高位不显示0
+//Digital display function, the high bit does not display 0
 void lcd_seg3x9_show_number2(u16 val)
 {
     u8 i;
@@ -483,7 +483,7 @@ void lcd_seg3x9_show_number2(u16 val)
     lcd_seg3x9_show_string_align_right((u8 *) & (tmp_buf[i + 1]));
 }
 
-//数字显示函数(追加方式)
+//Digital display function (append mode)
 void lcd_seg3x9_show_number_add(u16 val)
 {
     u8 i;
@@ -509,10 +509,10 @@ void lcd_seg3x9_show_number_add(u16 val)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LCD段码屏初始化
-   @param   void
-   @return  void
-   @note    void lcd_seg3x9_init(const struct lcd_seg3x9_platform_data *_data)
+/**@brief LCD segment code screen initialization
+   @param void
+   @return void
+   @note void lcd_seg3x9_init(const struct lcd_seg3x9_platform_data *_data)
 */
 /*----------------------------------------------------------------------------*/
 void lcd_seg3x9_init(const struct lcd_seg3x9_platform_data *_data)
@@ -526,19 +526,19 @@ void lcd_seg3x9_init(const struct lcd_seg3x9_platform_data *_data)
     //01b: rtosl_clk;
     //10b: lsb_clk;
     //11b: lrc_clk;
-    SFR(JL_CLOCK->CLK_CON1, 8, 2, 0);  //LCDC时钟源选择wclk 32k
+    SFR(JL_CLOCK->CLK_CON1, 8, 2, 0);  //LCDC clock source selection wclk 32k
 
     JL_LCDC->CON0 = 0;
-    //板级配置参数
+    //Board level configuration parameters
     JL_LCDC->CON0 |= (_data->bias << 2);    //[3:2]:0x01:1/2 Bias。0x02:1/3。0x03:1/4
     JL_LCDC->CON0 |= (_data->vlcd << 4); 	//[6:4]: VLCDS
 
-    //固定配置参数
-    JL_LCDC->CON0 |= (1 << 7);                //[7]: 帧频率控制, 默认使用 32KHz / 64
-    JL_LCDC->CON0 |= (0b01 << 12);          //[10:11]: CHGMOD一直用强充电模式
+    //Fixed configuration parameters
+    JL_LCDC->CON0 |= (1 << 7);                //[7]: Frame frequency control, default uses 32KHz /64
+    JL_LCDC->CON0 |= (0b01 << 12);          //[10:11]: CHGMOD always uses strong charging mode
     JL_LCDC->CON0 |= (LCD_SEG3X9_COM_NUMBER_3 << 14); 			//[15:14]: COM_NUMBER_3;
 
-    //SEG使能
+    //Seg enabled
     JL_LCDC->SEG_IOEN0 = 0;
     JL_LCDC->SEG_IOEN1 = 0;
 
@@ -548,9 +548,9 @@ void lcd_seg3x9_init(const struct lcd_seg3x9_platform_data *_data)
         for (i = 0; i < ARRAY_SIZE(hw_pin2seg_mapping); i++) {
             if (_data->pin_cfg.pin_seg[j] == hw_pin2seg_mapping[i].pin_index) {
                 if (hw_pin2seg_mapping[i].pin_index >= IO_PORTC_00) {
-                    JL_LCDC->SEG_IOEN1 |= BIT(hw_pin2seg_mapping[i].seg_index - 16);  //SEG_PC口允许位
+                    JL_LCDC->SEG_IOEN1 |= BIT(hw_pin2seg_mapping[i].seg_index - 16);  //Seg pc port enable bit
                 } else {
-                    JL_LCDC->SEG_IOEN0 |= BIT(hw_pin2seg_mapping[i].seg_index); 	  //SEG_PA口允许位
+                    JL_LCDC->SEG_IOEN0 |= BIT(hw_pin2seg_mapping[i].seg_index); 	  //Seg pa port enable bit
                 }
             }
         }

@@ -94,12 +94,12 @@ static int get_led_setting(u8 *led_setting_info)
     return 0;
 }
 
-// 1、写入VM
+// 1. Write to vm
 static void update_led_setting_vm_value(u8 *led_setting_info)
 {
     syscfg_write(CFG_RCSP_ADV_LED_SETTING, led_setting_info, 7);
 }
-// 2、同步对端
+// 2. Sync peer
 static void led_setting_sync(u8 *led_setting_info)
 {
 #if TCFG_USER_TWS_ENABLE
@@ -108,29 +108,29 @@ static void led_setting_sync(u8 *led_setting_info)
     }
 #endif
 }
-// 3、更新状态
+// 3. Update status
 void update_led_setting_state(void)
 {
     u8 led_setting_info[7];
     get_led_setting(led_setting_info);
 
-    // 直接修改led表
+    // Directly modify the LED table
     LED_REMAP_STATUS *p_led = led_get_remap_t();
-    // 未配对
+    // Not paired
     p_led->bt_init_ok = adv_led_value_conversion(led_setting_info[0]);
-    // 未连接
+    // Not connected
     p_led->tws_connect_ok = adv_led_value_conversion(led_setting_info[1]);
-    // 连接
+    // connect
     p_led->bt_connect_ok = adv_led_value_conversion(led_setting_info[2]);
-    // 断开连接
+    // Disconnect
     p_led->bt_disconnect = adv_led_value_conversion(led_setting_info[1]);
-    // 音乐模式播放音乐
+    // Music mode plays music
     p_led->music_play = adv_led_value_conversion(led_setting_info[3]);
-    // 音乐模式停止播放
+    // Music mode stops playing
     p_led->music_pause = adv_led_value_conversion(led_setting_info[4]);
-    // Linein模式播放音乐
+    // Play music in Linein mode
     p_led->linein_play = adv_led_value_conversion(led_setting_info[5]);
-    // Linein模式静音
+    // Linein mode silent
     p_led->linein_mute = adv_led_value_conversion(led_setting_info[6]);
 
     switch (adv_get_led_status()) {

@@ -1,41 +1,41 @@
 
 /*************************************************************
-   此文件函数主要是蓝牙模式各种状态处理
+   This file function is mainly used to process various states of Bluetooth mode.
 
 	void app_bt_task()
-   bt模式主函数
+   bt mode main function
 
 	static int bt_sys_event_handler(struct sys_event *event)
-   bt模式系统事件所有处理入口
+   All processing entrances for system events in bt mode
 
 	static void bt_task_close(void)
-	bt模式退出
+	bt mode exit
 
 
 	void bt_function_select_init()
-    蓝牙功能配置
+    Bluetooth function configuration
 
 	void bredr_handle_register()
- 	蓝牙协议栈回调函数
+ 	Bluetooth protocol stack callback function
 
 	static int bt_connction_status_event_handler(struct bt_event *bt)
-	蓝牙状态事件处理函数
+	Bluetooth status event handler function
 
 	static int bt_hci_event_handler(struct bt_event *bt)
-	蓝牙协议栈事件回调，app处理函数
+	Bluetooth protocol stack event callback, app handler function
 
 	static int bt_ai_event_handler(struct bt_event *bt)
-	蓝牙ai事件处理函数
+	Bluetooth ai event handler function
 
 	int bt_background_event_handler_filter(struct sys_event *event)
-	蓝牙后台事件过滤处理
+	Bluetooth background event filtering processing
 	int bt_background_event_handler(struct sys_event *event)
-	蓝牙后台事件处理函数
+	Bluetooth background event handler function
 
 	int bt_key_event_handler(struct sys_event *event)
-	蓝牙按键处理函数
+	Bluetooth button processing function
 
-	avctp_user.h 有蓝牙支持的命令介绍
+	avctp_user.h Command introduction with Bluetooth support
 
 **************************************************************/
 
@@ -123,9 +123,9 @@ BT_USER_PRIV_VAR bt_user_priv_var;
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式变量初始化
-   @param    无
-   @return   无
+/**@brief Bluetooth mode variable initialization
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -136,9 +136,9 @@ void bt_var_init()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式协议栈回调函数
-   @param    无
-   @return   无
+/**@brief Bluetooth mode protocol stack callback function
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -155,33 +155,33 @@ void bredr_handle_register()
 #endif
 
 #if BT_SUPPORT_MUSIC_VOL_SYNC
-    ///蓝牙音乐和通话音量同步
+    ///Bluetooth music and call volume synchronization
     music_vol_change_handle_register(bt_set_music_device_volume, phone_get_device_vol);
 #endif
 
 #if BT_SUPPORT_DISPLAY_BAT
-    ///电量显示获取电量的接口
+    ///Power display interface to obtain power
     get_battery_value_register(bt_get_battery_value);
 #endif
 
-    ///被测试盒链接上进入快速测试回调
+    ///Enter the quick test callback on the link of the box under test
     bt_fast_test_handle_register(bt_fast_test_api);
 
-    ///样机进入dut被测试仪器链接上回调
+    ///The prototype enters the dut callback on the instrument link under test
     bt_dut_test_handle_register(bt_dut_api);
 
-    ///获取远端设备蓝牙名字回调
+    ///Get the remote device Bluetooth name callback
     read_remote_name_handle_register(bt_read_remote_name);
 
-    ////获取歌曲信息回调
+    ////Get song information callback
     /* bt_music_info_handle_register(user_get_bt_music_info); */
 
     BT_BREDR_HANDLE_REG();
 }
 
 #if TRANS_MULTI_BLE_EN && TRANS_MULTI_BLE_MASTER_NUMS
-//指定搜索uuid
-//指定搜索uuid
+//Specify search uuid
+//Specify search uuid
 static const target_uuid_t  jl_search_uuid_table[] = {
 
     // for uuid16
@@ -239,11 +239,11 @@ static void ble_report_data_deal(att_data_report_t *report_data, target_uuid_t *
     /* } */
 
     switch (report_data->packet_type) {
-    case GATT_EVENT_NOTIFICATION:  //notify
+    case GATT_EVENT_NOTIFICATION:  //Notify
         break;
 
-    case GATT_EVENT_INDICATION://indicate
-    case GATT_EVENT_CHARACTERISTIC_VALUE_QUERY_RESULT://read
+    case GATT_EVENT_INDICATION://Indicate
+    case GATT_EVENT_CHARACTERISTIC_VALUE_QUERY_RESULT://Read
         break;
 
     case GATT_EVENT_LONG_CHARACTERISTIC_VALUE_QUERY_RESULT://read long
@@ -261,14 +261,14 @@ static u16 ble_client_timer = 0;
 
 static const client_match_cfg_t match_dev01 = {
     .create_conn_mode = BIT(CLI_CREAT_BY_NAME),
-    .compare_data_len = sizeof(test_remoter_name1) - 1, //去结束符
+    .compare_data_len = sizeof(test_remoter_name1) - 1, //Remove the terminator
     .compare_data = test_remoter_name1,
     .bonding_flag = 0,
 };
 
 /* static const client_match_cfg_t match_dev02 = { */
 /* .create_conn_mode = BIT(CLI_CREAT_BY_NAME), */
-/* .compare_data_len = sizeof(test_remoter_name2) - 1, //去结束符 */
+/* .compare_data_len = sizeof(test_remoter_name2) -1, //Remove the terminator */
 /* .compare_data = test_remoter_name2, */
 /* .bonding_flag = 1, */
 /* }; */
@@ -343,10 +343,10 @@ static const client_conn_cfg_t client_conn_config = {
     .match_dev_cfg[2] = NULL,
     /* .match_dev_cfg[1] = &match_dev02, */
     .report_data_callback = ble_report_data_deal,
-    /* .search_uuid_cnt = 0, //配置不搜索profile，加快回连速度 */
+    /* .search_uuid_cnt = 0, //Configure not to search profile to speed up the connection speed */
     .search_uuid_cnt = (sizeof(jl_search_uuid_table) / sizeof(target_uuid_t)),
     .search_uuid_table = jl_search_uuid_table,
-    .security_en = 0, //支持加密使能,对应配置 config_le_sm_support_enable
+    .security_en = 0, //Support encryption enablement, corresponding configuration config_le_sm_support_enable
     .event_callback = client_event_callback,
 };
 
@@ -362,67 +362,67 @@ static void ble_client_config_init(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式协议栈功能配置
-   @param    无
-   @return   无
+/**@brief Bluetooth mode protocol stack function configuration
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
 void bt_function_select_init()
 {
     /* set_idle_period_slot(1600); */
-    ////设置协议栈支持设备数
+    ////Set the number of devices supported by the protocol stack
     __set_user_ctrl_conn_num(TCFG_BD_NUM);
-    ////msbc功能使能
+    ////Msbc function enabled
     __set_support_msbc_flag(1);
 #if TCFG_BT_SUPPORT_AAC
-    ////AAC功能使能
+    ////Aac function enabled
     __set_support_aac_flag(1);
 #else
     __set_support_aac_flag(0);
 #endif
 
 #if BT_SUPPORT_DISPLAY_BAT
-    ////设置更新电池电量的时间间隔
+    ////Set the interval for updating battery level
     __bt_set_update_battery_time(60);
 #else
     __bt_set_update_battery_time(0);
 #endif
 
-    ////回连搜索时间长度设置,可使用该函数注册使用，ms单位,u16
+    ////Set the length of connection search time. You can use this function to register and use it. The unit is ms, u16.
     __set_page_timeout_value(8000);
 
-    ////回连时超时参数设置。ms单位。做主机有效
+    ////Timeout parameter settings during reconnection. ms unit. Effective as a host
     __set_super_timeout_value(8000);
 
 #if (TCFG_BD_NUM == 2)
-    ////设置开机回链的设备个数
+    ////Set the number of devices to be linked back at startup
     __set_auto_conn_device_num(2);
 #endif
 
 #if (TCFG_SPI_LCD_ENABLE)
-#if TCFG_USER_EMITTER_ENABLE//带有屏幕的方案根据UI选项连接
-    ////设置开机回链的设备个数
-    __set_auto_conn_device_num(10);//彩屏方案支持10个设备的连接
+#if TCFG_USER_EMITTER_ENABLE//Schemes with screens are connected according to UI options
+    ////Set the number of devices to be linked back at startup
+    __set_auto_conn_device_num(10);//The color screen solution supports the connection of 10 devices
 #endif
 #endif
 
 #if BT_SUPPORT_MUSIC_VOL_SYNC
-    ////设置音乐音量同步的表
+    ////Set music volume synchronization table
     vol_sys_tab_init();
 #endif
 
-    ////设置蓝牙是否跑后台
-    __set_user_background_goback(BACKGROUND_GOBACK); // 后台链接是否跳回蓝牙 1:跳回
+    ////Set whether Bluetooth runs in the background
+    __set_user_background_goback(BACKGROUND_GOBACK); // Whether the background link jumps back to Bluetooth 1: Jump back
 
-    ////设置蓝牙加密的level
+    ////Set the level of Bluetooth encryption
     //io_capabilities ; /*0: Display only 1: Display YesNo 2: KeyboardOnly 3: NoInputNoOutput*/
-    //authentication_requirements: 0:not protect  1 :protect
+    //authentication_requirements: 0:not protect 1:protect
     __set_simple_pair_param(3, 0, 2);
 
 
 #if (USER_SUPPORT_PROFILE_PBAP==1)
-    ////设置蓝牙设备类型
+    ////Set Bluetooth device type
     __change_hci_class_type(BD_CLASS_CAR_AUDIO);
 #endif
 
@@ -433,18 +433,18 @@ void bt_function_select_init()
 
 
     /*
-                TX     RX
-       AI800x   PA13   PA12
-       AC692x   PA13   PA12
-       AC693x   PA8    PA9
-       AC695x   PA9    PA10
-       AC696x   PA9    PA10
-       AC694x   PB1    PB2
-       AC697x   PC2    PC3
-       AC631x   PA7    PA8
+                TxRX
+       AI800x PA13 PA12
+       AC692x PA13 PA12
+       AC693x PA8 PA9
+       AC695x PA9 PA10
+       AC696x PA9 PA10
+       AC694x PB1 PB2
+       AC697x PC2 PC3
+       AC631x PA7 PA8
 
     */
-    ////设置蓝牙接收状态io输出，可以外接pa
+    ////Set the Bluetooth receiving status io output, you can connect an external pa
     /* bt_set_rxtx_status_enable(1); */
 
 #if TCFG_USER_BLE_ENABLE
@@ -466,7 +466,7 @@ void bt_function_select_init()
     ble_client_config_init();
 #endif
 
-#endif // TCFG_USER_BLE_ENABLE
+#endif // Tcfg user ble enable
 
 #if (CONFIG_BT_MODE != BT_NORMAL)
     set_bt_enhanced_power_control(1);
@@ -475,10 +475,10 @@ void bt_function_select_init()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式协议栈对应状态处理函数
-   @param    bt:事件
+/**@brief Bluetooth mode protocol stack corresponding status processing function
+   @param bt: event
    @return
-   @note     蓝牙初始化完成、链接、通话播歌等状态
+   @note Bluetooth initialization completed, link, call and song playing, etc. status
 */
 /*----------------------------------------------------------------------------*/
 static int bt_connction_status_event_handler(struct bt_event *bt)
@@ -572,7 +572,7 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
         bt_status_call_vol_change(bt);
         break;
     case BT_STATUS_SNIFF_STATE_UPDATE:
-        log_info(" BT_STATUS_SNIFF_STATE_UPDATE \n");    //0退出SNIFF
+        log_info(" BT_STATUS_SNIFF_STATE_UPDATE \n");    //0 exit sniff
         bt_status_sniff_state_update(bt);
         break;
     case BT_STATUS_LAST_CALL_TYPE_CHANGE:
@@ -581,7 +581,7 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
         break;
     case BT_STATUS_CONN_A2DP_CH:
         bt_status_conn_a2dp_ch(bt);
-    /* break; */
+    /* Break; */
     case BT_STATUS_CONN_HFP_CH:
         bt_status_conn_hfp_ch(bt);
         break;
@@ -614,15 +614,15 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式协议栈事件
-   @param    bt:事件
+/**@brief Bluetooth mode protocol stack event
+   @param bt: event
    @return
-   @note     蓝牙底层事件,通过app层处理
+   @note Bluetooth underlying events are processed through the app layer
 */
 /*----------------------------------------------------------------------------*/
 static int bt_hci_event_handler(struct bt_event *bt)
 {
-    //对应原来的蓝牙连接上断开处理函数  ,bt->value=reason
+    //Corresponds to the disconnection processing function on the original Bluetooth connection, bt->value=reason
     log_debug("------------------------bt_hci_event_handler reason %x %x", bt->event, bt->value);
 
 
@@ -648,18 +648,18 @@ static int bt_hci_event_handler(struct bt_event *bt)
         break;
     case HCI_EVENT_USER_CONFIRMATION_REQUEST:
         log_info(" HCI_EVENT_USER_CONFIRMATION_REQUEST \n");
-        ///<可通过按键来确认是否配对 1：配对   0：取消
+        ///<You can confirm pairing by pressing the button 1: Pairing 0: Cancel
         bt_send_pair(1);
         clock_remove_set(BT_CONN_CLK);
         break;
     case HCI_EVENT_USER_PASSKEY_REQUEST:
         log_info(" HCI_EVENT_USER_PASSKEY_REQUEST \n");
-        ///<可以开始输入6位passkey
+        ///<You can start entering the 6-digit passkey
         break;
 
     case HCI_EVENT_REMOTE_KEYPRESS_NOTIFICATION:
         log_info(" HCI_EVENT_REMOTE_KEYPRESS_NOTIFICATION %x\n", bt->value);
-        ///<可用于显示输入passkey位置 value 0:start  1:enrer  2:earse   3:clear  4:complete
+        ///<Can be used to display the input passkey position value 0:start 1:enrer 2:earse 3:clear 4:complete
         break;
 
     case HCI_EVENT_USER_PRESSKEY_NOTIFICATION:
@@ -725,9 +725,9 @@ static int bt_hci_event_handler(struct bt_event *bt)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙后台事件过滤处理
-   @param    event: 事件
-   @return   0:不需要切换模式， 1:需要切换模式，2:通话导致需要切换
+/**@brief Bluetooth background event filtering processing
+   @param event: event
+   @return 0: No need to switch mode, 1: Need to switch mode, 2: Need to switch due to call
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -738,7 +738,7 @@ int bt_background_event_handler_filter(struct sys_event *event)
     if ((u32)event->arg == SYS_BT_EVENT_TYPE_CON_STATUS) {
         log_info("bt con event: %d \n", event->u.bt.event);
         switch (event->u.bt.event) {
-        // 需要切换蓝牙的命令
+        // Commands required to switch Bluetooth
         case BT_STATUS_A2DP_MEDIA_START:
             if (__this->sbc_packet_step != 0) {
                 /* log_info("sbc_packet_step : %d \n", __this->sbc_packet_step); */
@@ -747,13 +747,13 @@ int bt_background_event_handler_filter(struct sys_event *event)
 
         case BT_STATUS_FIRST_DISCONNECT:
         case BT_STATUS_SECOND_DISCONNECT:
-            //关机导致的断开不可以回去蓝牙，否则后台关机会有问题
+            //Disconnection caused by shutdown cannot be restored to Bluetooth, otherwise there will be problems with background shutdown.
             if (app_var.goto_poweroff_flag) {
                 break;
             }
 
             if (__this->close_bt_hw_in_background) {
-                //需要后台关闭蓝牙硬件的就不返回蓝牙了
+                //If you need to turn off Bluetooth hardware in the background, you will not return to Bluetooth.
                 printf("close_bt_hw_in_background not go back\n");
                 break;
             }
@@ -764,7 +764,7 @@ int bt_background_event_handler_filter(struct sys_event *event)
             ret = 1;
 #endif
 #else
-            //判断断开的是sink设备，默认切换蓝牙
+            //It is judged that the sink device is disconnected and switches to Bluetooth by default.
             if (event->u.bt.value) {
                 ret = 1;
             }
@@ -813,7 +813,7 @@ int bt_background_event_handler_filter(struct sys_event *event)
             /* case BT_STATUS_PHONE_HANGUP: */
             ret = 2;
             break;
-        // 不需要处理的命令
+        // Commands that do not require processing
         case BT_STATUS_INIT_OK:
             bt_status_init_ok_background(&event->u.bt);
             break;
@@ -821,7 +821,7 @@ int bt_background_event_handler_filter(struct sys_event *event)
             bt_drop_a2dp_frame_stop();
         case BT_STATUS_CALL_VOL_CHANGE:
             break;
-        // 按原方式处理的命令
+        // Commands processed as is
         default:
             bt_connction_status_event_handler(&event->u.bt);
             break;
@@ -863,7 +863,7 @@ int bt_background_event_handler_filter(struct sys_event *event)
     else if ((u32)event->arg == SYS_EVENT_FROM_CTRLER) {
         switch (event->u.bt.event) {
         case  BTCTRLER_EVENT_RESUME_REQ:
-            /*log_info("-------   BTCTRLER_EVENT_RESUME_REQ \n"); */
+            /*log_info("-------  BTCTRLER_EVENT_RESUME_REQ \n"); */
             ret = 2;
             break;
         }
@@ -873,9 +873,9 @@ int bt_background_event_handler_filter(struct sys_event *event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙后台事件处理
-   @param    event: 事件
-   @return   无
+/**@brief Bluetooth background event processing
+   @param event: event
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -899,17 +899,17 @@ int bt_background_event_handler(struct sys_event *event)
 
 
 //#if (USER_SUPPORT_PROFILE_HID==1)
-////重写bt_get_hid_name
-//const char * bt_get_hid_name()
+////Override bt_get_hid_name
+//const char *bt_get_hid_name()
 //{
 //	return "HID_USER";
 //}
 //#endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式按键响应处理
-   @param    event: 按键
-   @return   1:事件处理  0:事件无处理
+/**@brief Bluetooth mode key response processing
+   @param event: key press
+   @return 1: event processing 0: event no processing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -995,8 +995,8 @@ int bt_key_event_handler(struct sys_event *event)
 #if (USER_SUPPORT_PROFILE_HID==1)
         __this->hid_mode = !__this->hid_mode;
         printf("KEY_HID_TAKE_PICTURE, %d\n", __this->hid_mode);
-        user_change_profile_mode(__this->hid_mode);///HID设备名称， 默认蓝牙名称追加_HID
-        //如果要修改名称， 可以重写重写这个函数,上面有重写例子
+        user_change_profile_mode(__this->hid_mode);///HID device name, default Bluetooth name appended with _HID
+        //If you want to change the name, you can rewrite this function. There are rewriting examples above.
         //const char *__attribute__((weak)) bt_get_hid_name()
 #endif
         break;
@@ -1038,9 +1038,9 @@ int bt_key_event_handler(struct sys_event *event)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式协议栈状态事件、hci事件、对箱事件
-   @param    event: 事件
-   @return   无
+/**@brief Bluetooth mode protocol stack status event, hci event, pairing event
+   @param event: event
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1071,9 +1071,9 @@ int bt_sys_event_office(struct sys_event *event)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式事件消息处理
-   @param    event: 事件
-   @return   1:处理完成,消息不需要进入common处理  0:common defult处理
+/**@brief Bluetooth mode event message processing
+   @param event: event
+   @return 1: Processing completed, the message does not need to enter common processing 0: Common defult processing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1090,7 +1090,7 @@ static int bt_sys_event_handler(struct sys_event *event)
     case SYS_DEVICE_EVENT:
 #if APP_ONLINE_DEBUG
         if ((u32)event->arg == DEVICE_EVENT_ONLINE_DATA) {
-            //putchar('%');
+            //Putchar('%');
             extern void app_online_event_handle(int evt_value);
             app_online_event_handle(event->u.dev.value);
         }
@@ -1099,13 +1099,13 @@ static int bt_sys_event_handler(struct sys_event *event)
     default:
         return false;
     }
-    // SYS_EVENT_HANDLER_SPECIFIC(event);
+    // Sys event handler specific(event);
     app_protocol_sys_event_handler(event);
     return ret;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    BT 模式提示音播放结束处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief BT mode prompt tone playback end processing
    @param
    @return
    @note
@@ -1122,7 +1122,7 @@ static void  bt_tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_BT_MODE:
-        ///提示音播放结束， 启动播放器播放
+        ///When the prompt tone ends, start the player to play.
         bt_task_start();
         break;
     default:
@@ -1131,9 +1131,9 @@ static void  bt_tone_play_end_callback(void *priv, int flag)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式
+/**@brief Bluetooth mode
    @param
-   @return   无
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1143,7 +1143,7 @@ void app_bt_task()
     int msg[32];
     ui_update_status(STATUS_EXIT_LOWPOWER);
 
-    bt_task_init();//初始化变量、时钟、显示(未进行协议栈初始化)
+    bt_task_init();//Initialize variables, clock, and display (protocol stack is not initialized)
 
 #if TCFG_TONE2TWS_ENABLE
     extern void tone2tws_bt_task_start(u8 tone_play);
@@ -1151,11 +1151,11 @@ void app_bt_task()
 #endif
 
     extern u8 get_tws_background_connected_flag();
-    if (!__this->cmd_flag && (!get_tws_background_connected_flag())) { //蓝牙后台拉回蓝牙模式不播放提示音
+    if (!__this->cmd_flag && (!get_tws_background_connected_flag())) { //When the Bluetooth background is put back into Bluetooth mode, the prompt tone does not play.
         tone_play_with_callback_by_name(tone_table[IDEX_TONE_BT_MODE], 1, bt_tone_play_end_callback, (void *)IDEX_TONE_BT_MODE);
-        //协议栈初始化在提示音结束进行
+        //The protocol stack initialization is performed after the prompt tone ends.
     } else {
-        //后台返回的情况没有播放提示音，需要在这里进行协议栈的resume
+        //There is no prompt sound when returning in the background. You need to resume the protocol stack here.
         bt_task_start();
     }
 #if TCFG_DEC2TWS_ENABLE
@@ -1189,12 +1189,12 @@ void app_bt_task()
 
 #if TCFG_BLUETOOTH_BACK_MODE
         if (!__this->init_ok && !app_var.goto_poweroff_flag) {
-            //蓝牙后台方案必须要等待协议栈初始化完成
+            //The Bluetooth background solution must wait for the protocol stack initialization to complete
             continue;
         }
 #else
-        if (__this->init_start && (!__this->init_ok)) { //协议栈已经初始化 但没有初始化完成
-            //需要等待初始化完成才可以走退出流程
+        if (__this->init_start && (!__this->init_ok)) { //The protocol stack has been initialized but has not been initialized.
+            //You need to wait for the initialization to complete before you can exit the process.
             continue;
         }
 #endif
@@ -1203,14 +1203,14 @@ void app_bt_task()
             if (__this->init_start) {
                 bt_task_close();
                 __this->wait_exit = 1;
-            } else { //蓝牙协议栈没有初始化，可以直接退出
+            } else { //The Bluetooth protocol stack is not initialized and you can exit directly.
                 bt_task_close();
                 return;
             }
         }
 
-        if (__this->wait_exit) { //开始退出
-            if (!__this->exiting) { ///等待蓝牙退出处理完成
+        if (__this->wait_exit) { //Start to exit
+            if (!__this->exiting) { ///Wait for Bluetooth exit processing to complete
                 __this->wait_exit = 0;
                 return;
             }

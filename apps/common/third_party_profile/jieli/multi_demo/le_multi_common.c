@@ -57,14 +57,14 @@ extern void printf_buf(u8 *buf, u32 len);
 #endif
 
 //----------------------------------------------------------------------------------------
-#define MULTI_ATT_MTU_SIZE       (512) //ATT MTU的值
+#define MULTI_ATT_MTU_SIZE       (512) //ATT MTU value
 
-//ATT发送的包长,    note: 20 <= need >= MTU
+//Packet length sent by ATT, note: 20 <= need >= MTU
 #define MULTI_ATT_LOCAL_PAYLOAD_SIZE    (MULTI_ATT_MTU_SIZE)                   //
-//ATT缓存的buffer大小,  note: need >= 20,可修改
+//Buffer size of ATT cache, note: need >= 20, can be modified
 #define MULTI_ATT_SEND_CBUF_SIZE        (512*3)                 //
 
-//共配置的RAM
+//Total configured ram
 #define MULTI_ATT_RAM_BUFSIZE           (ATT_CTRL_BLOCK_SIZE + MULTI_ATT_LOCAL_PAYLOAD_SIZE + MULTI_ATT_SEND_CBUF_SIZE)                   //note:
 static u8 multi_att_ram_buffer[MULTI_ATT_RAM_BUFSIZE] __attribute__((aligned(4)));
 
@@ -220,19 +220,19 @@ static void cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *p
 #endif
 }
 
-#define PASSKEY_ENTER_ENABLE      0 //输入passkey使能，可修改passkey
-//重设passkey回调函数，在这里可以重新设置passkey
-//passkey为6个数字组成，十万位、万位。。。。个位 各表示一个数字 高位不够为0
+#define PASSKEY_ENTER_ENABLE      0 //Enter passkey to enable, passkey can be modified
+//Reset the passkey callback function, where you can reset the passkey
+//The passkey consists of 6 numbers, one hundred thousand digits and one thousand digits. . . . The units digits each represent a number. If the high digit is not enough, it is 0.
 static void reset_passkey_cb(u32 *key)
 {
 #if 1
-    u32 newkey = rand32();//获取随机数
+    u32 newkey = rand32();//Get random number
 
     newkey &= 0xfffff;
     if (newkey > 999999) {
-        newkey = newkey - 999999; //不能大于999999
+        newkey = newkey - 999999; //Cannot be greater than 999999
     }
-    *key = newkey; //小于或等于六位数
+    *key = newkey; //Less than or equal to six digits
     log_info("set new_key= %06u\n", *key);
 #else
     *key = 123456; //for debug
@@ -294,7 +294,7 @@ void ble_profile_init(void)
     ble_op_multi_att_send_init(multi_att_ram_buffer, MULTI_ATT_SEND_CBUF_SIZE, MULTI_ATT_LOCAL_PAYLOAD_SIZE);
 }
 
-//统一接口，关闭模块
+//Unify the interface and close the module
 void ble_module_enable(u8 en)
 {
     log_info("mode_en:%d\n", en);

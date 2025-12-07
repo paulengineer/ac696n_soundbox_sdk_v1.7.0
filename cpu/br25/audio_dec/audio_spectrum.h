@@ -10,17 +10,17 @@
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   打开频响统计
-   @param   sr:采样率
-   @return  hdl:句柄
+/**@brief Open frequency response statistics
+   @param sr: sampling rate
+   @return hdl:handle
    @note
 */
 /*----------------------------------------------------------------------------*/
 spectrum_fft_hdl *spectrum_open_demo(u32 sr, u8 channel);
 
 /*----------------------------------------------------------------------------*/
-/**@brief   关闭频响统计
-   @param  hdl:句柄
+/**@brief Turn off frequency response statistics
+   @param hdl: handle
    @return
    @note
 */
@@ -28,17 +28,17 @@ spectrum_fft_hdl *spectrum_open_demo(u32 sr, u8 channel);
 void spectrum_close_demo(spectrum_fft_hdl *hdl);
 
 /*----------------------------------------------------------------------------*/
-/**@brief   频响输出例子
+/**@brief Frequency response output example
    @return
-   @note   如何获取频谱值，参考该函数
+   @note How to obtain the spectrum value, refer to this function
 */
 /*----------------------------------------------------------------------------*/
 void spectrum_get_demo(void *p);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief  切换频响计算
-   @param  en:0 不做频响计算， 1 使能频响计算（通话模式，需关闭频响计算）
+/**@brief Switch frequency response calculation
+   @param en:0 does not do frequency response calculation, 1 enables frequency response calculation (in call mode, frequency response calculation needs to be turned off)
    @return
    @note
 */

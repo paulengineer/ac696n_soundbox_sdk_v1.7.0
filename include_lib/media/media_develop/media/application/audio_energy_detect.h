@@ -1,11 +1,11 @@
 /*******************************************************************************************
-  File : audio_energy_detect.h
-  By   : LinHaibin
-  brief: 数据能量检测
-         mem : 148 + 56 * channels (Byte)
-         mips: 8MHz / 44100 points / sec
+  File: audio_energy_detect.h
+  By: LinHaibin
+  brief: Data energy detection
+         mem: 148 + 56 *channels (Byte)
+         mips: 8MHz /44100 points /sec
   Email: linhaibin@zh-jieli.com
-  date : Fri, 24 Jul 2020 18:11:37 +0800
+  date: Fri, 24 Jul 2020 18:11:37 +0800
 ********************************************************************************************/
 #ifndef _AUDIO_ENERGY_DETECT_H_
 #define _AUDIO_ENERGY_DETECT_H_
@@ -16,102 +16,102 @@
 #define AUDIO_E_DET_MUTE        (0x01)
 
 typedef struct _audio_energy_detect_param {
-    s16 mute_energy;                    // mute 阈值
-    s16 unmute_energy;                  // unmute 阈值
-    u16 mute_time_ms;                   // 能量低于mute阈值进入mute状态时间
-    u16 unmute_time_ms;                 // 能量高于unmute阈值进入unmute状态时间
-    u32 sample_rate;                    // 采样率
-    void (*event_handler)(u8, u8);      // 事件回调函数 event channel
-    u16 count_cycle_ms;                 // 能量计算的时间周期
-    u8  ch_total;                       // 通道总数
-    u8  pcm_mute: 1;                    // 保留，未使用
-    u8  onoff: 1;                       // 保留，未使用
-    u8  skip: 1;                        // 1:数据不处理 0:处理
-    u8  dcc: 1;                         // 1:去直流打开 0:关闭
+    s16 mute_energy;                    // mute threshold
+    s16 unmute_energy;                  // unmute threshold
+    u16 mute_time_ms;                   // The time when the energy is lower than the mute threshold and enters the mute state
+    u16 unmute_time_ms;                 // The time when the energy is higher than the unmute threshold and enters the unmute state
+    u32 sample_rate;                    // Sampling rate
+    void (*event_handler)(u8, u8);      // event callback function event channel
+    u16 count_cycle_ms;                 // Energy calculation time period
+    u8  ch_total;                       // Total number of channels
+    u8  pcm_mute: 1;                    // Reserved, not used
+    u8  onoff: 1;                       // Reserved, not used
+    u8  skip: 1;                        // 1: Data is not processed 0: Processed
+    u8  dcc: 1;                         // 1: Go to DC and open 0: Close
 } audio_energy_detect_param;
 
 /*******************************************************
-* Function name	: audio_energy_detect_entry_get
-* Description	: 获取能量计算句柄的数据流entry节点
-* Parameter		:
-*   @_hdl       	能量获取句柄
-* Return        : 返回entry NULL:新建失败
+*Function name: audio_energy_detect_entry_get
+*Description: Data flow entry node to obtain energy calculation handle
+*Parameter:
+*@_hdl energy acquisition handle
+*Return: Return entry NULL: New creation failed
 ********************************************************/
 extern void *audio_energy_detect_entry_get(void *_hdl);
 
 /*******************************************************
-* Function name	: audio_energy_detect_open
-* Description	: 新建能量计算句柄
-* Parameter		:
-*   @param	     	能量获取配置参数
-* Return        : 返回句柄 NULL:新建失败
+*Function name: audio_energy_detect_open
+*Description: Create a new energy calculation handle
+*Parameter:
+*   @param energy acquisition configuration parameters
+*Return: Return handle NULL: New creation failed
 ********************************************************/
 extern void *audio_energy_detect_open(audio_energy_detect_param *param);
 
 /*******************************************************
-* Function name	: audio_energy_detect_modify
-* Description	: 修改能量计算的参数
-* Parameter		:
-*   @hdl_arg        能量计算句柄
-*   @param	     	能量获取配置参数
-* Return        : NULL
+*Function name: audio_energy_detect_modify
+*Description: Modify the parameters of energy calculation
+*Parameter:
+*@hdl_arg Energy calculation handle
+*   @param energy acquisition configuration parameters
+*Return: NULL
 ********************************************************/
 void audio_energy_detect_modify(void *hdl_arg, audio_energy_detect_param *param);
 
 /*******************************************************
-* Function name	: audio_energy_detect_run
-* Description	: 能量计算运算
-* Parameter		:
-*   @_hdl	     	能量获取句柄
-*   @data	     	数据起始地址
-*   @len	     	数据字节长度
-* Return        : 返回处理长度 -1:出错
+*Function name: audio_energy_detect_run
+*Description: Energy calculation operation
+*Parameter:
+*@_hdl energy acquisition handle
+*@data data starting address
+*@len data byte length
+*Return: return processing length -1: error
 ********************************************************/
 extern int audio_energy_detect_run(void *_hdl, s16 *data, u32 len);
 
 /*******************************************************
-* Function name	: audio_energy_detect_close
-* Description	: 关闭能量获取句柄
-* Parameter		:
-*   @_hdl	     	能量获取句柄
-* Return        : 0:正常  other:出错
+*Function name: audio_energy_detect_close
+*Description: Close the energy acquisition handle
+*Parameter:
+*@_hdl energy acquisition handle
+*Return: 0: normal other: error
 ********************************************************/
 extern int audio_energy_detect_close(void *_hdl);
 
 /*******************************************************
-* Function name	: audio_energy_detect_skip
-* Description	: 能量获取跳过计算（不生效）
-* Parameter		:
-*   @_hdl       	能量获取句柄
-*   @channel       	通道(BIT(0)对应通道0，如此类推)
-*   @skip       	1:跳过 0:正常计算
-* Return        : 0:正常  other:出错
+*Function name: audio_energy_detect_skip
+*Description: Energy acquisition skips calculation (does not take effect)
+*Parameter:
+*@_hdl energy acquisition handle
+*@channel channel (BIT(0) corresponds to channel 0, and so on)
+*   @skip 1: skip 0: normal calculation
+*Return: 0: normal other: error
 ********************************************************/
 extern int audio_energy_detect_skip(void *_hdl, u32 channel, u8 skip);
 
 /*******************************************************
-* Function name	: audio_energy_detect_energy_get
-* Description	: 获取计算出来通道的能量
-* Parameter		:
-*   @_hdl       	能量获取句柄
-*   @ch       		通道(BIT(0)对应通道0，如此类推)
-* Return        : 返回能量值  -1:出错
+*Function name: audio_energy_detect_energy_get
+*Description: Get the calculated energy of the channel
+*Parameter:
+*@_hdl energy acquisition handle
+*@ch channel (BIT(0) corresponds to channel 0, and so on)
+*Return: return energy value -1: error
 ********************************************************/
 extern int audio_energy_detect_energy_get(void *_hdl, u8 ch);
 
 /*******************************************************
-* Function name	: audio_energy_detect_sample_rate_update
-* Description	: 能量获取更新数据采样率
-* Parameter		:
-*   @_hdl       	能量获取句柄
-*   @sample_rate    采样率
-* Return        : 0:正常  other:出错
+*Function name: audio_energy_detect_sample_rate_update
+*Description: Energy acquisition update data sampling rate
+*Parameter:
+*@_hdl energy acquisition handle
+*@sample_rate sampling rate
+*Return: 0: normal other: error
 ********************************************************/
 extern int audio_energy_detect_sample_rate_update(void *_hdl, u32 sample_rate);
 
 
 /******************************************************************************
-                 audio energy detect 接入 audio stream demo
+                 audio energy detect Access audio stream demo
 
 INCLUDE:
 	#include "application/audio_energy_detect.h"

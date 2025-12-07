@@ -9,9 +9,9 @@
 #define plcnt_ctm_debug(fmt, ...)
 #endif
 
-u8 g_touch_len;        //触摸按键数
-u8  bCapState;          //电容充放电状态
-u8  bCap_ch = 0;          //触摸通道
+u8 g_touch_len;        //Number of touch keys
+u8  bCapState;          //Capacitor charge and discharge status
+u8  bCap_ch = 0;          //touch channel
 u16 Touchkey_value_new = 0;
 u16 Touchkey_value_old = 0;
 sCTM_KEY_VAR ctm_key_value;
@@ -50,13 +50,13 @@ static void set_port_die(u8 chan)
 
 static void set_port_in(u8 chan)
 {
-    gpio_direction_input(plcnt_channel2port(chan)); //输入
+    gpio_direction_input(plcnt_channel2port(chan)); //enter
 }
 
 static void set_touch_io(u8 chan)
 {
     INPUT_CHANNLE2_SRC_SEL(plcnt_channel2port(chan));
-    set_port_in(chan);  //设置为输入
+    set_port_in(chan);  //set as input
 }
 
 
@@ -71,7 +71,7 @@ static void ctm_irq(u16 ctm_res, u8 ch)
     s16 temp_s16_0, temp_s16_1;
     s32 temp_s32_0;
 //..............................................................................................
-//取计数值/通道判断
+//Get count value/channel judgment
 //..............................................................................................
 
 
@@ -84,7 +84,7 @@ static void ctm_irq(u16 ctm_res, u8 ch)
     }
 
 //..............................................................................................
-//当前计数值去抖动滤波器
+//Current count value debounce filter
 //..............................................................................................
     temp_u16_0 = ctm_key_var->touch_cnt_buf[ch];
     temp_u16_1 = temp_u16_0;
@@ -96,11 +96,11 @@ static void ctm_irq(u16 ctm_res, u8 ch)
 
 
 //..............................................................................................
-//各通道按键释放计数值滤波器
+//Key release count value filter for each channel
 //..............................................................................................
     temp_s32_0 = ctm_key_var->touch_release_buf[ch];
-    temp_u16_1 = temp_s32_0 >> ctm_key_var->FLT1CFG0;	//获得滤波器之后的按键释放值
-    temp_s16_0 = temp_u16_0 - temp_u16_1;	//获得和本次检测值的差值，按下按键为负值，释放按键为正值
+    temp_u16_1 = temp_s32_0 >> ctm_key_var->FLT1CFG0;	//Get the key release value after the filter
+    temp_s16_0 = temp_u16_0 - temp_u16_1;	//Obtain the difference from the current detection value. Pressing the button is a negative value, and releasing the button is a positive value.
     temp_s16_1 = temp_s16_0;
 
 //	if(ch == 1)
@@ -108,20 +108,20 @@ static void ctm_irq(u16 ctm_res, u8 ch)
 //		printf("ch%d: %d  %d", (short)ch, temp_u16_0, temp_s16_1);
 //	}
 
-    if (ctm_key_var->touch_key_state & BIT(ch)) {	//如果本通道按键目前是处于释放状态
-        if (temp_s16_1 >= 0) {	//当前计数值大于低通值，放大后参与运算
+    if (ctm_key_var->touch_key_state & BIT(ch)) {	//If the button of this channel is currently in the released state
+        if (temp_s16_1 >= 0) {	//The current count value is greater than the low-pass value and will be involved in the calculation after amplification.
             if (temp_s16_1 < (ctm_key_var->FLT1CFG2 >> 3)) {
-                temp_s16_1 <<= 3;	//放大后参与运算
+                temp_s16_1 <<= 3;	//Participate in calculation after amplification
             } else {
-                temp_s16_1 = ctm_key_var->FLT1CFG2;	//饱和，防止某些较大的正偏差导致错判
+                temp_s16_1 = ctm_key_var->FLT1CFG2;	//Saturation to prevent certain large positive deviations from causing misjudgments
             }
-        } else if (temp_s16_1 >= ctm_key_var->FLT1CFG1) {	//当前计数值小于低通值不多，正常参与运算
-        } else {			//当前计数值小于低通值很多，缩小后参与运算 (有符号数右移自动扩展符号位???)
+        } else if (temp_s16_1 >= ctm_key_var->FLT1CFG1) {	//The current count value is not much less than the low-pass value, and it participates in the operation normally.
+        } else {			//The current count value is much smaller than the low-pass value and is reduced to participate in the operation (signed numbers are shifted to the right and the sign bit is automatically expanded???)
             temp_s16_1 >>= 3;
         }
-    } else {		//如果本通道按键目前是处于按下状态, 缓慢降低释放计数值
+    } else {		//If the button of this channel is currently pressed, slowly reduce the release count value
         if (temp_s16_1 <= ctm_key_var->RELEASECFG1) {
-            temp_s16_1 >>= 3;		//缩小后参与运算
+            temp_s16_1 >>= 3;		//Participate in calculation after reduction
         } else {
             temp_s16_1 = 0;
         }
@@ -131,11 +131,11 @@ static void ctm_irq(u16 ctm_res, u8 ch)
     ctm_key_var->touch_release_buf[ch] = temp_s32_0;
 
 //..............................................................................................
-//按键按下与释放检测
+//Button press and release detection
 //..............................................................................................
-    if (temp_s16_0 <= ctm_key_var->PRESSCFG) {			//按键按下
+    if (temp_s16_0 <= ctm_key_var->PRESSCFG) {			//button pressed
         ctm_key_var->touch_key_state &= ~BIT(ch);
-    } else if (temp_s16_0 >= ctm_key_var->RELEASECFG0) {	//按键释放
+    } else if (temp_s16_0 >= ctm_key_var->RELEASECFG0) {	//key release
         ctm_key_var->touch_key_state |= BIT(ch);
     }
 }
@@ -152,7 +152,7 @@ static void scan_capkey(void *priv)
 
     if (bCapState == 0) {
         bCapState = 1;
-        Touchkey_value_new = JL_PCNT->VAL;   ///获取计数值
+        Touchkey_value_new = JL_PCNT->VAL;   ///Get count value
 
         set_port_out_H(bCap_ch);//set output H
         ///////***wait IO steady for pulse counter
@@ -163,8 +163,8 @@ static void scan_capkey(void *priv)
 
         Touchkey_value_delta = Touchkey_value_new - Touchkey_value_old;
         //plcnt_ctm_debug("old: %x   new: %x", Touchkey_value_old, Touchkey_value_new);
-        Touchkey_value_old = Touchkey_value_new;	///记录旧值
-        temp = 6800L - Touchkey_value_delta * user_data->change_gain;    ///1变化增大倍数
+        Touchkey_value_old = Touchkey_value_new;	///record old value
+        temp = 6800L - Touchkey_value_delta * user_data->change_gain;    ///1 change increase multiple
 
         /* if(bCap_ch == 0){ */
         /* plcnt_ctm_debug("value: %x\n", Touchkey_value_delta); */
@@ -176,12 +176,12 @@ static void scan_capkey(void *priv)
         /* plcnt_ctm_debug("temp: %d\n", Touchkey_value_delta); */
         /* } */
 
-        /*调用滤波算法*/
+        /*Call filter algorithm*/
         ctm_irq(temp, bCap_ch);
 
-        /*清除前一个通道状态，锁定PLL CNT*/
-        //set_port_out(bCap_ch); //设为输出
-        /*切换通道，开始充电，PLL CNT 输入Mux 切换*/
+        /*Clear the previous channel status and lock PLL CNT*/
+        //set_port_out(bCap_ch); //Set as output
+        /*Switch channel, start charging, PLL CNT input Mux switch*/
         bCap_ch++;
         bCap_ch %= g_touch_len;
         //bCap_ch = (bCap_ch >= g_touch_len) ? 0 : bCap_ch;
@@ -194,7 +194,7 @@ static void scan_capkey(void *priv)
 
     } else {
         bCapState = 0;
-        set_touch_io(bCap_ch); //设为输入开始计数
+        set_touch_io(bCap_ch); //Set as input to start counting
     }
 }
 
@@ -232,13 +232,13 @@ int plcnt_init(void *_data)
 
     memset((u8 *)&ctm_key_value, 0x0, sizeof(sCTM_KEY_VAR));
 
-    /*触摸按键参数配置*/
+    /*Touch button parameter configuration*/
     ctm_key_value.FLT0CFG = 0;
     ctm_key_value.FLT1CFG0 = 7;
     ctm_key_value.FLT1CFG1 = -80;
     ctm_key_value.FLT1CFG2 = (-(-10)) << 7; //1280
 
-    ///调节灵敏度的主要参数
+    ///Main parameters for adjusting sensitivity
     /* ctm_key_value.PRESSCFG = -10; */
     /* ctm_key_value.RELEASECFG0 = -50; */
     /* ctm_key_value.RELEASECFG1 = -80;//-81; */
@@ -249,12 +249,12 @@ int plcnt_init(void *_data)
 
     memset((u8 *) & (ctm_key_value.touch_init_cnt[0]), 0x10, TOUCH_KEY_CH_MAX);
 
-    ctm_key_value.touch_key_state = 0xffff; //<按键默认释放
+    ctm_key_value.touch_key_state = 0xffff; //<The key is released by default
 
-    //初始化计数器配置:
+    //Initialize counter configuration:
     PLCNT_CLOCK_SEL(user_data->clock);
 
-    JL_PCNT->CON |= BIT(1);	//使能计数器
+    JL_PCNT->CON |= BIT(1);	//Enable counter
 
     if (user_data->num > TOUCH_KEY_CH_MAX) {
         printf("plcnt_ctm key num config err!!!");
@@ -262,11 +262,11 @@ int plcnt_init(void *_data)
     }
 
     g_touch_len = user_data->num;
-    Touchkey_value_old = JL_PCNT->VAL;   ///获取计数值
+    Touchkey_value_old = JL_PCNT->VAL;   ///Get count value
 
     set_port_out_H(bCap_ch);
 
-#if 1       //如果外部有下拉电阻，可不是用芯片内部下拉
+#if 1       //If there is an external pull-down resistor, it is not the internal pull-down resistor of the chip.
     for (u8 i = 0; i < g_touch_len; i++) {
         set_port_pd(i);
         set_port_die(i);

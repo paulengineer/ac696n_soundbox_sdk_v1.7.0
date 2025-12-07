@@ -316,7 +316,7 @@ static void cdc_intrrx(struct usb_device_t *usb_device, u32 ep)
         return;
     }
     u8 *cdc_rx_buf = cdc_hdl->cdc_buffer;
-    //由于bulk传输使用双缓冲，无法用usb_get_ep_buffer()知道是哪一个buffer，需要外部buffer接收数据
+    //Since bulk transmission uses double buffering, it is impossible to use usb get ep buffer() to know which buffer it is, and an external buffer is required to receive data.
     u32 len = usb_g_bulk_read(usb_id, CDC_DATA_EP_OUT, cdc_rx_buf, MAXP_SIZE_CDC_BULKOUT, 0);
     if (cdc_hdl->output) {
         cdc_hdl->output(cdc_hdl->priv, cdc_rx_buf, len);
@@ -353,7 +353,7 @@ u32 cdc_read_data(const usb_dev usb_id, u8 *buf, u32 len)
     }
     u8 *cdc_rx_buf = cdc_hdl->cdc_buffer;
     os_mutex_pend(&cdc_hdl->mutex_data, 0);
-    //由于bulk传输使用双缓冲，无法用usb_get_ep_buffer()知道是哪一个buffer，需要外部buffer接收数据
+    //Since bulk transmission uses double buffering, it is impossible to use usb get ep buffer() to know which buffer it is, and an external buffer is required to receive data.
     rxlen = usb_g_bulk_read(usb_id, CDC_DATA_EP_OUT, cdc_rx_buf, MAXP_SIZE_CDC_BULKOUT, 0);
     rxlen = rxlen > len ? len : rxlen;
     if (rxlen > 0) {

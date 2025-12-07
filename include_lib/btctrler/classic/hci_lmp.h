@@ -196,11 +196,11 @@ extern int a2dp_media_clear_packet_before_seqn(u16 seqn_number);
 
 
 struct link_fix_rx_result {
-    u32 rx_err_b;  //接收到err bit
-    u32 rx_sum_b;  //接收到正确bit
-    u32 rx_perr_p;  //接收到crc 错误 包数
-    u32 rx_herr_p;  //接收到crc 以外其他错误包数
-    u32 rx_invail_p; //接收到crc错误bit太多的包数，丢弃不统计到err bit中
+    u32 rx_err_b;  //Received err bit
+    u32 rx_sum_b;  //Correct bit received
+    u32 rx_perr_p;  //Received crc error packet number
+    u32 rx_herr_p;  //Number of error packets received other than crc
+    u32 rx_invail_p; //The number of received packets with too many crc error bits is discarded and not counted in the err bit.
 };
 
 #define DH1_1        0

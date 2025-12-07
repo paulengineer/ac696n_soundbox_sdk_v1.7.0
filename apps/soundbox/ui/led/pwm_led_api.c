@@ -51,12 +51,12 @@ enum {
 static ui_var sys_ui_var = {.power_status =  STATUS_NORMAL_POWER};
 
 /*
- * display:显示的模式，PWM_LED_ALL_OFF ~ PWM_LED_MODE_END.*注意显示的模式是系统固定的，不能用户自己增加模式
+ *display: display mode, PWM_LED_ALL_OFF ~ PWM_LED_MODE_END. *Note that the display mode is fixed by the system, and the user cannot add the mode by himself
  *
- * para_sel:同一个模式下面，用户可以根据para_sel值来选择不同的参数值，进而实现不同的效果控制
- * 示例：
+ *para_sel: Under the same mode, users can select different parameter values based on the para_sel value to achieve different effect control.
+ *Example:
 	if (para_sel == 1)
-	{可以通过para_sel*来选择不同的参数
+	{You can select different parameters through para_sel*
 		para.on = on_para[0];
 	}
 	else
@@ -79,7 +79,7 @@ void ui_mode_set(u8 display, u8 para_sel)
     case PWM_LED1_OFF:
         break;
 
-//灯常亮
+//Tojosuke
     case PWM_LED0_ON:
         if (para_sel == 1) {
             para.on = pwm_led_on_para_table[3];
@@ -94,7 +94,7 @@ void ui_mode_set(u8 display, u8 para_sel)
         para.on = pwm_led_on_para_table[2];
         break;
 
-//单灯单闪
+//Single light single flash
     case PWM_LED0_SLOW_FLASH:
         para.one_flash = pwm_led_one_flash_para_table[0];
         break;
@@ -113,7 +113,7 @@ void ui_mode_set(u8 display, u8 para_sel)
     case PWM_LED1_ONE_FLASH_5S:
         para.one_flash = pwm_led_one_flash_para_table[5];
         break;
-//双灯互闪
+//Double lights flashing each other
     case PWM_LED0_LED1_FAST_FLASH:
         para.one_flash = pwm_led_one_flash_para_table[6];
         break;
@@ -121,7 +121,7 @@ void ui_mode_set(u8 display, u8 para_sel)
         para.one_flash = pwm_led_one_flash_para_table[7];
         break;
 
-//单灯双闪
+//Single light double flash
     case PWM_LED0_DOUBLE_FLASH_5S:
         para.double_flash = pwm_led_double_flash_para_table[0];
         break;
@@ -129,7 +129,7 @@ void ui_mode_set(u8 display, u8 para_sel)
         para.double_flash = pwm_led_double_flash_para_table[1];
         break;
 
-//呼吸模式
+//breathing pattern
     case PWM_LED0_BREATHE:
         para.breathe = pwm_led_breathe_para_table[0];
         break;
@@ -164,7 +164,7 @@ static bool ui_status_fetch(u8 *status, u8 *power_status)
     bool ret = false;
     if (ui_status_pop(&sys_ui_var.current_status)) {
         if (sys_ui_var.current_status >= STATUS_CHARGE_START && sys_ui_var.current_status <= STATUS_NORMAL_POWER) {
-            ///充电模式优先处理
+            ///Charging mode priority
             *power_status = sys_ui_var.current_status;
         } else {
             *status = sys_ui_var.current_status;
@@ -194,32 +194,32 @@ static void ui_manage_scan(void *priv)
     log_info("ui_flash_cnt:%d cur_ui_status:%d ui_mg_para:%d \n", \
              sys_ui_var.ui_flash_cnt, sys_ui_var.current_status, ui_mg_para);
 
-    if (!IS_LED_FLASH_PROCESSING(ui_mg_para)) {        //有特殊的闪烁状态等当前状态执行完再进入下一个状态
+    if (!IS_LED_FLASH_PROCESSING(ui_mg_para)) {        //There is a special flashing state that waits for the current state to be executed before entering the next state.
         ui_status_fetch(&(sys_ui_var.other_status), &(sys_ui_var.power_status));
     }
 
-    ///step one处理STATUS_POWEROFF
+    ///step one handles STATUS_POWEROFF
     if (ui_power_off_deal(&(sys_ui_var.other_status), &(sys_ui_var.power_status), ui_mg_para) != (-1)) {
         log_info("*STATUS_POWEROFF*\n");
         goto _ui_status_deal_end;
     }
 
-    //step two处理power status
+    //step two handles power status
     if (ui_charging_deal(&(sys_ui_var.other_status), &(sys_ui_var.power_status), ui_mg_para) != (-1)) {
         log_info("*STATUS_CHARGING*\n");
         goto _ui_status_deal_end;
     }
 
-    //last step 处理normal status
+    //last step handle normal status
     if (ui_normal_status_deal(&(sys_ui_var.other_status), &(sys_ui_var.power_status), ui_mg_para) != (-1)) {
         goto _ui_status_deal_end;
     }
 
 _ui_status_deal_end:
 
-    if (!IS_LED_FLASH_PROCESSING(ui_mg_para)) {        //有特殊的闪烁状态等当前状态执行完再进入下一个状态
+    if (!IS_LED_FLASH_PROCESSING(ui_mg_para)) {        //There is a special flashing state that waits for the current state to be executed before entering the next state.
         if (ui_status_read_alloc() == true) {
-            ///cmd pool还有命令，启动一下命令处理
+            ///cmd pool also has commands, start command processing
             log_info("*FETCH NEXT CMD*\n");
             sys_ui_var.sys_ui_timer = sys_hi_timeout_add((void *)UI_MG_CALL_USER, ui_manage_scan, 10);
         }
@@ -469,7 +469,7 @@ int ui_manage_init(void)
 void ui_update_status(u8 status)
 {
     int ui_mg_para = UI_MG_CALL_USER;
-    if (!sys_ui_var.ui_init_flag) {    //更新UI状态之前需先初始化ui_cbuf
+    if (!sys_ui_var.ui_init_flag) {    //Before updating ui status, you need to initialize ui cbuf
         ui_manage_init();
     }
     log_info("update ui status :%d", status);

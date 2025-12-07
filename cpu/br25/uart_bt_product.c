@@ -3,15 +3,15 @@
 
 #if 0
 /*
-    [[  注意!!!  ]]
-    * 如果当系统任务较少时使用本demo，需要将低功耗关闭（#define TCFG_LOWPOWER_LOWPOWER_SEL    0//SLEEP_EN ），否则任务被串口接收函数调用信号量pend时会导致cpu休眠，串口中断和DMA接收将遗漏数据或数据不正确
+    [[ ATTENTION!!! ]]
+    *If you use this demo when there are few system tasks, you need to turn off low power consumption (#define TCFG_LOWPOWER_LOWPOWER_SEL 0//SLEEP_EN). Otherwise, when the task is called semaphore pend by the serial port receiving function, the CPU will sleep, and serial port interrupts and DMA reception will miss data or incorrect data.
 */
 
-#define UART_DEV_USAGE_TEST_SEL         2       //uart_dev.c api接口使用方法选择
-//  选择1  串口中断回调函数推送事件，由事件响应函数接收串口数据
-//  选择2  由task接收串口数据
+#define UART_DEV_USAGE_TEST_SEL 2 //uart_dev.c api interface usage method selection
+//  Select 1. The serial port interrupt callback function pushes the event, and the event response function receives the serial port data.
+//  Option 2: Receive serial port data by task
 
-#define UART_DEV_TEST_MULTI_BYTE        1       //uart_dev.c 读写多个字节api / 读写1个字节api 选择
+#define UART_DEV_TEST_MULTI_BYTE 1 //uart_dev.c Read and write multiple bytes api /Read and write 1 byte api selection
 
 static u8 uart_cbuf[512] __attribute__((aligned(4)));
 static u8 uart_rxbuf[512] __attribute__((aligned(4)));
@@ -22,22 +22,22 @@ void bt_product_test_uart(u8 *data, u16 len);
 static void my_put_u8hex(u8 dat)
 {
     u8 tmp;
-    tmp = dat / 16;
+    tmp = dat /16;
     if (tmp < 10) {
         putchar(tmp + '0');
     } else {
-        putchar(tmp - 10 + 'A');
+        putchar(tmp -10 + 'A');
     }
     tmp = dat % 16;
     if (tmp < 10) {
         putchar(tmp + '0');
     } else {
-        putchar(tmp - 10 + 'A');
+        putchar(tmp -10 + 'A');
     }
     putchar(0x20);
 }
 
-//设备事件响应demo
+//Device event response demo
 static void uart_event_handler(struct sys_event *e)
 {
     const uart_bus_t *uart_bus;
@@ -97,7 +97,7 @@ static void uart_u_task(void *arg)
     printf("uart_u_task start\n");
     while (1) {
 #if !UART_DEV_TEST_MULTI_BYTE
-        //uart_bus->getbyte()在尚未收到串口数据时会pend信号量，挂起task，直到UART_RX_PND或UART_RX_OT_PND中断发生，post信号量，唤醒task
+        //When uart_bus->getbyte() has not received the serial port data, it will pend the semaphore and suspend the task until the UART_RX_PND or UART_RX_OT_PND interrupt occurs, post the semaphore and wake up the task.
         ret = uart_bus->getbyte(&uart_rxbuf[0], 0);
         if (ret) {
             uart_rxcnt = 1;
@@ -105,10 +105,10 @@ static void uart_u_task(void *arg)
             uart_bus->putbyte(uart_rxbuf[0]);
         }
 #else
-        //uart_bus->read()在尚未收到串口数据时会pend信号量，挂起task，直到UART_RX_PND或UART_RX_OT_PND中断发生，post信号量，唤醒task
+        //When uart_bus->read() has not received the serial port data, it will pend the semaphore and suspend the task until the UART_RX_PND or UART_RX_OT_PND interrupt occurs, post the semaphore and wake up the task.
         uart_rxcnt = uart_bus->read(uart_rxbuf, sizeof(uart_rxbuf), 0);
         if (uart_rxcnt) {
-            printf(" ** get_buffer:\n");
+            printf(" **get_buffer:\n");
             for (int i = 0; i < uart_rxcnt; i++) {
                 my_put_u8hex(uart_rxbuf[i]);
                 if (i % 16 == 15) {
@@ -119,7 +119,7 @@ static void uart_u_task(void *arg)
                 putchar('\n');
             }
             bt_product_test_uart(uart_rxbuf, uart_rxcnt);
-            /* uart_bus->write(uart_rxbuf, uart_rxcnt); */
+            /*uart_bus->write(uart_rxbuf, uart_rxcnt); */
         }
 #endif
     }
@@ -130,7 +130,7 @@ static void uart_isr_hook(void *arg, u32 status)
     const uart_bus_t *ubus = arg;
     struct sys_event e;
 
-    //当CONFIG_UARTx_ENABLE_TX_DMA（x = 0, 1）为1时，不要在中断里面调用ubus->write()，因为中断不能pend信号量
+    //When CONFIG_UARTx_ENABLE_TX_DMA (x = 0, 1) is 1, do not call ubus->write() in the interrupt, because the interrupt cannot pend the semaphore
     if (status == UT_RX) {
         printf("uart_rx_isr\n");
 #if (UART_DEV_USAGE_TEST_SEL == 1)

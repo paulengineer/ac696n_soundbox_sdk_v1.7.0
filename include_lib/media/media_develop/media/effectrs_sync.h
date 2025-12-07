@@ -53,24 +53,24 @@ typedef struct _SYNC_POINTER_ {
 } CPUSYNC_POINTERS;
 
 /*
- * 播放动态src配置，start为配置一次变点
+ *Play dynamic src configuration, start is a configuration change point
  */
 struct audio_pcm_src {
-    u8  convert; //启动转换
-    u8  resample;//设置为变采样
-    u16 ratio_i; //转换输入
-    u16 ratio_o; //转换输出
+    u8  convert; //Start conversion
+    u8  resample;//Set to variable sampling
+    u16 ratio_i; //Transform input
+    u16 ratio_o; //Conversion output
 };
 
 /*
- * 同步需要的DAC协定启动配置
+ *DAC protocol startup configuration required for synchronization
  */
 struct audio_dac_ctl {
     u8  agreement; //
-    u8  on; //启动/暂停
-    // u8  time_unit; //时间单位（0 - us, 1 - ms, 2 - s)
+    u8  on; //start/pause
+    // u8 time_unit; //Time unit (0 -us, 1 -ms, 2 -s)
     u32 pre_time;
-    u32 time; //时间点(us)
+    u32 time; //Time point(us)
 };
 // *INDENT-OFF*
 struct sync_ops_t {
@@ -92,10 +92,10 @@ struct sync_ops_t {
 
 struct audio_sync_parm {
     u8 channel;
-    u8 top_percent; //上限比例
-    u8 start_percent; //启动比例限值
-    u8 bottom_percent; //下限比例
-    u8 protocol; //音频包含协议
+    u8 top_percent; //upper limit proportional
+    u8 start_percent; //Start proportional limit
+    u8 bottom_percent; //Lower limit ratio
+    u8 protocol; //audio inclusion protocol
     u32 buffer_size;
 	u8 sync_time;
     const struct sync_ops_t *ops;
@@ -119,7 +119,7 @@ int audio_sync_set_remain_len(void *c, int len);
      defined CONFIG_CPU_BR34 || \
      defined CONFIG_CPU_BR28)
 /*
- * BR26同步
+ *BR26 sync
  */
 #define SYNC_ERR_NONE               0
 #define SYNC_ERR_DEC_NOT_ALLOWED    1
@@ -140,9 +140,9 @@ int audio_sync_set_remain_len(void *c, int len);
 #define AUDIO_SYNC_TARGET_FM    1
 #define AUDIO_SYNC_TARGET_IIS   2
 
-#define RX_DELAY_NULL           0 //延时未抖动
-#define RX_DELAY_UP             1 //延时上浮
-#define RX_DELAY_DOWN           2 //延时下浮
+#define RX_DELAY_NULL           0 //Delay without jitter
+#define RX_DELAY_UP             1 //Delayed rise
+#define RX_DELAY_DOWN           2 //Delayed float
 
 struct rt_stream_info {
     u8 noblock;
@@ -156,9 +156,9 @@ struct rt_stream_info {
 };
 
 struct remote_stream_info {
-    u8 rx_delay; //音频接收数据流延时波动
-    u16 seqn;    //音频数据包号信息
-    u32 remain_len; //蓝牙接收buffer剩余空间
+    u8 rx_delay; //Audio reception data stream delay fluctuates
+    u16 seqn;    //Audio packet number information
+    u32 remain_len; //Bluetooth receive buffer remaining space
 };
 
 // *INDENT-OFF*
@@ -175,14 +175,14 @@ struct audio_tws_conn_ops {
 
 struct audio_wireless_sync_info {
     u8 channel;
-    u8 target;  //本地目标设备
-    u8 protocol; //音频同步协议类型
-    u8 reset_enable; //内部检测异常后返回复位信息的使能
-    u16 sample_rate; //解码采样率
-    u16 output_rate; //输出采样率
+    u8 target;  //local target device
+    u8 protocol; //Audio sync protocol type
+    u8 reset_enable; //Enable to return reset information after internal detection of abnormality
+    u16 sample_rate; //Decoding sample rate
+    u16 output_rate; //Output sample rate
     void *dev;
-    void *sample_ch; //同步采样通道
-    const struct audio_tws_conn_ops *tws_ops; //TWS相关的调用接口
+    void *sample_ch; //Synchronous sampling channels
+    const struct audio_tws_conn_ops *tws_ops; //Tws related calling interface
 };
 // *INDENT-ON*
 

@@ -37,11 +37,11 @@ static void uart_isr(void)
 {
     u32 rx_len, timeout;
 
-    if ((__this->UART->CON0 & BIT(2)) && (__this->UART->CON0 & BIT(15))) {//发送完成
+    if ((__this->UART->CON0 & BIT(2)) && (__this->UART->CON0 & BIT(15))) {//Send completed
         __this->UART->CON0 |= BIT(13);
         chargebox_data_deal(CMD_COMPLETE, __this->lr_flag, NULL, 0);
     }
-    if ((__this->UART->CON0 & BIT(3)) && (__this->UART->CON0 & BIT(14))) {//接收中断
+    if ((__this->UART->CON0 & BIT(3)) && (__this->UART->CON0 & BIT(14))) {//receive interrupt
         __this->UART->CON0 |= BIT(12);
         uart_buf[__this->rx_index] = __this->UART->BUF;
         __this->rx_index++;
@@ -49,11 +49,11 @@ static void uart_isr(void)
     }
     if ((__this->UART->CON0 & BIT(5)) && (__this->UART->CON0 & BIT(11))) {
         //OTCNT PND
-        __this->UART->CON0 |= BIT(7);//DMA模式
-        __this->UART->CON0 |= BIT(10);//清OTCNT PND
+        __this->UART->CON0 |= BIT(7);//DM mode
+        __this->UART->CON0 |= BIT(10);//Clear OTCNT PND
         asm volatile("nop");
-        rx_len = __this->UART->HRXCNT;//读当前串口接收数据的个数
-        __this->UART->CON0 |= BIT(12);//清RX PND(这里的顺序不能改变，这里要清一次)
+        rx_len = __this->UART->HRXCNT;//Read the number of data received by the current serial port
+        __this->UART->CON0 |= BIT(12);//Clear RX PND (the order here cannot be changed, you need to clear it once)
         rx_len = __this->rx_index;
         timeout = 20 * 1000000 /  __this->uart_baud;
         __this->UART->OTCNT = timeout * (clk_get("uart") / 1000000);

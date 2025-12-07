@@ -66,10 +66,10 @@ extern void mix_out_automute_open();
 extern void mix_out_automute_close();
 #endif
 
-#define AUDIO_CODEC_SUPPORT_SYNC	1 // 同步
+#define AUDIO_CODEC_SUPPORT_SYNC	1 // synchronous
 
 
-#define AUDIO_DECODE_TASK_WAKEUP_TIME	0	// 解码定时唤醒 // ms
+#define AUDIO_DECODE_TASK_WAKEUP_TIME	0	// Decoding timed wake-up //ms
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -91,7 +91,7 @@ loudness_hdl *loudness;
 #endif
 
 
-u8  audio_src_hw_filt[SRC_FILT_POINTS * SRC_CHI * 2 * MAX_SRC_NUMBER] ALIGNED(4); /*SRC的滤波器必须4个byte对齐*/
+u8  audio_src_hw_filt[SRC_FILT_POINTS * SRC_CHI * 2 * MAX_SRC_NUMBER] ALIGNED(4); /*Src filter must be aligned with 4 bytes*/
 s16 mix_buff[AUDIO_MIXER_LEN / 2] SEC(.dec_mix_buff);
 
 #if (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_DAC)
@@ -103,7 +103,7 @@ s16 dac_sync_buff[256];
 #if AUDIO_VOCAL_REMOVE_EN
 vocal_remove_hdl *mix_vocal_remove_hdl = NULL;
 void *vocal_remove_open(u8 ch_num);
-struct channel_switch *vocal_remove_mix_ch_switch = NULL;//声道变换,单声道时，先让解码出立体声，做完人声消除，再变单声道
+struct channel_switch *vocal_remove_mix_ch_switch = NULL;//When changing the channel to mono, first decode the stereo sound, complete the vocal elimination, and then change to mono.
 #endif
 
 
@@ -118,7 +118,7 @@ extern spectrum_fft_hdl *spec_hdl;
 #endif
 //////////////////////////////////////////////////////////////////////////////
 struct _audio_phase_inver_hdl {
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
 } audio_phase_inver_hdl;
 
 static void audio_phase_inver_output_data_process_len(struct audio_stream_entry *entry,  int len)
@@ -143,7 +143,7 @@ static int audio_phase_inver_data_handler(struct audio_stream_entry *entry,
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   获取dac能量值
+/**@brief Get dac energy value
    @param
    @return
    @note
@@ -165,7 +165,7 @@ int audio_dac_energy_get(void)
 
 //////////////////////////////////////////////////////////////////////////////
 /*----------------------------------------------------------------------------*/
-/**@brief    激活所有解码
+/**@brief Activate all decodes
    @param
    @return
    @note
@@ -182,8 +182,8 @@ void audio_resume_all_decoder(void)
 #if AUDIO_DECODE_TASK_WAKEUP_TIME
 #include "timer.h"
 /*----------------------------------------------------------------------------*/
-/**@brief    解码定时处理
-   @param    *priv: 私有参数
+/**@brief Decoding timing processing
+   @param *priv: private parameters
    @return
    @note
 */
@@ -195,10 +195,10 @@ static void audio_decoder_wakeup_timer(void *priv)
     audio_decoder_resume_all(task);
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    添加一个解码预处理
-   @param    *task: 解码任务
-   @return   0: ok
-   @note     弱函数重定义
+/**@brief Add a decoding preprocessing
+   @param *task: decoding task
+   @return 0: OK
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int audio_decoder_task_add_probe(struct audio_decoder_task *task)
@@ -210,17 +210,17 @@ int audio_decoder_task_add_probe(struct audio_decoder_task *task)
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    删除一个解码预处理
-   @param    *task: 解码任务
-   @return   0: ok
-   @note     弱函数重定义
+/**@brief delete a decoding preprocessing
+   @param *task: decoding task
+   @return 0: OK
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 int audio_decoder_task_del_probe(struct audio_decoder_task *task)
 {
     log_i("audio_decoder_task_del_probe\n");
     if (audio_decoder_task_wait_state(task) > 0) {
-        /*解码任务列表还有任务*/
+        /*Decoding task list and tasks*/
         return 0;
     }
     if (task->wakeup_timer) {
@@ -231,9 +231,9 @@ int audio_decoder_task_del_probe(struct audio_decoder_task *task)
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    重定义唤醒时间
-   @param    msecs: 唤醒时间ms
-   @return   0: ok
+/**@brief redefine wake-up time
+   @param msecs: wake-up time ms
+   @return 0: OK
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -248,8 +248,8 @@ int audio_decoder_wakeup_modify(int msecs)
 #endif/*AUDIO_DECODE_TASK_WAKEUP_TIME*/
 
 /*----------------------------------------------------------------------------*/
-/**@brief    各模式主解码open
-   @param	 state: 参数
+/**@brief Main decoding of each mode open
+   @param state: parameter
    @return
    @note
 */
@@ -257,10 +257,10 @@ int audio_decoder_wakeup_modify(int msecs)
 void audio_mode_main_dec_open(u32 state)
 {
 #if 0
-    // 等待提示音解码完
+    // Wait for the prompt tone to complete decoding
     tone_dec_wait_stop(200);
-    // 等待当前dac中的数据输出完
-    os_time_dly(audio_output_buf_time() / 10 + 1);
+    // Wait for the data in the current dac to be output
+    os_time_dly(audio_output_buf_time() /10 + 1);
 #endif
 }
 
@@ -276,10 +276,10 @@ u8 get_t_fixed_dac_output_rate16k(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取输出默认采样率
+/**@brief Get the output default sampling rate
    @param
-   @return   0: 采样率可变
-   @return   非0: 固定采样率
+   @return 0: The sampling rate is variable
+   @return non-0: fixed sampling rate
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -319,9 +319,9 @@ u32 audio_output_nor_rate(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取输出采样率
-   @param    input_rate: 输入采样率
-   @return   输出采样率
+/**@brief Get the output sampling rate
+   @param input_rate: input sampling rate
+   @return output sampling rate
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -351,16 +351,16 @@ u32 audio_output_rate(int input_rate)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取输出通道数
+/**@brief Get the number of output channels
    @param
-   @return   输出通道数
+   @return the number of output channels
    @note
 */
 /*----------------------------------------------------------------------------*/
 u32 audio_output_channel_num(void)
 {
 #if AUDIO_OUTPUT_INCLUDE_DAC
-    /*根据DAC输出的方式选择输出的声道*/
+    /*Select the output channel according to the DAC output method*/
     u8 dac_connect_mode =  app_audio_output_mode_get();
     if (dac_connect_mode == DAC_OUTPUT_LR || dac_connect_mode == DAC_OUTPUT_DUAL_LR_DIFF) {
         return 2;
@@ -379,28 +379,28 @@ u32 audio_output_channel_num(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取输出通道类型
+/**@brief Get the output channel type
    @param
-   @return   输出通道类型
+   @return output channel type
    @note
 */
 /*----------------------------------------------------------------------------*/
 u32 audio_output_channel_type(void)
 {
 #if AUDIO_OUTPUT_INCLUDE_DAC
-    /*根据DAC输出的方式选择输出的声道*/
+    /*Select the output channel according to the DAC output method*/
     u8 dac_connect_mode =  app_audio_output_mode_get();
     if (dac_connect_mode == DAC_OUTPUT_LR || dac_connect_mode == DAC_OUTPUT_DUAL_LR_DIFF) {
         return AUDIO_CH_LR;
     } else if (dac_connect_mode == DAC_OUTPUT_MONO_L) {
-        return AUDIO_CH_DIFF;  //要输出左右合成的单声道数据选这个
+        return AUDIO_CH_DIFF;  //To output left and right synthesized mono data, select this
 
-        /* return AUDIO_CH_L; */  //只要输出左声道的数据选这个
+        /* return AUDIO_CH_L; *///As long as the data of the left channel is output, select this
 
     } else if (dac_connect_mode == DAC_OUTPUT_MONO_R) {
-        return AUDIO_CH_DIFF;  //要输出左右合成的单声道数据选这个
+        return AUDIO_CH_DIFF;  //To output left and right synthesized mono data, select this
 
-        /* return AUDIO_CH_R; */  //只要输出右声道的数据选这个
+        /* return AUDIO_CH_R; *///As long as the data of the right channel is output, select this
 
     } else {
         return AUDIO_CH_DIFF;
@@ -413,9 +413,9 @@ u32 audio_output_channel_type(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置输出音量状态
-   @param    state: 输出音量状态
-   @return   0: ok
+/**@brief Set the output volume status
+   @param state: output volume status
+   @return 0: OK
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -431,10 +431,10 @@ int audio_output_set_start_volume(u8 state)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    开始音频输出
-   @param    sample_rate: 输出采样率
-   @param    reset_rate: 更新输出采样率
-   @return   0: ok
+/**@brief Start audio output
+   @param sample_rate: output sampling rate
+   @param reset_rate: Update output sampling rate
+   @return 0: OK
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -456,7 +456,7 @@ int audio_output_start(u32 sample_rate, u8 reset_rate)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭音频输出
+/**@brief Turn off audio output
    @param
    @return
    @note
@@ -470,13 +470,13 @@ void audio_output_stop(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开一个变采样通道
-   @param    *priv: output回调私有句柄
-   @param    *output_handler: 变采样输出回调
-   @param    *channel: 声道数
-   @param    *input_sample_rate: 输入采样率
-   @param    *output_sample_rate: 输出采样率
-   @return   变采样句柄
+/**@brief Open a variable sampling channel
+   @param *priv: output callback private handle
+   @param *output_handler: variable sampling output callback
+   @param *channel: number of channels
+   @param *input_sample_rate: input sampling rate
+   @param *output_sample_rate: output sampling rate
+   @return variable sampling handle
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -498,8 +498,8 @@ struct audio_src_handle *audio_hw_resample_open(void *priv,
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭变采样
-   @param    *hdl: 变采样句柄
+/**@brief Turn off variable sampling
+   @param *hdl: variable sampling handle
    @return
    @note
 */
@@ -515,9 +515,9 @@ void audio_hw_resample_close(struct audio_src_handle *hdl)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    mixer事件处理
-   @param    *mixer: 句柄
-   @param    event: 事件
+/**@brief mixer event handling
+   @param *mixer: handle
+   @param event: event
    @return
    @note
 */
@@ -546,9 +546,9 @@ sys_hi_timeout_add(NULL, change_after_dac_open, 1000);
         if (config_mixer_en) {
             os_mutex_pend(&mixer->mutex, 0);
             if (audio_mixer_get_active_ch_num(mixer) == 0) {
-                /*输出通道可以进行stop处理*/
+                /*The output channel can be processed with stop*/
                 audio_mixer_output_stop(mixer);
-                //通道关闭时，清掉节点记录的偏移，防止下个解码打开时，mix之后的同步节点断言
+                //When the channel is closed, the offset recorded by the node is cleared to prevent the synchronization node assertion after the mix when the next decoding is opened.
                 audio_stream_clear_from(&mixer->entry);
             }
             os_mutex_post(&mixer->mutex);
@@ -563,10 +563,10 @@ sys_hi_timeout_add(NULL, change_after_dac_open, 1000);
 
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    检测mixer采样率支持
-   @param    *mixer: 句柄
-   @param    sr: 采样率
-   @return   支持的采样率
+/**@brief Detect mixer sampling rate support
+   @param *mixer: handle
+   @param sr: sampling rate
+   @return supported sampling rate
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -577,8 +577,8 @@ static u32 audio_mixer_check_sr(struct audio_mixer *mixer, u32 sr)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    重新设置mixer采样率
-   @param    sr: 采样率
+/**@brief Reset the mixer sampling rate
+   @param sr: sampling rate
    @return
    @note
 */
@@ -589,8 +589,8 @@ void audio_mixer_reset_sample_rate(u32 sr)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief 	 audio解码任务cpu跟踪回调
-   @param    idle_total 跟踪周期内的空闲时间统计
+/**@brief audio decoding task cpu tracking callback
+   @param idle_total idle time statistics within the tracking period
    @return
    @note
 */
@@ -607,8 +607,8 @@ int audio_dec_occupy_trace_hdl(void *priv, u32 idle_total)
 }
 
 
-extern void audio_adda_gain_dump(void);//打印所有adc,dac的增益
-/*音频配置实时跟踪，可以用来查看ADC/DAC增益，或者其他寄存器配置*/
+extern void audio_adda_gain_dump(void);//Print the gains of all adc and dac
+/*Real-time tracking of audio configuration, which can be used to view ADC/DAC gain or other register configurations*/
 static void audio_config_trace(void *priv)
 {
     printf(">>Audio_Config_Trace:\n");
@@ -618,7 +618,7 @@ static void audio_config_trace(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    音频解码初始化
+/**@brief Audio decoding initialization
    @param
    @return
    @note
@@ -632,7 +632,7 @@ int audio_dec_init()
 
     printf("audio_dec_init\n");
 
-    // 创建解码任务
+    // Create decoding task
     err = audio_decoder_task_create(&decode_task, "audio_dec");
 #if TCFG_AUDIO_DECODER_OCCUPY_TRACE
     decode_task.occupy.pend_time = 1;
@@ -646,14 +646,14 @@ int audio_dec_init()
 #endif
 
 #if TCFG_DEC2TWS_TASK_ENABLE
-    // 创建本地转发解码任务
+    // Create a local forwarding decoding task
     audio_decoder_task_create(&localtws_decode_task, "local_dec");
 #endif
 
-    // 初始化音频输出
+    // Initialize audio output
     app_audio_output_init();
 #if TCFG_KEY_TONE_EN
-    // 按键音初始化
+    // Key tone initialization
     audio_key_tone_init();
 #endif
 
@@ -663,12 +663,12 @@ int audio_dec_init()
 #endif // SYS_DIGVOL_GROUP_EN
 
 
-    /*硬件SRC模块滤波器buffer设置，可根据最大使用数量设置整体buffer*/
+    /*Hardware src module filter buffer setting, the overall buffer can be set according to the maximum number of uses*/
     audio_src_base_filt_init(audio_src_hw_filt, sizeof(audio_src_hw_filt));
 
     if (!AUDIO_DEC_MIXER_EN) {
 #if AUDIO_OUTPUT_INCLUDE_DAC
-        // 创建dac通道
+        // Create dac channel
         audio_dac_new_channel(&dac_hdl, &default_dac);
         struct audio_dac_channel_attr attr;
         audio_dac_channel_get_attr(&default_dac, &attr);
@@ -679,35 +679,35 @@ int audio_dec_init()
 #endif
         goto __mixer_init_end;
     }
-    // 初始化mixer
+    // Initialize mixer
     audio_mixer_open(&mixer);
-    // 使能mixer事件回调
+    // Enable mixer event callback
     audio_mixer_set_event_handler(&mixer, mixer_event_handler);
-    // 使能mixer采样率检测
+    // Enable mixer sampling rate detection
     audio_mixer_set_check_sr_handler(&mixer, audio_mixer_check_sr);
     if (config_mixer_en) {
-        /*初始化mix_buf的长度*/
+        /*Initialize the length of mix buf*/
         audio_mixer_set_output_buf(&mixer, mix_buff, sizeof(mix_buff));
 #ifdef CONFIG_MIXER_CYCLIC
 #define MIXER_MIN_LEN		(128*4*2)
-        // 设置mixer最小输出长度
+        // Set mixer minimum output length
         audio_mixer_set_min_len(&mixer, sizeof(mix_buff) < (MIXER_MIN_LEN * 2) ? (sizeof(mix_buff) / 2) : MIXER_MIN_LEN);
 #endif
     }
-    // 获取音频输出声道数
+    // Get the number of audio output channels
     u8 ch_num = audio_output_channel_num();
-    // 设置mixer输出声道数
+    // Set the number of mixer output channels
     audio_mixer_set_channel_num(&mixer, ch_num);
-    // 检测音频输出采样率是否为固定输出
+    // Detect whether the audio output sampling rate is a fixed output
     u32 sr = audio_output_nor_rate();
     if (sr) {
-        // 固定采样率输出
+        // Fixed sample rate output
         audio_mixer_set_sample_rate(&mixer, MIXER_SR_SPEC, sr);
     }
 
 #ifdef CONFIG_MIXER_CYCLIC
 #if TCFG_MIXER_CYCLIC_TASK_EN
-    // mixer使用单独task输出
+    // Mixer uses separate task output
     audio_mixer_task_init(&mixer_task, "mix_out");
     audio_mixer_task_ch_open(&mixer, &mixer_task);
 #endif
@@ -718,12 +718,12 @@ int audio_dec_init()
 
 
 #if AUDIO_OUTPUT_AUTOMUTE
-    // 自动mute
+    // automatic mute
     mix_out_automute_open();
 #endif
 
 #if AUDIO_SPECTRUM_CONFIG
-    //频响能量值获取接口
+    //Frequency response energy value acquisition interface
     spec_hdl = spectrum_open_demo(sr, ch_num);
 #endif
 
@@ -734,7 +734,7 @@ int audio_dec_init()
         parm.ch_num = ch_num;
         parm.threadhold_vol = LOUDNESS_THREADHOLD_VOL;
         parm.vol_cb = vol_get_test;
-        loudness = audio_equal_loudness_open(&parm);//不支持四声道
+        loudness = audio_equal_loudness_open(&parm);//Does not support four channels
     }
 #endif
 
@@ -750,7 +750,7 @@ int audio_dec_init()
 #endif
 
 
-    // 数据流串联。可以在mixer和last中间添加其他的数据流，比如eq等
+    // Data stream concatenation. You can add other data streams between mixer and last, such as eq, etc.
     u8 entry_cnt = 0;
     entries[entry_cnt++] = &mixer.entry;
 
@@ -786,7 +786,7 @@ int audio_dec_init()
 
     /* #if (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_DAC) */
 #if AUDIO_OUTPUT_INCLUDE_DAC
-    // 创建dac通道
+    // Create dac channel
     audio_dac_new_channel(&dac_hdl, &default_dac);
     struct audio_dac_channel_attr attr;
     audio_dac_channel_get_attr(&default_dac, &attr);
@@ -798,7 +798,7 @@ int audio_dec_init()
     /*entries[entry_cnt++] = &dac_hdl.entry;*/
 #endif
 
-    // 创建数据流，把所有节点连接起来
+    // Create a data flow and connect all nodes
     mixer.stream = audio_stream_open(&mixer, audio_mixer_stream_resume);
     audio_stream_add_list(mixer.stream, entries, entry_cnt);
 
@@ -808,7 +808,7 @@ int audio_dec_init()
 
 
 #if AUDIO_OUTPUT_INCLUDE_IIS
-    // iis。从倒数第二个节点分流
+    // Iis. Split from the penultimate node
     audio_dig_vol_param iis_digvol_last_param = {
         .vol_start = app_var.music_volume,
         .vol_max = SYS_MAX_VOL,
@@ -834,7 +834,7 @@ int audio_dec_init()
 
 
 #if (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_DONGLE)
-    // 蓝牙dongle。从倒数第二个节点分流
+    // Bluetooth dongle. Split from the penultimate node
     /* #if 1 */
     {
         audio_dig_vol_param dongle_digvol_last_param = {
@@ -862,7 +862,7 @@ int audio_dec_init()
 #endif
 
 #if (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_BT)
-    // 蓝牙发射。从倒数第二个节点分流
+    // Bluetooth transmitter. Split from the penultimate node
     extern int audio_data_set_zero(struct audio_stream_entry * entry,  struct audio_data_frame * data_buf);
     default_dac.entry.prob_handler = audio_data_set_zero;
     audio_dig_vol_param bt_digvol_last_param = {
@@ -883,12 +883,12 @@ int audio_dec_init()
 #endif
 
 #if (RECORDER_MIX_EN)
-    // 录音
+    // recording
     recorder_mix_audio_stream_entry_add(entries[entry_cnt - 2]);
 #endif
 
 __mixer_init_end:
-    // 音频音量初始化
+    // Audio volume initialization
     app_audio_volume_init();
     audio_output_set_start_volume(APP_AUDIO_STATE_MUSIC);
 
@@ -899,7 +899,7 @@ __mixer_init_end:
     /* #endif */
 #endif
 #if TCFG_SPDIF_ENABLE
-    // spdif音频
+    // Spdifaudio
     spdif_init();
 #endif
 
@@ -913,7 +913,7 @@ __mixer_init_end:
 #endif/*TCFG_AUDIO_CONFIG_TRACE*/
 #if TCFG_EQ_ENABLE
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
-    audio_drc_code_movable_load();//加载代码到ram
+    audio_drc_code_movable_load();//Load code into ram
 #endif
 #endif
 
@@ -924,16 +924,16 @@ __mixer_init_end:
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    音频解码初始化判断
+/**@brief Audio decoding initialization judgment
    @param
-   @return   1: 还没初始化
-   @return   0: 已经初始化
+   @return 1: Not initialized yet
+   @return 0: Already initialized
    @note
 */
 /*----------------------------------------------------------------------------*/
 static u8 audio_dec_init_complete()
 {
-    /*不支持Audio功能，返回idle*/
+    /*The audio function is not supported and returns idle.*/
 #if (defined TCFG_AUDIO_ENABLE && (TCFG_AUDIO_ENABLE == 0))
     return 1;
 #endif/*TCFG_AUDIO_ENABLE*/
@@ -1008,7 +1008,7 @@ void mix_out_automute_close()
 
 /*****************************************************************************
  *
- *  数字音量分组管理
+ *Digital volume group management
  *
  ****************************************************************************/
 
@@ -1045,7 +1045,7 @@ int sys_digvol_group_close(void)
     return -1;
 }
 
-// 根据每个解码通道的logo来决定启动时候的数字音量等级
+// The digital volume level at startup is determined based on the logo of each decoding channel.
 u16 __attribute__((weak)) get_ch_digvol_start(char *logo)
 {
 #if 0
@@ -1060,12 +1060,12 @@ u16 __attribute__((weak)) get_ch_digvol_start(char *logo)
 
 
 /*******************************************************
-* Function name	: sys_digvol_group_ch_open
-* Description	: 解码通道数字音量打开且加入分组管理
-* Parameter		:
-*   @logo           解码通道的标识
-*   @vol_start      解码通道数字音量启动等级, 传 -1 时会调用 get_ch_digvol_start 获取
-* Return        : digvol audio stream entry
+*Function name: sys_digvol_group_ch_open
+*Description: The digital volume of the decoding channel is turned on and added to group management.
+*Parameter:
+*@logo The identifier of the decoding channel
+*@vol_start Decoding channel digital volume start level, when -1 is passed, get_ch_digvol_start will be called to obtain
+*Return: digvol audio stream entry
 *******************************************************/
 void *sys_digvol_group_ch_open(char *logo, int vol_start, audio_dig_vol_param *parm)
 {
@@ -1129,9 +1129,9 @@ int sys_digvol_group_ch_close(char *logo)
 
 #if AUDIO_VOCAL_REMOVE_EN
 /*----------------------------------------------------------------------------*/
-/**@brief    人声消除打开例子
-   @param    ch_num:通道个数
-   @return   句柄
+/**@brief Vocal Cancellation Open Example
+   @param ch_num: number of channels
+   @return handle
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1144,7 +1144,7 @@ void *vocal_remove_open(u8 ch_num)
     return hdl;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    人声消除关闭例子
+/**@brief Example of turning off vocal cancellation
    @param
    @return
    @note

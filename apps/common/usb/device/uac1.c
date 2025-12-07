@@ -183,8 +183,8 @@ static const u8 uac_spk_as_interface_desc[] = {
 };
 
 const u8 speakerStringDescriptor[20] = {
-    20,         //该描述符的长度为20字节
-    0x03,       //字符串描述符的类型编码为0x03
+    20,         //The length of this descriptor is 20 bytes
+    0x03,       //The type encoding of the string descriptor is 0x03
     'U', 0x00, //U
     'S', 0x00, //S
     'B', 0x00, //B
@@ -355,8 +355,8 @@ static const u8 uac_mic_as_interface_desc[] = {
     0x00, 0x00, //LockDelay
 };
 static const u8 micStringDescriptor[30] = {
-    30,         //该描述符的长度为30字节
-    0x03,       //字符串描述符的类型编码为0x03
+    30,         //The length of this descriptor is 30 bytes
+    0x03,       //The type encoding of the string descriptor is 0x03
     'U', 0x00, //U
     'S', 0x00, //S
     'B', 0x00, //B

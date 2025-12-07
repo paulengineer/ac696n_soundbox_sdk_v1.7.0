@@ -7,7 +7,7 @@
 #include "system/includes.h"
 #include "media/audio_decoder.h"
 
-// 写入spdif数据
+// Write spdif data
 // int spdif_dec_write_data(s16 *data, int len);
 int spdif_dec_write_data(void *data, int len);
 void spdif_init(void);

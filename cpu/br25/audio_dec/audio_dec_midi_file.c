@@ -37,15 +37,15 @@ u32 timDiv_trigger(void *priv)
     return 0;
 }
 
-u32 beat_trigger(void *priv, u8 val1/*一节多少拍*/, u8 val2/*每拍多少分音符*/)
+u32 beat_trigger(void *priv, u8 val1/*How many beats per section*/, u8 val2/*How many half notes per beat*/)
 {
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    midi音色文件读
+/**@brief midi sound file reading
    @param
    @return
-   @note     内部调用
+   @note internal call
 */
 /*----------------------------------------------------------------------------*/
 int midi_fread(void *file, void *buf, u32 len)
@@ -59,10 +59,10 @@ int midi_fread(void *file, void *buf, u32 len)
     return len;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    midi音色文件seek
+/**@brief midi tone file seek
    @param
    @return
-   @note     内部调用
+   @note internal call
 */
 /*----------------------------------------------------------------------------*/
 int midi_fseek(void *file, u32 offset, int seek_mode)
@@ -76,16 +76,16 @@ int midi_fseek(void *file, u32 offset, int seek_mode)
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    midi初始化函数，由midi_init调用
-   @param    midi_init_info_v:midi信息
-   @param    addr:音色文件句柄
+/**@brief midi initialization function, called by midi_init
+   @param midi_init_info_v: midi information
+   @param addr: timbre file handle
    @return
    @note
 */
 /*----------------------------------------------------------------------------*/
 void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
 {
-    //midi初始化表
+    //Midi initialization table
     midi_init_info_v->init_info.player_t = 8;
     midi_init_info_v->init_info.sample_rate = 4;
     midi_init_info_v->init_info.spi_pos = (u32)addr;
@@ -93,51 +93,51 @@ void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
     midi_init_info_v->init_info.fseek = midi_fseek;
 
 
-    //midi的模式初始化
+    //Midi mode initialization
     midi_init_info_v->mode_info.mode = 0; //CMD_MIDI_CTRL_MODE_2;
     /* midi_init_info_v->mode_info.mode = 1;//CMD_MIDI_CTRL_MODE_2; */
 
-    //midi节奏初始化
+    //Midi rhythm initialization
     midi_init_info_v->tempo_info.tempo_val = 1042;
 
     midi_init_info_v->tempo_info.decay_val = ((u16)31 << 11) | 1024;
     midi_init_info_v->tempo_info.mute_threshold = (u16)1L << 29;
 
-    //midi主轨道初始化
-    midi_init_info_v->mainTrack_info.chn = 17; //把哪个轨道当成主轨道
+    //Midi main track initialization
+    midi_init_info_v->mainTrack_info.chn = 17; //Which track should be considered the main track?
 
-    //midi外部音量初始化
+    //Midi external volume initialization
     {
         u32 tmp_i;
         for (tmp_i = 0; tmp_i < 16; tmp_i++) {
-            midi_init_info_v->vol_info.cc_vol[tmp_i] = 4096; //4096即原来的音量
+            midi_init_info_v->vol_info.cc_vol[tmp_i] = 4096; //4096 is the original volume
         }
     }
 
-    //midi的主轨道乐器设置
+    //Midi main track instrument settings
     midi_init_info_v->prog_info.prog = 0;
     midi_init_info_v->prog_info.ex_vol = 1024;
     midi_init_info_v->prog_info.replace_mode = 0;
 
 
-    //midi的mark控制初始化
+    //Midi mark control initialization
     midi_init_info_v->mark_info.priv = NULL; //&file_mark;
     midi_init_info_v->mark_info.mark_trigger = tmark_trigger;
 
-    //midi的melody控制初始化
+    //Midi's melody control initialization
     midi_init_info_v->moledy_info.priv = NULL; //&file_melody;
     midi_init_info_v->moledy_info.melody_trigger = melody_trigger;
 
-    //midi的小节回调控制初始化
+    //Midi's section callback control initialization
     midi_init_info_v->tmDiv_info.priv = NULL;
     midi_init_info_v->tmDiv_info.timeDiv_trigger = timDiv_trigger;
 
-    //midi的小拍回调控制初始化
+    //Midi's small beat callback control initialization
     midi_init_info_v->beat_info.priv = NULL;
     midi_init_info_v->beat_info.beat_trigger = beat_trigger;
 
-    //使能位控制
-    midi_init_info_v->switch_info = MELODY_PLAY_ENABLE | MELODY_ENABLE | EX_VOL_ENABLE;            //主轨道播放使能
+    //Enable bit control
+    midi_init_info_v->switch_info = MELODY_PLAY_ENABLE | MELODY_ENABLE | EX_VOL_ENABLE;            //Main track playback enable
 
     return;
 }
@@ -146,9 +146,9 @@ FILE  *midi_file = NULL;
 int midi_get_cfg_addr(u8 **addr)
 {
 #ifndef CONFIG_MIDI_DEC_ADDR
-    //音色文件支持在外部存储卡或者外挂flash,sdk模式使用本方式
-    //获取音色文件
-    /* FILE  *file = fopen("storage/sd0/C/MIDI.bin\0", "r"); */
+    //The sound file supports this method in external memory card or plug-in flash and sdk mode.
+    //Get sound file
+    /* FILE *file = fopen("storage/sd0/C/MIDI.bin\0", "r"); */
     FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r");
     if (!file) {
         log_e("MIDI.bin open err\n");
@@ -158,7 +158,7 @@ int midi_get_cfg_addr(u8 **addr)
     midi_file = file;
     log_i("midi_file %x\n", midi_file);
 #else
-    //音色文件仅支持在内置flash
+    //Sound files are only supported in the built-in flash
     FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r");
     if (!file) {
         log_e("MIDI.bin open err\n");
@@ -175,10 +175,10 @@ int midi_get_cfg_addr(u8 **addr)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    midi音色文件关闭
+/**@brief midi sound file is closed
    @param
    @return
-   @note     该函数在midi关闭时调用,该函数是弱定义函数，不可修改定义
+   @note This function is called when midi is closed. This function is a weakly defined function and the definition cannot be modified.
 */
 /*----------------------------------------------------------------------------*/
 int midi_uninit()
@@ -192,10 +192,10 @@ int midi_uninit()
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    midi初始化函数，该函数由库调用
-   @param    参数返回地址
-   @return   0
-   @note     该函数是弱定义函数，不可修改定义
+/**@brief midi initialization function, which is called by the library
+   @param parameter return address
+   @return 0
+   @note This function is a weakly defined function and the definition cannot be modified.
 */
 /*----------------------------------------------------------------------------*/
 int midi_init(void *info)
@@ -205,28 +205,28 @@ int midi_init(void *info)
         log_e("get midi addr err\n");
         return -1;
     }
-    //初始化midi参数
-    init_midi_info_val(info, cache_addr);  //需要外部写
+    //Initialize midi parameters
+    init_midi_info_val(info, cache_addr);  //Need to be written externally
     return 0;
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    midi控制函数
-	@param   cmd:
-		     CMD_MIDI_SET_CHN_PROG,  //更改乐器,参数结构对应 MIDI_PROG_CTRL_STRUCT
-		     CMD_MIDI_CTRL_TEMPO,    //改变节奏,参数结构对应 MIDI_PLAY_CTRL_TEMPO
-		     CMD_MIDI_GOON,          //one key one note的时候接着播放使用,参数为空
-		     CMD_MIDI_CTRL_MODE,     //改变模式,参数结构对应 MIDI_PLAY_CTRL_MO
-		     CMD_MIDI_SET_SWITCH,    //配置开关使能，要不要替换乐器，使用外部音量,参数对应 MIDI_SET_SWITCH
-		     CMD_MIDI_SET_EX_VOL,    //设置外部声道音量,参数结构对应 EX_CH_VOL_PARM
-   @param    priv:对应cmd的参数地址
-   @return   0
-   @note    midi解码控制例程
+/**@brief midi control function
+	@param cmd:
+		     CMD_MIDI_SET_CHN_PROG, //Change the instrument, the parameter structure corresponds to MIDI_PROG_CTRL_STRUCT
+		     CMD_MIDI_CTRL_TEMPO, //Change the rhythm, the parameter structure corresponds to MIDI_PLAY_CTRL_TEMPO
+		     CMD_MIDI_GOON, //one key one note is used to continue playing, the parameter is empty
+		     CMD_MIDI_CTRL_MODE, //Change mode, parameter structure corresponds to MIDI_PLAY_CTRL_MO
+		     CMD_MIDI_SET_SWITCH, //Configure switch enable, do you want to replace the instrument, use external volume, the parameters correspond to MIDI_SET_SWITCH
+		     CMD_MIDI_SET_EX_VOL, //Set the external channel volume, the parameter structure corresponds to EX_CH_VOL_PARM
+   @param priv: Parameter address corresponding to cmd
+   @return 0
+   @note midi decoding control routine
 */
 /*----------------------------------------------------------------------------*/
 void midi_ioctrl(u32 cmd, void *priv)
 {
-    struct file_dec_hdl *dec = get_file_dec_hdl();	// 文件解码句柄
+    struct file_dec_hdl *dec = get_file_dec_hdl();	// File decoding handle
     if (dec) {
         log_e("file dec NULL\n");
         return ;
@@ -242,7 +242,7 @@ void midi_ioctrl(u32 cmd, void *priv)
     audio_decoder_ioctrl(&dec->file_dec.decoder, cmd, priv);
 }
 #if 0
-//测试例子
+//Test example
 void *ex_vol_test()
 {
     static int val = 4096;

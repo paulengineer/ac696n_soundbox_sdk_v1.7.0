@@ -44,9 +44,9 @@ struct mult_io mult_flag = {0};
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    库的调用函数 重载了库驱动 如果返回真则可以发送sd卡的上下线消息
-   @param    无
-   @return   无
+/**@brief    The calling function of the library overloads the library driver. If it returns true, it can send the online and offline messages of the SD card.
+   @param    none
+   @return   none
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -60,9 +60,9 @@ int sd_notify_enable(int sd_id)
 #endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置是否 sd卡可以推上下线消息
-   @param    1:可以推 0：不推
-   @return   无
+/**@brief Set whether the sd card can push online and offline messages
+   @param 1: Can be pushed 0: Not pushed
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -81,7 +81,7 @@ void mult_sdio_resume_clean()
 {
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
     if (resume) {
-        sd_io_resume(TCFG_DM_MULTIPLEX_WITH_SD_PORT, 2);//sd_data0 io 状态会被还原
+        sd_io_resume(TCFG_DM_MULTIPLEX_WITH_SD_PORT, 2);//sd_data0 io status will be restored
         resume = 0;
     }
 #endif
@@ -94,7 +94,7 @@ void mult_sdio_resume()
     if (resume) {
         resume--;
         if (!resume) {
-            sd_io_resume(TCFG_DM_MULTIPLEX_WITH_SD_PORT, 2);//sd_data0 io 状态会被还原
+            sd_io_resume(TCFG_DM_MULTIPLEX_WITH_SD_PORT, 2);//sd_data0 io status will be restored
         }
     }
 #endif
@@ -114,7 +114,7 @@ __try_t:
         goto __try_t;
     }
     resume++;
-    //配置绑定的sd_data0 io 为高阻
+    //Configure the bound sd_data0 io to be high impedance
     gpio_set_direction(TCFG_USB_SD_MULTIPLEX_IO, 1);
     gpio_set_pull_up(TCFG_USB_SD_MULTIPLEX_IO, 0);
     gpio_set_pull_down(TCFG_USB_SD_MULTIPLEX_IO, 0);
@@ -145,8 +145,8 @@ int mult_usb_resume(usb_dev id, u8 mount, u32 delay)
     if (id != (usb_dev) - 1 && usb_otg_online(id) == HOST_MODE) {
         usb_otg_io_resume(id);
         /*
-         * 有一部分U盘在DM和SD DAT0复用时，插入U盘或者模式切到播U盘，
-         * 需要把DPDM拉低一段时间，让U盘自己认为插入了主机
+         *When some U disks are reused with DM and SD DAT0, insert the U disk or switch the mode to play the U disk.
+         *You need to pull DPDM down for a period of time to make the USB flash drive think it is inserted into the host
          */
         if (delay) {
             usb_otg_suspend(id, 0);
@@ -221,7 +221,7 @@ int mult_sd_online_mount_before(int sd_dev, usb_dev usb_id)
         return 0;
     }
     sd_first_online = 1;
-    music_player_stop(1);//停止解码
+    music_player_stop(1);//Stop decoding
     if (mult_flag.active == USB_ACTIVE) {
         mult_usb_suspend(g_usb_id);
     }
@@ -259,7 +259,7 @@ int mult_sd_offline_before(void *logo, usb_dev usb_id)
     /* u8 dev_logo[16]; */
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
     int str_len   = 0;
-    if (!sd_first_online) { //没有收到过上线消息不处理下线
+    if (!sd_first_online) { //No online messages have been received and no offline processing will be processed.
         return 0;
     }
     if ((TCFG_DM_MULTIPLEX_WITH_SD_PORT == 0) && strcmp("sd0", logo)) {
@@ -275,13 +275,13 @@ int mult_sd_offline_before(void *logo, usb_dev usb_id)
 #if (TCFG_DM_MULTIPLEX_WITH_SD_PORT == 0)
         if (cur_logo && (0 == strncmp(cur_logo, "sd0", str_len))) {
             printf("SD0 STOP FIRST !!!");
-            music_player_stop(1);//停止解码
+            music_player_stop(1);//Stop decoding
         }
 
 #else
         if (cur_logo && (0 == strncmp(cur_logo, "sd1", str_len))) {
             printf("SD1 STOP FIRST !!!");
-            music_player_stop(1);//停止解码
+            music_player_stop(1);//Stop decoding
         }
 #endif
 
@@ -317,7 +317,7 @@ int mult_usb_mount_before(usb_dev usb_id)
 {
     u32 reset_delay = 0;;
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
-    music_player_stop(1);//停止解码
+    music_player_stop(1);//Stop decoding
     if (mult_flag.active == SD_ACTIVE) {
         mult_sdio_suspend();
         reset_delay = USB_RESET_DELAY;
@@ -371,18 +371,18 @@ int mult_usb_mount_offline(usb_dev usb_id)
 
 
 
-///*----------------------------------------------------------------------------*/
-/**@brief   pc模式 usb和sd卡 io 复用初始化
-   @param    无
-   @return   无
+///*------------------------------------------------------------------------------------------*/
+/**@brief pc mode usb and sd card io multiplex initialization
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
 void pc_dm_multiplex_init()
 {
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
-    mult_sdio_suspend();//supend sd卡总线
-    set_sd_notify_enable(TCFG_DM_MULTIPLEX_WITH_SD_PORT, 0); //sd卡不允许发出上下线消息
+    mult_sdio_suspend();//supend sd card bus
+    set_sd_notify_enable(TCFG_DM_MULTIPLEX_WITH_SD_PORT, 0); //Sd card is not allowed to send online and offline messages
     gpio_set_die(TCFG_USB_SD_MULTIPLEX_IO, 1);
     gpio_direction_output(TCFG_USB_SD_MULTIPLEX_IO, 0);
     os_time_dly(2);
@@ -397,9 +397,9 @@ void pc_dm_multiplex_init()
 void pc_dm_multiplex_exit()
 {
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
-    mult_sdio_resume();//resume sd卡总线
+    mult_sdio_resume();//resume sd card bus
     usb_otg_resume(0);
-    set_sd_notify_enable(TCFG_DM_MULTIPLEX_WITH_SD_PORT, 1); //sd卡允许发出上下线消息
+    set_sd_notify_enable(TCFG_DM_MULTIPLEX_WITH_SD_PORT, 1); //Sd card allows sending online and offline messages
 #endif
 }
 

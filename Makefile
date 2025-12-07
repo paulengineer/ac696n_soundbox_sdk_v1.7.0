@@ -1,19 +1,19 @@
 
-# make 编译并下载
-# make VERBOSE=1 显示编译详细过程
-# make clean 清除编译临时文件
+# make compile and download
+# make VERBOSE=1 displays the detailed compilation process
+# make clean clears temporary compilation files
 #
-# 注意： Linux 下编译方式：
-#     1. 从 http://pkgman.jieliapp.com/doc/all 处找到下载链接
-#     2. 下载后，解压到 /opt/jieli 目录下，保证
-#       /opt/jieli/common/bin/clang 存在（注意目录层次）
-#     3. 确认 ulimit -n 的结果足够大（建议大于8096），否则链接可能会因为打开文件太多而失败
-#       可以通过 ulimit -n 8096 来设置一个较大的值
+# Note: Compilation method under Linux:
+#     1. Find the download link from http://pkgman.jielapp.com/doc/all
+#     2. After downloading, extract it to the /opt/jieli directory and ensure
+#       /opt/jieli/common/bin/clang exists (note the directory hierarchy)
+#     3. Confirm that the result of ulimit -n is large enough (it is recommended to be larger than 8096), otherwise the link may fail due to too many open files.
+#       You can set a larger value with ulimit -n 8096
 #
 
-# 工具路径设置
+# Tool path settings
 ifeq ($(OS), Windows_NT)
-# Windows 下工具链位置
+# Toolchain location under Windows
 TOOL_DIR := C:/JL/pi32/bin
 CC    := clang.exe
 CXX   := clang.exe
@@ -24,15 +24,15 @@ RM    := rm -rf
 
 SYS_LIB_DIR := C:/JL/pi32/pi32v2-lib/r3
 SYS_INC_DIR := C:/JL/pi32/pi32v2-include
-EXT_CFLAGS  := # Windows 下不需要 -D__SHELL__
+EXT_CFLAGS  := # -D__SHELL__ is not required under Windows
 export PATH:=$(TOOL_DIR);$(PATH)
 
-## 后处理脚本
-FIXBAT          := tools\utils\fixbat.exe # 用于处理 utf8->gbk 编码问题
+## Post-processing script
+FIXBAT          := tools\utils\fixbat.exe # Used to deal with utf8->gbk encoding issues
 POST_SCRIPT     := cpu\br25\tools\download.bat
 RUN_POST_SCRIPT := $(POST_SCRIPT)
 else
-# Linux 下工具链位置
+# Toolchain location under Linux
 TOOL_DIR := /opt/jieli/pi32v2/bin
 CC    := clang
 CXX   := clang++
@@ -46,11 +46,11 @@ export OBJSIZEDUMP := $(TOOL_DIR)/objsizedump
 
 SYS_LIB_DIR := $(TOOL_DIR)/../lib/r3
 SYS_INC_DIR := $(TOOL_DIR)/../include
-EXT_CFLAGS  := -D__SHELL__ # Linux 下需要这个保证正确处理 download.c
+EXT_CFLAGS  := -D__SHELL__ # This is required under Linux to ensure correct processing of download.c
 export PATH:=$(TOOL_DIR):$(PATH)
 
-## 后处理脚本
-FIXBAT          := touch # Linux下不需要处理 bat 编码问题
+## Post-processing script
+FIXBAT          := touch # There is no need to deal with bat encoding issues under Linux
 POST_SCRIPT     := cpu/br25/tools/download.sh
 RUN_POST_SCRIPT := bash $(POST_SCRIPT)
 endif
@@ -59,13 +59,13 @@ CC  := $(TOOL_DIR)/$(CC)
 CXX := $(TOOL_DIR)/$(CXX)
 LD  := $(TOOL_DIR)/$(LD)
 AR  := $(TOOL_DIR)/$(AR)
-# 输出文件设置
+# Output file settings
 OUT_ELF   := cpu/br25/tools/sdk.elf
 OBJ_FILE  := $(OUT_ELF).objs.txt
-# 编译路径设置
+# Compile path settings
 BUILD_DIR := objs
 
-# 编译参数设置
+# Compilation parameter settings
 CFLAGS := \
 	-target pi32v2 \
 	-mcpu=r3 \
@@ -86,11 +86,11 @@ CFLAGS := \
 	-w \
 
 
-# C++额外的编译参数
+# C++ additional compilation parameters
 CXXFLAGS :=
 
 
-# 宏定义
+# Macro definition
 DEFINES := \
 	-DSUPPORT_MS_EXTENSIONS \
 	-DCONFIG_CPU_BR25 \
@@ -141,9 +141,9 @@ DEFINES := \
 	-DCONFIG_NEW_ECC_ENABLE \
 
 
-DEFINES += $(EXT_CFLAGS) # 额外的一些定义
+DEFINES += $(EXT_CFLAGS) # some additional definitions
 
-# 头文件搜索路径
+# Header file search path
 INCLUDES := \
 	-Iinclude_lib \
 	-Iinclude_lib/driver \
@@ -222,7 +222,7 @@ INCLUDES := \
 	-I$(SYS_INC_DIR) \
 
 
-# 需要编译的 .c 文件
+# .c files that need to be compiled
 c_SRC_FILES := \
 	apps/common/audio/audio_digital_vol.c \
 	apps/common/audio/audio_utils.c \
@@ -701,28 +701,28 @@ c_SRC_FILES := \
 	cpu/br25/ui_driver/ui_common.c \
 
 
-# 需要编译的 .S 文件
+# .S files that need to be compiled
 S_SRC_FILES := \
 	apps/soundbox/sdk_version.z.S \
 
 
-# 需要编译的 .s 文件
+# .s files that need to be compiled
 s_SRC_FILES :=
 
 
-# 需要编译的 .cpp 文件
+# .cpp files that need to be compiled
 cpp_SRC_FILES :=
 
 
-# 需要编译的 .cc 文件
+# .cc files that need to be compiled
 cc_SRC_FILES :=
 
 
-# 需要编译的 .cxx 文件
+# .cxx files that need to be compiled
 cxx_SRC_FILES :=
 
 
-# 链接参数
+# link parameters
 LFLAGS := \
 	--plugin-opt=-pi32v2-always-use-itblock=false \
 	--plugin-opt=-enable-ipra=true \
@@ -865,15 +865,15 @@ else
 QUITE := @
 endif
 
-# 一些旧的 make 不支持 file 函数，需要 make 的时候指定 LINK_AT=0 make
+# Some old make does not support the file function. When you need to make, specify LINK_AT=0 make.
 LINK_AT ?= 1
 
-# 表示下面的不是一个文件的名字，无论是否存在 all, clean, pre_build 这样的文件
-# 还是要执行命令
+# Indicates that the following is not the name of a file, regardless of whether files such as all, clean, pre_build exist or not
+# Still have to execute the command
 # see: https://www.gnu.org/software/make/manual/html_node/Phony-Targets.html
 .PHONY: all clean pre_build
 
-# 不要使用 make 预设置的规则
+# Don't use make's preset rules
 # see: https://www.gnu.org/software/make/manual/html_node/Suffix-Rules.html
 .SUFFIXES:
 

@@ -42,10 +42,10 @@ int ui_text_set_textu_by_id(int id, const char *str, int strlen, u32 flags);
 
 void text_release(struct ui_text *text);
 /*
- * 注意：
- *   1.store_buf必须是全局或者静态，不能是局部,大小为index_num+1
- *   2.index_buf表示当前文本控件字符串id的序号，从0开始
- *   3.index_num表示有多少个字符串id拼起来
+ *Note:
+ *1.store_buf must be global or static, not local, and the size is index_num+1
+ *2.index_buf represents the serial number of the current text control string id, starting from 0
+ *3.index_num indicates how many string ids are put together
  * */
 int ui_text_set_combine_index(struct ui_text *text, u16 *store_buf, u8 *index_buf, int index_num);
 

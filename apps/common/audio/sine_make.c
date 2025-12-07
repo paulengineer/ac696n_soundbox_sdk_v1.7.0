@@ -56,7 +56,7 @@ void *sin_tone_open(const struct sin_param *param, int num, u8 channel, u8 repea
     sin->repeat = repeat;
 #if (defined CONFIG_CPU_BR18 || \
      CONFIG_CPU_BR21)
-    /*这里如果加多fade points，会导致结束的时候有噪声,不是在淡出尾部*/
+    /*If you add more fade points here, there will be noise at the end, not at the end of the fade out.*/
     sin->fade_points = 0;
 #else
     sin->fade_points = 480;
@@ -141,7 +141,7 @@ extern const int sf_sin_tab1[513] ;
 #define  SINE_INT_ZOOM   16384
 #define  SINE_INT_ZBIT   14
 #define __int64	long long
-/*软件索引实现sin生成*/
+/*Software index realizes sin generation*/
 static int get_sine_value(int mx_idx)
 {
     int ret = 0;

@@ -1,17 +1,17 @@
 
 /*************************************************************
-   此文件函数主要是idle模式按键处理和事件处理
+   This file function is mainly idle mode key processing and event processing
 
 	void app_idle_task()
-   idle模式主函数
+   idle mode main function
 
 	static int idle_sys_event_handler(struct sys_event *event)
-   idle模式系统事件所有处理入口
+   All processing entries for idle mode system events
 
 	static void idle_task_close(void)
-	idle模式退出
+	Exit idle mode
 
-	该模式只是作为系统空跑的，可以做家关机，把没有用的模块关闭
+	This mode is just for the system to run idle. You can shut down the system and close unused modules.
 
 **************************************************************/
 #include "system/includes.h"
@@ -50,13 +50,13 @@ static void idle_key_poweron_deal(u8 step);
 static void idle_app_open_module();
 
 #define POWER_ON_CNT       10
-/// idle 是否关闭不用的模块，减少功耗
+/// idle Whether to turn off unused modules to reduce power consumption
 #define LOW_POWER_IN_IDLE    0
 
 
 #if LOW_POWER_IN_IDLE
-///*----------------------------------------------------------------------------*/
-/**@brief  下面处理是为了关闭不需要用的模块，减少系统功耗
+///*------------------------------------------------------------------------------------------*/
+/**@brief The following processing is to close unnecessary modules and reduce system power consumption.
    @param
    @return
    @note
@@ -119,7 +119,7 @@ static void idle_timer2_isr()
     if (cnt == 500) {
         cnt = 0;
     }
-    /* adc_scan(NULL); */
+    /* Adc scan(null); */
 }
 
 static int idle_timer2_init()
@@ -269,16 +269,16 @@ static void idle_key_poweron_deal(u8 step)
 
 #if (TWFG_APP_POWERON_IGNORE_DEV == 0)
 static u16 ignore_dev_timeout = 0;
-static void poweron_task_switch_to_bt(void *priv) //超时还没有设备挂载，则切到蓝牙模式
+static void poweron_task_switch_to_bt(void *priv) //If no device is mounted after timeout, switch to Bluetooth mode.
 {
     app_task_switch_to(APP_BT_TASK);
 }
 #endif
 
-//*----------------------------------------------------------------------------*/
-/**@brief    idle 按键消息入口
-   @param    无
-   @return   1、消息已经处理，不需要发送到common  0、消息发送到common处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief idle key message entry
+   @param None
+   @return 1. The message has been processed and does not need to be sent to common 0. The message is sent to common for processing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -300,10 +300,10 @@ static int idle_key_event_opr(struct sys_event *event)
     return ret;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    idle 模式活跃状态 所有消息入口
-   @param    无
-   @return   1、当前消息已经处理，不需要发送comomon 0、当前消息不是idle处理的，发送到common统一处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief idle mode active status all message entries
+   @param None
+   @return 1. The current message has been processed and does not need to be sent to common. 0. The current message is not processed by idle. It is sent to common for unified processing.
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -329,9 +329,9 @@ static int idle_sys_event_handler(struct sys_event *event)
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    idle 退出
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief idle exit
+   @param None
    @return
    @note
 */
@@ -341,9 +341,9 @@ static void idle_task_close()
     UI_HIDE_CURR_WINDOW();
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    idle 重新打开需要的模块
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief idle Reopen the required modules
+   @param None
    @return
    @note
 */
@@ -373,12 +373,12 @@ static void idle_app_open_module()
     if (timer_printf_1sec) {
         sys_timer_del(timer_printf_1sec);
     }
-#endif //LOW_POWER_IN_IDLE
+#endif //Low power in idle
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    idle 关闭不需要的模块
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief idle close unnecessary modules
+   @param None
    @return
    @note
 */
@@ -409,9 +409,9 @@ static void idle_app_close_module()
         usb_h_sie_close(0);
 
         /*
-         经过测试发现，有相当一部分在DP/DM设成高阻状态下U盘的电流仍维持在
-         20 ~ 30mA，需要把DP设成上拉，DM设成下拉，这些U盘的电流才能降到2mA
-         以下。即有部分U盘需要主机维持在空闲时J状态才能进入suspend。
+         After testing, it was found that a considerable number of U disks still maintain the current when DP/DM is set to high impedance.
+         20 ~ 30mA, you need to set DP to pull-up and DM to pull-down, so that the current of these U disks can be reduced to 2mA.
+         below. That is, some U disks require the host to remain in the idle state before they can enter suspend.
          */
         usb_iomode(1);
         gpio_set_die(IO_PORT_DP, 1);
@@ -424,7 +424,7 @@ static void idle_app_close_module()
         gpio_set_pull_down(IO_PORT_DM, 1);
         gpio_set_direction(IO_PORT_DM, 1);
 
-        /* usb_mount_offline(0); */
+        /* Usb mount offline(0); */
 #endif
     } else if (usb_otg_online(0) == SLAVE_MODE) {
 #if TCFG_PC_ENABLE
@@ -454,11 +454,11 @@ static void idle_app_close_module()
 #endif
 #endif
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    idle 启动
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief idle start
+   @param None
    @return
-   @note     关闭SD卡 、 usb 、假关机还是软关机
+   @note Close SD card, USB, fake shutdown or soft shutdown
 */
 /*----------------------------------------------------------------------------*/
 static void idle_app_start()
@@ -477,10 +477,10 @@ static void idle_app_start()
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    idle 主任务
-  @param    无
-  @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief idle main task
+  @param None
+  @return None
   @note
  */
 /*----------------------------------------------------------------------------*/
@@ -497,7 +497,7 @@ void app_idle_task()
         switch (msg[0]) {
         case APP_MSG_SYS_EVENT:
             if (idle_sys_event_handler((struct sys_event *)(&msg[1])) == false) {
-                app_default_event_deal((struct sys_event *)(&msg[1]));    //由common统一处理
+                app_default_event_deal((struct sys_event *)(&msg[1]));    //Processed uniformly by common
             }
             break;
         default:

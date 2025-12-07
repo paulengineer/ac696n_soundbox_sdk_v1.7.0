@@ -75,15 +75,15 @@ static void deal_key_setting(u8 *key_setting_info, u8 write_vm, u8 tws_sync)
     } else {
         memcpy(key_setting, key_setting_info, 4);
     }
-    // 1、写入VM
+    // 1. Write to vm
     if (write_vm) {
         update_key_setting_vm_value(key_setting);
     }
-    // 2、同步对端
+    // 2. Sync peer
     if (tws_sync) {
         key_setting_sync(key_setting);
     }
-    // 3、更新状态
+    // 3. Update status
     enable_adv_key_event();
 }
 
@@ -172,11 +172,11 @@ void set_key_event_by_rcsp_info(struct sys_event *event, u8 *key_event)
     struct key_event *key = &event->u.key;
     switch (key->event) {
     case 0:
-        // 单击
+        // click
         key_action = 0x1;
         break;
     case 4:
-        // 双击
+        // double click
         key_action = 0x2;
         break;
     default:

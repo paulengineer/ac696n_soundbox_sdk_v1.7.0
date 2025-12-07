@@ -46,14 +46,14 @@ struct audio_resampler {
 };
 
 /*
- * 变采样输入输出数据
+ *Variable sampling input and output data
  */
 struct audio_resample_data {
-    void *buffer;       //变采样数据缓冲地址
-    int sample_rate;    //采样率
-    int sample_num;     //缓冲内样点个数
-    int offset;         //已处理的样点偏移
-    u8 ch_num;          //样点的通道个数
+    void *buffer;       //Variable sampling data buffer address
+    int sample_rate;    //Sampling rate
+    int sample_num;     //Number of sample points in the buffer
+    int offset;         //Processed sample offset
+    u8 ch_num;          //Number of channels of sample points
 };
 
 struct audio_resample_context *audio_resample_open(u8 ch_num,

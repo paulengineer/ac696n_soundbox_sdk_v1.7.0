@@ -32,7 +32,7 @@ static struct __mic_stream *mic = NULL;
 /* extern struct audio_mixer mixer; */
 
 /*----------------------------------------------------------------------------*/
-/**@brief    唤醒mic数据处理任务
+/**@brief wake up mic data processing task
   @param
   @return
   @note
@@ -47,7 +47,7 @@ void mic_stream_adc_resume(void *priv)
     }
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    mic数据处理函数
+/**@brief mic data processing function
    @param
    @return
    @note
@@ -70,7 +70,7 @@ static int mic_stream_effects_run(struct __mic_stream *stream)
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    mic数据处理任务
+/**@brief mic data processing tasks
    @param
    @return
    @note
@@ -84,7 +84,7 @@ static void mic_stream_task_deal(void *p)
     while (1) {
         res = mic_stream_effects_run(stream);
         if (res) {
-            ///等待删除线程
+            ///Waiting to delete thread
             stream->busy = 0;
             while (1) {
                 os_time_dly(10000);
@@ -93,7 +93,7 @@ static void mic_stream_task_deal(void *p)
     }
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    创建mic数据流
+/**@brief Create mic data stream
    @param
    @return
    @note
@@ -139,7 +139,7 @@ struct __mic_stream *mic_stream_creat(struct __mic_stream_parm *parm)
     return stream;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    设置mic处理函数的回调处理
+/**@brief Set the callback processing of the mic processing function
    @param
    @return
    @note
@@ -154,7 +154,7 @@ void mic_stream_set_output(struct __mic_stream  *stream, void *priv, u32(*func)(
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    mic中断数据输出回调函数
+/**@brief mic interrupt data output callback function
    @param
    @return
    @note
@@ -173,7 +173,7 @@ static void adc_output_to_buf(void *priv, s16 *data, int len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开mic
+/**@brief open mic
    @param
    @return
    @note
@@ -187,7 +187,7 @@ bool mic_stream_start(struct __mic_stream  *stream)
             stream->adc_output.priv = stream;
             audio_mic_add_output(&stream->adc_output);
             audio_mic_start(&stream->mic_ch);
-            audio_mic_0dB_en(1);//关闭mic前置6dB增益，默认打开
+            audio_mic_0dB_en(1);//Turn off the mic front 6d b gain, it is on by default
             log_i("mic_stream_start ok 11\n");
             return true;
         }
@@ -195,7 +195,7 @@ bool mic_stream_start(struct __mic_stream  *stream)
     return false;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭mic数据流
+/**@brief Close mic data stream
    @param
    @return
    @note

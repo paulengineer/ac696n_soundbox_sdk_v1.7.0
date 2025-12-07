@@ -108,10 +108,10 @@ void smartbox_init(void)
     btstack_3th_protocol_user_init(&bt_rcsp_callback);
 
     //set_jl_mtu_resv();
-    ///设置rcsp最大发送buf， 即MTU
+    ///Set the maximum sending buf of rcsp, that is, MTU
     set_jl_mtu_send(264);
 
-    //如果支持大文件传输可以通过修改接收buf大小优化传输速度
+    //If large file transfer is supported, the transfer speed can be optimized by modifying the receive buf size.
     set_jl_rcsp_recieve_buf_size(4 * 1024);
 
     u32 size = rcsp_protocol_need_buf_size();
@@ -128,7 +128,7 @@ void smartbox_init(void)
     os_sem_create(&__this->sem, 0);
     smartbox_timer = sys_timer_add(NULL, smartbox_process_timer, 500);
 
-    ///从vm获取相关配置
+    ///Get relevant configuration from vm
     smart_setting_init();
 
     int err = task_create(smartbox_process, (void *)smart, SMARTBOX_TASK_NAME);

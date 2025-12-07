@@ -21,14 +21,14 @@
 
 #if (TCFG_UI_ENABLE&&(CONFIG_UI_STYLE == STYLE_JL_SOUNDBOX))
 
-#define STYLE_NAME  JL//必须要
+#define STYLE_NAME  JL//must
 
 extern int ui_hide_main(int id);
 extern int ui_show_main(int id);
 extern void key_ui_takeover(u8 on);
 
 
-//文件浏览部分
+//File browsing section
 
 #define TEXT_NAME_LEN (128)
 #define TEXT_SHORT_NAME_LEN (13)//8.3+1
@@ -44,11 +44,11 @@ struct text_name_t {
 
 
 struct grid_set_info {
-    int flist_index;  //文件列表首项所指的索引
-    int open_index;  //所打开的文件所指的索引(未)
+    int flist_index;  //The index pointed to by the first item in the file list
+    int open_index;  //The index pointed to by the opened file (not yet)
     int cur_total;
     const char *disk_name[4];
-    u8  in_scan;//是否在盘内
+    u8  in_scan;//Is it on the market?
     u8  disk_total;
     FILE *file;
     struct vfscan *fs;
@@ -105,7 +105,7 @@ static int file_select_enter(int from_index)
     int one_page_num = sizeof(TEXT_FNAME_ID) / sizeof(TEXT_FNAME_ID[0]);
     int i = 0;
     i = from_index % one_page_num;
-    if (__this->attr[i].attr == F_ATTR_DIR) { //判断是不是文件夹文件属性
+    if (__this->attr[i].attr == F_ATTR_DIR) { //Determine whether it is a folder file attribute
         if (!from_index) {
             __this->fs = fscan_exitdir(__this->fs);
         } else {
@@ -122,7 +122,7 @@ static int file_select_enter(int from_index)
         __this->cur_total = __this->fs->file_number + 1;
         return TRUE;
     } else {
-        /* if (!strcmp(cur->name, APP_NAME_MUSIC)) {//当前在目标app内，则只要显示出目标页面即可 */
+        /* if (!strcmp(cur->name, APP_NAME_MUSIC)) {//Currently in the target app, just display the target page */
         app_task_put_key_msg(KEY_MUSIC_PLAYE_BY_DEV_SCLUST, __this->attr[i].sclust);
         /* music_play_file_by_dev_sclust(__this->dev->logo, __this->attr[i].sclust);///this is a demo */
         ui_hide(MUSIC_FILE_LAYOUT);
@@ -173,7 +173,7 @@ __find:
         printf("\n--func=%s, line=%d\n", __FUNCTION__, __LINE__);
         printf("flush [%d]=%s\n", i, __this->text_list[i].fname);
         fget_attrs(f, &__this->attr[i]);
-        if (__this->attr[i].attr == F_ATTR_DIR) { //判断是不是文件夹文件属性,文件夹需要获取短文件名
+        if (__this->attr[i].attr == F_ATTR_DIR) { //Determine whether it is a folder file attribute. The folder needs to obtain the short file name.
             fget_name(f, __this->text_list[i].fsname, TEXT_SHORT_NAME_LEN);
         }
         fclose(f);
@@ -258,12 +258,12 @@ static int file_browse_enter_onchane(void *ctr, enum element_change_event e, voi
         break;
     case ON_CHANGE_FIRST_SHOW:
         if (__this->open_index) {
-            //从回放返回文件列表时
+            //When returning to file list from playback
             ui_set_call(file_list_flush, __this->flist_index);
         } else {
             ui_set_call(file_list_flush, 0);
             /* file_list_flush(0); */
-            //刚进去文件列表时
+            //When I first entered the file list
             __this->flist_index = 0;
         }
         break;
@@ -298,7 +298,7 @@ static int file_browse_onkey(void *ctr, struct element_key_event *e)
         __this->flist_index += 1;
 
         if (sel_item >= __this->cur_total || __this->flist_index >= __this->cur_total) {
-            //大于文件数
+            //greater than the number of files
             ui_no_highlight_element_by_id(LAYOUT_FNAME_LIST_ID[sel_item - 1]);
             __this->flist_index = 0;
             file_list_flush(__this->flist_index);
@@ -313,7 +313,7 @@ static int file_browse_onkey(void *ctr, struct element_key_event *e)
             file_list_flush(__this->flist_index);
             ui_grid_set_item(grid, 0);
             ui_highlight_element_by_id(LAYOUT_FNAME_LIST_ID[0]);
-            return true; //不返回到首项
+            return true; //Do not return to the first item
         }
 
         return FALSE;
@@ -327,7 +327,7 @@ static int file_browse_onkey(void *ctr, struct element_key_event *e)
             ui_grid_set_item(grid, __this->flist_index % TEXT_PAGE);
             ui_highlight_element_by_id(LAYOUT_FNAME_LIST_ID[__this->flist_index % TEXT_PAGE]);
             ui_vslider_set_persent_by_id(MUSIC_FILE_SLIDER, (__this->flist_index + 1) * 100 / __this->cur_total);
-            return true; //不跳转到最后一项
+            return true; //Do not jump to the last item
         }
         __this->flist_index--;
         ui_vslider_set_persent_by_id(MUSIC_FILE_SLIDER, (__this->flist_index + 1) * 100 / __this->cur_total);

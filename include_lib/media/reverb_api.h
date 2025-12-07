@@ -23,8 +23,8 @@ typedef struct REVERBN_PARM_SET {
 } REVERBN_PARM_SET;
 
 
-/*open 跟 run 都是 成功 返回 RET_OK，错误返回 RET_ERR*/
-/*魔音结构体*/
+/*Both open and run return RET_OK on success and RET_ERR on error.*/
+/*Magic sound structure*/
 typedef struct __REVERBN_FUNC_API_ {
     unsigned int (*need_buf)(unsigned int *ptr, REVERBN_PARM_SET *reverb_parm, int sr);
     int (*open)(unsigned int *ptr, REVERBN_PARM_SET *reverb_parm, int sr);
@@ -33,12 +33,12 @@ typedef struct __REVERBN_FUNC_API_ {
 } REVERBN_FUNC_API;
 
 typedef struct _REVERBN_API_STRUCT_ {
-    // REVERBN_PARM_SET*reverb_parm_obj;    //参数
-    REVERBN_PARM_SET parm;    //参数
-    REVERBN_PARM_SET target_parm;    //目标参数
-    unsigned int *ptr;                  //运算buf指针
-    REVERBN_FUNC_API *func_api;           //函数指针
-    struct audio_stream_entry entry;	// 音频流入口
+    // REVERBN_PARM_SET*reverb_parm_obj; //Parameters
+    REVERBN_PARM_SET parm;    //parameter
+    REVERBN_PARM_SET target_parm;    //target parameters
+    unsigned int *ptr;                  //Arithmetic buf pointer
+    REVERBN_FUNC_API *func_api;           //function pointer
+    struct audio_stream_entry entry;	// Audio streaming port
     int out_len;
     int process_len;
     s16 *out_buf;
@@ -54,9 +54,9 @@ extern REVERBN_FUNC_API *get_reverbn_func_api();
 #if 1
 
 typedef struct _EF_ECHO__PARM_ {
-    unsigned int delay;                      //回声的延时时间 0-300ms
+    unsigned int delay;                      //Echo delay time 0-300ms
     unsigned int decayval;                   // 0-70%
-    unsigned int filt_enable;                //滤波器使能标志
+    unsigned int filt_enable;                //Filter enable flag
     unsigned int lpf_cutoff;                 //0-20k
     unsigned int wetgain;                     //0-200%
     unsigned int drygain;                     //0-100%
@@ -71,23 +71,23 @@ typedef struct  _EF_REVERB_FIX_PARM {
 
 
 
-/*open 跟 run 都是 成功 返回 RET_OK，错误返回 RET_ERR*/
-/*魔音结构体*/
+/*Both open and run return RET_OK on success and RET_ERR on error.*/
+/*Magic sound structure*/
 typedef struct __ECHO_FUNC_API_ {
     unsigned int (*need_buf)(unsigned int *ptr, EF_REVERB_FIX_PARM *echo_fix_parm);
     int (*open)(unsigned int *ptr, ECHO_PARM_SET *echo_parm, EF_REVERB_FIX_PARM *echo_fix_parm);
     int (*init)(unsigned int *ptr, ECHO_PARM_SET *echo_parm);
     int (*run)(unsigned int *ptr, short *inbuf, short *outdata, int len);
-    void (*reset_wetdry)(unsigned int *ptr, int wetgain, int drygain);  //新增
+    void (*reset_wetdry)(unsigned int *ptr, int wetgain, int drygain);  //New
 } ECHO_FUNC_API;
 
 typedef struct _EHCO_API_STRUCT_ {
-    ECHO_PARM_SET echo_parm_obj;  //参数
-    ECHO_PARM_SET target_parm;  //参数
+    ECHO_PARM_SET echo_parm_obj;  //parameter
+    ECHO_PARM_SET target_parm;  //parameter
     EF_REVERB_FIX_PARM echo_fix_parm;
-    unsigned int *ptr;                   //运算buf指针
-    ECHO_FUNC_API *func_api;            //函数指针
-    struct audio_stream_entry entry;	// 音频流入口
+    unsigned int *ptr;                   //Arithmetic buf pointer
+    ECHO_FUNC_API *func_api;            //function pointer
+    struct audio_stream_entry entry;	// Audio streaming port
     int out_len;
     int process_len;
     u8 run_en;
@@ -101,11 +101,11 @@ extern ECHO_FUNC_API *get_echo_func_api();
 #if 1
 
 typedef struct _EF_REVERB0_PARM_ {
-    unsigned int wet;  //0-300%         //回声的延时时间 0-300ms
+    unsigned int wet;  //0-300% //Echo delay time 0-300ms
     unsigned int dry;  //0-200%         // 0-70%
-    short damping;     //0-100          //影响衰减的频率，值越大衰减越快
-    short feedback;    //0-100          //feedback越大，衰减越慢
-    short roomsize;    //0-100          //空间大小
+    short damping;     //0-100 //The frequency that affects attenuation. The larger the value, the faster the attenuation.
+    short feedback;    //0-100 //The larger the feedback, the slower the decay
+    short roomsize;    //0-100 //Space size
     short highcut_freq;//0-18k
     short lowcut_freq; //0-18k
 } EF_REVERB0_PARM;
@@ -118,8 +118,8 @@ typedef struct  _EF_REVERB0_FIX_PARM {
 
 
 
-/*open 跟 run 都是 成功 返回 RET_OK，错误返回 RET_ERR*/
-/*魔音结构体*/
+/*Both open and run return RET_OK on success and RET_ERR on error.*/
+/*Magic sound structure*/
 typedef struct __REVERB0_FUNC_API_ {
     unsigned int (*need_buf)(unsigned int *ptr, EF_REVERB0_FIX_PARM *echo_fix_parm);
     int (*open)(unsigned int *ptr, EF_REVERB0_PARM *echo_parm, EF_REVERB0_FIX_PARM *echo_fix_parm);
@@ -131,10 +131,10 @@ typedef struct __REVERB0_FUNC_API_ {
 
 typedef struct _REVERB0_API_STRUCT_ {
     EF_REVERB0_PARM reverb_parm_obj;
-    EF_REVERB0_FIX_PARM reverb_fixparm_obj;    //参数
-    unsigned int *ptr;                   //运算buf指针
-    REVERB0_FUNC_API *func_api;            //函数指针
-    struct audio_stream_entry entry;	// 音频流入口
+    EF_REVERB0_FIX_PARM reverb_fixparm_obj;    //parameter
+    unsigned int *ptr;                   //Arithmetic buf pointer
+    REVERB0_FUNC_API *func_api;            //function pointer
+    struct audio_stream_entry entry;	// Audio streaming port
     int out_len;
     int process_len;
     s16 *out_buf;
@@ -156,11 +156,11 @@ typedef  struct  _Plate_reverb_parm_ {
     int wet;                      //0-300%
     int dry;                      //0-200%
     int pre_delay;                 //0-40ms
-    int highcutoff;                //0-20k 高频截止
+    int highcutoff;                //0-20k high frequency cutoff
     int diffusion;                  //0-100%
     int decayfactor;                //0-100%
     int highfrequencydamping;       //0-100%
-    int modulate;                  // 0或1
+    int modulate;                  // 0 or 1
     int roomsize;                   //20%-100%
 } Plate_reverb_parm;
 
@@ -177,10 +177,10 @@ typedef struct __PLATE_REVERB_FUNC_API_ {
 
 typedef struct _PLATE_REVERB_API_STRUCT_ {
     Plate_reverb_parm  reverb_parm_obj;
-    EF_REVERB0_FIX_PARM reverb_fixparm_obj;    //参数
-    unsigned int *ptr;                   //运算buf指针
-    PLATE_REVERB0_FUNC_API *func_api;            //函数指针
-    struct audio_stream_entry entry;	// 音频流入口
+    EF_REVERB0_FIX_PARM reverb_fixparm_obj;    //parameter
+    unsigned int *ptr;                   //Arithmetic buf pointer
+    PLATE_REVERB0_FUNC_API *func_api;            //function pointer
+    struct audio_stream_entry entry;	// Audio streaming port
     int out_len;
     int process_len;
     s16 *out_buf;

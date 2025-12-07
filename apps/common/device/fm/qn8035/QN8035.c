@@ -1,9 +1,9 @@
 /*--------------------------------------------------------------------------*/
-/**@file     qn8035.c
-   @brief    qn8035收音底层驱动
+/**@file qn8035.c
+   @brief qn8035 radio underlying driver
    @details
    @author
-   @date   2011-11-24
+   @date 2011-11-24
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -29,10 +29,10 @@
 //#define PILOT_CCA					0
 
 
-//长天线配置:
-//u8 _xdata qnd_PreNoiseFloor = 40,qnd_NoiseFloor = 40;
+//Long antenna configuration:
+//u8 _xdata qnd_PreNoiseFloor = 40, qnd_NoiseFloor = 40;
 bool qn8035_online;
-//短天线配置:
+//Short antenna configuration:
 
 
 
@@ -51,23 +51,23 @@ u8  qnd_CH_STEP  = 1;
 u8  qnd_ChipID;
 
 /*----------------------------------------------------------------------------*/
-/**@brief    QN8035 读寄存器函数
-   @param    addr：寄存器地址
-   @return   无
-   @note     u8 QND_ReadReg(u8 addr)
+/**@brief QN8035 read register function
+   @param addr: register address
+   @return None
+   @note u8 QND_ReadReg(u8 addr)
    //5_5_9_5
    //4_5_8_5
    //2_5_8_5
 */
 
-#define	qn8035_rssi 	 	4      //越大台越少
-#define qn8035_if2  		0x05    //越大台越多
-#define qn8035_snr_th1  	0x08    //越大台越少 //
+#define	qn8035_rssi 	 	4      //The bigger the stage, the less
+#define qn8035_if2  		0x05    //The bigger the stage, the more
+#define qn8035_snr_th1  	0x08    //The bigger the Taiwanese, the less //
 #define	qn8035_snr_th2 		0x05
 #define	qn8035_pilot_cca  	0
 #define	qn8035_inductor  	1
 #define	qn8075_snr   		25
-u8 qnd_PreNoiseFloor = 35;   //越大台越少
+u8 qnd_PreNoiseFloor = 35;   //The bigger the stage, the less
 u8 qnd_NoiseFloor = 35;
 
 
@@ -75,19 +75,19 @@ u8 QND_ReadReg(u8 addr)
 {
     u8  byte;
 
-    iic_start(fm_dev_info->iic_hdl);                    //I2C启动
-    iic_tx_byte(fm_dev_info->iic_hdl, 0x20); 		//写命令
-    iic_tx_byte(fm_dev_info->iic_hdl, addr); 		//写地址
+    iic_start(fm_dev_info->iic_hdl);                    //I2c start
+    iic_tx_byte(fm_dev_info->iic_hdl, 0x20); 		//write command
+    iic_tx_byte(fm_dev_info->iic_hdl, addr); 		//write address
 
-    iic_start(fm_dev_info->iic_hdl);                    //写转为读命令，需要再次启动I2C
-    iic_tx_byte(fm_dev_info->iic_hdl, 0x21); 		//读命令
+    iic_start(fm_dev_info->iic_hdl);                    //Write to read command, you need to start i2 c again
+    iic_tx_byte(fm_dev_info->iic_hdl, 0x21); 		//read command
     byte = iic_rx_byte(fm_dev_info->iic_hdl, 1);
 
-    iic_stop(fm_dev_info->iic_hdl);                     //I2C停止
+    iic_stop(fm_dev_info->iic_hdl);                     //I2 c stop
     return  byte;
 }
 
-#if 0   //IIC SD IO复用
+#if 0   //IIC SD IO multiplexing
 u8 sd_iic_readQN(u8 addr)
 {
     u8 p_status;
@@ -99,7 +99,7 @@ u8 sd_iic_readQN(u8 addr)
     }
     sdmmca_force_idle();
     sdmmcb_force_idle();
-    while (check_sd_controller());  //根据SD ID等待控制器繁忙
+    while (check_sd_controller());  //Wait for controller to be busy based on SD ID
     IO_MC0 &= ~BIT(3);
 
     /*IIC Communicate*/
@@ -210,10 +210,10 @@ __gdend:
 #define app_IIC_readn qn8035_iic_readn
 
 /*----------------------------------------------------------------------------*/
-/**@brief    QN8035 写寄存器函数
-   @param    addr：寄存器地址 data：写入数据
-   @return   无
-   @note     void QND_WriteReg(u8 addr,u8 data)
+/**@brief QN8035 write register function
+   @param addr: register address data: write data
+   @return None
+   @note void QND_WriteReg(u8 addr,u8 data)
 */
 /*----------------------------------------------------------------------------*/
 void QND_WriteReg(u8 addr, u8 data)
@@ -357,7 +357,7 @@ void QND_RXSetTH(void)
 {
     u8 rssi_th;
 
-    rssi_th = qnd_PreNoiseFloor + qn8035_rssi - 28 ;  //10	越小台多0-
+    rssi_th = qnd_PreNoiseFloor + qn8035_rssi - 28 ;  //10 The smaller the station, the more 0-
     ///increase reference PLL charge pump current.
     QND_WriteReg(REG_REF, 0x7a);
     //NFILT program is enabled
@@ -365,7 +365,7 @@ void QND_RXSetTH(void)
     //using Filter3
     QND_WriteReg(CCA1, 0x75);
     //setting CCA IF counter error range value(768).
-    QND_WriteReg(CCA_CNT2, qn8035_if2); //0x03	  大台多 1-5
+    QND_WriteReg(CCA_CNT2, qn8035_if2); //0x03 Greater Taiwan 1-5
 //#if PILOT_CCA
     if (qn8035_pilot_cca) {
         QND_WriteReg(PLT1, 0x00);
@@ -390,7 +390,7 @@ void QND_RXSetTH(void)
     if (qn8035_pilot_cca) {
         QND_WriteReg(CCA_SNR_TH_1, qn8035_snr_th1);    //setting SNR threshold for CCA
     } else {
-        QND_WriteReg(CCA_SNR_TH_1, qn8035_snr_th1);    //小台多 8-12 //setting SNR threshold for CCA  9
+        QND_WriteReg(CCA_SNR_TH_1, qn8035_snr_th1);    //Xiaotaiduo 8-12 //setting SNR threshold for CCA 9
     }
 //#endif
 }
@@ -398,10 +398,10 @@ void QND_RXSetTH(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    QN0835 初始化
-   @param    无
-   @return   无
-   @note     u8 qn8035_init(void *priv)
+/**@brief QN0835 initialization
+   @param None
+   @return None
+   @note u8 qn8035_init(void *priv)
 */
 /*----------------------------------------------------------------------------*/
 u8 qn8035_init(void *priv)
@@ -450,10 +450,10 @@ u8 qn8035_init(void *priv)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭 QN0835的电源
-   @param    无
-   @return   无
-   @note     u8 QN8035_powerdown(void *priv)
+/**@brief Turn off the power of QN0835
+   @param None
+   @return None
+   @note u8 QN8035_powerdown(void *priv)
 */
 /*----------------------------------------------------------------------------*/
 u8 qn8035_powerdown(void *priv)
@@ -530,10 +530,10 @@ void QND_TuneToCH(u16 channel)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置一个频点QN0835
-   @param    fre 频点  875~1080
-   @return   1：当前频点有台，0：当前频点无台
-   @note     bool set_fre_QN8035(u16 freq)
+/**@brief Set a frequency point QN0835
+   @param fre frequency 875~1080
+   @return 1: There is a station at the current frequency, 0: There is no station at the current frequency
+   @note bool set_fre_QN8035(u16 freq)
 */
 /*----------------------------------------------------------------------------*/
 bool QND_RXValidCH(u16 freq)
@@ -670,10 +670,10 @@ void QND_SetVol(u8 vol)
 */
 
 /*----------------------------------------------------------------------------*/
-/**@brief   FM模块检测，获取QN0835 模块ID
-   @param   无
-   @return  检测到QN0835模块返回1，否则返回0
-   @note    u8 QN8035_Read_ID(void *priv)
+/**@brief FM module detection, obtain QN0835 module ID
+   @param None
+   @return Returns 1 if the QN0835 module is detected, otherwise returns 0
+   @note u8 QN8035_Read_ID(void *priv)
 */
 /*----------------------------------------------------------------------------*/
 u8 qn8035_read_id(void *priv)

@@ -562,7 +562,7 @@ u32 smartbox_function_get(void *priv, u8 function, u8 *data, u16 len, u8 *buf, u
 bool smartbox_function_cmd_set(void *priv, u8 function, u8 *data, u16 len)
 {
     if (COMMON_FUNCTION == function) {
-        // 模式切换
+        // Mode switch
         smartbox_msg_post(USER_MSG_SMARTBOX_MODE_SWITCH, 2, (int)priv, (int)data[0]);
         return true;
     }
@@ -670,13 +670,13 @@ void smartbox_function_setting_stop(void)
     case BT_FUNCTION:
         printf("BT_FUNCTION STOP\n");
 #if TCFG_APP_BT_EN
-        // 蓝牙模式是否播放
+        // Whether to play in Bluetooth mode
 #endif
         break;
     case MUSIC_FUNCTION:
         printf("MUSIC_FUNCTION STOP\n");
 #if TCFG_APP_MUSIC_EN
-        // 音乐模式是否播放
+        // Whether to play music mode
         extern void music_func_stop(void);
         music_func_stop();
 #endif
@@ -684,7 +684,7 @@ void smartbox_function_setting_stop(void)
     case RTC_FUNCTION:
         printf("RTC_FUNCTION STOP\n");
 #if TCFG_APP_RTC_EN
-        // RTC模式是否播放
+        // Whether to play in Rtc mode
         extern void rtc_func_stop(void);
         rtc_func_stop();
 #endif
@@ -692,7 +692,7 @@ void smartbox_function_setting_stop(void)
     case LINEIN_FUNCTION:
         printf("LINEIN_FUNCTION STOP\n");
 #if TCFG_APP_LINEIN_EN
-        // linein模式是否播放
+        // Whether to play in Linein mode
         extern void linein_func_stop(void);
         linein_func_stop();
 #endif
@@ -700,7 +700,7 @@ void smartbox_function_setting_stop(void)
     case FM_FUNCTION:
         printf("FM_FUNCTION STOP\n");
 #if TCFG_APP_FM_EN
-        // fm模式是否播放
+        // Whether to play in Fm mode
         extern void fm_func_stop(void);
         fm_func_stop();
 #endif
@@ -708,7 +708,7 @@ void smartbox_function_setting_stop(void)
     case FMTX_FUNCTION:
         break;
     }
-    // 调用各种设置的release函数
+    // Call the release function of various settings
     smartbox_opt_release();
 }
 

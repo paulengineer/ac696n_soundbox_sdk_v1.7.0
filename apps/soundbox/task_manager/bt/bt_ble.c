@@ -45,11 +45,11 @@
 
 #define  BLE_TIMER_SET              (100)
 
-//停留时间，可以自定义修改
+//Residence time can be customized and modified
 #define ADV_ST_CONN_HOLD_TIME            (20000/BLE_TIMER_SET)//phone connect device
 #define ADV_ST_RECONN_HOLD_TIME          (20000/BLE_TIMER_SET)//device connect phone
 
-//以下时间不建议修改
+//It is not recommended to modify the following times
 #define ADV_ST_DISMISS_HOLD_TIME         (2000/BLE_TIMER_SET)
 #define ADV_ST_PRE1_HOLD_TIME            (200/BLE_TIMER_SET)
 #define ADV_ST_FAST_DISMISS_HOLD_TIME    (1500/BLE_TIMER_SET)//to fast display reconnect
@@ -81,7 +81,7 @@ static u8 adv_data_len = 0;
 static u8 rsp_data[ADV_RSP_PACKET_MAX];
 static u8 rsp_data_len = 0;
 static u8 adv_rand;
-static u8 adv_open_lock;//lock open 标记
+static u8 adv_open_lock;//lock open mark
 
 //-------------------user_tag data start----------------------------------------------------------
 static u8 user_tag_data[19] = {
@@ -136,7 +136,7 @@ static int make_set_adv_data(u8 *info, u8 len)
     u8 *tag_buf = (void *)info;
     u8 tag_len = len;
     /*
-    #if 0 //BLE广播使用EDR的蓝牙名字，防止连接时蓝牙名字变成693_ble蓝牙名字最多只能31-21=10字节。
+    #if 0 //BLE broadcast uses the Bluetooth name of EDR to prevent the Bluetooth name from becoming 693_ble during connection. The Bluetooth name can only be 31-21=10 bytes at most.
         u8 *edr_name = bt_get_local_name();
         offset += make_eir_packet_data(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_LOCAL_NAME, (void *)edr_name, strlen(edr_name));
     #else
@@ -182,7 +182,7 @@ static void adv_setup_init(void)
     case ADV_ST_INQUIRY:
     case ADV_ST_DISMISS:
     case ADV_ST_FAST_DISMISS:
-        //特殊状态,广播周期快
+        //Special status, fast broadcast cycle
         adv_interval = 0x30;
         break;
 
@@ -190,10 +190,10 @@ static void adv_setup_init(void)
     case ADV_ST_RECONN:
     default:
         if (get_total_connect_dev()) {
-            //连上手机，广播周期慢
+            //When connected to a mobile phone, the broadcast cycle is slow
             adv_interval = 0x60;
         } else {
-            //未连上手机，广播周期快
+            //Not connected to mobile phone, broadcast cycle is fast
             adv_interval = 0x30;
         }
         break;
@@ -253,7 +253,7 @@ static void reflash_adv_tag_data(const u8 *tag_data, u8 len, u8 spec_val)
     memcpy(&tmp_tag_data[14], dev_battery_level, 3);
 
 #if TCFG_CHARGESTORE_ENABLE
-    //位置14,15,16 对应 R,L,BOX
+    //Positions 14, 15, 16 correspond to R, L, BOX
     if (chargestore_get_earphone_pos() == 'L') {
         //switch position
         ble_puts("is L pos\n");
@@ -272,7 +272,7 @@ static void reflash_adv_tag_data(const u8 *tag_data, u8 len, u8 spec_val)
             /* memset(&tmp_tag_data[14],0xff,3);	 */
 #endif
         } else {
-            memset(&tmp_tag_data[14], 0xFF, 3);//关闭广播的时候不显示电量
+            memset(&tmp_tag_data[14], 0xFF, 3);//Battery power is not displayed when broadcasting is turned off
         }
     }
 
@@ -280,7 +280,7 @@ static void reflash_adv_tag_data(const u8 *tag_data, u8 len, u8 spec_val)
 #if (!REFLASH_ICON_STATE) //
     if (len == 29) {
 #if	TCFG_USER_TWS_ENABLE
-        //fixed do,start,固定分开显示电量,如不分开，可以屏蔽这段代码
+        //fixed do,start, fixed display of battery power separately, if not separated, you can block this code
         ble_puts("fixed two do\n");
         /* ble_put_buf(&tmp_tag_data[14],3);  */
         if ((tmp_tag_data[14] != 0xff)
@@ -313,7 +313,7 @@ static void reflash_adv_tag_data(const u8 *tag_data, u8 len, u8 spec_val)
 static bool check_adv_open_lock(void)
 {
     if (get_total_connect_dev()) {
-        //已连上手机
+        //Connected to mobile phone
         adv_open_lock = 1;
     }
     return adv_open_lock;
@@ -463,7 +463,7 @@ extern void swapX(const uint8_t *src, uint8_t *dst, int len);
 void bt_ble_test_tag_do(void)
 {
     ble_puts("bt_ble_test_tag_do\n");
-    //初始化三个电量值
+    //Initialize three power values
     memset(dev_battery_level, 0xff, sizeof(dev_battery_level));
     dev_battery_level[0] = get_device_bat_percent();
     swapX(bt_get_mac_addr(), &user_tag_data[7], 6);
@@ -475,7 +475,7 @@ void bt_ble_test_tag_do(void)
 void bt_ble_icon_set_comm_address(u8 *addr)
 {
     swapX(addr, &user_tag_data[7], 6);
-    le_controller_set_mac(addr);//将ble广播地址改成公共地址
+    le_controller_set_mac(addr);//Change the ble broadcast address to a public address
 
     ble_puts("\n------reset master address------\n");
     ble_put_buf(&user_tag_data[7], 6);
@@ -487,7 +487,7 @@ void bt_ble_icon_reset(void)
     if (!adv_control_enable) {
         return;
     }
-    //重置状态，允许再广播
+    //Reset status and allow rebroadcasting
     ble_puts("reset_do\n");
     adv_rand_init();
     adv_st_mode = ADV_ST_NULL;
@@ -580,7 +580,7 @@ update_dev2:
 
 
 
-//open 不同类型广播
+//open different types of broadcasts
 void bt_ble_icon_open(u8 type)
 {
     ble_printf("bt_ble_icon_open: %d\n", type);
@@ -670,7 +670,7 @@ void bt_ble_icon_open(u8 type)
     case ADV_ST_PRE1:
     case ADV_ST_PRE2:
         if (type == ICON_TYPE_INQUIRY) {
-            //开inquiry
+            //open inquiry
             change_adv_st_mode(ADV_ST_INQUIRY);
         } else if (type == ICON_TYPE_CONNECTED) {
             change_adv_st_mode(ADV_ST_CONN);
@@ -716,7 +716,7 @@ void bt_ble_icon_close(u8 dismiss_flag)
     case ADV_ST_PRE2:
     case ADV_ST_FAST_DISMISS:
     case ADV_ST_DISMISS:
-    case ADV_ST_END://也要做
+    case ADV_ST_END://Also do
         change_adv_st_mode(ADV_ST_DISMISS);
         break;
 
@@ -740,8 +740,8 @@ void bt_ble_icon_slave_en(u8 en)
 #if	TCFG_USER_TWS_ENABLE
     if (get_tws_sibling_connect_state()) {
         if (tws_api_get_role()) {
-            //已配对连接过的从机，记录以后不允许再广播
-            adv_open_lock = 1;//lock open 接口
+            //Slaves that have been paired and connected are not allowed to be broadcast after recording.
+            adv_open_lock = 1;//lock open interface
             bt_ble_icon_close(0);
         }
     }
@@ -749,7 +749,7 @@ void bt_ble_icon_slave_en(u8 en)
 }
 
 
-//tws,master need set en;使能ICON_OPEN 接口控制
+//tws,master need set en; enable ICON_OPEN interface control
 void bt_ble_set_control_en(u8 en)
 {
     ble_printf("------adv_control_enable = %d------\n", en);

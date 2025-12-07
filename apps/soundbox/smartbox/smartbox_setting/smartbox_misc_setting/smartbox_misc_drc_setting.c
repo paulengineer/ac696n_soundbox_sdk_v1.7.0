@@ -40,7 +40,7 @@ static int drc_setting_get(u8 *misc_setting, u8 is_conversion)
 
 static int drc_state_update(u8 *misc_setting)
 {
-    // 值不相同才设置
+    // Set only if the values ​​are different
     static s16 prev_drc_val = -1;
     if (-1 == prev_drc_val || prev_drc_val != drc_val) {
         high_bass_drc_set_filter_info(drc_val > 0 ? drc_val - 61 : drc_val);

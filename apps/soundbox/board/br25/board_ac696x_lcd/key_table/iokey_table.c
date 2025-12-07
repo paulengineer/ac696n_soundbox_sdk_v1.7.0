@@ -6,11 +6,11 @@
 
 #ifdef CONFIG_BOARD_AC696X_LCD
 /***********************************************************
- *				bt 模式的 iokey table
+ *iokey table in bt mode
  ***********************************************************/
 #if TCFG_APP_BT_EN
 const u16 bt_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
-    //单击             //长按          //hold         //抬起            //双击                //三击
+    //Click //Long press //hold //Lift //Double click //Triple click
     [0] = {
         KEY_MUSIC_PP,	KEY_CALL_HANG_UP,	KEY_NULL,	KEY_NULL,	KEY_CALL_LAST_NO,	KEY_NULL
     },
@@ -33,11 +33,11 @@ const u16 bt_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
 #endif
 
 /***********************************************************
- *				fm 模式的 iokey table
+ *iokey table in fm mode
  ***********************************************************/
 #if TCFG_APP_FM_EN
 const u16 fm_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
-    //单击             //长按          //hold         //抬起            //双击                //三击
+    //Click //Long press //hold //Lift //Double click //Triple click
     [0] = {
         KEY_MUSIC_PP,			KEY_POWEROFF,			KEY_POWEROFF_HOLD,	KEY_NULL,	KEY_CALL_LAST_NO,	KEY_NULL
     },
@@ -60,11 +60,11 @@ const u16 fm_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
 #endif
 
 /***********************************************************
- *				linein 模式的 iokey table
+ *iokey table in linein mode
  ***********************************************************/
 #if TCFG_APP_LINEIN_EN
 const u16 linein_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
-    //单击             //长按          //hold         //抬起            //双击                //三击
+    //Click //Long press //hold //Lift //Double click //Triple click
     [0] = {
         KEY_MUSIC_PP,			KEY_POWEROFF,			KEY_POWEROFF_HOLD,	KEY_NULL,	KEY_NULL,			KEY_NULL
     },
@@ -87,11 +87,11 @@ const u16 linein_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
 #endif
 
 /***********************************************************
- *				music 模式的 iokey table
+ *iokey table in music mode
  ***********************************************************/
 #if TCFG_APP_MUSIC_EN
 const u16 music_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
-    //单击             //长按          //hold         //抬起            //双击                //三击
+    //Click //Long press //hold //Lift //Double click //Triple click
     [0] = {
         KEY_MUSIC_PP,			KEY_POWEROFF,			KEY_POWEROFF_HOLD,	KEY_NULL,	KEY_NULL,			KEY_NULL
     },
@@ -114,11 +114,11 @@ const u16 music_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
 #endif
 
 /***********************************************************
- *				pc 模式的 iokey table
+ *iokey table in pc mode
  ***********************************************************/
 #if TCFG_APP_PC_EN
 const u16 pc_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
-    //单击             //长按          //hold         //抬起            //双击                //三击
+    //Click //Long press //hold //Lift //Double click //Triple click
     [0] = {
         KEY_MUSIC_PP,			KEY_POWEROFF,			KEY_POWEROFF_HOLD,	KEY_NULL,	KEY_NULL,			KEY_NULL
     },
@@ -141,11 +141,11 @@ const u16 pc_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
 #endif
 
 /***********************************************************
- *				record 模式的 iokey table
+ *iokey table in record mode
  ***********************************************************/
 #if TCFG_APP_RECORD_EN
 const u16 record_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
-    //单击             //长按          //hold         //抬起            //双击                //三击
+    //Click //Long press //hold //Lift //Double click //Triple click
     [0] = {
         KEY_MUSIC_PP,			KEY_POWEROFF,			KEY_POWEROFF_HOLD,	KEY_NULL,	KEY_NULL,			KEY_NULL
     },
@@ -168,11 +168,11 @@ const u16 record_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
 #endif
 
 /***********************************************************
- *				rtc 模式的 iokey table
+ *iokey table in rtc mode
  ***********************************************************/
 #if TCFG_APP_RTC_EN
 const u16 rtc_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
-    //单击             //长按          //hold         //抬起            //双击                //三击
+    //Click //Long press //hold //Lift //Double click //Triple click
     [0] = {
         KEY_MUSIC_PP,			KEY_POWEROFF,			KEY_POWEROFF_HOLD,	KEY_NULL,	KEY_NULL,			KEY_NULL
     },
@@ -195,11 +195,11 @@ const u16 rtc_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
 #endif
 
 /***********************************************************
- *				spdif 模式的 iokey table
+ *iokey table in spdif mode
  ***********************************************************/
 #if TCFG_APP_SPDIF_EN
 const u16 spdif_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
-    //单击             //长按          //hold         //抬起            //双击                //三击
+    //Click //Long press //hold //Lift //Double click //Triple click
     [0] = {
         KEY_MUSIC_PP,			KEY_POWEROFF,			KEY_POWEROFF_HOLD,	KEY_NULL,	KEY_NULL,			KEY_NULL
     },
@@ -222,10 +222,10 @@ const u16 spdif_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
 #endif
 
 /***********************************************************
- *				idle 模式的 iokey table
+ *iokey table in idle mode
  ***********************************************************/
 const u16 idle_key_io_table[KEY_IO_NUM_MAX][KEY_EVENT_MAX] = {
-    //单击             //长按          //hold         //抬起            //双击                //三击
+    //Click //Long press //hold //Lift //Double click //Triple click
     [0] = {
         KEY_NULL,			    KEY_POWER_ON,			KEY_POWER_ON_HOLD,	KEY_NULL,	KEY_NULL,			KEY_NULL
     },

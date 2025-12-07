@@ -4,17 +4,17 @@
 #include "system/includes.h"
 #include "media/includes.h"
 enum {
-    MIC_EFFECT_CONFIG_NOISEGATE = 0x0,    //噪声压制，主要压制无人声时底噪
-    MIC_EFFECT_CONFIG_DODGE,        //闪避
-    MIC_EFFECT_CONFIG_DVOL,         //数字音量
-    MIC_EFFECT_CONFIG_HOWLING,      //移频啸叫抑制
-    MIC_EFFECT_CONFIG_HOWLING_TRAP,      //陷波啸叫抑制
+    MIC_EFFECT_CONFIG_NOISEGATE = 0x0,    //Noise suppression, mainly suppressing the background noise when there is no voice
+    MIC_EFFECT_CONFIG_DODGE,        //dodge
+    MIC_EFFECT_CONFIG_DVOL,         //digital volume
+    MIC_EFFECT_CONFIG_HOWLING,      //Frequency shift howling suppression
+    MIC_EFFECT_CONFIG_HOWLING_TRAP,      //Notch Howling Suppression
     MIC_EFFECT_CONFIG_EQ0,           //MIC EQ0
-    MIC_EFFECT_CONFIG_ENERGY_DETECT,//能量检测
-    MIC_EFFECT_CONFIG_SOFT_SRC,     //变采样
-    MIC_EFFECT_CONFIG_LINEIN,       //linein 叠加，仅限声卡使用
-    MIC_EFFECT_CONFIG_DIGIT_ENHANCE,//数字放大，提升mic灵敏度
-    MIC_EFFECT_CONFIG_DEBUG_SOUND_PRESSURE,//实时声压检测计算
+    MIC_EFFECT_CONFIG_ENERGY_DETECT,//Energy detection
+    MIC_EFFECT_CONFIG_SOFT_SRC,     //variable sampling
+    MIC_EFFECT_CONFIG_LINEIN,       //linein overlay, only used by sound cards
+    MIC_EFFECT_CONFIG_DIGIT_ENHANCE,//Digital amplification to improve mic sensitivity
+    MIC_EFFECT_CONFIG_DEBUG_SOUND_PRESSURE,//Real-time sound pressure detection and calculation
 };
 
 
@@ -47,9 +47,9 @@ struct __mic_stream {
 
 
     /*----------------------------------------------------------------------------*/
-    /**@brief    创建mic数据流
-       @param    采样率、增益、ADC中断输出点数、dac延时
-       @return   数据流句柄
+    /**@brief Create mic data stream
+       @param sampling rate, gain, ADC interrupt output points, dac delay
+       @return data stream handle
        @note
     */
     /*----------------------------------------------------------------------------*/
@@ -57,8 +57,8 @@ struct __mic_stream {
 
 
     /*----------------------------------------------------------------------------*/
-    /**@brief    释放mic数据流
-       @param    数据流句柄
+    /**@brief Release mic data stream
+       @param data stream handle
        @return
        @note
     */
@@ -67,9 +67,9 @@ struct __mic_stream {
 
 
     /*----------------------------------------------------------------------------*/
-    /**@brief    启动mic
-       @param    struct __mic_stream *
-       @return   true - 成功, false - 失败.
+    /**@brief start mic
+       @param struct __mic_stream *
+       @return true -success, false -failure.
        @note
     */
     /*----------------------------------------------------------------------------*/
@@ -77,7 +77,7 @@ struct __mic_stream {
 
 
     /*----------------------------------------------------------------------------*/
-    /**@brief    设置mic数据流回调函数
+    /**@brief Set the mic data flow callback function
        @param
        @return
        @note

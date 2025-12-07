@@ -24,7 +24,7 @@
 
 #define PCM2FILE_ENC_BUF_COUNT				1
 
-//wav录音头部信息定时更新时间设置， 单位ms
+//Wav recording header information regular update time setting, unit ms
 #define UPDATA_WAV_HEAD_TIME                (5000)
 
 
@@ -104,7 +104,7 @@ void enc_change_status(void *hdl)
     }
 }
 
-// 写pcm数据
+// Write pcm data
 int pcm2file_enc_write_pcm(void *priv, s16 *data, int len)
 {
     struct pcm2file_enc_hdl *enc = (struct pcm2file_enc_hdl *)priv;
@@ -127,19 +127,19 @@ int pcm2file_enc_write_pcm(void *priv, s16 *data, int len)
         }
 #endif
         /* printf("wl:%d ", wlen); */
-        // 激活录音编码器
+        // Activate recording encoder
         if (cbuf_get_data_size(&enc->pcm_cbuf) >= 128) {
             pcm2file_enc_resume(enc);
         }
     } else if (enc->status == 2) {
-        // 挂起录音编码器
+        // Suspend recording encoder
         pcm2file_enc_suspend(enc);
     }
     enc->input_busy = 0;
     return wlen;
 }
 
-// 编码器获取数据
+// Encoder gets data
 static int pcm2file_enc_pcm_get(struct audio_encoder *encoder, s16 **frame, u16 frame_len)
 {
     int rlen = 0;
@@ -188,7 +188,7 @@ static int pcm2file_enc_probe_handler(struct audio_encoder *encoder)
 {
     return 0;
 }
-// 编码器输出
+// Encoder output
 static int pcm2file_enc_output_handler(struct audio_encoder *encoder, u8 *frame, int len)
 {
     struct pcm2file_enc_hdl *enc = container_of(encoder, struct pcm2file_enc_hdl, encoder);
@@ -234,8 +234,8 @@ static void pcm2file_enc_get_head_info(struct audio_encoder *encoder)
 
 static int pcm2file_enc_close_handler(struct audio_encoder *encoder)
 {
-    //做一些编码关闭前的操作， 例如：adpcm写头操作
-    pcm2file_enc_get_head_info(encoder);//写编码头部信息
+    //Do some operations before encoding is closed, for example: adpcm write header operation
+    pcm2file_enc_get_head_info(encoder);//Write encoding header information
     return 0;
 }
 
@@ -376,7 +376,7 @@ void pcm2file_enc_start(void *hdl)
 
     enc_write_file_start(pcm2file->whdl);
 
-    //记录录音启动时的tick， 后面定时更新头部信息用到
+    //Record the tick when recording is started, which will be used later to regularly update the header information.
     pcm2file->head_update_tick = timer_get_ms();
 }
 
@@ -407,7 +407,7 @@ void *pcm2file_enc_open(struct audio_fmt *pfmt, char *logo, char *folder, char *
         return NULL;
     }
 
-    ///创建录音编码线程
+    ///Create a recording encoding thread
     audio_encoder_task_open();
 
 #if (RECORDER_MIX_EN)

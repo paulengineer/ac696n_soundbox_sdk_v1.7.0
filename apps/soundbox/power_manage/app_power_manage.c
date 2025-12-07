@@ -73,7 +73,7 @@ void app_power_set_tws_sibling_bat_level(u8 vbat, u8 percent)
     tws_sibling_bat_level = vbat;
     tws_sibling_bat_percent_level = percent;
     /*
-     ** 发出电量同步事件进行进一步处理
+     **Issue power synchronization event for further processing
      **/
     power_event_to_user(POWER_EVENT_SYNC_TWS_VBAT_LEVEL);
 
@@ -161,7 +161,7 @@ int app_power_event_handler(struct device_event *dev)
         extern u8 adv_tws_both_in_charge_box(u8 type);
         adv_tws_both_in_charge_box(1);
 #endif
-        soft_poweroff_mode(1);  ///强制关机
+        soft_poweroff_mode(1);  ///Force shutdown
         sys_enter_soft_poweroff(NULL);
 #else
         void app_entry_idle() ;
@@ -231,7 +231,7 @@ u8 get_vbat_percent(void)
     u16 bat_val = get_vbat_level();
     if (battery_full_value == 0) {
 #if TCFG_CHARGE_ENABLE
-        battery_full_value = (get_charge_full_value() - 100) / 10; //防止部分电池充不了这么高电量，充满显示未满的情况
+        battery_full_value = (get_charge_full_value() - 100) / 10; //This prevents some batteries from being able to charge such a high level of power and showing that they are not full when fully charged.
 #else
         battery_full_value = 420;
 #endif
@@ -259,13 +259,13 @@ bool get_vbat_need_shutdown(void)
     return FALSE;
 }
 
-//将当前电量转换为1~9级发送给手机同步电量
+//Convert the current power level to levels 1~9 and send it to the mobile phone to synchronize the power level
 u8  battery_value_to_phone_level(u16 bat_val)
 {
     u8  battery_level = 0;
     u8 vbat_percent = get_vbat_percent();
 
-    if (vbat_percent < 5) { //小于5%电量等级为0，显示10%
+    if (vbat_percent < 5) { //If the battery level is less than 5%, it will be 0 and 10% will be displayed.
         return 0;
     }
 
@@ -274,7 +274,7 @@ u8  battery_value_to_phone_level(u16 bat_val)
     return battery_level;
 }
 
-//获取自身的电量
+//Get your own power
 u8  get_self_battery_level(void)
 {
     return cur_battery_level;
@@ -352,7 +352,7 @@ void vbat_check(void *priv)
     static u8 power_normal_cnt = 0;
     static u8 charge_ccvol_v_cnt = 0;
     static u8 charge_online_flag = 0;
-    static u8 low_voice_first_flag = 1;//进入低电后先提醒一次
+    static u8 low_voice_first_flag = 1;//Warn once after entering low battery
 
     if (!bat_val) {
         bat_val = get_vbat_level();
@@ -385,7 +385,7 @@ void vbat_check(void *priv)
     if (unit_cnt >= VBAT_DETECT_CNT) {
 
         if (get_charge_online_flag() == 0) {
-            if (low_off_cnt > (VBAT_DETECT_CNT / 2)) { //低电关机
+            if (low_off_cnt > (VBAT_DETECT_CNT / 2)) { //Low power shutdown
                 low_power_cnt++;
                 low_voice_cnt = 0;
                 power_normal_cnt = 0;
@@ -398,12 +398,12 @@ void vbat_check(void *priv)
                     usr_timer_del(vbat_fast_timer);
                     vbat_fast_timer = 0;
                 }
-            } else if (low_warn_cnt > (VBAT_DETECT_CNT / 2)) { //低电提醒
+            } else if (low_warn_cnt > (VBAT_DETECT_CNT / 2)) { //Low battery reminder
                 low_voice_cnt ++;
                 low_power_cnt = 0;
                 power_normal_cnt = 0;
                 cur_bat_st = VBAT_WARNING;
-                if ((low_voice_first_flag && low_voice_cnt > 1) || //第一次进低电10s后报一次
+                if ((low_voice_first_flag && low_voice_cnt > 1) || //It will report once after 10 seconds when the battery is low for the first time.
                     (!low_voice_first_flag && low_voice_cnt >= 5)) {
                     low_voice_first_flag = 0;
                     low_voice_cnt = 0;
@@ -446,7 +446,7 @@ void vbat_check(void *priv)
                 power_event_to_user(POWER_EVENT_POWER_CHANGE);
             } else {
                 if (charge_online_flag != get_charge_online_flag()) {
-                    //充电变化也要交换，确定是否在充电仓
+                    //Charging changes also need to be exchanged to determine whether it is in the charging compartment.
                     power_event_to_user(POWER_EVENT_POWER_CHANGE);
                 }
             }

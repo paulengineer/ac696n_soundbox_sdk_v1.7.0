@@ -9,8 +9,8 @@
 #include "audio_resample.h"
 
 
-#define SRC_DATA_MIX    0//各通道数据交叉存放
-#define SRC_DATA_SEP    1//各通道数据连续存放
+#define SRC_DATA_MIX    0//Data from each channel is stored cross-wise
+#define SRC_DATA_SEP    1//Each channel data is stored continuously
 
 #define SRC_CHI                     2
 #define SRC_FILT_POINTS             24
@@ -52,7 +52,7 @@ struct audio_src_buffer {
     int len;
 };
 /*
- * SRC BASE模块接口
+ *SRC BASE module interface
  */
 
 // *INDENT-OFF*
@@ -156,7 +156,7 @@ int audio_hw_src_stop(struct audio_src_handle *src);
 
 void audio_hw_src_close(struct audio_src_handle *src);
 
-// 检测到硬件正在运行时不等待其完成，直接返回
+// When it is detected that the hardware is running, it returns directly without waiting for its completion.
 int audio_hw_src_set_check_running(struct audio_src_handle *src, u8 check_hw_running);
 
 int audio_hw_src_active(struct audio_src_handle *src);

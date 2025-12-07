@@ -28,7 +28,7 @@ int tws_api_local_media_trans_check_ready_total(void);
 void tws_api_local_media_trans_clear(void);
 int tws_api_local_media_packet_cnt(u8 *rx_packet_cnt, u8 *wait_send_pcaket_cnt);
 
-// 填数超过了一定值才可以发送
+// Only when the number exceeds a certain value can it be sent.
 void tws_api_local_media_set_limit_size(int size);
 
 int tws_api_local_media_trans_bulk_push(u8 *buf, int len);

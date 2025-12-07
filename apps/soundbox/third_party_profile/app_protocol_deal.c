@@ -58,11 +58,11 @@ void app_protocol_tone_play(int index, int tws_sync)
     }
 #endif
 #if TCFG_APP_BT_EN
-    bt_drop_a2dp_frame_start(); //蓝牙播提示音，丢A2DP数据防止a2dp buf阻塞
+    bt_drop_a2dp_frame_start(); //Bluetooth plays a prompt tone and loses A2DP data to prevent a2dp buf from blocking.
 #endif
     if (strcmp(os_current_task(), "app_core")) {
         APP_PROTOCOL_LOG("tone play in app core index:%d\n", index);
-        app_protocol_post_app_core_callback((int)tone_play_in_app_core, (void *)index); //提示音放到app_core播放
+        app_protocol_post_app_core_callback((int)tone_play_in_app_core, (void *)index); //The prompt sound is played in the app core
     } else {
         APP_PROTOCOL_LOG("tone play index:%d\n", index);
         tone_play_with_callback_by_name(app_protocol_get_tone(index), 1, app_speech_tone_play_end_callback, (void *)index);

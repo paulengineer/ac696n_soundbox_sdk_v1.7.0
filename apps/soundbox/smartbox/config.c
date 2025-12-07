@@ -52,7 +52,7 @@ void smartbox_config(struct smartbox *smart)
         return ;
     }
 
-    ///配置app支持功能展示, 跟进具体方案进行配置
+    ///Configure the app to support function display, and follow up with specific plans for configuration
 #if TCFG_APP_BT_EN
     smart->function_mask |= BIT(BT_FUNCTION_MASK);
 #endif
@@ -81,36 +81,36 @@ void smartbox_config(struct smartbox *smart)
 #endif
 
 #if (RCSP_SDK_TYPE)
-    ///sdk类型
+    ///SDK type
     smart->sdk_type = RCSP_SDK_TYPE;
 #endif
 
-    ///OTA升级类型
+    ///Ota upgrade type
     extern const int support_dual_bank_update_en;
     smart->ota_type = support_dual_bank_update_en;
 
 #if (BT_CONNECTION_VERIFY)
-    ///是否需要握手配置	0-校验，1-不校验
+    ///Whether handshake configuration is required: 0 for verification, 1 for no verification
     smart->auth_check = BT_CONNECTION_VERIFY;
     JL_rcsp_set_auth_flag(smart->auth_check);
 #endif
 
-    ///是否使能发射器功能配置
+    ///Whether to enable transmitter function configuration
     smart->emitter_en = 0;
 
 #if (RCSP_ADV_FIND_DEVICE_ENABLE)
-    ///是否支持查找设备
+    ///Whether to support finding devices
     smart->find_dev_en = RCSP_ADV_FIND_DEVICE_ENABLE;
 #endif
-    ///是否支持游戏模式
+    ///Whether to support game mode
     smart->game_mode_en = 0;
-    ///是否支持md5升级
+    ///Whether to support md5 upgrade
     smart->md5_support = UPDATE_MD5_ENABLE;
-    ///是否支持卡拉ok功能
+    ///Whether to support karaoke function
     smart->karaoke_en = RCSP_ADV_KARAOKE_SET_ENABLE;
 
 #ifdef RCSP_SOUND_EFFECT_FUNC_DISABLE
-    ///是否屏蔽声效
+    ///Whether to block sound effects
     smart->sound_effects_disable = RCSP_SOUND_EFFECT_FUNC_DISABLE;
 #endif
 

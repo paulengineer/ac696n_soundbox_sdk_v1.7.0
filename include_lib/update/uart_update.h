@@ -19,7 +19,7 @@ typedef union {
         u8 mark0;
         u8 mark1;
         u16 length;
-        u8 data[PROTOCAL_SIZE + 2]; //最后CRC16
+        u8 data[PROTOCAL_SIZE + 2]; //Finally cr c16
     } data;
 } protocal_frame_t;
 
@@ -32,8 +32,8 @@ struct file_info {
 typedef struct __update_io {
     u16 rx;
     u16 tx;
-    u8  input_channel;                  //input channel选择，根据方案选择未被使用的channel
-    u8  output_channel;                 //同input channel
+    u8  input_channel;                  //Input channel selection, select unused channels according to the plan
+    u8  output_channel;                 //same input channel
 } uart_update_cfg;
 
 void uart_update_init(uart_update_cfg *cfg);

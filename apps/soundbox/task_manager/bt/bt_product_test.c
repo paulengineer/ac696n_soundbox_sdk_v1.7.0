@@ -62,22 +62,22 @@
 
 /*************************************************************
 
-             此文件函数主要是蓝牙量产测试的函数处理
+             This file function is mainly for function processing of Bluetooth mass production testing.
 
 **************************************************************/
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙快速测试
+/**@brief Bluetooth quick test
    @param
    @return
-   @note     样机和蓝牙测试盒链接开启快速测试，开启mic扩音功能，
-   			 按键就播放按键音来检测硬件是否焊接正常
+   @note Link the prototype and Bluetooth test box to enable quick testing and enable the mic amplification function.
+   			 When the button is pressed, the button sound is played to check whether the hardware is welded properly.
 */
 /*----------------------------------------------------------------------------*/
 void bt_fast_test_api(void)
 {
     log_info("------------bt_fast_test_api---------\n");
-    //进入快速测试模式，用户根据此标志判断测试，如测试按键-开按键音  、测试mic-开扩音 、关闭蓝牙进入powerdown、关闭可发现可连接
+    //Enter the quick test mode. The user judges the test based on this mark, such as testing the button-turning on the key tone, testing the mic-turning on the amplification, turning off Bluetooth and entering powerdown, turning it off to discover the connectable
     bt_user_priv_var.fast_test_mode = 1;
 #ifdef AUDIO_MIC_TEST
     mic_test_start();
@@ -85,7 +85,7 @@ void bt_fast_test_api(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式样机被测试仪链接上的回调函数，把其他状态关闭
+/**@brief The callback function on the link of the Bluetooth mode prototype to be tested, turning off other states
    @param
    @return
    @note
@@ -115,11 +115,11 @@ void bt_dut_api(u8 value)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式进入定频状态
+/**@brief Bluetooth mode enters fixed frequency state
    @param
    @return
-   @note     量产的时候可以通过按键等来触发进入定频状态，这时候蓝牙会在一个通道里
-   			 发送信号,可以通过设置下面变量来设置定频的频点
+   @note During mass production, it can be triggered by pressing a button to enter the fixed frequency state. At this time, Bluetooth will be in a channel.
+   			 To send a signal, you can set the frequency point of the fixed frequency by setting the following variables:
 		  	const int config_bredr_fcc_fix_fre = 0;
 */
 /*----------------------------------------------------------------------------*/
@@ -137,38 +137,38 @@ void bt_fix_fre_api(u8 fre)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙模式进入定频测试接收发射
-   @param      mode ：0 测试发射    1：测试接收
-   			  mac_addr:测试设置的地址
-			  fre：定频的频点   0=2402  1=2403
-			  packet_type：数据包类型
+/**@brief Bluetooth mode enters fixed frequency test receiving and transmitting
+   @param mode: 0 test transmission 1: test reception
+   			  mac_addr: the address of the test setting
+			  fre: fixed frequency frequency point 0=2402 1=2403
+			  packet_type: packet type
 
-				#define DH1_1        0
-				#define DH3_1        1
-				#define DH5_1        2
-				#define DH1_2        3
-				#define DH3_2        4
-				#define DH5_2        5
+				#defineDH1_1 0
+				#defineDH3_1 1
+				#defineDH5_1 2
+				#defineDH1_2 3
+				#defineDH3_2 4
+				#defineDH5_2 5
 
 
-			  payload：高8位 1 :single carrier  0:prbs9 (低8位无效)
-			  			           低8位 数据包内容  0x00  0x55 0xaa 0xff
+			  payload: high 8 bits 1:single carrier 0:prbs9 (lower 8 bits are invalid)
+			  			           Lower 8 bits of data packet content 0x00 0x55 0xaa 0xff
 
    @return
-   @note     量产的时候通过串口，发送设置的参数，设置发送接收的参数
+   @note During mass production, send the set parameters through the serial port, and set the parameters for sending and receiving.
 
-   关闭定频接收发射测试
+   Turn off fixed frequency receiving and transmitting test
 	void link_fix_txrx_disable();
 
-	更新接收结果
+	Update receiving results
 	void bt_updata_fix_rx_result()
 
 struct link_fix_rx_result {
-    u32 rx_err_b;  //接收到err bit
-    u32 rx_sum_b;  //接收到正确bit
-    u32 rx_perr_p;  //接收到crc 错误 包数
-    u32 rx_herr_p;  //接收到crc 以外其他错误包数
-    u32 rx_invail_p; //接收到crc错误bit太多的包数，丢弃不统计到err bit中
+    u32 rx_err_b; //err bit received
+    u32 rx_sum_b; //Correct bit received
+    u32 rx_perr_p; //Crc error packet number received
+    u32 rx_herr_p; //Number of error packets other than crc received
+    u32 rx_invail_p; //The number of packets received with too many crc error bits will be discarded and not counted in the err bit.
 };
 
 */
@@ -204,13 +204,13 @@ void bt_updata_fix_rx_result()
 
 extern void ble_fix_fre_api();
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙量产串口控制处理
+/**@brief Bluetooth mass production serial port control processing
    @param
    @return
-   @note     下面是蓝牙通过串口来控制进行量产测试的简单例子demo
-			 命令格式可以查看<<杰理蓝牙串口量产控制.pdf>>文档命令、
-			 客户可以按照需求自行添加修改
-			 需要把uart_bt_product.c 里面代码流程开启或者自己调试串口发送接收
+   @note The following is a simple example demo of Bluetooth being controlled through the serial port for mass production testing.
+			 For the command format, you can view the <<Jerry Bluetooth serial port mass production control.pdf>> document command,
+			 Customers can add and modify as needed
+			 You need to open the code process in uart_bt_product.c or debug the serial port sending and receiving by yourself.
 
 
 */
@@ -218,20 +218,20 @@ extern void ble_fix_fre_api();
 
 #if 0
 #include"asm/uart_dev.h"
-#define  UART_HEAD  0x12345678
+#define UART_HEAD 0x12345678
 
 
-#define  GET_BT_ADDR     0x01    //获取小机蓝牙地址
-#define  SET_BT_ADDR     0x02    //设置小机蓝牙地址
-#define  SET_DUT         0x03    //设置小机进入dut模式，可以被仪器链接测试性能
-#define  SET_BREDR_FRE   0x04    //设置小机进入bredr定频
-#define  SET_BLE_FRE     0x05    //设置小机进入ble定频
-#define  SAVE_OFFSET     0x06    //更新并且保存小机频偏,确定测试的频偏没有问题可以保存
-#define  UPDATA_OFFSET   0x07    //更新小机频偏
-#define  SET_RESET       0x08    //小机复位
+#define GET_BT_ADDR 0x01 //Get the Bluetooth address of the small machine
+#define SET_BT_ADDR 0x02 //Set the Bluetooth address of the small machine
+#define SET_DUT 0x03 //Set the small computer into dut mode, which can be linked to the instrument to test performance
+#define SET_BREDR_FRE 0x04 //Set the small machine to enter bredr fixed frequency
+#define SET_BLE_FRE 0x05 //Set the small machine to enter BLE fixed frequency
+#define SAVE_OFFSET 0x06 //Update and save the frequency offset of the small computer. Make sure that the tested frequency offset has no problem and can be saved.
+#define UPDATA_OFFSET 0x07 //Update frequency offset of small machine
+#define SET_RESET 0x08 //Small computer reset
 
 
-static  uart_bus_t *product_uart_bus;
+static uart_bus_t *product_uart_bus;
 void set_bt_uart_bus(uart_bus_t *uart_bus)
 {
     product_uart_bus = uart_bus;
@@ -276,13 +276,13 @@ void bt_product_set_addr(u8 cmd, u8 *addr)
     u16 sum = 0;
     u8 return_data[20];
 
-    /* put_buf(addr,6); */
+    /*put_buf(addr,6); */
 
-////从新设置地址，然后要从新开启搜索发现等
+////Set the address again, and then restart search discovery, etc.
     bt_update_mac_addr(addr);
 #if TCFG_USER_TWS_ENABLE
-    extern 	void tws_cancle_all_noconn();
-    tws_cancle_all_noconn() ;
+    extern void tws_cancle_all_noconn();
+    tws_cancle_all_noconn();
 #else
     sys_timer_del(app_var.auto_stop_page_scan_timer);
     extern void bredr_close_all_scan();
@@ -309,7 +309,7 @@ void bt_product_set_addr(u8 cmd, u8 *addr)
     return_data[6] = sum >> 8;
     return_data[7] = sum;
 
-    //// 更新协议栈 地址
+    //// Update protocol stack address
     if (product_uart_bus) {
         product_uart_bus->write(return_data, 8);
     }
@@ -374,7 +374,7 @@ void bt_product_test_uart(u8 *data, u8 len)
 {
     u32 head = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
 
-    /* y_printf(" head %x \n",head); */
+    /*y_printf(" head %x \n",head); */
 
     if (head != UART_HEAD) {
         return;
@@ -385,7 +385,7 @@ void bt_product_test_uart(u8 *data, u8 len)
     u16 checksum = data[4 + 1 + param_len] << 8 | data[4 + 1 + param_len + 1];
     u16 checksum1 = bt_product_checksum(data, 4 + 1 + param_len);
 
-    /* y_printf(" param_len=%d cmd=%x %x %x\n",param_len,cmd,checksum,checksum1); */
+    /*y_printf(" param_len=%d cmd=%x %x %x\n",param_len,cmd,checksum,checksum1); */
 
     switch (cmd) {
     case GET_BT_ADDR:

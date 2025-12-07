@@ -1,7 +1,7 @@
 
 /*************************************************************
 
-    此文件函数主要是蓝牙快连，用于主从都是杰理方案，上层协议连接的是标准的蓝牙协议
+    This file function is mainly a Bluetooth quick connection. It is used for both master and slave Jieli solution. The upper layer protocol connects to the standard Bluetooth protocol.
 
 
 **************************************************************/
@@ -130,7 +130,7 @@ u8 bt_fast_conn_hci_event_filter(struct bt_event *bt)
         break;
     case HCI_EVENT_USER_CONFIRMATION_REQUEST:
         printf(" HCI_EVENT_USER_CONFIRMATION_REQUEST \n");
-        ///<可通过按键来确认是否配对 1：配对   0：取消
+        ///<You can confirm pairing by pressing the button 1: Pairing 0: Cancel
         bt_send_pair(1);
         clock_remove_set(BT_CONN_CLK);
         break;

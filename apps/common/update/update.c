@@ -62,7 +62,7 @@ extern void usb_sie_close_all(void);
 
 #define DEVICE_UPDATE_KEY_ERR  BIT(30)
 #define DEVICE_FIRST_START     BIT(31)
-//升级文件路径必须是短文件名（8+3）结构，仅支持２层目录
+//The upgrade file path must be a short file name (8+3) structure, and only supports two-level directories.
 /* const char updata_file_name[] = "/UPDATA/JL_692X.BFU"; */
 const char updata_file_name[] = "/*.UFW";
 u32 g_updata_flag = 0;
@@ -73,7 +73,7 @@ u16 update_result_get(void)
     if (!UPDATE_SUPPORT_DEV_IS_NULL()) {
         UPDATA_PARM *p = UPDATA_FLAG_ADDR;
         u16 crc_cal;
-        crc_cal = CRC16(((u8 *)p) + 2, sizeof(UPDATA_PARM) - 2);	//2 : crc_val
+        crc_cal = CRC16(((u8 *)p) + 2, sizeof(UPDATA_PARM) - 2);	//2: crc_val
         if (crc_cal && crc_cal == p->parm_crc) {
             ret =  p->parm_result;
         }
@@ -144,7 +144,7 @@ static inline void dev_update_close_ui()
     UI_SHOW_WINDOW(ID_WINDOW_POWER_OFF);
 __retry:
     if (UI_GET_WINDOW_ID() != ID_WINDOW_POWER_OFF) {
-        os_time_dly(10);//增加延时防止没有关显示
+        os_time_dly(10);//Add a delay to prevent the display from turning off
         if (count < 3) {
             goto __retry;
         }
@@ -214,7 +214,7 @@ int update_result_deal()
             /* os_time_dly(50); */
             /* tone_stop(); */
             os_time_dly(25);
-            //delay_2ms(500);
+            //Delay 2ms(500);
         }
 #endif
         if (key_voice_cnt > 5) {
@@ -223,7 +223,7 @@ int update_result_deal()
             //os_time_dly(100);
             puts("enter_sys_soft_poweroff\n");
             break;
-            //注:关机要慎重,要设置开机键
+            //Note: Be careful when shutting down and set the power button
             //enter_sys_soft_poweroff();
         }
     }
@@ -252,7 +252,7 @@ void update_close_hw(void)
     }
 }
 
-//write(buf,len);
+//Write(buf,len);
 void updata_parm_set(UPDATA_TYPE up_type, void *priv, u32 len)
 {
     UPDATA_PARM *p = UPDATA_FLAG_ADDR;
@@ -311,24 +311,24 @@ void updata_parm_set(UPDATA_TYPE up_type, void *priv, u32 len)
     /* #if RCSP_UPDATE_EN */
     /*     extern u32 ex_cfg_get_start_addr(void); */
     /*     if (support_norflash_update_en) { */
-    /*         *((u32 *)(p->parm_priv + 12)) = ex_cfg_get_start_addr();//12个字节是Norflash升级参数占用 */
+    /*         *((u32 *)(p->parm_priv + 12)) = ex_cfg_get_start_addr(); //12 bytes are occupied by Norflash upgrade parameters */
     /*     } else { */
-    /*         *((u32 *)(p->parm_priv)) = ex_cfg_get_start_addr();     //为了兼容之前的程序升级 */
+    /*         *((u32 *)(p->parm_priv)) = ex_cfg_get_start_addr(); //In order to be compatible with previous program upgrades */
     /*     } */
     /* #endif */
     if (support_norflash_update_en) {
         get_nor_update_param(p->parm_priv);
         p->parm_type = NORFLASH_UPDATA;
-        *((u16 *)((u8 *)p + sizeof(UPDATA_PARM) + 32)) = up_type;         //将实际的升级类型保存到ram
+        *((u16 *)((u8 *)p + sizeof(UPDATA_PARM) + 32)) = up_type;         //Save actual upgrade type to ram
     }
 
-    p->parm_crc = CRC16(((u8 *)p) + 2, sizeof(UPDATA_PARM) - 2);	//2 : crc_val
+    p->parm_crc = CRC16(((u8 *)p) + 2, sizeof(UPDATA_PARM) - 2);	//2: crc_val
     printf("UPDATA_PARM_ADDR = 0x%x\n", p);
     printf_buf((void *)p, sizeof(UPDATA_PARM));
     printf("exif_addr:0x%x\n", *(u32 *)(p->parm_priv));
 }
 
-//reset
+//Reset
 void updata_enter_reset(UPDATA_TYPE up_type)
 {
     log_info("updata_enter_reset\n\n\n");
@@ -413,7 +413,7 @@ void update_mode_api(UPDATA_TYPE up_type, ...)
 
     case UART_UPDATA:
         /* uart_updata_io_ctrl(&parm); */
-        //log_info("up_io = %x\nup_baud = %d\nup_timeout = %dms\n", ((UPDATA_UART *)parm)->control_io, ((UPDATA_UART *)parm)->control_baud, ((UPDATA_UART *)parm)->control_timeout * 10);
+        //log_info("up_io = %x\nup_baud = %d\nup_timeout = %dms\n", ((UPDATA_UART *)parm)->control_io, ((UPDATA_UART *)parm)->control_baud, ((UPDATA_UART *)parm)->control_timeout *10);
         /* updata_parm_set(up_type, (u8 *)loader_file_path, sizeof(loader_file_path)); */
     {
         va_list argptr;
@@ -453,7 +453,7 @@ void update_mode_api(UPDATA_TYPE up_type, ...)
         break;
 
     case SPP_APP_UPDATA:
-        updata_parm_set(BLE_APP_UPDATA, (u8 *)&addr, sizeof(addr)); //暂时不支持SPP
+        updata_parm_set(BLE_APP_UPDATA, (u8 *)&addr, sizeof(addr)); //spp is not supported at the moment
         break;
 #endif
 
@@ -464,9 +464,9 @@ void update_mode_api(UPDATA_TYPE up_type, ...)
 
 
 #ifdef DEV_UPDATE_SUPPORT_JUMP
-#if TCFG_BLUETOOTH_BACK_MODE			//后台模式需要把蓝牙关掉
+#if TCFG_BLUETOOTH_BACK_MODE			//Background mode requires turning off Bluetooth
     /* if (BT_MODULES_IS_SUPPORT(BT_MODULE_LE)) { */
-    /*     ll_hci_destory(); */
+    /*     ll_hci_destroy(); */
     /* } */
     hci_controller_destory();
 #endif
@@ -475,14 +475,14 @@ void update_mode_api(UPDATA_TYPE up_type, ...)
     save_spi_port();
 
     printf("update jump to mask...\n");
-    /* JL_UART0->CON0 = 0; */
-    /* JL_UART1->CON0 = 0; */
+    /* JL UART0->CON 0 = 0; */
+    /* JL UART1->CON 0 = 0; */
     __JUMP_TO_MASKROM();
 #else
     //step 3: enter updata
     updata_enter_reset(up_type);
-    /* updata_enter_jump(up_type); */
-#endif      //DEV_UPDATE_SUPPORT_JUMP
+    /* Updata enter jump(up type); */
+#endif      //Dev update support jump
 }
 
 /* void update_param_setting()
@@ -555,7 +555,7 @@ static void update_param_content_fill(int type, UPDATA_PARM *p, void (*priv_para
         priv_param_fill_hdl(p);
     }
 
-    p->parm_crc = CRC16(((u8 *)p) + 2, sizeof(UPDATA_PARM) - 2);	//2 : crc_val
+    p->parm_crc = CRC16(((u8 *)p) + 2, sizeof(UPDATA_PARM) - 2);	//2: crc_val
 }
 
 static void update_param_ram_set(u8 *buf, u16 len)

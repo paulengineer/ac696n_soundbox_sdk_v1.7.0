@@ -51,7 +51,7 @@ static struct ui_led7_env _led7_env = {0};
 #define PIN7_L  gpio_direction_output(__this->user_data->pin_cfg.pin7.pin[6], 0)
 
 
-//数字'0' ~ '9'显示段码表
+//Numbers '0' ~ '9' display segment code table
 static const  u8 LED_NUMBER[10] = {
     (u8)(LED_A | LED_B | LED_C | LED_D | LED_E | LED_F), 		 //'0'
     (u8)(LED_B | LED_C), 										 //'1'
@@ -65,7 +65,7 @@ static const  u8 LED_NUMBER[10] = {
     (u8)(LED_A | LED_B | LED_C | LED_D | LED_F | LED_G), 		 //'9'
 };
 
-//字母'A' ~ 'Z'显示段码表
+//Letters 'A' ~ 'Z' display segment code table
 static const  u8 LED_LARGE_LETTER[26] = {
     0x77, 0x40, 0x39, 0x3f, 0x79, ///<ABCDE
     0x71, 0x40, 0x76, 0x06, 0x40, ///<FGHIJ
@@ -75,7 +75,7 @@ static const  u8 LED_LARGE_LETTER[26] = {
     0x40 ///<Z
 };
 
-//字母'a' ~ 'z'显示段码表
+//Letters 'a' ~ 'z' display segment code table
 static const  u8 LED_SMALL_LETTER[26] = {
     0x77, 0x7c, 0x58, 0x5e, 0x79, ///<abcde
     0x71, 0x40, 0x40, 0x40, 0x40, ///<fghij
@@ -87,11 +87,11 @@ static const  u8 LED_SMALL_LETTER[26] = {
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED1888显示坐标设置
-   @param   x：显示横坐标
-   @return  void
+/**@brief LED1888 display coordinate settings
+   @param x: display the abscissa
+   @return void
    @author
-   @note    void LED5X7_setX(u8 X)
+   @note void LED5X7_setX(u8 X)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_setX(u8 X)
@@ -100,11 +100,11 @@ void LED1888_setX(u8 X)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED1888 状态位缓存清除函数
-   @param   void
-   @return  void
+/**@brief LED1888 status bit cache clearing function
+   @param void
+   @return void
    @author
-   @note    void LED1888_clear_icon(void)
+   @note void LED1888_clear_icon(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_clear_icon(void)
@@ -114,11 +114,11 @@ void LED1888_clear_icon(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED1888 状态位缓存清除函数
-   @param   void
-   @return  void
+/**@brief LED1888 status bit cache clearing function
+   @param void
+   @return void
    @author
-   @note    void LED1888_clear_icon(void)
+   @note void LED1888_clear_icon(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_clear(void)
@@ -131,11 +131,11 @@ void LED1888_clear(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED1888 初始化函数
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LED1888_init(void)
+/**@brief LED1888 initialization function
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LED1888_init(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_init(void)
@@ -156,16 +156,16 @@ void LED1888_init(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED1888 单个字符显示函数
-   @param   chardata：显示字符
-   @return  void
-   @author  Change.tsai
-   @note    void LED1888_show_char(u8 chardata)
+/**@brief LED1888 single character display function
+   @param chardata: display characters
+   @return void
+   @authorChange.tsai
+   @note void LED1888_show_char(u8 chardata)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_char(u8 chardata)
 {
-    //必须保证传入的参数符合范围，程序不作判断
+    //It must be ensured that the parameters passed in conform to the range, and the program will not make judgments.
 //    printf("bCoordinateX = %d\n",LED1888_var.bCoordinateX);
     if ((chardata < ' ') || (chardata > '~') || (LED1888_var.bCoordinateX > 4)) {
         return;
@@ -181,17 +181,17 @@ void LED1888_show_char(u8 chardata)
         LED1888_var.bShowBuff[2] |= BIT(7);
     } else if (chardata == ' ') {
         LED1888_var.bShowBuff[LED1888_var.bCoordinateX++] = 0;
-    } else { //if (chardata == '-')     //不可显示
+    } else { //if (chardata == '-') //cannot be displayed
         LED1888_var.bShowBuff[LED1888_var.bCoordinateX++] = BIT(6);
     }
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LCD_SEG 字符闪烁函数
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void  LCD_SEG_FlashChar(void)
+/**@brief LCD_SEG character flashing function
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LCD_SEG_FlashChar(void)
 */
 /*----------------------------------------------------------------------------*/
 void  LED1888_FlashChar(void)
@@ -209,11 +209,11 @@ void  LED1888_Clear_FlashChar(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LCD_SEG 单个字符显示函数
-   @param   chardata：显示字符
-   @return  void
-   @author  Change.tsai
-   @note    void LCD_SEG4X8_show_number(u8 number)
+/**@brief LCD_SEG single character display function
+   @param chardata: display characters
+   @return void
+   @authorChange.tsai
+   @note void LCD_SEG4X8_show_number(u8 number)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_number(u8 number)
@@ -222,11 +222,11 @@ void LED1888_show_number(u8 number)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED5X7 字符串显示函数
-   @param   *str：字符串的指针   offset：显示偏移量
-   @return  void
-   @author  Change.tsai
-   @note    void LED5X7_show_string(u8 *str)
+/**@brief LED5X7 string display function
+   @param *str: pointer to string offset: display offset
+   @return void
+   @authorChange.tsai
+   @note void LED5X7_show_string(u8 *str)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_string(u8 *str)
@@ -241,7 +241,7 @@ void LED1888_show_filenumber(u16 file_num)
 {
     LED1888_setX(0);
 
-    u8 bcd_number[5] = {0};	    ///<换算结果显示缓存
+    u8 bcd_number[5] = {0};	    ///<Conversion result display cache
     itoa4(file_num, (u8 *)bcd_number);
     if (file_num > 999 && file_num <= 1999) {
         bcd_number[0] = '1';
@@ -252,11 +252,11 @@ void LED1888_show_filenumber(u16 file_num)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   POWER_ON 显示主界面
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LED1888_show_aux_main(void)
+/**@brief POWER_ON Display the main interface
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LED1888_show_aux_main(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_power_on(void)
@@ -265,11 +265,11 @@ void LED1888_show_power_on(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED1888 开机显示界面（Hi）
-   @param   *str：字符串的指针
-   @return  void
-   @author  Change.tsai
-   @note    void LED1888_show_Hi(u8 *str)
+/**@brief LED1888 boot display interface (Hi)
+   @param *str: pointer to string
+   @return void
+   @authorChange.tsai
+   @note void LED1888_show_Hi(u8 *str)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_Hi(void)
@@ -303,11 +303,11 @@ void LED1888_show_pause(void)
     LED1888_show_string((u8 *)" PAU");
 }
 /*----------------------------------------------------------------------------*/
-/**@brief   Music模式 设备显示
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LED1888_show_dev(void)
+/**@brief Music mode device display
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LED1888_show_dev(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_dev(void)
@@ -316,11 +316,11 @@ void LED1888_show_dev(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   音量显示函数
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LCD_SEG3X9_show_volume(void)
+/**@brief volume display function
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LCD_SEG3X9_show_volume(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_volume(u8 vol)
@@ -333,18 +333,18 @@ void LED1888_show_volume(u8 vol)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   频率显示
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LCD_SEG_show_freq(void)
+/**@brief frequency display
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LCD_SEG_show_freq(void)
 */
 /*----------------------------------------------------------------------------*/
 void  LED1888_show_freq(u16 freq)
 {
     /*FM - Frequency*/
 
-    u8 bcd_number[5] = {0};	  ///<换算结果显示缓存
+    u8 bcd_number[5] = {0};	  ///<Conversion result display cache
     itoa4(freq, bcd_number);
     if (freq > 999) {
         bcd_number[0] = '1';
@@ -352,7 +352,7 @@ void  LED1888_show_freq(u16 freq)
         bcd_number[0] = ' ';
     }
     LED1888_show_string((u8 *)bcd_number);
-    LED1888_var.bShowBuff[2] |= BIT(7);//小数点
+    LED1888_var.bShowBuff[2] |= BIT(7);//decimal point
 //    if(!strcmp(curr_task->name,"MusicTask") )
 //    {
 //         puts("\n-----show SD icon--------\n");
@@ -372,11 +372,11 @@ void  LED1888_show_freq(u16 freq)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   频率显示
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LCD_SEG_show_freq_setting(void)
+/**@brief frequency display
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LCD_SEG_show_freq_setting(void)
 */
 /*----------------------------------------------------------------------------*/
 void   LED1888_show_freq_setting(u16 freq)
@@ -387,18 +387,18 @@ void   LED1888_show_freq_setting(u16 freq)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   红外输入文件号显示函数
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LCD_SEG3X9_show_IR_number(void)
+/**@brief Infrared input file number display function
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LCD_SEG3X9_show_IR_number(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_IR_number(u16 ir_num)
 {
     /*IR File Number info*/
 //    LCD_STATUS_3X9 = 0;
-    u8 bcd_number[5] = {0};	  ///<换算结果显示缓存
+    u8 bcd_number[5] = {0};	  ///<Conversion result display cache
     itoa4(ir_num, bcd_number);
     if (ir_num > 999) {
         bcd_number[0] = '1';
@@ -409,11 +409,11 @@ void LED1888_show_IR_number(u16 ir_num)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   EQ显示函数
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LCD_SEG3X9_show_eq(void)
+/**@brief EQ display function
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LCD_SEG3X9_show_eq(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_eq(u8 eq)
@@ -427,11 +427,11 @@ void LED1888_show_eq(u8 eq)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   循环模式显示函数
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LCD_SEG3X9_show_playmode(void)
+/**@brief loop mode display function
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LCD_SEG3X9_show_playmode(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_playmode(u8 play_mode)
@@ -443,11 +443,11 @@ void LED1888_show_playmode(u8 play_mode)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   bt 显示空闲
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LED1888_show_bt_idle(void)
+/**@brief bt shows idle
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LED1888_show_bt_idle(void)
 */
 /*----------------------------------------------------------------------------*/
 void  LED1888_show_bt_idle(void)
@@ -456,11 +456,11 @@ void  LED1888_show_bt_idle(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   bt 显示通话
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LCD_SEG_show_bt_call(void)
+/**@brief bt show call
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LCD_SEG_show_bt_call(void)
 */
 /*----------------------------------------------------------------------------*/
 void  LED1888_show_bt_call(void)
@@ -469,11 +469,11 @@ void  LED1888_show_bt_call(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   bt 显示主界面
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LCD_SEG_show_bt_main(void)
+/**@brief bt Display the main interface
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LCD_SEG_show_bt_main(void)
 */
 /*----------------------------------------------------------------------------*/
 void   LED1888_show_bt_main(void)
@@ -482,11 +482,11 @@ void   LED1888_show_bt_main(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   Music模式 显示界面
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LED1888_show_music_main(void)
+/**@brief Music mode display interface
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LED1888_show_music_main(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_music_main(void)
@@ -495,11 +495,11 @@ void LED1888_show_music_main(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   FM 模式主界面
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LED1888_show_fm_main(void)
+/**@brief FM mode main interface
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LED1888_show_fm_main(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_fm_main(void)
@@ -508,11 +508,11 @@ void LED1888_show_fm_main(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   AUX 显示主界面
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void LED1888_show_aux_main(void)
+/**@brief AUX displays the main interface
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void LED1888_show_aux_main(void)
 */
 /*----------------------------------------------------------------------------*/
 void LED1888_show_aux_main(void)
@@ -582,11 +582,11 @@ void LED1888_show_led1(u32 arg)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED1888 扫描函数
-   @param   void
-   @return  void
+/**@brief LED1888 scan function
+   @param void
+   @return void
    @author
-   @note    void LED1888_6p_scan(void)
+   @note void LED1888_6p_scan(void)
 */
 /*----------------------------------------------------------------------------*/
 
@@ -638,7 +638,7 @@ void LED1888_6p_scan(void)
 
     if (__this->sys_halfsec) {
         for (j = 0; j < 4; j++) {
-            if (flash & BIT(j)) { //数字位闪烁
+            if (flash & BIT(j)) { //digital digits flashing
                 //                putchar('F');
                 bufdat[j] = 0x0;
             }
@@ -842,7 +842,7 @@ static void LED1888_show_icon(u32 arg)
 {
     switch (arg) {
     case LED7_DOT:
-        LED1888_var.bShowBuff[2] |= BIT(7);//小数点
+        LED1888_var.bShowBuff[2] |= BIT(7);//decimal point
         break;
     default:
         break;
@@ -859,7 +859,7 @@ static void LED1888_Clear_icon(u32 arg)
 {
     switch (arg) {
     case LED7_DOT:
-        LED1888_var.bShowBuff[2] &= ~(BIT(7)); //小数点
+        LED1888_var.bShowBuff[2] &= ~(BIT(7)); //decimal point
         break;
     default:
         break;
@@ -904,11 +904,11 @@ LCD_API LED1888_HW = {
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7段数码管初始化
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void led7_init(void)
+/**@brief led7-segment digital tube initialization
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void led7_init(void)
 */
 /*----------------------------------------------------------------------------*/
 void *led_1888_init(const struct led7_platform_data *_data)

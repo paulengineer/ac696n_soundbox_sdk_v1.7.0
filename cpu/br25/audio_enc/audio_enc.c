@@ -273,22 +273,22 @@ static int esco_enc_pcm_get(struct audio_encoder *encoder, s16 **frame, u16 fram
 #endif // TCFG_IIS_INPUT_EN
 
         if (rlen == frame_len) {
-            /*esco编码读取数据正常*/
+            /*esco encoding reads data normally*/
             /* #if (RECORDER_MIX_EN) */
             /* recorder_mix_sco_data_write(enc->pcm_frame, frame_len); */
             /* #endif[>RECORDER_MIX_EN<] */
             break;
         } else if (rlen == 0) {
-            /*esco编码读不到数,返回0*/
+            /*Esco encoding cannot read the number and returns 0*/
             return 0;
-            /*esco编码读不到数，pend住*/
+            /*The esco code cannot read the number, pend is stuck.*/
             /* int ret = os_sem_pend(&enc->pcm_frame_sem, 100);
             if (ret == OS_TIMEOUT) {
                 r_printf("esco_enc pend timeout\n");
                 break;
             } */
         } else {
-            /*通话结束，aec已经释放*/
+            /*The call is over and aec has been released*/
             printf("audio_enc end:%d\n", rlen);
             rlen = 0;
             break;
@@ -532,10 +532,10 @@ void audio_encoder_task_close(void)
 
 
 
-/**************************mic ladc 接口***************************************************/
+/**************************mic ladc interface*******************************************************/
 #define MIC_ADC_BUF_NUM        2
 #if TCFG_MIC_EFFECT_ENABLE
-#define MIC_ADC_IRQ_POINTS    256 //((MIC_EFFECT_SAMPLERATE/1000)*4)  //不能随便更改
+#define MIC_ADC_IRQ_POINTS    256 //((MIC_EFFECT_SAMPLERATE/1000)*4) //Cannot be changed casually
 #else
 #define MIC_ADC_IRQ_POINTS     256
 #endif

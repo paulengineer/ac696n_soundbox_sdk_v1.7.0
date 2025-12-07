@@ -1,17 +1,17 @@
 /*
  ****************************************************************
- *							AUDIO_CVP_DEMO
- * File  : audio_cvp_demo.c
- * By    :
- * Notes :清晰语音测试使用，请不要修改本demo，如有需求，请拷贝副
- *		  本，自行修改!
- * Usage :
- *(1)测试单mic降噪
- *(2)支持监听：监听原始数据/处理后的数据(MONITOR)
- *	MIC ---------> CVP ---------->SPK
+ *AUDIO_CVP_DEMO
+ *File: audio_cvp_demo.c
+ *By :
+ *Notes: For clear speech testing, please do not modify this demo. If necessary, please make a copy.
+ *This version can be modified by yourself!
+ *Usage:
+ *(1) Test single mic noise reduction
+ *(2)Support monitoring: monitoring original data/processed data (MONITOR)
+ *MIC ---------> CVP ---------->SPK
  *			|				|
- *	   monitor probe	monitor post
- *(3)调用audio_cvp_test()即可测试cvp模块
+ *monitor probe monitor post
+ *(3) Call audio_cvp_test() to test the cvp module
  ****************************************************************
  */
 #include "asm/includes.h"
@@ -36,10 +36,10 @@ extern struct audio_adc_hdl adc_hdl;
 #define MIC_IRQ_POINTS     	256
 #define MIC_BUFS_SIZE      	(MIC_BUF_NUM * MIC_IRQ_POINTS * MIC_CH_NUM)
 
-#define CVP_MONITOR_DIS		0		//监听关闭
-#define CVP_MONITOR_PROBE	1		//监听处理前数据
-#define CVP_MONITOR_POST	2		//监听处理后数据
-//默认监听选择
+#define CVP_MONITOR_DIS		0		//Listening off
+#define CVP_MONITOR_PROBE	1		//Monitor data before processing
+#define CVP_MONITOR_POST	2		//Monitor processed data
+//Default listening selection
 #define CVP_MONITOR_SEL		CVP_MONITOR_POST
 
 typedef struct {
@@ -55,10 +55,10 @@ extern int audio_cvp_open(u16 sample_rate, s16 enablebit, int (*out_hdl)(s16 *da
 extern void audio_cvp_close(void);
 extern void audio_cvp_inbuf(s16 *buf, u16 len);
 
-/*监听输出：默认输出到dac*/
+/*Monitor output: output to dac by default*/
 static int cvp_monitor_output(s16 *data, int len)
 {
-#if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_LR)//双声道数据结构
+#if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_LR)//binaural data structure
     int i = 0;
     for (i = 0; i < (len / 2); i++) {
         cvp_demo->tmp_buf[i * 2] = data[i];
@@ -68,7 +68,7 @@ static int cvp_monitor_output(s16 *data, int len)
     if (wlen != (len * 2)) {
         CVP_LOG("monitor output full\n");
     }
-#else //单声道数据结构
+#else //Mono data structure
     int wlen = app_audio_output_write(data, len);
     if (wlen != len) {
         CVP_LOG("monitor output full\n");
@@ -77,7 +77,7 @@ static int cvp_monitor_output(s16 *data, int len)
     return wlen;
 }
 
-/*监听使能*/
+/*Monitoring enabled*/
 static int cvp_monitor_en(u8 en, int sr)
 {
     CVP_LOG("cvp_monitor_en:%d,sr:%d\n", en, sr);
@@ -94,7 +94,7 @@ static int cvp_monitor_en(u8 en, int sr)
     return 0;
 }
 
-/*mic adc原始数据输出*/
+/*mic adc raw data output*/
 static void mic_output(void *priv, s16 *data, int len)
 {
     struct audio_adc_hdl *hdl = priv;
@@ -110,7 +110,7 @@ static void mic_output(void *priv, s16 *data, int len)
     audio_cvp_inbuf(data, len);
 }
 
-/*打开mic*/
+/*open mic*/
 static void mic_open(int sr, u8 gain)
 {
     CVP_LOG("mic_open: %d, %d\n", sr, gain);
@@ -133,7 +133,7 @@ SFR(JL_ANA->ADA_CON0, 6, 5, 0);
         CVP_LOG("mic_open succ\n");
     }
 }
-/*关闭mic*/
+/*turn off mic*/
 static void mic_close(void)
 {
     if (cvp_demo) {
@@ -142,7 +142,7 @@ static void mic_close(void)
     }
 }
 
-/*清晰语音数据输出*/
+/*Clear voice data output*/
 static int cvp_output_hdl(s16 *data, u16 len)
 {
     /* putchar('.'); */
@@ -152,7 +152,7 @@ static int cvp_output_hdl(s16 *data, u16 len)
     return len;
 }
 
-/*清晰语音参数*/
+/*Clear voice parameters*/
 static void cvp_param_hdl(struct aec_s_attr *p)
 {
     /*AGC*/
@@ -172,18 +172,18 @@ static void cvp_param_hdl(struct aec_s_attr *p)
     p->AGC_echo_hold = 400;
 
     /*AEC*/
-    p->AEC_DT_AggressiveFactor = 1.f;	/*范围：1~5，越大追踪越好，但会不稳定,如破音*/
-    p->AEC_RefEngThr = -70.f; /*范围：-90 ~ -60 dB*/
+    p->AEC_DT_AggressiveFactor = 1.f;	/*Range: 1~5, the larger the value, the better the tracking, but it will be unstable, such as broken sound.*/
+    p->AEC_RefEngThr = -70.f; /*Range: -90 ~ -60 dB*/
 
     /*ES*/
-    p->ES_AggressFactor = -2.5f;	/*范围：-1 ~ -5*/
-    p->ES_MinSuppress = 0.f;		/*范围：0 ~ 10*/
+    p->ES_AggressFactor = -2.5f;	/*Range: -1 ~ -5*/
+    p->ES_MinSuppress = 0.f;		/*Range: 0 ~ 10*/
     p->ES_Unconverge_OverDrive = p->ES_MinSuppress;
 
     /*ANS*/
     p->ANS_mode = 1;
-    p->ANS_AggressFactor = 1.25f;	/*范围：1~2,动态调整,越大越强(1.25f)*/
-    p->ANS_MinSuppress = 0.04f;	/*范围：0~1,静态定死最小调整,越小越强(0.09f)*/
+    p->ANS_AggressFactor = 1.25f;	/*Range: 1~2, dynamic adjustment, the bigger the stronger (1.25f)*/
+    p->ANS_MinSuppress = 0.04f;	/*Range: 0~1, static fixed minimum adjustment, the smaller, the stronger (0.09f)*/
     p->ANS_NoiseLevel = 2.2e4f;
 
     /*EQ*/
@@ -192,15 +192,15 @@ static void cvp_param_hdl(struct aec_s_attr *p)
 
 /*
 *********************************************************************
-*                  AUDIO CVP DEMO OPEN
-* Description: 打开cvp模块
-* Arguments  : sr 	    	mic和cvp采样率(8000/16000)
-*			   gain			mic增益
-*			   enablebit	cvp使能模块(AEC_EN、NLP_EN、ANS_EN)
-*			   monitor  	mic数据（通过DAC）监听
-* Return	 : None.
-* Note(s)    : (1)打开一个mic通道示例：
-*				audio_cvp_demo_open(16000, 10, ANS_EN, 2);
+*AUDIO CVP DEMO OPEN
+*Description: Open the cvp module
+*Arguments: sr mic and cvp sampling rate (8000/16000)
+*gain mic gain
+*enablebit cvp enable module (AEC_EN, NLP_EN, ANS_EN)
+*monitor mic data (via DAC)
+*Return: None.
+*Note(s): (1) Example of opening a mic channel:
+*audio_cvp_demo_open(16000, 10, ANS_EN, 2);
 *********************************************************************
 */
 int audio_cvp_demo_open(int sr, u8 gain, s16 enablebit, u8 monitor)
@@ -222,7 +222,7 @@ int audio_cvp_demo_open(int sr, u8 gain, s16 enablebit, u8 monitor)
     return 0;
 }
 
-/*关闭cvp demo*/
+/*Close cvp demo*/
 int audio_cvp_demo_close(void)
 {
     if (cvp_demo) {
@@ -239,7 +239,7 @@ int audio_cvp_demo_close(void)
     return 0;
 }
 
-/*清晰语音测试模块*/
+/*Clear Speech Test Module*/
 int audio_cvp_test(void)
 {
     if (cvp_demo == NULL) {
@@ -250,7 +250,7 @@ int audio_cvp_test(void)
     return 0;
 }
 
-/*切换监听源*/
+/*Switch listening source*/
 void audio_cvp_monitor_change(void)
 {
     if (cvp_demo) {

@@ -35,7 +35,7 @@
 #define APP_PRODUCT_TYPE				APP_PRODUCT_IS_EARPHONE
 #endif
 
-// 头文件统一管理，用于区分耳机和音箱
+// Unified management of header files to distinguish headphones and speakers
 #if APP_PRODUCT_TYPE
 #include "app_task.h"
 #include "smartbox_bt_manage.h"
@@ -78,15 +78,15 @@ struct smartbox {
     u8 F_platform;  //deepbrain/turing
     u8 A_platform;	//0:Andriod  1:Ios
     u8 sdk_type;	//0:support AI 1:BT MATE
-    u8 ota_type;	//0:单备份 1:双备份
-    u8 auth_check;	//0:不需要握手 1:需要握手
+    u8 ota_type;	//0: Single backup 1: Double backup
+    u8 auth_check;	//0: No handshake required 1: Handshake required
     u8 trans_chl;   //0:ble, 1:spp
-    u8 emitter_en: 4;   //0x1：使能发射模式, 0x0:不使能发射模式
-    u8 emitter_sw: 4;   //0x0：普通接收模式, 0x1:发射模式
+    u8 emitter_en: 4;   //0x1: Enable transmission mode, 0x0: Disable transmission mode
+    u8 emitter_sw: 4;   //0x0: Normal receiving mode, 0x1: Transmitting mode
     u32 function_mask;
 
-    u8 music_icon_mask;	// BIT0:显示方式  BIT(1):显示USB  BIT(2):显示SD0  BIT(3):显示SD1
-    u8 dev_vol_sync; // 是否支持音量同步
+    u8 music_icon_mask;	// BIT0: Display mode BIT(1): Display USB BIT(2): Display SD0 BIT(3): Display SD1
+    u8 dev_vol_sync; // Whether to support volume synchronization
     u8 find_dev_en;
     u8 game_mode_en;
     u8 md5_support;

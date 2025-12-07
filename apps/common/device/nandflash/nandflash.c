@@ -148,7 +148,7 @@ u16 nand_flash_read_id()
 {
     u16 id;
     spi_cs_l();//SPI_CS(0);
-    spi_write_byte(0xff); //命令头
+    spi_write_byte(0xff); //Command header
     spi_cs_h();//SPI_CS(1);
     os_time_dly(1);
     spi_cs_l();//SPI_CS(0)
@@ -179,9 +179,9 @@ static void nand_set_features(u8 cmd, u8 dat)
 {
     nand_write_enable();
     spi_cs_l();//SPI_CS(0);
-    spi_write_byte(GD_SET_FEATURES); //命令头
-    spi_write_byte(cmd);             //发送protection寄存器地址
-    spi_write_byte(dat);             //需要设置的数据
+    spi_write_byte(GD_SET_FEATURES); //Command header
+    spi_write_byte(cmd);             //Send protection register address
+    spi_write_byte(dat);             //Data that need to be set
     spi_cs_h();;//SPI_CS(1);
     nand_write_disable();
 }
@@ -189,8 +189,8 @@ static void nand_set_features(u8 cmd, u8 dat)
 static u8 nand_get_features(u8 cmd)
 {
     spi_cs_l();
-    spi_write_byte(GD_GET_FEATURES); //命令头
-    spi_write_byte(cmd);             //发送protection寄存器地址
+    spi_write_byte(GD_GET_FEATURES); //Command header
+    spi_write_byte(cmd);             //Send protection register address
     cmd = spi_read_byte();
     spi_cs_h();
     return cmd;
@@ -227,7 +227,7 @@ static u8 nand_flash_wait_ok(u32 timeout)
 void nand_flash_reset(void)
 {
     spi_cs_l();
-    spi_write_byte(0xff); //命令头
+    spi_write_byte(0xff); //Command header
     spi_cs_h();
 }
 
@@ -236,7 +236,7 @@ static u16 block_page_get(u32 addr, u32 *cache_addr)
     u32  page = 0;
     u32 block = 0, bp_mix = 0;
 
-    //<地址超1页范围
+    //<Address exceeds 1 page range
     if (addr >= NAND_PAGE_SIZE) {
         if (addr >= NAND_BLOCK_SIZE) {
             while (addr >= NAND_BLOCK_SIZE) {
@@ -248,7 +248,7 @@ static u16 block_page_get(u32 addr, u32 *cache_addr)
             goto _page_count;
         }
     }
-    //<地址不超1页范围
+    //<The address does not exceed the range of 1 page
     else {
         goto _end_count;
     }
@@ -261,7 +261,7 @@ _page_count:
 
 _end_count:
     *cache_addr = addr;
-    bp_mix = (block << 6) | page; //16位构成里高8位为block号码，低8位里高两位依然为block，低6位为page号码
+    bp_mix = (block << 6) | page; //The high 8 digits in the 16-bit composition are the block number, the high two digits in the low 8 digits are still the block, and the low 6 digits are the page number.
     //printf_u16(g_real_page);
     //printf_u16(bp_mix);
     //printf_u16(block);
@@ -280,7 +280,7 @@ int nand_flash_erase(u32 address)
     nand_write_enable();
     spi_cs_l();//SPI_CS(0);
     spi_write_byte(GD_BLOCK_ERASE);
-    spi_write_byte(0xff); //8位dummy bits(值任意)
+    spi_write_byte(0xff); //8 dummy bits (any value)
     spi_write_byte(bp_mix >> 8);
     spi_write_byte(bp_mix);
     spi_cs_h();//SPI_CS(1);
@@ -328,7 +328,7 @@ static void nand_program_load(u8 *buf, u32 cache_addr, u32 len)
     spi_write_byte(GD_PROGRAM_LOAD);         //PageLoad to cache ,change the data
     spi_write_byte((u8)((cache_addr) >> 8));
     spi_write_byte((u8)cache_addr);
-    spi_dma_write(buf, len); //将数据放到总线上
+    spi_dma_write(buf, len); //Put data on the bus
     spi_cs_h();//SPI_CS(1);
 }
 
@@ -369,7 +369,7 @@ static void nand_program_load_random_data(u8 *buf, u16 cache_addr, u16 len)
     spi_write_byte(GD_PROGRAM_LOAD_RANDOM_DATA);
     spi_write_byte((u8)((cache_addr) >> 8));
     spi_write_byte((u8)cache_addr);
-    spi_dma_write(buf, len); //将数据放到总线上
+    spi_dma_write(buf, len); //Put data on the bus
     spi_cs_h();//SPI_CS(1);
     nand_flash_wait_ok(NAND_FLASH_TIMEOUT);
 }
@@ -589,7 +589,7 @@ __exit:
 
 
 /*************************************************************************************
- *                                  挂钩 device_api
+ *Hook device_api
  ************************************************************************************/
 
 static int nandflash_dev_init(const struct dev_node *node, void *arg)

@@ -47,24 +47,24 @@ typedef enum {
 } UI_STATUS;
 
 typedef struct __LED_REMAP_STATUS {
-    u8 charge_start;    //开始充电
-    u8 charge_full;     //充电完成
-    u8 power_on;        //开机
-    u8 power_off;       //关机
-    u8 lowpower;        //低电
-    u8 max_vol;         //最大音量
-    u8 phone_in;        //来电
-    u8 phone_out;       //去电
-    u8 phone_activ;     //通话中
-    u8 bt_init_ok;      //蓝牙初始化完成
-    u8 bt_connect_ok;   //蓝牙连接成功
-    u8 bt_disconnect;   //蓝牙断开
-    u8 tws_connect_ok;   //蓝牙连接成功
-    u8 tws_disconnect;   //蓝牙断开
-    u8 music_play;   	//音乐模式播放音乐
-    u8 music_pause;   	//音乐模式停止播放
-    u8 linein_play;   	//Linein模式播放音乐
-    u8 linein_mute;   	//Linein模式静音
+    u8 charge_start;    //Start charging
+    u8 charge_full;     //Charging completed
+    u8 power_on;        //Power on
+    u8 power_off;       //Shut down
+    u8 lowpower;        //low battery
+    u8 max_vol;         //maximum volume
+    u8 phone_in;        //incoming call
+    u8 phone_out;       //Outgoing call
+    u8 phone_activ;     //In call
+    u8 bt_init_ok;      //Bluetooth initialization completed
+    u8 bt_connect_ok;   //Bluetooth connection successful
+    u8 bt_disconnect;   //Bluetooth disconnected
+    u8 tws_connect_ok;   //Bluetooth connection successful
+    u8 tws_disconnect;   //Bluetooth disconnected
+    u8 music_play;   	//Music mode plays music
+    u8 music_pause;   	//Music mode stops playing
+    u8 linein_play;   	//Play music in Linein mode
+    u8 linein_mute;   	//Linein mode silent
 } _GNU_PACKED_ LED_REMAP_STATUS;
 
 

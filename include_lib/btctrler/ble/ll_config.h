@@ -1,23 +1,23 @@
 /*********************************************************************************************
-    *   Filename        : ll_config.h
+    *  Filename        : ll_config.h
 
-    *   Description     : Lto 优化Macro 定义
+    *  Description     : Lto optimization Macro definition
 
-    *   Author          : Bingquan
+    *  Author          : Bingquan
 
-    *   Email           : bingquan_cai@zh-jieli.com
+    *  Email           : bingquan_cai@zh-jieli.com
 
-    *   Last modifiled  : 2018-12-19 16:12
+    *  Last modifiled  : 2018-12-19 16:12
 
-    *   Copyright:(c)JIELI  2011-2017  @ , All Rights Reserved.
+    *  Copyright:(c)JIELI  2011-2017  @ , All Rights Reserved.
 *********************************************************************************************/
 #ifndef _LL_CONFIG_H_
 #define _LL_CONFIG_H_
 #include <stdint.h> //for UINT64_C
 
 /*
- *-------------------LE FEATURE SUPPORT
- *  brief : 运行时优化（LTO）下，代码空间优化；
+ *------------------LE FEATURE SUPPORT
+ *brief: code space optimization under runtime optimization (LTO);
  */
 
 /* --- Core Spec 4.0 --- */
@@ -122,8 +122,8 @@ extern const uint64_t config_btctler_le_features;
 /*-----------------------------------------------------------*/
 
 /*
- *-------------------LE ROLES SUPPORT
- *  brief : 运行时优化（LTO）下，代码空间优化；
+ *------------------LE ROLES SUPPORT
+ *brief: code space optimization under runtime optimization (LTO);
  */
 #define LE_MASTER                           BIT(0)
 #define LE_SLAVE                            BIT(1)
@@ -152,8 +152,8 @@ extern const int config_btctler_le_afh_en;
 #define LE_AFH_IS_SUPPORT_OPTIMIZE(x)     if (LE_AFH_IS_SUPPORT() == 0x0)   return
 
 /*
- *-------------------LE PARAM CHECK
- *  brief : 运行时优化（LTO）下，代码空间优化；
+ *------------------LE PARAM CHECK
+ *brief: code space optimization under runtime optimization (LTO);
  */
 // extern const int config_btctler_le_param_check;
 #define LE_PARAM_IS_CHECK()                TRUE//(config_btctler_le_param_check)

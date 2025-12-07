@@ -5,13 +5,13 @@
 #include "typedef.h"
 
 
-/* 对齐方式选择 */
+/* Alignment selection */
 typedef enum {
-    pwm_edge_aligned,                                   ///< 边沿对齐模式
-    pwm_center_aligned,                                 ///< 中心对齐模式
+    pwm_edge_aligned,                                   ///< Edge alignment mode
+    pwm_center_aligned,                                 ///< Center alignment mode
 } pwm_aligned_mode_type;
 
-/* pwm通道选择 */
+/* Pwm channel selection */
 typedef enum {
     pwm_ch0,
     pwm_ch1,
@@ -22,7 +22,7 @@ typedef enum {
     pwm_ch_max,
 } pwm_ch_num_type;
 
-/* pwm timer通道选择 */
+/* pwm timer channel selection */
 typedef enum {
     pwm_timer0,
     pwm_timer1,
@@ -33,14 +33,14 @@ typedef enum {
     pwm_timer_max,
 } pwm_timer_num_type;
 
-/* MCPWM TIMER寄存器 */
+/* MCPWM TIMER register */
 typedef struct _pwm_timer_reg {
     volatile u32 tmr_con;
     volatile u32 tmr_cnt;
     volatile u32 tmr_pr;
 } PWM_TIMER_REG;
 
-/* MCPWM通道寄存器 */
+/* Mcpwm channel register */
 typedef struct _pwm_ch_reg {
     volatile u32 ch_con0;
     volatile u32 ch_con1;
@@ -48,18 +48,18 @@ typedef struct _pwm_ch_reg {
     volatile u32 ch_cmpl;
 } PWM_CH_REG;
 
-/* 初始化要用的参数结构体 */
+/* Parameter structure to be used for initialization */
 struct pwm_platform_data {
-    u32 frequency;                               		///< 初始共同频率，CH0, CH, CH2, CH3, CH4
-    pwm_ch_num_type pwm_ch_num;                         ///< 选择pwm通道
-    pwm_timer_num_type pwm_timer_num;                   ///< 选择timer时基
-    u16 duty;                                           ///< 初始占空比，0~10000 对应 0%~100% 。每个通道可以有不同的占空比。互补模式的占空比体现在高引脚的波形上。
-    pwm_aligned_mode_type pwm_aligned_mode;             ///< PWM对齐方式选择
-    u8 h_pin;                                           ///< 一个通道的高引脚，建议选择硬件引脚。填入-1 表示没有此引脚。当选择非硬件引脚时，不仅该引脚会输出波形，对应的硬件引脚也会有波形输出。
-    u8 l_pin;                                           ///< 一个通道的低引脚，建议选择硬件引脚。填入-1 表示没有此引脚。当选择非硬件引脚时，不仅该引脚会输出波形，对应的硬件引脚也会有波形输出。
-    u8 h_pin_output_ch_num;                             ///< 当高引脚选择了非硬件引脚时，该参数才有效。选用第几个gpio_output_channle, 值：0~2。
-    u8 l_pin_output_ch_num;                             ///< 当高引脚选择了非硬件引脚时，该参数才有效。选用第几个gpio_output_channle, 值：0~2。不能与h_pin_output_ch_num的值一样。
-    u8 complementary_en;                                ///< 该通道的两个引脚输出的波形是否需要互补。1: 同步， 0: 互补
+    u32 frequency;                               		///<Initial common frequency, CH0, CH, CH2, CH3, CH4
+    pwm_ch_num_type pwm_ch_num;                         ///< Select pwm channel
+    pwm_timer_num_type pwm_timer_num;                   ///< Select timer time base
+    u16 duty;                                           ///<Initial duty cycle, 0~10000 corresponds to 0%~100%. Each channel can have a different duty cycle. The complementary mode duty cycle is reflected in the waveform of the high pin.
+    pwm_aligned_mode_type pwm_aligned_mode;             ///< PWM alignment selection
+    u8 h_pin;                                           ///<High pin of a channel, it is recommended to choose hardware pin. Filling in -1 means there is no such pin. When a non-hardware pin is selected, not only the pin will output a waveform, but the corresponding hardware pin will also output a waveform.
+    u8 l_pin;                                           ///< The low pin of a channel, it is recommended to select the hardware pin. Filling in -1 means there is no such pin. When a non-hardware pin is selected, not only the pin will output a waveform, but the corresponding hardware pin will also output a waveform.
+    u8 h_pin_output_ch_num;                             ///< This parameter is only valid when the high pin selects a non-hardware pin. Select which gpio_output_channle to use, value: 0~2.
+    u8 l_pin_output_ch_num;                             ///< This parameter is only valid when the high pin selects a non-hardware pin. Select which gpio_output_channle to use, value: 0~2. It cannot be the same as the value of h_pin_output_ch_num.
+    u8 complementary_en;                                ///<Whether the waveforms output by the two pins of this channel need to be complementary. 1: Synchronous, 0: Complementary
 };
 
 

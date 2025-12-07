@@ -22,25 +22,25 @@
 
 struct ui_display_env {
     u8 init;
-    OS_SEM sem;//用来做模式初始化的信号量
-    u16 tmp_menu_ret_cnt;//子页面显示计数
-    u16 auto_reflash_time;//自动刷新计数
-    u16 time_count;//计数器
-    void (*timeout_cb)(int);//回调函数
-    int main_menu;//当前主页
-    int this_menu;//当前子页面
-    LCD_API *ui_api;//显示api
-    const struct ui_dis_api *ui;//指向具体模式的处理函数
-    void *private;//页面open时候传入的函数
+    OS_SEM sem;//Semaphore used for pattern initialization
+    u16 tmp_menu_ret_cnt;//Subpage display count
+    u16 auto_reflash_time;//Automatic refresh count
+    u16 time_count;//counter
+    void (*timeout_cb)(int);//callback function
+    int main_menu;//Current homepage
+    int this_menu;//Current subpage
+    LCD_API *ui_api;//show api
+    const struct ui_dis_api *ui;//Handler function pointing to a specific pattern
+    void *private;//The function passed in when the page is opened
 };
 
 enum {
-    UI_MSG_REFLASH,//刷新主页
-    UI_MSG_OTHER,//显示子页面
-    UI_MSG_STRICK,//定时器事件
-    UI_MSG_MENU_SW,//页面切换
-    UI_MSG_MENU_CLOSE,//页面关闭
-    UI_MSG_EXIT,//模式退出
+    UI_MSG_REFLASH,//Refresh homepage
+    UI_MSG_OTHER,//Show subpage
+    UI_MSG_STRICK,//timer event
+    UI_MSG_MENU_SW,//Page switching
+    UI_MSG_MENU_CLOSE,//Page close
+    UI_MSG_EXIT,//mode exit
 };
 
 
@@ -69,7 +69,7 @@ static const struct ui_dis_api *ui_dis_main[] = {
     &pc_main,
 #endif
 #if TCFG_APP_SPDIF_EN
-    /* &idle_main, */
+    /* &idle main, */
 #endif
     &idle_main,
 };
@@ -115,18 +115,18 @@ __retry:
     }
     return err;
 }
-//=================================================================================//
-//                                 API 函数
-//=================================================================================//
+//==================================================================================//
+//                                 API functions
+//==================================================================================//
 
-//=================================================================================//
-// @brief: 非主界面显示
+//==================================================================================//
+// @brief: Non-main interface display
 // @input:
-// 	1)tmp_menu: 要显示的非主界面
-// 	2)ret_time: 持续时间ms, 返回主界面
-//  3)arg: 显示参数
-//  4)子菜单被打断或者时间到了
-//=================================================================================//
+// 	1)tmp_menu: non-main interface to be displayed
+// 	2)ret_time: duration ms, return to the main interface
+//  3)arg: display parameters
+//  4) The submenu is interrupted or the time is up
+//==================================================================================//
 void ui_set_tmp_menu(u8 app_menu, u16 ret_time, s32 arg, void (*timeout_cb)(u8 menu))
 {
 
@@ -139,7 +139,7 @@ void ui_set_tmp_menu(u8 app_menu, u16 ret_time, s32 arg, void (*timeout_cb)(u8 m
     post_ui_msg(msg, 5);
 }
 
-//进入app时设置一次, 设置主界面
+//Set it once when entering the app, set the main interface
 void ui_set_main_menu(enum ui_menu_main menu)
 {
     int msg[2];
@@ -147,7 +147,7 @@ void ui_set_main_menu(enum ui_menu_main menu)
     msg[1] = menu;
     post_ui_msg(msg, 2);
 }
-//进入app时设置一次, 设置主界面
+//Set it once when entering the app, set the main interface
 void ui_close_main_menu()
 {
     int msg[1];
@@ -158,14 +158,14 @@ void ui_close_main_menu()
 
 
 
-//=================================================================================//
-// @brief: 主界面显示刷新
+//==================================================================================//
+// @brief: Main interface display refresh
 // @input:
-// 	1)break_in : 1:打断显示 0：不打断显示
-// 	打断显示可以理解为当前正在显示临时页面并非主页，例如设置页面，打断显示可以打断当前显示，恢复主页刷新
-// 	实例化函数：ui_menu_reflash_action
-//=================================================================================//
-void ui_menu_reflash(u8 break_in)//break_in 是否打断显示,例如显示设置过程中需要刷新新界面。是是否打断设置界面显示
+// 	1)break_in: 1: Break the display 0: Do not break the display
+// 	Interrupted display can be understood to mean that the temporary page that is currently being displayed is not the homepage, such as the settings page. Interrupted display can interrupt the current display and restore the homepage refresh.
+// 	Instantiation function: ui_menu_reflash_action
+//==================================================================================//
+void ui_menu_reflash(u8 break_in)//break_in Whether to interrupt the display, for example, the new interface needs to be refreshed during the display setting process. Whether to interrupt the setting interface display
 {
     int msg[2];
     msg[0] = UI_MSG_REFLASH;
@@ -173,11 +173,11 @@ void ui_menu_reflash(u8 break_in)//break_in 是否打断显示,例如显示设�
     post_ui_msg(msg, 2);
 }
 
-//=================================================================================//
-// @brief: 自动刷新时间
-// @input: 自动刷新主页
-//=================================================================================//
-void ui_set_auto_reflash(u32 msec)//自动刷新主页
+//==================================================================================//
+// @brief: Automatic refresh time
+// @input: Automatically refresh the homepage
+//==================================================================================//
+void ui_set_auto_reflash(u32 msec)//Automatically refresh home page
 {
     if (__ui_display->init) {
         __ui_display->auto_reflash_time = (msec + 99) / 100;
@@ -186,15 +186,15 @@ void ui_set_auto_reflash(u32 msec)//自动刷新主页
 }
 
 
-//=================================================================================//
-// @brief: led7 复用io 推灯  api
+//==================================================================================//
+// @brief: led7 reuse io push light api
 // // @input:
-// 	1)app_menu 需要显示的灯id
-// 	2)on  开关灯
-// 	3)phase 相位,即先低电平 后高电平 或者先高电平后低电平
-// 	4)高电平时间 单位2ms
-// 	5)周期时间 单位2ms
-//=================================================================================//
+// 	1) App_menu needs to display the light ID
+// 	2)on switch light
+// 	3) Phase phase, that is, low level first and then high level or high level first and then low level
+// 	4) High level time unit 2ms
+// 	5) Cycle time unit 2ms
+//==================================================================================//
 
 void ui_set_led(u8 app_menu, u8 on, u8 phase, u16 highlight, u16 period)//
 {
@@ -244,7 +244,7 @@ static void ui_strick_loop()
     int msg[1];
     if (__ui_display->init) {
         if (__ui_display->auto_reflash_time && ((++__ui_display->time_count) >= __ui_display->auto_reflash_time)) {
-            ui_menu_reflash(0);//自动刷新主页
+            ui_menu_reflash(0);//Automatically refresh home page
             __ui_display->time_count = 0;
         }
 
@@ -255,40 +255,40 @@ static void ui_strick_loop()
     }
 }
 
-//=================================================================================//
-//                                 实例化函数
-//=================================================================================//
+//==================================================================================//
+//                                 instantiation function
+//==================================================================================//
 
-//=================================================================================//
-//=================================================================================//
-// @brief: 主界面显示实例化函数
-// api 对应 ui_menu_reflash
-//=================================================================================//
+//==================================================================================//
+//==================================================================================//
+// @brief: The main interface displays the instantiation function
+// api corresponds to ui_menu_reflash
+//==================================================================================//
 static void __ui_menu_reflash_action(u8 break_in)
 {
-    if (break_in && (__ui_display->this_menu != MENU_MAIN)) {//如果需要打断显示，先判断当前是否主页，不是主页
-        if (__ui_display->timeout_cb) {//判断是否有打断显示回调函数，有则告诉应用，当前页面已经被打断
+    if (break_in && (__ui_display->this_menu != MENU_MAIN)) {//If you need to interrupt the display, first determine whether the current homepage is not the homepage.
+        if (__ui_display->timeout_cb) {//Determine whether there is an interrupted display callback function, and if so, tell the application that the current page has been interrupted.
             __ui_display->timeout_cb(__ui_display->this_menu);
             __ui_display->timeout_cb = NULL;
         }
-    } else if (__ui_display->this_menu != MENU_MAIN) {//不支持打断显示
+    } else if (__ui_display->this_menu != MENU_MAIN) {//Interrupt display is not supported
         return ;
     }
     if (__ui_display->ui && __ui_display->ui->ui_main) {
-        __ui_display->ui->ui_main(__ui_display->ui_api, __ui_display->private); //刷新主页
+        __ui_display->ui->ui_main(__ui_display->ui_api, __ui_display->private); //Refresh homepage
     }
     __ui_display->this_menu = MENU_MAIN;
 }
 
 
-//=================================================================================//
-// @brief: 子界面显示实例化函数
-// api 对应 ui_set_tmp_menu
-//=================================================================================//
+//==================================================================================//
+// @brief: The sub-interface displays the instantiation function
+// api corresponds to ui_set_tmp_menu
+//==================================================================================//
 static void __ui_user_action(int menu, u16 ret_time, u32 arg, void (*timeout_cb)(u8 menu))
 {
     int ret = false;
-    if (menu != __ui_display->this_menu) {//如果显示的子页面和当前不一样，则回调注册的回调函数
+    if (menu != __ui_display->this_menu) {//If the displayed subpage is different from the current one, the registered callback function will be called.
         if (__ui_display->timeout_cb) {
             __ui_display->timeout_cb(__ui_display->this_menu);
             __ui_display->timeout_cb = NULL;
@@ -297,28 +297,28 @@ static void __ui_user_action(int menu, u16 ret_time, u32 arg, void (*timeout_cb)
     __ui_display->tmp_menu_ret_cnt = ret_time;
     __ui_display->timeout_cb = timeout_cb;
     __ui_display->this_menu = menu;
-    if (__ui_display->ui && __ui_display->ui->ui_user) {//判断使用有指向的主页，有的则优先主页处理
+    if (__ui_display->ui && __ui_display->ui->ui_user) {//Determine whether to use the home page that has the link, or give priority to the home page for processing.
         ret =  __ui_display->ui->ui_user(__ui_display->ui_api, __ui_display->private, menu, arg);
     }
     if (ret != true) {
-        ui_common(__ui_display->ui_api, __ui_display->private, menu, arg);   //公共显示
+        ui_common(__ui_display->ui_api, __ui_display->private, menu, arg);   //public display
     }
 }
 
-//=================================================================================//
-// @brief: 主界面显示实例化函数
-//=================================================================================//
+//==================================================================================//
+// @brief: The main interface displays the instantiation function
+//==================================================================================//
 static void __ui_main_close_action()
 {
-    __ui_display->auto_reflash_time = 0;//停止自动计数
+    __ui_display->auto_reflash_time = 0;//Stop automatic counting
     __ui_display->tmp_menu_ret_cnt = 0;
     __ui_display->time_count        = 0;
 
-    if (__ui_display->timeout_cb) {//检测回调
+    if (__ui_display->timeout_cb) {//Detect callbacks
         __ui_display->timeout_cb(__ui_display->this_menu);
         __ui_display->timeout_cb = NULL;
     }
-    if (__ui_display->ui && __ui_display->ui->close) {//掉用关闭
+    if (__ui_display->ui && __ui_display->ui->close) {//Disabled and closed
         __ui_display->ui->close(__ui_display->ui_api, __ui_display->private);
         __ui_display->ui = NULL;
         __ui_display->private = NULL;
@@ -331,10 +331,10 @@ static void __ui_main_close_action()
 
 
 
-//=================================================================================//
-// @brief: 主界面显示实例化函数
-// api 对应 ui_set_tmp_menu
-//=================================================================================//
+//==================================================================================//
+// @brief: The main interface displays the instantiation function
+// api corresponds to ui_set_tmp_menu
+//==================================================================================//
 static void __ui_main_open_action(int cur_main)
 {
     const struct ui_dis_api *ui;
@@ -381,11 +381,11 @@ static void ui_task(void *p)
     os_sem_post(&__ui_display->sem);
     sys_timer_add(NULL, ui_strick_loop, 100); //500ms
     while (1) {
-        ret = os_taskq_pend(NULL, msg, ARRAY_SIZE(msg)); //500ms_reflash
+        ret = os_taskq_pend(NULL, msg, ARRAY_SIZE(msg)); //500ms reflash
         if (ret != OS_TASKQ) {
             continue;
         }
-        switch (msg[0]) { //action
+        switch (msg[0]) { //Action
         case UI_MSG_EXIT:
             os_sem_post((OS_SEM *)msg[1]);
             os_time_dly(10000);

@@ -10,7 +10,7 @@
 #include "media/audio_decoder.h"
 #include "file_operate/file_manager.h"
 #include "audio_dec/audio_dec_file.h"
-///播放参数，文件扫描时用，文件后缀等
+///Playback parameters, used for file scanning, file suffix, etc.
 static const char scan_parm[] = "-t"
 #if (TCFG_DEC_MP3_ENABLE)
                                 "MP1MP2MP3"
@@ -82,21 +82,21 @@ void general_player_stop(u8 fsn_release)
     if (__this == NULL) {
         return ;
     }
-    ///停止解码
+    ///Stop decoding
     file_dec_close();
     if (__this->file) {
         fclose(__this->file);
         __this->file = NULL;
     }
     if (fsn_release && __this->fsn) {
-        ///根据播放情景， 通过设定flag决定是否需要释放fscan， 释放后需要重新扫盘!!!
+        ///According to the playback scenario, you can decide whether to release fscan by setting the flag. After releasing, you need to scan the disk again!!!
         dev_manager_scan_disk_release(__this->fsn);
         __this->fsn = NULL;
     }
 }
 
 
-//可以添加播放回调函数
+//You can add a playback callback function
 static int general_player_decode_start(FILE *file)
 {
     int ret = 0;
@@ -127,7 +127,7 @@ static const char *general_player_get_phy_dev(int *len)
         if (logo) {
             char *str = strstr(logo, "_rec");
             if (str) {
-                ///录音设备,切换到音乐设备播放
+                ///Recording device, switch to music device for playback
                 if (len) {
                     *len =  strlen(logo) - strlen(str);
                 }
@@ -147,9 +147,9 @@ static const char *general_player_get_phy_dev(int *len)
 
 int general_player_scandisk_break(void)
 {
-    ///注意：
-    ///需要break fsn的事件， 请在这里拦截,
-    ///需要结合MUSIC_PLAYER_ERR_FSCAN错误，做相应的处理
+    ///Note:
+    ///Events that require break fsn, please intercept here.
+    ///It is necessary to combine the MUSIC_PLAYER_ERR_FSCAN error and handle it accordingly.
     int msg[32] = {0};
     struct sys_event *event = NULL;
     char *logo = NULL;
@@ -169,19 +169,19 @@ int general_player_scandisk_break(void)
                 if ((u32)event->arg == DEVICE_EVENT_FROM_OTG) {
                     evt_logo = (char *)"udisk0";
                 }
-                ///设备上下线底层推出的设备逻辑盘符是跟跟音乐设备一致的（音乐/录音设备, 详细看接口注释）
+                ///The logical drive letter of the device launched at the bottom of the device is consistent with the music device (music/recording device, please see the interface notes for details)
                 int str_len   = 0;
                 logo = general_player_get_phy_dev(&str_len);
                 //logo = dev_manager_get_logo(__this->dev);
-                ///响应设备插拔打断
+                ///Respond to device plugging and unplugging interruptions
                 if (event->u.dev.event == DEVICE_EVENT_OUT) {
                     log_i("__func__ = %s logo=%s evt_logo=%s %d\n", __FUNCTION__, logo, evt_logo, str_len);
                     if (logo && (0 == memcmp(logo, evt_logo, str_len))) {
-                        ///相同的设备才响应
+                        ///Only the same device will respond
                         __this->scandisk_break = 1;
                     }
                 } else {
-                    ///响应新设备上线
+                    ///Respond to new equipment coming online
                     __this->scandisk_break = 1;
                 }
                 if (__this->scandisk_break == 0) {
@@ -200,7 +200,7 @@ int general_player_scandisk_break(void)
         case SYS_KEY_EVENT:
             switch (event->u.key.event) {
             case KEY_CHANGE_MODE:
-                ///响应切换模式事件
+                ///Respond to switch mode events
                 __this->scandisk_break = 1;
                 break;
             }
@@ -209,7 +209,7 @@ int general_player_scandisk_break(void)
         break;
     }
     if (__this->scandisk_break) {
-        ///查询到需要打断的事件， 返回1， 并且重新推送一次该事件,跑主循环处理流程
+        ///Query the event that needs to be interrupted, return 1, and push the event again to run the main loop processing process
         printf("\n--func=%s, line=%d\n", __FUNCTION__, __LINE__);
         sys_event_notify(event);
         printf("scandisk_break!!!!!!\n");

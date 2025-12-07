@@ -5,14 +5,14 @@
 
 
 //=======================================================//
-//                    默认宏配置定义                     //
+//                    Default macro configuration definition //
 //=======================================================//
 #ifndef SDFILE_STORAGE
 #define SDFILE_STORAGE 			0
 #endif /* #ifndef SDFILE_STORAGE */
 
 #define NOR_SDFILE_ENABLE  1
-/********* sdfile 文件头 **********/
+/********* sdfile file header **********/
 #define SDFILE_NAME_LEN 			16
 
 typedef struct sdfile_file_head {
@@ -27,29 +27,29 @@ typedef struct sdfile_file_head {
 } SDFILE_FILE_HEAD;
 
 #if 0
-////////////////////////////sdfile_file_head成员详细说明///////////////////////////////////////
+////////////////////////////Detailed description of sdfile_file_head member//////////////////////////////////////////
 typedef struct SDFILEJL_FILE_HEAD {
-    u16 u16Crc;     // 结构体自身校验码
-    u16 u16DataCrc; // 文件数据校验码
-    u32 u32Address; // 数据存储地址
-    u32 u32Length;  // 数据长度
-    u8 u8Attribute; // 属性
-    u8 u8Res;       // 保留数据
-    u16 u16Index;   // 文件编号，从大到小排列，编号为0时，代表后面没有文件
-    char szFileName[16];// 文件名
+    u16 u16Crc; //Structure's own check code
+    u16 u16DataCrc; //File data check code
+    u32 u32Address; //Data storage address
+    u32 u32Length; //data length
+    u8 u8Attribute; //attribute
+    u8 u8Res; //retain data
+    u16 u16Index; //File numbers, arranged from large to small. When the number is 0, it means there is no file behind it.
+    char szFileName[16];//File name
 } JL_SDFILE_HEAD;
 
-////////////////////////////flash_head成员详细说明///////////////////////////////////////
+////////////////////////////flash_head member details //////////////////////////////////////////
 typedef struct SDFILEJL_FLASH_HEAD_V2 {
-    u16 u16Crc;             // 结构体自身校验码
-    u16 u16SizeForBurner;   // 为烧写器保留的空间大小
-    char vid[4];    		// 存放VID信息，长度是4个byte
-    u32 u32FlashSize;       // FLASH大小,由isd_download计算得出
-    u8 u8FsVersion;         // flash类型：BR18(0)/BR22(1)
-    u8 u8BlockAlingnModulus;// 对齐系数，对齐的值=对齐系数*256
-    u8 u8Res;          		// 保留
-    u8 u8SpecialOptFlag;    // 用于标记是否需要生成2种flash格式的标记位，目前只用1位
-    char pid[16];    		// 存放PID信息，长度是16个byte
+    u16 u16Crc; //Structure's own check code
+    u16 u16SizeForBurner; //The size of space reserved for the burner
+    char vid[4]; //Storage VID information, length is 4 bytes
+    u32 u32FlashSize; //FLASH size, calculated by isd_download
+    u8 u8FsVersion; //flash type: BR18(0)/BR22(1)
+    u8 u8BlockAlingnModulus; //Alignment coefficient, aligned value = alignment coefficient *256
+    u8 u8Res; //reserved
+    u8 u8SpecialOptFlag; //Used to mark whether two flash formats need to be generated. Currently, only 1 bit is used.
+    char pid[16]; //Storage PID information, length is 16 bytes
 } SDFILEJL_FLASH_HEAD_V2;
 
 #endif
@@ -86,11 +86,11 @@ struct sdfile_scn {
     u8 deepth;
     u16 dirCounter;
     u16 fileCounter;
-    u16	fileNumber;			// 当前文件序号
+    u16	fileNumber;			// Current file serial number
     u16	totalFileNumber;
     u16	last_file_number;
-    u16 fileTotalInDir;     // 当前目录的根下有效文件的个数
-    u16 fileTotalOutDir;	// 当前目录前的文件总数，目录循环模式下，需要用它来计算文件序号
+    u16 fileTotalInDir;     // The number of valid files under the root of the current directory
+    u16 fileTotalOutDir;	// The total number of files before the current directory. In directory rotation mode, it is needed to calculate the file serial number.
     u32 sclust_id;
     const char *ftypes;
     struct sdfile_file_head head;
@@ -114,9 +114,9 @@ typedef struct sdfile_file_t {
 } SDFILE, FILE;
 
 struct vfs_attr {
-    u8 attr;		//属性
-    u32 fsize;		//文件大小
-    u32 sclust;		//地址
+    u8 attr;		//property
+    u32 fsize;		//file size
+    u32 sclust;		//address
 };
 
 SDFILE *sdfile_open(const char *path, const char *mode);
@@ -151,11 +151,11 @@ int sdfile_delete_data(SDFILE *fp);
 #if (USE_SDFILE_NEW)
 
 #ifndef SDFILE_APP_ROOT_PATH
-#define SDFILE_APP_ROOT_PATH       	SDFILE_MOUNT_PATH"/app/"  //app分区
+#define SDFILE_APP_ROOT_PATH       	SDFILE_MOUNT_PATH"/app/"  //App partition
 #endif /* #ifndef SDFILE_APP_ROOT_PATH */
 
 #ifndef SDFILE_RES_ROOT_PATH
-#define SDFILE_RES_ROOT_PATH       	SDFILE_MOUNT_PATH"/res/"  //资源文件分区
+#define SDFILE_RES_ROOT_PATH       	SDFILE_MOUNT_PATH"/res/"  //Resource file partition
 #endif /* #ifndef SDFILE_RES_ROOT_PATH */
 
 #else
@@ -165,7 +165,7 @@ int sdfile_delete_data(SDFILE *fp);
 
 #endif /* #if (USE_SDFILE_NEW) */
 
-//获取flash物理大小, 单位: Byte
+//Get the physical size of flash, unit: Byte
 u32 sdfile_get_disk_capacity(void);
 //flash addr  -> cpu addr
 u32 sdfile_flash_addr2cpu_addr(u32 offset);

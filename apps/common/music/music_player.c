@@ -16,18 +16,18 @@
 
 
 
-#define MUSIC_PLAYER_CYCLE_ALL_DEV_EN					1//FCYCLE_ALL循环模式是否使能所有设备循环
-#define MUSIC_PLAYER_PLAY_FOLDER_PREV_FIRST_FILE_EN     0//切换上一个文件夹，1：播放文件夹的第一首， 0：最后一首
+#define MUSIC_PLAYER_CYCLE_ALL_DEV_EN					1//Whether the Fcycle all cycle mode enables all devices to cycle
+#define MUSIC_PLAYER_PLAY_FOLDER_PREV_FIRST_FILE_EN     0//Switch to the previous folder, 1: play the first song of the folder, 0: the last song
 
 
-///music player总控制句柄
+///music player total control handle
 struct __music_player {
-    struct __dev 			*dev;//当前播放设备节点
-    struct vfscan			*fsn;//设备扫描句柄
-    FILE		 			*file;//当前播放文件句柄
-    FILE		 			*lrc_file;//当前播放文件句柄
-    void 					*priv;//music回调函数，私有参数
-    struct __player_parm 	parm;//回调及参数配置
+    struct __dev 			*dev;//Current playback device node
+    struct vfscan			*fsn;//Device scan handle
+    FILE		 			*file;//Current playing file handle
+    FILE		 			*lrc_file;//Current playing file handle
+    void 					*priv;//Music callback function, private parameters
+    struct __player_parm 	parm;//Callback and parameter configuration
 };
 
 static struct __music_player *music_player = NULL;
@@ -35,7 +35,7 @@ static struct __music_player *music_player = NULL;
 
 static volatile u16 magic_cnt = 0;
 
-///播放参数，文件扫描时用，文件后缀等
+///Playback parameters, used for file scanning, file suffix, etc.
 static const char scan_parm[] = "-t"
 #if (TCFG_DEC_MP3_ENABLE)
                                 "MP1MP2MP3"
@@ -76,8 +76,8 @@ static const char scan_parm[] = "-t"
 
 static volatile u8 save_mode_cnt = 0;
 static volatile u16 save_mode_timer = 0;
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player循环模式处理接口
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player loop mode processing interface
    @param
    @return
    @note
@@ -99,8 +99,8 @@ static void music_player_mode_save_do(void *priv)
     local_irq_enable();
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player释放接口
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player release interface
    @param
    @return
    @note
@@ -114,8 +114,8 @@ void music_player_destroy(void)
         __this = NULL;
     }
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player创建接口
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player creates interface
    @param
    @return
    @note
@@ -134,9 +134,9 @@ bool music_player_creat(void *priv, struct __player_parm *parm)
     ASSERT(__this->parm.scan_cb, "music_player parm error 1 !!\n");
     return true;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player播放结束处理
-   @param	 parm：结束参数
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player playback end processing
+   @param parm: end parameter
    @return
    @note
 */
@@ -148,23 +148,23 @@ int music_player_end_deal(int parm)
     u8 read_err = (u8)(parm >> 8);
     u16 magic = (u16)(parm >> 16);
     switch (event) {
-    ///文件播放结束, 包括正常播放结束和读文件错误导致的结束, 如拔掉设备产生的错误结束
+    ///The end of file playback, including the end of normal playback and the end caused by file reading errors, such as the error end caused by unplugging the device.
     case AUDIO_DEC_EVENT_END:
         log_i("AUDIO_DEC_EVENT_END\n");
         if (read_err) {
             log_e("read err, magic err = %d, %d\n", magic, magic_cnt);
             if (magic == magic_cnt - 1) {
                 if (read_err == 1) {
-                    err = MUSIC_PLAYER_ERR_FILE_READ;///文件读错误
+                    err = MUSIC_PLAYER_ERR_FILE_READ;///File read error
                 } else {
-                    err = MUSIC_PLAYER_ERR_DEV_READ;///设备读错误
+                    err = MUSIC_PLAYER_ERR_DEV_READ;///Device read error
                 }
             } else {
-                err = MUSIC_PLAYER_ERR_NULL;///序号已经对不上了， 不处理
+                err = MUSIC_PLAYER_ERR_NULL;///The serial number is no longer correct and will not be processed.
             }
 
         } else {
-            ///正常结束，自动下一曲
+            ///End normally, next song automatically
 #if (MUSIC_PLAYER_CYCLE_ALL_DEV_EN)
             u32 cur_file = music_player_get_file_cur();
             if ((music_player_get_record_play_status() == false)
@@ -181,10 +181,10 @@ int music_player_end_deal(int parm)
             err = music_player_play_auto_next();
         }
         break;
-    ///解码器产生的错误, 文件损坏等
+    ///Decoder errors, file corruption, etc.
     case AUDIO_DEC_EVENT_ERR:
         log_i("AUDIO_DEC_EVENT_ERR\n");
-        err = music_player_play_auto_next();///文件播放过程出现的错误， 自动下一曲
+        err = music_player_play_auto_next();///Error occurred during file playback, next song automatically
         break;
     default:
         break;
@@ -192,9 +192,9 @@ int music_player_end_deal(int parm)
     return err;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player解码错误处理
-   @param	 event：err事件
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player decoding error handling
+   @param event: err event
    @return
    @note
 */
@@ -204,7 +204,7 @@ int music_player_decode_err_deal(int event)
     int err = 0;
     switch (event) {
     case AUDIO_DEC_EVENT_ERR:
-        ///解码启动错误, 这里将错误码转换为music_player错误类型
+        ///Decoding startup error, here the error code is converted into music_player error type
         err = MUSIC_PLAYER_ERR_DECODE_FAIL;
         break;
     default:
@@ -213,11 +213,11 @@ int music_player_decode_err_deal(int event)
     return err;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player播放结束事件回调
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player playback end event callback
    @param
    @return
-   @note	非api层接口
+   @note non-api layer interface
 */
 /*----------------------------------------------------------------------------*/
 static void music_player_decode_event_callback(void *priv, int argc, int *argv)
@@ -244,14 +244,14 @@ static void music_player_decode_event_callback(void *priv, int argc, int *argv)
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player解码器启动接口
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player decoder startup interface
    @param
-			 file：
-			 	文件句柄
-			 dbp：
-			 	断点信息
-   @return   music_player 错误码
+			 file:
+			 	file handle
+			 dbp:
+			 	Breakpoint information
+   @return music_player error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -282,14 +282,14 @@ int music_player_decode_start(FILE *file, struct audio_dec_breakpoint *dbp)
 
     return MUSIC_PLAYER_SUCC;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放设备断点信息
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the breakpoint information of the current playback device
    @param
-			 bp：
-			 	断点缓存，外部调用提供
-			 flag：
-			 	1：需要获取歌曲断点信息及文件信息， 0：只获取文件信息
-   @return   成功与否
+			 bp:
+			 	Breakpoint cache, provided by external calls
+			 flag:
+			 	1: Need to obtain song breakpoint information and file information, 0: Only obtain file information
+   @return success or failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -305,14 +305,14 @@ bool music_player_get_playing_breakpoint(struct __breakpoint *bp, u8 flag)
         if (file_dec_is_play() == true || file_dec_is_pause() == true) {
             if (__this->file) {
                 if (flag) {
-                    ///获取断点解码信息
+                    ///Get breakpoint decoding information
                     int ret = file_dec_get_breakpoint(&bp->dbp);
                     if (ret) {
-                        ///获取断点解码信息错误
+                        ///Getting breakpoint decoding information error
                         log_e("file_dec_get_breakpoint err !!\n");
                     }
                 }
-                ///获取断点文件信息
+                ///Get breakpoint file information
                 struct vfs_attr attr = {0};
                 fget_attrs(__this->file, &attr);
                 bp->sclust = attr.sclust;
@@ -325,10 +325,10 @@ bool music_player_get_playing_breakpoint(struct __breakpoint *bp, u8 flag)
     return false;
 
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放设备文件总数
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the total number of files on the current playback device
    @param
-   @return   文件总数
+   @return total number of files
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -339,10 +339,10 @@ u16 music_player_get_file_total(void)
     }
     return 0;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放文件序号
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the serial number of the currently playing file
    @param
-   @return   当前文件序号
+   @return current file serial number
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -353,10 +353,10 @@ u16 music_player_get_file_cur(void)
     }
     return 0;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放文件所在文件夹的文件总数
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the total number of files in the folder where the currently playing file is located
    @param
-   @return   文件总数
+   @return total number of files
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -368,10 +368,10 @@ u16 music_player_get_fileindir_number(void)
     return 0;
 
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放文件所在文件夹
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the folder where the currently playing file is located
    @param
-   @return   当前文件夹序号
+   @return current folder serial number
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -383,10 +383,10 @@ u16 music_player_get_dir_cur(void)
     return 0;
 
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取文件夹总数
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Get the total number of folders
    @param
-   @return   文件夹总数
+   @return total number of folders
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -398,11 +398,11 @@ u16 music_player_get_dir_total(void)
     return 0;
 
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取文件句柄
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player gets the file handle
    @param
-   @return   文件句柄
-   @note	 需要注意文件句柄的生命周期
+   @return file handle
+   @note You need to pay attention to the life cycle of the file handle
 */
 /*----------------------------------------------------------------------------*/
 FILE *music_player_get_file_hdl(void)
@@ -412,10 +412,10 @@ FILE *music_player_get_file_hdl(void)
     }
     return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取文件簇号
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player gets the file cluster number
    @param
-   @return   文件簇号, -1:无效
+   @return file cluster number, -1: invalid
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -429,10 +429,10 @@ u32 music_player_get_file_sclust(void)
     }
     return (u32) - 1;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放设备盘符
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the drive letter of the current playback device
    @param
-   @return   设备盘符
+   @return device drive letter
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -443,10 +443,10 @@ char *music_player_get_dev_cur(void)
     }
     return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放设备下一个设备
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the next device of the current playing device
    @param
-   @return   设备盘符
+   @return device drive letter
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -456,7 +456,7 @@ char *music_player_get_dev_next(u8 auto_next)
         if (auto_next) {
             return dev_manager_get_logo(dev_manager_find_next(__this->dev, 1));
         } else {
-            //跳过录音设备
+            //skip recording device
             struct __dev *next = dev_manager_find_next(__this->dev, 1);
             if (next) {
                 char *logo = dev_manager_get_logo(next);
@@ -466,13 +466,13 @@ char *music_player_get_dev_next(u8 auto_next)
                         char *cur_phy_logo = dev_manager_get_phy_logo(__this->dev);
                         char *next_phy_logo = dev_manager_get_phy_logo(next);
                         if (cur_phy_logo && next_phy_logo && strcmp(cur_phy_logo, next_phy_logo) == 0)	{
-                            //是同一个物理设备的录音设别， 跳过
+                            //are recording devices of the same physical device, skip
                             next = dev_manager_find_next(next, 1);
                             if (next != __this->dev) {
                                 logo = dev_manager_get_logo(next);
                                 return logo;
                             } else {
-                                //没有其他设备了(只有录音文件夹设备及本身)
+                                //There are no other devices (only the recording folder device and itself)
                                 return NULL;
                             }
                         }
@@ -484,10 +484,10 @@ char *music_player_get_dev_next(u8 auto_next)
     }
     return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放设备上一个设备
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the previous device of the current playing device
    @param
-   @return   设备盘符
+   @return device drive letter
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -498,13 +498,13 @@ char *music_player_get_dev_prev(void)
     }
     return NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放状态
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player gets the current playback status
    @param
-   @return   返回值如：
-  				 FILE_DEC_STATUS_STOP,//解码停止
-  				 FILE_DEC_STATUS_PLAY,//正在解码
-  				 FILE_DEC_STATUS_PAUSE,//解码暂停
+   @return The return value is as follows:
+  				 FILE_DEC_STATUS_STOP,//Decoding stops
+  				 FILE_DEC_STATUS_PLAY,//Decoding
+  				 FILE_DEC_STATUS_PAUSE,//Decoding pause
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -519,10 +519,10 @@ int music_player_get_play_status(void)
         return FILE_DEC_STATUS_STOP;
     }
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放歌曲时间
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the current playing song time
    @param
-   @return   当前播放时间
+   @return current playback time
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -533,10 +533,10 @@ int music_player_get_dec_cur_time(void)
     }
     return 0;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放歌曲总时间
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the total time of the currently playing song
    @param
-   @return   当前播放总时间
+   @return current total playback time
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -547,10 +547,10 @@ int music_player_get_dec_total_time(void)
     }
     return 0;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放循环模式
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the current playback loop mode
    @param
-   @return   当前播放循环模式
+   @return current playback loop mode
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -558,11 +558,11 @@ u8 music_player_get_repeat_mode(void)
 {
     return app_var.cycle_mode;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前播放对应的music设备
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the music device corresponding to the current playback
    @param
-   @return   设备盘符
-   @note	 播放录音区分时，可以通过该接口判断当前播放的音乐设备是什么以便做录音区分判断
+   @return device drive letter
+   @note When playing recording distinction, you can use this interface to determine what music device is currently playing so that you can make recording distinction judgments.
 */
 /*----------------------------------------------------------------------------*/
 char *music_player_get_cur_music_dev(void)
@@ -573,7 +573,7 @@ char *music_player_get_cur_music_dev(void)
         if (logo) {
             char *str = strstr(logo, "_rec");
             if (str) {
-                ///录音设备,切换到音乐设备播放
+                ///Recording device, switch to music device for playback
                 strncpy(music_dev_logo, logo, strlen(logo) - strlen(str));
                 logo = dev_manager_get_logo(dev_manager_find_spec(music_dev_logo, 1));
             }
@@ -590,7 +590,7 @@ const char *music_player_get_phy_dev(int *len)
         if (logo) {
             char *str = strstr(logo, "_rec");
             if (str) {
-                ///录音设备,切换到音乐设备播放
+                ///Recording device, switch to music device for playback
                 if (len) {
                     *len =  strlen(logo) - strlen(str);
                 }
@@ -610,11 +610,11 @@ const char *music_player_get_phy_dev(int *len)
 
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player获取当前录音区分播放状态
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player Gets the current recording playback status
    @param
-   @return   true：录音文件夹播放, false：非录音文件夹播放
-   @note	 播放录音区分时，可以通过该接口判断当前播放的是录音文件夹还是非录音文件夹
+   @return true: Play in the recording folder, false: Play in the non-recording folder
+   @note When playing recordings, you can use this interface to determine whether the current playing folder is a recording folder or a non-recording folder.
 */
 /*----------------------------------------------------------------------------*/
 bool music_player_get_record_play_status(void)
@@ -631,12 +631,12 @@ bool music_player_get_record_play_status(void)
     return false;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player从设备列表里面往前或往后找设备，并且过滤掉指定字符串的设备
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player searches the device list forward or backward, and filters out the devices with the specified string
    @param
-   			flit:过滤字符串， 查找设备时发现设备logo包含这个字符串的会被过滤
-			direct：查找方向， 1:往后， 0：往前
-   @return   查找到符合条件的设备逻辑盘符， 找不到返回NULL
+   			flit: Filter string. When searching for a device, if the device logo contains this string, it will be filtered.
+			direct: search direction, 1: backward, 0: forward
+   @return The logical drive letter of the device that meets the conditions is found. If not found, NULL is returned.
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -676,8 +676,8 @@ char *music_player_get_dev_flit(char *flit, u8 direct)
     return NULL;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player播放/暂停
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player play/pause
    @param
    @return
    @note
@@ -690,14 +690,14 @@ int music_player_pp(void)
     }
     return MUSIC_PLAYER_ERR_NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player解码停止
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player decoding stopped
    @param
 			 fsn_release：
-				1：释放扫盘句柄
-				0：不释放扫盘句柄
+				1: Release the disk sweep handle
+				0: Do not release the disk sweep handle
    @return
-   @note	 如果释放了扫盘句柄，需要重新扫盘，否则播放失败
+   @note If the disk scanning handle is released, you need to scan the disk again, otherwise the playback will fail.
 */
 /*----------------------------------------------------------------------------*/
 void music_player_stop(u8 fsn_release)
@@ -710,7 +710,7 @@ void music_player_stop(u8 fsn_release)
     extern void lrc_set_analysis_flag(u8 flag);
     lrc_set_analysis_flag(0);
 #endif
-    ///停止解码
+    ///Stop decoding
     file_dec_close();
     if (__this->file) {
         fclose(__this->file);
@@ -723,16 +723,16 @@ void music_player_stop(u8 fsn_release)
     }
 
     if (fsn_release && __this->fsn) {
-        ///根据播放情景， 通过设定flag决定是否需要释放fscan， 释放后需要重新扫盘!!!
+        ///According to the playback scenario, you can decide whether to release fscan by setting the flag. After releasing, you need to scan the disk again!!!
         dev_manager_scan_disk_release(__this->fsn);
         __this->fsn = NULL;
     }
-    //检查整理VM
+    //Check and organize vm
     vm_check_all(0);
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player快进
-   @param	 step：快进步进
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player fast forward
+   @param step：Quickly advance
    @return
    @note
 */
@@ -743,9 +743,9 @@ void music_player_ff(int step)
         file_dec_FF(step);
     }
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player快退
-   @param	 step：快退步进
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player rewind
+   @param step: fast backward and forward
    @return
    @note
 */
@@ -756,14 +756,14 @@ void music_player_fr(int step)
         file_dec_FR(step);
     }
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player设置播放循环模式
-   @param	 mode：循环模式
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player sets the playback loop mode
+   @param mode: loop mode
 				FCYCLE_ALL
 				FCYCLE_ONE
 				FCYCLE_FOLDER
 				FCYCLE_RANDOM
-   @return  循环模式
+   @return loop pattern
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -788,10 +788,10 @@ int music_player_set_repeat_mode(u8 mode)
     }
     return -1;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player切换循环模式
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player switches loop mode
    @param
-   @return   循环模式
+   @return loop pattern
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -806,17 +806,17 @@ int music_player_change_repeat_mode(void)
     }
     return -1;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player删除当前播放文件,并播放下一曲
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player deletes the currently playing file and plays the next song
    @param
-   @return   播放错误码
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
 int music_player_delete_playing_file(void)
 {
     if (__this && __this->file) {
-        ///获取当前播放文件序号， 文件删除之后， 播放下一曲
+        ///Get the serial number of the currently playing file. After the file is deleted, play the next song.
         int err = 0;
         int cur_file = music_player_get_file_cur();
         char *cur_dev = music_player_get_dev_cur();
@@ -827,16 +827,16 @@ int music_player_delete_playing_file(void)
         } else {
             log_info("[%s, %d] ok, play next file\n", __FUNCTION__, __LINE__);
             __this->file = NULL;
-            __this->dev = NULL;//目的重新扫盘， 更新文件总数
+            __this->dev = NULL;//Purpose: Scan the disk again and update the total number of files
             return music_player_play_by_number(cur_dev, cur_file);
         }
     }
     return MUSIC_PLAYER_ERR_NULL;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player播放上一曲
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player plays the previous song
    @param
-   @return   播放错误码
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -844,23 +844,23 @@ int music_player_play_prev_cycle_single_dev(void)
 {
     ///close player first
     music_player_stop(0);
-    ///check dev, 检查设备是否有掉线
+    ///check dev, check whether the device is offline
     if (dev_manager_online_check(__this->dev, 1) == 0) {
         return MUSIC_PLAYER_ERR_DEV_OFFLINE;
     }
-    ///不需要重新找设备、扫盘
+    ///No need to find new equipment or scan disks
     if (__this->fsn == NULL) {
         return MUSIC_PLAYER_ERR_FSCAN;
     }
     ///get file
-    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_PREV_FILE, 0, __this->parm.scan_cb);///选择上一曲
+    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_PREV_FILE, 0, __this->parm.scan_cb);///Select previous song
     if (__this->file == NULL) {
         return MUSIC_PLAYER_ERR_FILE_NOFOUND;
     }
     ///start decoder
     int err = music_player_decode_start(__this->file, 0);
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
@@ -885,10 +885,10 @@ int music_player_play_prev(void)
     return err;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player播放下一曲
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_playerplay next song
    @param
-   @return   播放错误码
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -896,23 +896,23 @@ int music_player_play_next_cycle_single_dev(void)
 {
     ///close player first
     music_player_stop(0);
-    ///check dev, 检查设备是否有掉线
+    ///check dev, check whether the device is offline
     if (dev_manager_online_check(__this->dev, 1) == 0) {
         return MUSIC_PLAYER_ERR_DEV_OFFLINE;
     }
-    ///不需要重新找设备、扫盘
+    ///No need to find new equipment or scan disks
     if (__this->fsn == NULL) {
         return MUSIC_PLAYER_ERR_FSCAN;
     }
     ///get file
-    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_NEXT_FILE, 0, __this->parm.scan_cb);///选择下一曲
+    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_NEXT_FILE, 0, __this->parm.scan_cb);///Select next song
     if (__this->file == NULL) {
         return MUSIC_PLAYER_ERR_FILE_NOFOUND;
     }
     ///start decoder
     int err = music_player_decode_start(__this->file, 0);
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
@@ -937,10 +937,10 @@ int music_player_play_next(void)
     return err;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player播放第一曲
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player plays the first song
    @param
-   @return   播放错误码
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -951,7 +951,7 @@ int music_player_play_first_file(char *logo)
         if (dev_manager_online_check(__this->dev, 1) == 0) {
             return MUSIC_PLAYER_ERR_DEV_OFFLINE;
         }
-        ///没有指定设备不需要找设备， 不需要扫描
+        ///If there is no specified device, there is no need to find the device or scan.
     } else {
         music_player_stop(1);
         __this->dev = dev_manager_find_spec(logo, 1);
@@ -971,16 +971,16 @@ int music_player_play_first_file(char *logo)
     ///start decoder
     int err = music_player_decode_start(__this->file, 0);
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player播放最后一曲
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player plays the last song
    @param
-   @return   播放错误码
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -991,7 +991,7 @@ int music_player_play_last_file(char *logo)
         if (dev_manager_online_check(__this->dev, 1) == 0) {
             return MUSIC_PLAYER_ERR_DEV_OFFLINE;
         }
-        ///没有指定设备不需要找设备， 不需要扫描
+        ///If there is no specified device, there is no need to find the device or scan.
     } else {
         music_player_stop(1);
         __this->dev = dev_manager_find_spec(logo, 1);
@@ -1011,16 +1011,16 @@ int music_player_play_last_file(char *logo)
     ///start decoder
     int err = music_player_decode_start(__this->file, 0);
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player自动播放下一曲
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player automatically plays the next song
    @param
-   @return   播放错误码
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1028,32 +1028,32 @@ int music_player_play_auto_next(void)
 {
     ///close player first
     music_player_stop(0);
-    ///get dev, 检查设备是否有掉线
+    ///get dev, check whether the device is offline
     if (dev_manager_online_check(__this->dev, 1) == 0) {
         return MUSIC_PLAYER_ERR_DEV_OFFLINE;
     }
-    ///不需要重新找设备、扫盘
+    ///No need to find new equipment or scan disks
     if (__this->fsn == NULL) {
         return MUSIC_PLAYER_ERR_FSCAN;
     }
     ///get file
-    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_AUTO_FILE, 0, __this->parm.scan_cb);///选择自动下一曲
+    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_AUTO_FILE, 0, __this->parm.scan_cb);///Select automatic next song
     if (__this->file == NULL) {
         return MUSIC_PLAYER_ERR_FILE_NOFOUND;
     }
     ///start decoder
     int err = music_player_decode_start(__this->file, 0);
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player上一个文件夹
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_playerPrevious folder
    @param
-   @return   播放错误码
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1061,16 +1061,16 @@ int music_player_play_folder_prev(void)
 {
     ///close player first
     music_player_stop(0);
-    ///get dev, 检查设备是否有掉线
+    ///get dev, check whether the device is offline
     if (dev_manager_online_check(__this->dev, 1) == 0) {
         return MUSIC_PLAYER_ERR_DEV_OFFLINE;
     }
-    ///不需要重新找设备、扫盘
+    ///No need to find new equipment or scan disks
     if (__this->fsn == NULL) {
         return MUSIC_PLAYER_ERR_FSCAN;
     }
     ///get file
-    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_PREV_FOLDER_FILE, 0, __this->parm.scan_cb);///选择播放上一个文件夹
+    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_PREV_FOLDER_FILE, 0, __this->parm.scan_cb);///Select to play the previous folder
     if (__this->file == NULL) {
         return MUSIC_PLAYER_ERR_FILE_NOFOUND;
     }
@@ -1081,9 +1081,9 @@ int music_player_play_folder_prev(void)
         return MUSIC_PLAYER_ERR_FILE_NOFOUND;
     }
 
-    //先关掉文件
+    //Close the file first
     fclose(__this->file);
-    //播放文件夹第一首
+    //Play the first song in the folder
     __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_NUMBER, folder_info.fileStart, __this->parm.scan_cb);
     if (__this->file == NULL) {
         return MUSIC_PLAYER_ERR_FILE_NOFOUND;
@@ -1092,16 +1092,16 @@ int music_player_play_folder_prev(void)
     ///start decoder
     int err = music_player_decode_start(__this->file, 0);
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player下一个文件夹
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_playernext folder
    @param
-   @return   播放错误码
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1109,32 +1109,32 @@ int music_player_play_folder_next(void)
 {
     ///close player first
     music_player_stop(0);
-    ///get dev, 检查设备是否有掉线
+    ///get dev, check whether the device is offline
     if (dev_manager_online_check(__this->dev, 1) == 0) {
         return MUSIC_PLAYER_ERR_DEV_OFFLINE;
     }
-    ///不需要重新找设备、扫盘
+    ///No need to find new equipment or scan disks
     if (__this->fsn == NULL) {
         return MUSIC_PLAYER_ERR_FSCAN;
     }
     ///get file
-    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_NEXT_FOLDER_FILE, 0, __this->parm.scan_cb);///选择播放上一个文件夹
+    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_NEXT_FOLDER_FILE, 0, __this->parm.scan_cb);///Select to play the previous folder
     if (__this->file == NULL) {
         return MUSIC_PLAYER_ERR_FILE_NOFOUND;
     }
     ///start decoder
     int err = music_player_decode_start(__this->file, 0);
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player上一个设备
-   @param	 bp：断点信息
-   @return   播放错误码
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_playerPrevious device
+   @param bp: breakpoint information
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1154,7 +1154,7 @@ int music_player_play_devcie_prev(struct __breakpoint *bp)
     }
     int err = 0;
     if (bp) {
-        __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_SCLUST, bp->sclust, __this->parm.scan_cb);//根据文件簇号查找断点文件
+        __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_SCLUST, bp->sclust, __this->parm.scan_cb);//Find breakpoint files based on file cluster number
         if (__this->file == NULL) {
             return MUSIC_PLAYER_ERR_FILE_NOFOUND;
         }
@@ -1168,16 +1168,16 @@ int music_player_play_devcie_prev(struct __breakpoint *bp)
         err = music_player_decode_start(__this->file, 0);
     }
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player下一个设备
-   @param	 bp：断点信息
-   @return   播放错误码
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_playerNext device
+   @param bp: breakpoint information
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1197,31 +1197,31 @@ int music_player_play_devcie_next(struct __breakpoint *bp)
     }
     int err = 0;
     if (bp) {
-        __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_SCLUST, bp->sclust, __this->parm.scan_cb);//根据文件簇号查找断点文件
+        __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_SCLUST, bp->sclust, __this->parm.scan_cb);//Find breakpoint files based on file cluster number
         if (__this->file == NULL) {
             return MUSIC_PLAYER_ERR_FILE_NOFOUND;
         }
         err = music_player_decode_start(__this->file, &(bp->dbp));
     } else {
-        __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_FIRST_FILE, 0, __this->parm.scan_cb);//选择第一个文件播放
+        __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_FIRST_FILE, 0, __this->parm.scan_cb);//Select the first file to play
         if (__this->file == NULL) {
             return MUSIC_PLAYER_ERR_FILE_NOFOUND;
         }
         err = music_player_decode_start(__this->file, 0);
     }
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player断点播放指定设备
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player breakpoint to play the specified device
    @param
-   			 logo：逻辑盘符，如：sd0/sd1/udisk0
-   			 bp：断点信息
-   @return   播放错误码
+   			 logo: logical drive letter, such as: sd0/sd1/udisk0
+   			 bp: breakpoint information
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1237,7 +1237,7 @@ int music_player_play_by_breakpoint(char *logo, struct __breakpoint *bp)
         if (dev_manager_online_check(__this->dev, 1) == 0) {
             return MUSIC_PLAYER_ERR_DEV_OFFLINE;
         }
-        ///没有指定设备不需要找设备， 不需要扫描
+        ///If there is no specified device, there is no need to find the device or scan.
     } else {
         music_player_stop(1);
         __this->dev = dev_manager_find_spec(logo, 1);
@@ -1245,19 +1245,19 @@ int music_player_play_by_breakpoint(char *logo, struct __breakpoint *bp)
             return MUSIC_PLAYER_ERR_DEV_NOFOUND;
         }
         bp_flag = 0;
-        set_bp_info(bp->sclust, bp->fsize, &bp_flag); //断点若有效把bp_flag置1,注意后面要用put_bp_info释放资源
+        set_bp_info(bp->sclust, bp->fsize, &bp_flag); //If the breakpoint is valid, set the bp flag to 1. Please note that you need to use put bp info later to release the resources.
         __this->fsn = dev_manager_scan_disk(__this->dev, NULL, scan_parm, app_var.cycle_mode, __this->parm.scan_cb);
     }
     if (__this->fsn == NULL) {
         put_bp_info();
         return MUSIC_PLAYER_ERR_FSCAN;
     }
-    if (!bp_flag) { //断点无效
+    if (!bp_flag) { //Breakpoint is invalid
         put_bp_info();
         return MUSIC_PLAYER_ERR_PARM;
     }
     ///get file
-    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_SCLUST, bp->sclust, __this->parm.scan_cb);//根据文件簇号查找断点文件
+    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_SCLUST, bp->sclust, __this->parm.scan_cb);//Find breakpoint files based on file cluster number
     put_bp_info();
     if (__this->file == NULL) {
         return MUSIC_PLAYER_ERR_FILE_NOFOUND;
@@ -1272,18 +1272,18 @@ int music_player_play_by_breakpoint(char *logo, struct __breakpoint *bp)
     ///start decoder
     int err = music_player_decode_start(__this->file, &(bp->dbp));
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player序号播放指定设备
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player serial number plays the specified device
    @param
-   			 logo：逻辑盘符，如：sd0/sd1/udisk0
-   			 number：指定播放序号
-   @return   播放错误码
+   			 logo: logical drive letter, such as: sd0/sd1/udisk0
+   			 number: Specify the playback sequence number
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1295,7 +1295,7 @@ int music_player_play_by_number(char *logo, u32 number)
         if (dev_manager_online_check(__this->dev, 1) == 0) {
             return MUSIC_PLAYER_ERR_DEV_OFFLINE;
         }
-        ///没有指定设备不需要找设备， 不需要扫描
+        ///If there is no specified device, there is no need to find the device or scan.
     } else {
         music_player_stop(1);
         __this->dev = dev_manager_find_spec(logo, 1);
@@ -1316,18 +1316,18 @@ int music_player_play_by_number(char *logo, u32 number)
     ///start decoder
     int err = music_player_decode_start(__this->file, 0);
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player簇号播放指定设备
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player cluster number plays the specified device
    @param
-   			 logo：逻辑盘符，如：sd0/sd1/udisk0
-   			 sclust：指定播放簇号
-   @return   播放错误码
+   			 logo: logical drive letter, such as: sd0/sd1/udisk0
+   			 sclust: Specify the playback cluster number
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1339,7 +1339,7 @@ int music_player_play_by_sclust(char *logo, u32 sclust)
         if (dev_manager_online_check(__this->dev, 1) == 0) {
             return MUSIC_PLAYER_ERR_DEV_OFFLINE;
         }
-        ///没有指定设备不需要找设备， 不需要扫描
+        ///If there is no specified device, there is no need to find the device or scan.
     } else {
         music_player_stop(1);
         __this->dev = dev_manager_find_spec(logo, 1);
@@ -1352,25 +1352,25 @@ int music_player_play_by_sclust(char *logo, u32 sclust)
         return MUSIC_PLAYER_ERR_FSCAN;
     }
     ///get file
-    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_SCLUST, sclust, __this->parm.scan_cb);//根据簇号查找文件
+    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_SCLUST, sclust, __this->parm.scan_cb);//Find files based on cluster number
     if (__this->file == NULL) {
         return MUSIC_PLAYER_ERR_FILE_NOFOUND;
     }
     ///start decoder
     int err = music_player_decode_start(__this->file, 0);
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player路径播放指定设备
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_player path plays the specified device
    @param
-   			 logo：逻辑盘符，如：sd0/sd1/udisk0, 设置为NULL，为默认当前播放设备
-   			 path：指定播放路径
-   @return   播放错误码
+   			 logo: logical drive letter, such as: sd0/sd1/udisk0, set to NULL, which is the default current playback device
+   			 path: Specify the playback path
+   @return playback error code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1384,7 +1384,7 @@ int music_player_play_by_path(char *logo, const char *path)
         if (dev_manager_online_check(__this->dev, 1) == 0) {
             return MUSIC_PLAYER_ERR_DEV_OFFLINE;
         }
-        ///没有指定设备不需要找设备， 不需要扫描
+        ///If there is no specified device, there is no need to find the device or scan.
     } else {
         music_player_stop(1);
         __this->dev = dev_manager_find_spec(logo, 1);
@@ -1397,27 +1397,27 @@ int music_player_play_by_path(char *logo, const char *path)
         return MUSIC_PLAYER_ERR_FSCAN;
     }
     ///get file
-    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_PATH, (int)path, __this->parm.scan_cb);//根据簇号查找文件
+    __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_PATH, (int)path, __this->parm.scan_cb);//Find files based on cluster number
     if (__this->file == NULL) {
         return MUSIC_PLAYER_ERR_FILE_NOFOUND;
     }
     ///start decoder
     int err = music_player_decode_start(__this->file, 0);
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
     }
     return err;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music_player录音区分切换播放
+//*------------------------------------------------------------------------------------------*/
+/**@brief music_playerRecording distinction switching playback
    @param
-   			 logo：逻辑盘符，如：sd0/sd1/udisk0, 设置为NULL，为默认当前播放设备
-   			 bp：断点信息
-   @return   播放错误码
-   @note	 通过指定设备盘符，接口内部通过解析盘符是否"_rec"
-   			 来确定是切换到录音播放设备还是非录音播放设备
+   			 logo: logical drive letter, such as: sd0/sd1/udisk0, set to NULL, which is the default current playback device
+   			 bp: breakpoint information
+   @return playback error code
+   @note By specifying the device drive letter, the interface internally parses whether the drive letter is "_rec"
+   			 to determine whether to switch to a recording and playback device or a non-recording and playback device
 */
 /*----------------------------------------------------------------------------*/
 int music_player_play_record_folder(char *logo, struct __breakpoint *bp)
@@ -1435,16 +1435,16 @@ int music_player_play_record_folder(char *logo, struct __breakpoint *bp)
         }
     }
 
-    ///判断是否是录音设备
+    ///Determine whether it is a recording device
     char *str = strstr(logo, "_rec");
     if (str == NULL) {
-        ///是非录音设备，切换到录音设备播放
+        ///It is a non-recording device, switch to the recording device for playback
         sprintf(rec_dev_logo, "%s%s", logo, "_rec");
         dev = dev_manager_find_spec(rec_dev_logo, 1);
         logo = rec_dev_logo;
         rec_play = 1;
     } else {
-        ///录音设备,切换到音乐设备播放
+        ///Recording device, switch to music device for playback
         strncpy(music_dev_logo, logo, strlen(logo) - strlen(str));
         log_i("music_dev_logo = %s, logo = %s, str = %s, len = %d\n", music_dev_logo, logo, str, strlen(logo) - strlen(str));
         dev = dev_manager_find_spec(music_dev_logo, 1);
@@ -1455,7 +1455,7 @@ int music_player_play_record_folder(char *logo, struct __breakpoint *bp)
         return MUSIC_PLAYER_ERR_RECORD_DEV;
     }
 
-    ///需要扫盘
+    ///Need to scan
     struct vfscan *fsn = dev_manager_scan_disk(dev, NULL, scan_parm, app_var.cycle_mode, __this->parm.scan_cb);
     if (fsn == NULL) {
         dev_manager_set_valid(dev, 0);
@@ -1474,15 +1474,15 @@ int music_player_play_record_folder(char *logo, struct __breakpoint *bp)
         ///start decoder
         err = music_player_decode_start(__this->file, &bp->dbp);
     } else {
-        __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_FIRST_FILE, 0, __this->parm.scan_cb);//播放录音文件夹第一个文件
+        __this->file = file_manager_select(__this->dev, __this->fsn, FSEL_FIRST_FILE, 0, __this->parm.scan_cb);//Play the first file in the recording folder
         if (__this->file == NULL) {
             return MUSIC_PLAYER_ERR_FILE_NOFOUND;
         }
         ///start decoder
-        err = music_player_decode_start(__this->file, 0);//录音文件夹不支持断点播放
+        err = music_player_decode_start(__this->file, 0);//The recording folder does not support breakpoint playback
     }
     if (err == MUSIC_PLAYER_SUCC) {
-        ///选定新设备播放成功后，需要激活当前设备
+        ///After the new device is selected for successful playback, the current device needs to be activated.
         dev_manager_set_active(__this->dev);
         log_i("[%s %d]  %s devcie play ok\n", __FUNCTION__, __LINE__, logo);
     }
@@ -1515,12 +1515,12 @@ int music_player_lrc_analy_start()
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief 在TCFG_KEEP_CARD_AT_ACTIVE_STATUS为0时，可通过该函数使SD卡在特定情况
- *        不进入idle模式
+ * @brief When TCFG_KEEP_CARD_AT_ACTIVE_STATUS is 0, this function can be used to make the SD card operate under certain circumstances.
+ *Do not enter idle mode
  *
- * @param en:sd空闲时，en为0允许进idle，en为1不允许进idle
+ * @param en: When sd is idle, idle is allowed when en is 0, and idle is not allowed when en is 1.
  *
- * @return ret:ret小于0为操作失败
+ * @return ret: if ret is less than 0, the operation failed
  */
 /* ----------------------------------------------------------------------------*/
 int sd_active_status_control(u8 en)
@@ -1532,7 +1532,7 @@ int sd_active_status_control(u8 en)
     if (dev != NULL) {
         if ((strcmp(dev_manager_get_logo(dev), "sd0") == 0) || (strcmp(dev_manager_get_logo(dev), "sd1") == 0)) {
             struct imount *mount_hdl = dev_manager_get_mount_hdl(dev);
-            //sd空闲时，en为0进idle，en为1不允许进idle
+            //When Sd is idle, idle is entered when en is 0, and idle is not allowed when en is 1.
             ret = dev_ioctl(mount_hdl->dev.fd, IOCTL_SET_ACTIVE_STATUS, en);
             /* printf("%s %d, en:%d, ret:%d\n",__FUNCTION__,__LINE__,en,ret); */
         }

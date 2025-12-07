@@ -8,7 +8,7 @@
 
 #define IAP_CRACK_CHIP		IAP_CRACK_CP20	//	IAP_CRACK_CP30
 
-///解密芯片地址
+///Decrypt chip address
 #if (IAP_CRACK_CHIP==IAP_CRACK_CP30)
 #define WRITE_ADDR  	 0x20
 #define	READ_ADDR   	 0x21

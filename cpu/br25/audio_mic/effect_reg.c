@@ -1,11 +1,11 @@
 #include "effect_reg.h"
 #include "app_config.h"
 #include "audio_enc.h"
-/**********************混响功能选配*********************************/
+/**********************Reverb function optional*************************************/
 #if (TCFG_MIC_EFFECT_ENABLE)
 
 
-#ifdef CONFIG_BOARD_AC696X_MEGAPHONE//扩音器版级默认打开陷波啸叫抑制
+#ifdef CONFIG_BOARD_AC696X_MEGAPHONE//The amplifier version has notch and howling suppression turned on by default.
 
 #define MIC_EFFECT_CONFIG 	  	  0	\
 								| BIT(MIC_EFFECT_CONFIG_EQ0) \
@@ -28,8 +28,8 @@
 /*********************************************************************/
 
 const struct __mic_effect_parm effect_parm_default = {
-    .effect_config = MIC_EFFECT_CONFIG,///混响通路支持哪些功能
-    .effect_run = MIC_EFFECT_CONFIG,///混响打开之时， 默认打开的功能
+    .effect_config = MIC_EFFECT_CONFIG,///What features are supported by the reverb path?
+    .effect_run = MIC_EFFECT_CONFIG,///When reverb is turned on, the function is turned on by default
     .sample_rate = MIC_EFFECT_SAMPLERATE,
 };
 
@@ -39,25 +39,25 @@ const struct __mic_stream_parm effect_mic_stream_parm_default = {
 #else
     .mic_gain			= 5,
 #endif
-    .sample_rate 		= MIC_EFFECT_SAMPLERATE,//采样率
+    .sample_rate 		= MIC_EFFECT_SAMPLERATE,//Sampling rate
 #if (RECORDER_MIX_EN)
-    .point_unit  		= 160,//一次处理数据的数据单元， 单位点 4对齐(要配合mic起中断点数修改)
-    .dac_delay			= 20,//dac硬件混响延时， 单位ms 要大于 point_unit*2
+    .point_unit  		= 160,//A data unit that processes data at one time, aligned with 4 points per unit (to be modified in conjunction with the number of interrupt points starting from the mic)
+    .dac_delay			= 20,//DAC hardware reverberation delay, unit ms should be greater than point_unit*2
 #else
 #if (TCFG_MIC_EFFECT_SEL == MIC_EFFECT_REVERB)
-    .point_unit  		= REVERB_LADC_IRQ_POINTS,//一次处理数据的数据单元， 单位点 4对齐(要配合mic起中断点数修改)
-    .dac_delay			= (int)((REVERB_LADC_IRQ_POINTS * 2) / (TCFG_REVERB_SAMPLERATE_DEFUAL / 1000.0)), //6,//8,//8,//10,//dac硬件混响延时， 单位ms 要大于 point_unit*2 // (REVERB_LADC_IRQ_POINTS*1.5)/(TCFG_REVERB_SAMPLERATE_DEFUAL/1000.0)
+    .point_unit  		= REVERB_LADC_IRQ_POINTS,//A data unit that processes data at one time, aligned with 4 points per unit (to be modified in conjunction with the number of interrupt points starting from the mic)
+    .dac_delay			= (int)((REVERB_LADC_IRQ_POINTS * 2) / (TCFG_REVERB_SAMPLERATE_DEFUAL / 1000.0)), //6,//8,//8,//10,//dac hardware reverberation delay, the unit ms should be greater than point_unit*2 //(REVERB_LADC_IRQ_POINTS*1.5)/(TCFG_REVERB_SAMPLERATE_DEFUAL/1000.0)
 #else
-    .point_unit  		= 256,//((MIC_EFFECT_SAMPLERATE / 1000) * 4), //一次处理数据的数据单元， 单位点 4对齐(要配合mic起中断点数修改)
-    .dac_delay			= 12,//dac硬件混响延时， 单位ms 要大于 point_unit*2
+    .point_unit  		= 256,//((MIC_EFFECT_SAMPLERATE /1000) *4), //Data unit for processing data at one time, unit point 4 aligned (to be modified in accordance with the number of interrupt points starting from mic)
+    .dac_delay			= 12,//DAC hardware reverberation delay, unit ms should be greater than point_unit*2
 #endif
 #endif
 };
 
 
 const EF_REVERB_FIX_PARM effect_echo_fix_parm_default = {
-    .sr = MIC_EFFECT_SAMPLERATE,		////采样率
-    .max_ms = 200,				////所需要的最大延时，影响 need_buf 大小
+    .sr = MIC_EFFECT_SAMPLERATE,		////Sampling rate
+    .max_ms = 200,				////The maximum delay required, affecting the size of need_buf
 
 };
 
@@ -114,10 +114,10 @@ audio_dig_vol_param effect_dvol_default_parm = {
 
 
 const struct __effect_dodge_parm dodge_parm = {
-    .dodge_in_thread = 1000,//触发闪避的能量阈值
-    .dodge_in_time_ms = 1,//能量值持续大于dodge_in_thread 就触发闪避
-    .dodge_out_thread = 1000,//退出闪避的能量阈值
-    .dodge_out_time_ms = 500,//能量值持续小于dodge_out_thread 就退出闪避
+    .dodge_in_thread = 1000,//Energy threshold that triggers dodge
+    .dodge_in_time_ms = 1,//If the energy value continues to be greater than dodge_in_thread, dodge will be triggered.
+    .dodge_out_thread = 1000,//Energy threshold for exiting dodge
+    .dodge_out_time_ms = 500,//If the energy value continues to be less than dodge_out_thread, exit dodge.
 };
 
 

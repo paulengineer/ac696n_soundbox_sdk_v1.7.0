@@ -260,7 +260,7 @@ void alink_channel_init(ALINK_PORT port, u8 ch_idx, u8 dir, void (*handle)(u8 ch
     memset(p_alink_parm->ch_cfg[ch_idx].buf, 0xFF, p_alink_parm->dma_len);
     u32 *buf_addr;
     //===================================//
-    //           ALNK工作模式            //
+    //           ALNK working mode //
     //===================================//
     if (p_alink_parm->mode > ALINK_MD_IIS_RALIGN) {
         ALINK_CHx_MODE_SEL((p_alink_parm->mode - ALINK_MD_IIS_RALIGN), ch_idx);
@@ -327,17 +327,17 @@ int alink_init(ALINK_PARM *parm)
     ALINK_MSRC(MCLK_PLL_CLK);	/*MCLK source*/
 
     //===================================//
-    //        输出时钟配置               //
+    //        Output clock configuration //
     //===================================//
     if (parm->role == ALINK_ROLE_MASTER) {
-        //主机输出时钟
+        //Host output clock
         gpio_direction_output(alink0_IOS_port[IIS_IO_MCLK], 1);
         ALINK_MOE(1);				/*MCLK output to IO*/
         gpio_direction_output(alink0_IOS_port[IIS_IO_LRCK], 1);
         gpio_direction_output(alink0_IOS_port[IIS_IO_SCLK], 1);
         ALINK_SOE(1);				/*SCLK/LRCK output to IO*/
     } else {
-        //从机输入时钟
+        //Slave input clock
         alink_clk_io_in_init(alink0_IOS_port[IIS_IO_MCLK]);
         ALINK_MOE(0);				/*MCLK input to IO*/
         alink_clk_io_in_init(alink0_IOS_port[IIS_IO_LRCK]);
@@ -345,26 +345,26 @@ int alink_init(ALINK_PARM *parm)
         ALINK_SOE(0);				/*SCLK/LRCK output to IO*/
     }
     //===================================//
-    //        基本模式/扩展模式          //
+    //        Basic mode/extended mode //
     //===================================//
     ALINK_DSPE(p_alink_parm->mode >> 2);
 
     //===================================//
-    //         数据位宽16/32bit          //
+    //         Data bit width 16/32bit //
     //===================================//
-    //注意: 配置了24bit, 一定要选ALINK_FRAME_64SCLK, 因为sclk32 x 2才会有24bit;
+    //Note: If 24bit is configured, be sure to select ALINK_FRAME_64SCLK, because only sclk32 x 2 will have 24bit;
     if (p_alink_parm->bitwide == ALINK_LEN_24BIT) {
         ASSERT(p_alink_parm->sclk_per_frame == ALINK_FRAME_64SCLK);
         ALINK_24BIT_MODE();
-        //一个点需要4bytes, LR = 2, 双buf = 2
-        JL_ALNK0->LEN = p_alink_parm->dma_len / 8; //点数
+        //A point requires 4bytes, LR = 2, double buf = 2
+        JL_ALNK0->LEN = p_alink_parm->dma_len / 8; //score
     } else {
         ALINK_16BIT_MODE();
-        //一个点需要2bytes, LR = 2, 双buf = 2
-        JL_ALNK0->LEN = p_alink_parm->dma_len / 8; //点数
+        //A point requires 2bytes, LR = 2, double buf = 2
+        JL_ALNK0->LEN = p_alink_parm->dma_len / 8; //score
     }
     //===================================//
-    //             时钟边沿选择          //
+    //             Clock edge selection //
     //===================================//
     if (p_alink_parm->clk_mode == ALINK_CLK_FALL_UPDATE_RAISE_SAMPLE) {
         SCLKINV(0);
@@ -372,7 +372,7 @@ int alink_init(ALINK_PARM *parm)
         SCLKINV(1);
     }
     //===================================//
-    //            每帧数据sclk个数       //
+    //            Number of data sclk per frame //
     //===================================//
     if (p_alink_parm->sclk_per_frame == ALINK_FRAME_64SCLK) {
         F32_EN(0);
@@ -381,7 +381,7 @@ int alink_init(ALINK_PARM *parm)
     }
 
     //===================================//
-    //            设置数据采样率       	 //
+    //            Set data sampling rate //
     //===================================//
     alink_sr(p_alink_parm->sample_rate);
 

@@ -189,11 +189,11 @@
 
 
 typedef struct _IR_CODE {
-    u16 wData;          //<键值
-    u16 wUserCode;      //<用户码
+    u16 wData;          //<key value
+    u16 wUserCode;      //<User code
     u16 timer_pad;
-    u8  bState;         //<接收状态
-    u8  boverflow;      //<红外信号超时
+    u8  bState;         //<Receive status
+    u8  boverflow;      //<Infrared signal timeout
 } IR_CODE;
 
 enum timer_sel {

@@ -10,12 +10,12 @@ typedef struct {
     u16 addr;
 } ASCSTRUCT;
 
-//标志位
+//Flag bit
 #define FONT_GET_WIDTH    		0x01
 #define FONT_SHOW_PIXEL   		0x02
-#define FONT_SHOW_MULTI_LINE 	0x04 /* 显示多行文本(默认显示一行) */
-#define FONT_SHOW_SCROLL    	0x08 /* 滚动显示*/
-#define FONT_HIGHLIGHT_SCROLL 	0x10 /* 高亮滚动显示*/
+#define FONT_SHOW_MULTI_LINE 	0x04 /* Display multiple lines of text (default displays one line) */
+#define FONT_SHOW_SCROLL    	0x08 /* scroll display*/
+#define FONT_HIGHLIGHT_SCROLL 	0x10 /* Highlight scrolling*/
 #define FONT_DEFAULT			(FONT_SHOW_PIXEL)
 
 #define FONT_ENCODE_ANSI		0x00
@@ -45,31 +45,31 @@ struct dispbuf {
 
 enum FONT_STATUS {
     FT_ERROR_NONE,
-    FT_ERROR_NOPIXFILE = 0x01,			//没有字模文件
-    FT_ERROR_NOASCPIXFILE = 0x02,		//没有ASCII字模文件
-    FT_ERROR_NOTABFILE = 0x04,			//没有TAB文件
-    FT_ERROR_NOMEM = 0x08,				//内存不足
-    FT_ERROR_CODEPAGE = 0x10,			//代码页错误
+    FT_ERROR_NOPIXFILE = 0x01,			//No font file
+    FT_ERROR_NOASCPIXFILE = 0x02,		//There is no ascii font template file
+    FT_ERROR_NOTABFILE = 0x04,			//No tab file
+    FT_ERROR_NOMEM = 0x08,				//Out of memory
+    FT_ERROR_CODEPAGE = 0x10,			//code page error
 };
 
 struct font_info {
-    struct font ascpixel;		//ASCII像素
-    struct font pixel;			//像素
-    struct font_file tabfile;	//UNICODE转内码文件
-    u8 sta;						//状态
-    u8 ratio;					//放大倍数,默认为1
-    u8 language_id;				//语言ID
-    u8 bigendian;				//大端模式(unicode编码)
-    u8 isgb2312;                //是否GB2312,用以区分GBK以及GB2312字库
-    u8 codepage;				//代码页
+    struct font ascpixel;		//Ascii pixels
+    struct font pixel;			//Pixel
+    struct font_file tabfile;	//Unicode to internal code file
+    u8 sta;						//state
+    u8 ratio;					//Magnification, default is 1
+    u8 language_id;				//language id
+    u8 bigendian;				//Big endian mode (unicode encoding)
+    u8 isgb2312;                //Whether g b2312, used to distinguish gbk and g b2312 fonts
+    u8 codepage;				//code page
     u16 x;
     u16 y;
-    u16 text_width;				//文本宽度
-    u16 text_height;			//文本高度
-    u16 string_width;			//字符串宽度
-    u16 offset;                 //显示偏移
-    u32 flags;					//标志位
-    struct dispbuf disp;		//显示相关信息
+    u16 text_width;				//text width
+    u16 text_height;			//text height
+    u16 string_width;			//string width
+    u16 offset;                 //Show offset
+    u32 flags;					//Flag bit
+    struct dispbuf disp;		//Show related information
     void (*putchar)(struct font_info *info, u8 *pixel, u16 width, u16 height, u16 x, u16 y);
     void *dc;
 };

@@ -1,15 +1,15 @@
 
 /*************************************************************
-   此文件函数主要是linein模式按键处理和事件处理
+   This file function is mainly linein mode key processing and event processing
 
 	void app_linein_task()
-   linein模式主函数
+   linein mode main function
 
 	static int linein_sys_event_handler(struct sys_event *event)
-   linein模式系统事件所有处理入口
+   All processing entrances for system events in linein mode
 
 	static void linein_task_close(void)
-	linein模式退出
+	Exit linein mode
 
 **************************************************************/
 
@@ -68,10 +68,10 @@ static u8 linein_last_onoff = (u8) - 1;
 static u8 linein_bt_back_flag = 0;
 static u8 linein_idle_flag = 1;
 
-///*----------------------------------------------------------------------------*/
-/**@brief   当前出于非linein 模式时候linein的在common消息处理
-   @param    无
-   @return   1:需要切换回linein 模式 0：无
+///*------------------------------------------------------------------------------------------*/
+/**@brief When currently in non-linein mode, linein processes common messages
+   @param None
+   @return 1: Need to switch back to linein mode 0: None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -102,10 +102,10 @@ static int linein_key_event_filter_before()
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    linein 按键消息入口
-   @param    无
-   @return   1、消息已经处理，不需要发送到common  0、消息发送到common处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief linein key message entry
+   @param None
+   @return 1. The message has been processed and does not need to be sent to common 0. The message is sent to common for processing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -133,7 +133,7 @@ static int linein_key_msg_deal(struct sys_event *event)
     case KEY_LINEIN_START:
         linein_start();
         linein_last_onoff = 1;
-        UI_REFLASH_WINDOW(true);//刷新主页并且支持打断显示
+        UI_REFLASH_WINDOW(true);//Refresh the homepage and support interrupt display
         break;
     case KEY_TEST_DEMO_0:
         log_info("KEY_TEST_DEMO_0 = %d \n", key_value);
@@ -172,9 +172,9 @@ static int linein_key_msg_deal(struct sys_event *event)
     return ret;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    音乐播放结束回调函数
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief music playback end callback function
+   @param None
    @return
    @note
 */
@@ -190,7 +190,7 @@ static void  line_tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_LINEIN:
-        ///提示音播放结束， 启动播放器播放
+        ///When the prompt tone ends, start the player to play.
         app_task_put_key_msg(KEY_LINEIN_START, 0);
         break;
     default:
@@ -199,9 +199,9 @@ static void  line_tone_play_end_callback(void *priv, int flag)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    linein 入口
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief linein entrance
+   @param None
    @return
    @note
 */
@@ -209,17 +209,17 @@ static void  line_tone_play_end_callback(void *priv, int flag)
 static void linein_app_init(void)
 {
     linein_idle_flag = 0;
-    UI_SHOW_WINDOW(ID_WINDOW_LINEIN);//打开ui主页
+    UI_SHOW_WINDOW(ID_WINDOW_LINEIN);//Open ui home page
     UI_SHOW_MENU(MENU_AUX, 0, 0, NULL);
-    sys_key_event_enable();//开启按键
+    sys_key_event_enable();//Turn on button
     ui_update_status(STATUS_LINEIN_MODE);
     clock_idle(LINEIN_IDLE_CLOCK);
 
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    linein 退出
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief linein exit
+   @param None
    @return
    @note
 */
@@ -229,16 +229,16 @@ static void linein_task_close(void)
 {
     UI_HIDE_CURR_WINDOW();
     linein_stop();
-    /* tone_play_stop(); */
+    /* Tone play stop(); */
     tone_play_stop_by_path(tone_table[IDEX_TONE_LINEIN]);
     linein_idle_flag = 1;
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    linein 模式活跃状态 所有消息入口
-   @param    无
-   @return   1、当前消息已经处理，不需要发送comomon 0、当前消息不是linein处理的，发送到common统一处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief linein Mode active status All message entries
+   @param None
+   @return 1. The current message has been processed and does not need to be sent to comomon. 0. The current message is not processed by linein. It is sent to common for unified processing.
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -268,10 +268,10 @@ static int linein_sys_event_handler(struct sys_event *event)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    linein 在线检测  切换模式判断使用
-   @param    无
-   @return   1 linein设备在线 0 设备不在线
+//*------------------------------------------------------------------------------------------*/
+/**@brief linein Online detection and switching mode judgment use
+   @param None
+   @return 1 linein The device is online 0 The device is not online
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -283,10 +283,10 @@ int linein_app_check(void)
     return false;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    linein 主任务
-   @param    无
-   @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief linein main task
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -297,7 +297,7 @@ void app_linein_task()
     int msg[32];
 
 #if TCFG_APP_BT_EN
-    linein_bt_back_flag = get_bt_back_flag();//从蓝牙后台返回标志
+    linein_bt_back_flag = get_bt_back_flag();//Return flag from bluetooth background
     set_bt_back_flag(0);
 #else
     linein_bt_back_flag = 0;
@@ -305,12 +305,12 @@ void app_linein_task()
     log_info("linein_bt_back_flag == %d linein_last_onoff = %d\n", \
              linein_bt_back_flag, linein_last_onoff);
 
-    linein_app_init();//初始化时钟和开启ui
+    linein_app_init();//Initialize the clock and start the ui
 
 #if TCFG_DEC2TWS_ENABLE
     extern void set_tws_background_connected_flag(u8 flag);
     extern u8 get_tws_background_connected_flag();
-    if (get_tws_background_connected_flag()) { //不播放提示音
+    if (get_tws_background_connected_flag()) { //Don't play the tone
         app_task_put_key_msg(KEY_LINEIN_START, 0);
         set_tws_background_connected_flag(0);
     } else
@@ -320,7 +320,7 @@ void app_linein_task()
                                               line_tone_play_end_callback, (void *)IDEX_TONE_LINEIN);
     }
 //    if (err) { //
-//        ///提示音播放失败，直接推送KEY_MUSIC_PLAYER_START启动播放
+//        ///The prompt sound playback fails, push KEY_MUSIC_PLAYER_START directly to start playback
 //        app_task_put_key_msg(KEY_LINEIN_START, 0);
 //    }
 
@@ -330,7 +330,7 @@ void app_linein_task()
         switch (msg[0]) {
         case APP_MSG_SYS_EVENT:
             if (linein_sys_event_handler((struct sys_event *)(&msg[1])) == false) {
-                app_default_event_deal((struct sys_event *)(&msg[1]));    //由common统一处理
+                app_default_event_deal((struct sys_event *)(&msg[1]));    //Processed uniformly by common
             }
             break;
         default:

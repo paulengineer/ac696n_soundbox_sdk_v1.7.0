@@ -9,103 +9,103 @@
 #include "channel_switch.h"
 
 //////////////////////////////////////////////////////////////////////////////
-// 标签
+// Label
 #define AUDIO_DEC_APP_MASK			(('A' << 24) | ('D' << 16) | ('P' << 8) | ('M' << 8))
 
 //////////////////////////////////////////////////////////////////////////////
-// 解码状态
+// decoding status
 enum audio_dec_app_status {
     AUDIO_DEC_APP_STATUS_STOP = 0,
     AUDIO_DEC_APP_STATUS_PLAY,
     AUDIO_DEC_APP_STATUS_PAUSE,
 };
 
-// 解码事件
+// decode event
 enum audio_dec_app_event {
     AUDIO_DEC_APP_EVENT_NULL = 0,
     /*
-     * Description: 解码预处理
-     * Arguments  : None.
-     * Return	  : 0-正常，非0-挂起
-     * Note(s)    : (struct audio_dec_app_hdl*)hdl->handler->dec_probe中调用
-     *              返回0后正常执行后续的audio_dec_app_probe_evt_cb_after()弱函数
+     *Description: Decoding preprocessing
+     *Arguments: None.
+     *Return: 0-normal, non-0-suspended
+     *Note(s): Called in (struct audio_dec_app_hdl*)hdl->handler->dec_probe
+     *After returning 0, execute the subsequent audio_dec_app_probe_evt_cb_after() weak function normally.
      */
     AUDIO_DEC_APP_EVENT_DEC_PROBE,
     /*
-     * Description: 解码输出
-     * Arguments  : int parm[2]; param[0]:data, param[1]:len
-     * Return	  : 不判断
-     * Note(s)    : (struct audio_dec_app_hdl*)hdl->decoder.entry.data_handler中调用
-     *              仅用于查看更改内容，不改变数据长度，后续正常执行audio_stream_run()
+     *Description: Decoding output
+     *Arguments: int parm[2]; param[0]:data, param[1]:len
+     *Return: No judgment
+     *Note(s): Called in (struct audio_dec_app_hdl*)hdl->decoder.entry.data_handler
+     *Only used to view the changed content, does not change the data length, and subsequently executes audio_stream_run() normally
      */
     AUDIO_DEC_APP_EVENT_DEC_OUTPUT,
     /*
-     * Description: 解码后处理
-     * Arguments  : None.
-     * Return	  : 同.dec_post接口返回
-     * Note(s)    : (struct audio_dec_app_hdl*)hdl->handler->dec_post中调用
+     *Description: Post-decoding processing
+     *Arguments: None.
+     *Return: Same as .dec_post interface return
+     *Note(s): Called in (struct audio_dec_app_hdl*)hdl->handler->dec_post
      */
     AUDIO_DEC_APP_EVENT_DEC_POST,
     /*
-     * Description: 解码停止
-     * Arguments  : None.
-     * Return	  : 同.dec_stop接口返回
-     * Note(s)    : (struct audio_dec_app_hdl*)hdl->handler->dec_stop中调用
+     *Description: Decoding stopped
+     *Arguments: None.
+     *Return: Same as .dec_stop interface return
+     *Note(s): Called in (struct audio_dec_app_hdl*)hdl->handler->dec_stop
      */
     AUDIO_DEC_APP_EVENT_DEC_STOP,
     /*
-     * Description: 解码初始化完成
-     * Arguments  : None.
-     * Return	  : 不判断
-     * Note(s)    : 解码start()函数中audio_decoder_start()函数前调用
+     *Description: Decoding initialization completed
+     *Arguments: None.
+     *Return: No judgment
+     *Note(s): Called before the audio_decoder_start() function in the decoding start() function
      */
     AUDIO_DEC_APP_EVENT_START_INIT_OK,
     /*
-     * Description: 解码播放正常
-     * Arguments  : None.
-     * Return	  : 不判断
-     * Note(s)    : 解码start()函数中audio_decoder_start()函数后调用
+     *Description: Decoding and playback are normal
+     *Arguments: None.
+     *Return: No judgment
+     *Note(s): Called after the audio_decoder_start() function in the decoding start() function
      */
     AUDIO_DEC_APP_EVENT_START_OK,
     /*
-     * Description: 解码播放失败
-     * Arguments  : None.
-     * Return	  : 不判断
-     * Note(s)    : 解码start()函数中解码失败后调用
+     *Description: Decoding and playback failed
+     *Arguments: None.
+     *Return: No judgment
+     *Note(s): Called after decoding fails in the decoding start() function
      */
     AUDIO_DEC_APP_EVENT_START_ERR,
     /*
-     * Description: 解码关闭
-     * Arguments  : None.
-     * Return	  : 不判断
-     * Note(s)    : audio_dec_app_close()函数中各功能关闭后，audio_stream_close()之前调用
+     *Description: Decoding is off
+     *Arguments: None.
+     *Return: No judgment
+     *Note(s): After each function in the audio_dec_app_close() function is closed, it is called before audio_stream_close()
      */
     AUDIO_DEC_APP_EVENT_DEC_CLOSE,
     /*
-     * Description: 解码结束消息
-     * Arguments  : None.
-     * Return	  : 不判断
-     * Note(s)    :
+     *Description: Decoding end message
+     *Arguments: None.
+     *Return: No judgment
+     *Note(s):
      */
     AUDIO_DEC_APP_EVENT_PLAY_END,
     /*
-     * Description: 打开自定义数据流节点
-     * Arguments  : struct audio_dec_stream_entries_hdl *entries_hdl
-     * Return	  : 不判断
-     * Note(s)    : 添加节点后需要更新entries_hdl->entries_cnt
+     *Description: Open the custom data flow node
+     *Arguments: struct audio_dec_stream_entries_hdl *entries_hdl
+     *Return: No judgment
+     *Note(s): Entries_hdl->entries_cnt needs to be updated after adding nodes
      */
     AUDIO_DEC_APP_EVENT_STREAM_OPEN,
     /*
-     * Description: 关闭自定义数据流节点
-     * Arguments  : None.
-     * Return	  : 不判断
-     * Note(s)    :
+     *Description: Close the custom data flow node
+     *Arguments: None.
+     *Return: No judgment
+     *Note(s):
      */
     AUDIO_DEC_APP_EVENT_STREAM_CLOSE,
 };
 
 /*
- * 文件操作结构体
+ *File operation structure
  */
 struct audio_dec_app_file_hdl {
     int (*read)(void *hdl, void *buf, u32 len);
@@ -114,85 +114,85 @@ struct audio_dec_app_file_hdl {
 };
 
 /*
- * dec_app解码
+ *dec_app decoding
  */
 struct audio_dec_app_hdl {
-    u32 mask;	// 固定为AUDIO_DEC_APP_MASK
-    u32 id;		// 唯一标识符，随机值
-    struct list_head list_entry;	// 链表
-    struct audio_stream *stream;	// 音频流
+    u32 mask;	// Fixed to audio dec app mask
+    u32 id;		// Unique identifier, random value
+    struct list_head list_entry;	// linked list
+    struct audio_stream *stream;	// audio stream
     struct audio_decoder decoder;
     struct audio_res_wait wait;
-    struct channel_switch *ch_switch;//声道变换
+    struct channel_switch *ch_switch;//vocal tract transformation
     struct audio_mixer_ch mix_ch;
     enum audio_channel ch_type;
     volatile enum audio_dec_app_status status;
-    u32 ch_num : 4;		// channel通道数
-    u32 out_ch_num : 4;	// 输出声道数
+    u32 ch_num : 4;		// Channel number
+    u32 out_ch_num : 4;	// Number of output channels
     u32 tmp_pause : 1;
-    u32 dec_mix : 1;	// 1:叠加模式
+    u32 dec_mix : 1;	// 1: Overlay mode
     u32 remain : 1;
-    u32 frame_type : 1;	// 1:frame格式；0:file格式
-    u32 close_by_res_put : 1; //被打断就自动close
+    u32 frame_type : 1;	// 1: frame format; 0: file format
+    u32 close_by_res_put : 1; //Automatically close if interrupted
 
-    u16 frame_pkt_len;	// frame格式帧长
-    u16 frame_data_len;	// frame格式当前数据长度
-    u8 *frame_buf;		// frame格式帧buf
+    u16 frame_pkt_len;	// Frame format frame length
+    u16 frame_data_len;	// Frame format current data length
+    u8 *frame_buf;		// Frame format frame buf
 
-    u32 dec_type;		// 指定解码格式，start后为实际解码格式
-    u16 sample_rate;	// 指定采样率，start后为实际解码采样率
+    u32 dec_type;		// Specify the decoding format, and the actual decoding format after start
+    u16 sample_rate;	// Specify the sampling rate. After start, it is the actual decoding sampling rate.
     u16 resume_tmr_id;
 
-    struct audio_decoder_task 	*p_decode_task;	// 解码任务句柄
-    // 需要在audio_dec_app_create_param_init()弱函数中赋值
-    struct audio_mixer 			*p_mixer;	// mixer句柄，使用mixer的情况下
-    // 需要在audio_dec_app_create_param_init()弱函数中赋值
+    struct audio_decoder_task 	*p_decode_task;	// Decode task handle
+    // Need to assign value in audio_dec_app_create_param_init() weak function
+    struct audio_mixer 			*p_mixer;	// mixer handle, when using mixer
+    // Need to assign value in audio_dec_app_create_param_init() weak function
 
-    struct audio_stream_entry 	**entries;	// 自定义数据流节点，在AUDIO_DEC_APP_EVENT_STREAM_OPEN的节点之前使用
-    // 可以在audio_dec_app_create_param_init()弱函数中赋值
+    struct audio_stream_entry 	**entries;	// Custom data flow node, used before the AUDIO_DEC_APP_EVENT_STREAM_OPEN node
+    // Values can be assigned in the audio_dec_app_create_param_init() weak function
 
-    int (*evt_cb)(void *, enum audio_dec_app_event event, int *param); // 事件回调
+    int (*evt_cb)(void *, enum audio_dec_app_event event, int *param); // event callback
     void *evt_priv;
 
     struct audio_dec_input dec_input;
-    struct audio_dec_input *input;		// 指定使用input接口
-    struct audio_dec_handler *handler;	// 指定使用handler接口
+    struct audio_dec_input *input;		// Specify the use of the input interface
+    struct audio_dec_handler *handler;	// Specify the use of handler interface
 
     void *file_hdl;
     struct audio_dec_app_file_hdl *file;
 
-    int sync_confirm_time;	// tws同步时间，0:不同步
+    int sync_confirm_time;	// Tws synchronization time, 0: not synchronized
     void *sync;
 
-    void *app_hdl;	// 指向上一级句柄
+    void *app_hdl;	// Points to the upper level handle
 };
 
-// 解码的种类。比如用该值来区分音量等
+// Type of decoding. For example, use this value to distinguish volume, etc.
 #define AUDIO_DEC_FILE_FLAG_AUDIO_STATE_TONE		(0)
 #define AUDIO_DEC_FILE_FLAG_AUDIO_STATE_MUSIC		(1)
 #define AUDIO_DEC_FILE_FLAG_AUDIO_STATE_MASK		(0x000000ff)
 
 /*
- * 通过文件后缀名匹配解码类型
+ *Match the decoding type through the file suffix name
  */
 struct audio_dec_format_hdl {
-    const char *fmt;	// 后缀名
-    u32 coding_type;	// 解码类型
+    const char *fmt;	// suffix
+    u32 coding_type;	// Decoding type
 };
 
 /*
- * 文件解码
+ *File decoding
  */
 struct audio_dec_file_app_hdl {
     struct audio_dec_app_hdl *dec;
     struct audio_dec_format_hdl	*format;
-    u32   flag;		// 标签，可用于设置audio通道等
+    u32   flag;		// Label, which can be used to set audio channels, etc.
     void *file_hdl;
-    void *priv;		// 私有参数
+    void *priv;		// private parameters
 };
 
 /*
- * 正弦波参数头部
+ *Sine wave parameter header
  */
 struct audio_sine_param_head {
     u16 repeat_time;
@@ -201,7 +201,7 @@ struct audio_sine_param_head {
 };
 
 /*
- * 正弦波参数
+ *Sine wave parameters
  */
 struct audio_sin_param {
     //int idx_increment;
@@ -212,7 +212,7 @@ struct audio_sin_param {
 };
 
 /*
- * 正弦波解码
+ *Sine wave decoding
  */
 #define AUDIO_DEC_SINE_APP_NUM_MAX		8
 struct audio_dec_sine_app_hdl {
@@ -224,13 +224,13 @@ struct audio_dec_sine_app_hdl {
     u8	  sin_repeat;
     u16   sin_default_sr;
     u32   sin_volume;
-    u32   flag;		// 标签，可用于设置audio通道等
+    u32   flag;		// Label, which can be used to set audio channels, etc.
     void *file_hdl;
     void *priv;
 };
 
 /*
- * 自定义数据流节点
+ *Custom data flow node
  */
 struct audio_dec_stream_entries_hdl {
     struct audio_stream_entry **entries_addr;
@@ -241,263 +241,263 @@ struct audio_dec_stream_entries_hdl {
 //////////////////////////////////////////////////////////////////////////////
 /*
 *********************************************************************
-*                  Audio Decoder App Get Format By Name
-* Description: 通过名字判断解码类型
-* Arguments  : *name	名字
-*              *format	解码类型映射
-* Return	 : 解码类型
-* Note(s)    : 查询不到返回AUDIO_CODING_UNKNOW
+*Audio Decoder App Get Format By Name
+*Description: Determine the decoding type by name
+*Arguments: *name name
+**format decoding type mapping
+*Return: decoding type
+*Note(s): If the query cannot be found, AUDIO_CODING_UNKNOW will be returned.
 *********************************************************************
 */
 u32 audio_dec_app_get_format_by_name(char *name, struct audio_dec_format_hdl *format);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Create
-* Description: 创建一个dec_app解码
-* Arguments  : *priv	事件回调私有参数
-*              *evt_cb	事件回调接口
-*              mix		1-叠加播放，0-抢占播放
-* Return	 : dec_app句柄
-* Note(s)    : mix==1默认参数：dec->wait.protect = 1;
-*              mix==0默认参数：dec->wait.preemption = 1;
+*Audio Decoder App Create
+*Description: Create a dec_app decoding
+*Arguments: *priv event callback private parameters
+**evt_cb event callback interface
+*mix 1-overlay playback, 0-preemption playback
+*Return: dec_app handle
+*Note(s): mix==1 default parameter: dec->wait.protect = 1;
+*mix==0 default parameter: dec->wait.preemption = 1;
 *********************************************************************
 */
 struct audio_dec_app_hdl *audio_dec_app_create(void *priv, int (*evt_cb)(void *, enum audio_dec_app_event event, int *param), u8 mix);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Open
-* Description: 打开dec_app解码
-* Arguments  : *dec		dec_app句柄
-* Return	 : true		成功
-* Note(s)    : None.
+*Audio Decoder App Open
+*Description: Open dec_app decoding
+*Arguments: *dec dec_app handle
+*Return: true success
+*Note(s): None.
 *********************************************************************
 */
 int audio_dec_app_open(struct audio_dec_app_hdl *dec);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Close
-* Description: 关闭dec_app解码
-* Arguments  : *dec		dec_app句柄
-* Return	 : None.
-* Note(s)    : None.
+*Audio Decoder App Close
+*Description: Turn off dec_app decoding
+*Arguments: *dec dec_app handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_dec_app_close(struct audio_dec_app_hdl *dec);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Set File Info
-* Description: 设置dec_app文件信息
-* Arguments  : *dec		dec_app句柄
-*              *file_hdl	文件句柄
-* Return	 : None.
-* Note(s)    : None.
+*Audio Decoder App Set File Info
+*Description: Set dec_app file information
+*Arguments: *dec dec_app handle
+**file_hdl file handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_dec_app_set_file_info(struct audio_dec_app_hdl *dec, void *file_hdl);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Set Frame Info
-* Description: 设置dec_app流数据信息
-* Arguments  : *dec		dec_app句柄
-*              pkt_len	帧长
-*              coding_type	流数据类型
-* Return	 : None.
-* Note(s)    : 会申请一块pkt_len长度的空间做缓存
+*Audio Decoder App Set Frame Info
+*Description: Set dec_app stream data information
+*Arguments: *dec dec_app handle
+*pkt_len frame length
+*coding_type stream data type
+*Return: None.
+*Note(s): A space of length pkt_len will be allocated for caching.
 *********************************************************************
 */
 void audio_dec_app_set_frame_info(struct audio_dec_app_hdl *dec, u16 pkt_len, u32 coding_type);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Pause/Play
-* Description: dec_app解码暂停播放
-* Arguments  : *dec		dec_app句柄
-* Return	 : true		成功
-* Note(s)    : None.
+*Audio Decoder App Pause/Play
+*Description: dec_app decode pause playback
+*Arguments: *dec dec_app handle
+*Return: true success
+*Note(s): None.
 *********************************************************************
 */
 int audio_dec_app_pp(struct audio_dec_app_hdl *dec);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Get Status
-* Description: 获取dec_app解码状态
-* Arguments  : *dec		dec_app句柄
-* Return	 : enum audio_dec_app_status
-* Note(s)    : 错误时返回 负数
+*Audio Decoder App Get Status
+*Description: Get dec_app decoding status
+*Arguments: *dec dec_app handle
+*Return: enum audio_dec_app_status
+*Note(s): Return a negative number on error
 *********************************************************************
 */
 int audio_dec_app_get_status(struct audio_dec_app_hdl *dec);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Check Handler Live
-* Description: 检测解码句柄是否存在
-* Arguments  : *dec		dec_app句柄
-* Return	 : true		句柄存在
-* Note(s)    : None.
+*Audio Decoder App Check Handler Live
+*Description: Check whether the decoding handle exists
+*Arguments: *dec dec_app handle
+*Return: true handle exists
+*Note(s): None.
 *********************************************************************
 */
 int audio_dec_app_check_hdl(struct audio_dec_app_hdl *dec);
 
 /*
 *********************************************************************
-*                  Audio Decoder App File Decoder Create
-* Description: 创建一个文件解码
-* Arguments  : *name	文件名
-*              mix		1-叠加播放，0-抢断播放
-* Return	 : 文件解码句柄
-* Note(s)    : 默认开启被打断就自动close功能，hdl->dec->close_by_res_put=1;
-*              默认开启可抢断同优先级解码，hdl->dec->wait.snatch_same_prio=1;
-*              其他默认配置见audio_dec_app_create()函数说明
+*Audio Decoder App File Decoder Create
+*Description: Create a file to decode
+*Arguments: *name file name
+*mix 1 -overlay playback, 0 -steal playback
+*Return: file decoding handle
+*Note(s): The automatic close function is enabled by default, hdl->dec->close_by_res_put=1;
+*Enabled by default to snatch decoding with the same priority, hdl->dec->wait.snatch_same_prio=1;
+*For other default configurations, see audio_dec_app_create() function description
 *********************************************************************
 */
 struct audio_dec_file_app_hdl *audio_dec_file_app_create(char *name, u8 mix);
 
 /*
 *********************************************************************
-*                  Audio Decoder App File Decoder Open
-* Description: 打开文件解码
-* Arguments  : *file_dec	文件解码句柄
-* Return	 : true		成功
-* Note(s)    : None.
+*Audio Decoder App File Decoder Open
+*Description: Open file for decoding
+*Arguments: *file_dec file decoding handle
+*Return: true success
+*Note(s): None.
 *********************************************************************
 */
 int audio_dec_file_app_open(struct audio_dec_file_app_hdl *file_dec);
 
 /*
 *********************************************************************
-*                  Audio Decoder App File Decoder close
-* Description: 关闭文件解码
-* Arguments  : *file_dec	文件解码句柄
-* Return	 : None.
-* Note(s)    : None.
+*Audio Decoder App File Decoder close
+*Description: Turn off file decoding
+*Arguments: *file_dec file decoding handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_dec_file_app_close(struct audio_dec_file_app_hdl *file_dec);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Sine File Decoder Create
-* Description: 创建一个正弦波文件解码
-* Arguments  : *name	文件名
-*              mix		1-叠加播放，0-抢断播放
-* Return	 : 正弦波解码句柄
-* Note(s)    : 默认开启被打断就自动close功能，hdl->dec->close_by_res_put=1;
-*              默认开启可抢断同优先级解码，hdl->dec->wait.snatch_same_prio=1;
-*              其他默认配置见audio_dec_app_create()函数说明
+*Audio Decoder App Sine File Decoder Create
+*Description: Create a sine wave file to decode
+*Arguments: *name file name
+*mix 1 -overlay playback, 0 -steal playback
+*Return: sine wave decoding handle
+*Note(s): The automatic close function is enabled by default, hdl->dec->close_by_res_put=1;
+*Enabled by default to snatch decoding with the same priority, hdl->dec->wait.snatch_same_prio=1;
+*For other default configurations, see audio_dec_app_create() function description
 *********************************************************************
 */
 struct audio_dec_sine_app_hdl *audio_dec_sine_app_create(char *name, u8 mix);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Sine Param Decoder Create
-* Description: 创建一个正弦波数组解码
-* Arguments  : *sin		数组地址
-*              sin_num	数组数量
-*              mix		1-叠加播放，0-抢断播放
-* Return	 : 正弦波解码句柄
-* Note(s)    : 默认开启被打断就自动close功能，hdl->dec->close_by_res_put=1;
-*              默认开启可抢断同优先级解码，hdl->dec->wait.snatch_same_prio=1;
-*              其他默认配置见audio_dec_app_create()函数说明
+*Audio Decoder App Sine Param Decoder Create
+*Description: Create a sine wave array to decode
+*Arguments: *sin array address
+*sin_num array number
+*mix 1 -overlay playback, 0 -steal playback
+*Return: sine wave decoding handle
+*Note(s): The automatic close function is enabled by default, hdl->dec->close_by_res_put=1;
+*Enabled by default to snatch decoding with the same priority, hdl->dec->wait.snatch_same_prio=1;
+*For other default configurations, see audio_dec_app_create() function description
 *********************************************************************
 */
 struct audio_dec_sine_app_hdl *audio_dec_sine_app_create_by_parm(struct audio_sin_param *sin, u8 sin_num, u8 mix);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Sine Decoder Open
-* Description: 打开正弦波解码
-* Arguments  : *sine_dec	正弦波解码句柄
-* Return	 : true		成功
-* Note(s)    : None.
+*Audio Decoder App Sine Decoder Open
+*Description: Turn on sine wave decoding
+*Arguments: *sine_dec sine wave decoding handle
+*Return: true success
+*Note(s): None.
 *********************************************************************
 */
 int audio_dec_sine_app_open(struct audio_dec_sine_app_hdl *sine_dec);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Sine Decoder Close
-* Description: 关闭正弦波解码
-* Arguments  : *sine_dec	正弦波解码句柄
-* Return	 : None.
-* Note(s)    : None.
+*Audio Decoder App Sine Decoder Close
+*Description: Turn off sine wave decoding
+*Arguments: *sine_dec sine wave decoding handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_dec_sine_app_close(struct audio_dec_sine_app_hdl *sine_dec);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Sine Probe Deal
-* Description: 正弦波解码参数预处理
-* Arguments  : *sine_dec	正弦波解码句柄
-* Return	 : None.
-* Note(s)    : 正弦波解码需要先预处理一下参数
+*Audio Decoder App Sine Probe Deal
+*Description: Sine wave decoding parameter preprocessing
+*Arguments: *sine_dec sine wave decoding handle
+*Return: None.
+*Note(s): Sine wave decoding requires preprocessing parameters first
 *********************************************************************
 */
 void audio_dec_sine_app_probe(struct audio_dec_sine_app_hdl *sine_dec);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Sync Open
-* Description: 打开dec_app解码同步功能
-* Arguments  : *dec		dec_app解码句柄
-*              sample_rate			解码采样率
-*              output_sample_rate	输出采样率
-*              channels				声道数
-*              confirm_time			sync确认时间
-* Return	 : 同步句柄
-* Note(s)    : None.
+*Audio Decoder App Sync Open
+*Description: Turn on the dec_app decoding synchronization function
+*Arguments: *dec dec_app decoding handle
+*sample_rate decoding sampling rate
+*output_sample_rate output sampling rate
+*channels number of channels
+*confirm_time sync confirmation time
+*Return: synchronization handle
+*Note(s): None.
 *********************************************************************
 */
 void *audio_dec_app_sync_open(struct audio_dec_app_hdl *dec, int sample_rate, int output_sample_rate, u8 channels, int confirm_time);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Sync Close
-* Description: 关闭dec_app解码同步功能
-* Arguments  : *sync	同步句柄
-* Return	 : None.
-* Note(s)    : None.
+*Audio Decoder App Sync Close
+*Description: Turn off the dec_app decoding synchronization function
+*Arguments: *sync synchronization handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void audio_dec_app_sync_close(void *sync);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Sync Get Entry
-* Description: 获取同步数据流节点
-* Arguments  : *sync	同步句柄
-* Return	 : 数据流节点
-* Note(s)    : None.
+*Audio Decoder App Sync Get Entry
+*Description: Get the synchronization data flow node
+*Arguments: *sync synchronization handle
+*Return: data flow node
+*Note(s): None.
 *********************************************************************
 */
 struct audio_stream_entry *audio_dec_app_sync_get_entry(void *sync);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Sync Get Resample Entry
-* Description: 获取同步变采样数据流节点
-* Arguments  : *sync	同步句柄
-* Return	 : 变采样数据流节点
-* Note(s)    : None.
+*Audio Decoder App Sync Get Resample Entry
+*Description: Get the synchronous variable sampling data stream node
+*Arguments: *sync synchronization handle
+*Return: variable sampling data flow node
+*Note(s): None.
 *********************************************************************
 */
 struct audio_stream_entry *audio_dec_app_sync_get_resample_entry(void *sync);
 
 /*
 *********************************************************************
-*                  Audio Decoder App Sync Probe Deal
-* Description: 同步预处理
-* Arguments  : *sync	同步句柄
-* Return	 : 0		成功
-* Note(s)    : None.
+*Audio Decoder App Sync Probe Deal
+*Description: Synchronization preprocessing
+*Arguments: *sync synchronization handle
+*Return: 0 success
+*Note(s): None.
 *********************************************************************
 */
 int audio_dec_app_sync_probe(void *sync);

@@ -1,15 +1,15 @@
 /*********************************************************************************************
-    *   Filename        : btcontroller_config.h
+    *Filename: btcontroller_config.h
 
-    *   Description     : 优化代码需要，libs 依赖app 定义变量，由app 定义变量值决定libs 优化
+    *Description: Optimizing code needs, libs depends on app-defined variables, and libs optimization is determined by app-defined variable values.
 
-    *   Author          : Bingquan
+    *Author: Bingquan
 
-    *   Email           : bingquan_cai@zh-jieli.com
+    *Email: bingquan_cai@zh-jieli.com
 
-    *   Last modifiled  : 2018-12-19 16:10
+    *Last modified : 2018-12-19 16:10
 
-    *   Copyright:(c)JIELI  2011-2017  @ , All Rights Reserved.
+    *Copyright:(c)JIELI 2011-2017 @ , All Rights Reserved.
 *********************************************************************************************/
 #ifndef _BTCONTROLLER_CONFIG_H_
 #define _BTCONTROLLER_CONFIG_H_
@@ -37,12 +37,12 @@
 #define CONFIG_CL_EX_FEATURES
 
 
-#define TWS_BLE_ESCO_CONNECT //通话过程进行连接使能
+#define TWS_BLE_ESCO_CONNECT //Enable connection during call
 
 
 /*
  *-------------------
- * 蓝牙基带运行的模式
+ *Bluetooth baseband operation mode
  */
 
 struct lp_ws_t {

@@ -4,12 +4,12 @@
 #include "asm/includes.h"
 
 enum {
-    IO_LOW,      //低
-    IO_HIGH,     //高
-    IO_OVERTURN, //翻转
-    IO_OPEN,     //打开
-    IO_DIR_IN,//高阻
-    IO_INIT,    //初始化
+    IO_LOW,      //Low
+    IO_HIGH,     //high
+    IO_OVERTURN, //flip
+    IO_OPEN,     //Open
+    IO_DIR_IN,//High resistance
+    IO_INIT,    //initialization
 };
 
 struct _wireless_info {
@@ -38,7 +38,7 @@ struct _wireless_info {
 } _wireless_hdl;
 
 
-//库C函数声明
+//Library c function declaration
 void wireless_250us_run(void);
 void wireless_open(u16 min, u16 max);
 void wireless_close(void);

@@ -1,15 +1,15 @@
 /*********************************************************************************************
-    *   Filename        : hci_ll.h
+    *Filename: hci_ll.h
 
-    *   Description     : 提供Vendor Host 直接调用Controller API LL Part
+    *Description: Provide Vendor Host to directly call Controller API LL Part
 
-    *   Author          : Bingquan
+    *Author: Bingquan
 
-    *   Email           : bingquan_cai@zh-jieli.com
+    *Email: bingquan_cai@zh-jieli.com
 
-    *   Last modifiled  : 2018-12-04 11:58
+    *Last modified : 2018-12-04 11:58
 
-    *   Copyright:(c)JIELI  2011-2017  @ , All Rights Reserved.
+    *Copyright:(c)JIELI 2011-2017 @ , All Rights Reserved.
 *********************************************************************************************/
 #ifndef _HCI_LL_H_
 #define _HCI_LL_H_

@@ -15,30 +15,30 @@
 #define LOG_CLI_ENABLE
 #include "debug.h"
 
-#define ID3_ANALYSIS_EN		1	// ID3解析
+#define ID3_ANALYSIS_EN		1	// I d3 analysis
 
 struct id3_v1_hdl {
     char header[3];		// TAG
-    char title[30]; 	// 标题
-    char artist[30];	// 作者
-    char album[30];		// 专辑
-    char year[4];		// 出品年代
-    char comment[30];	// 备注
-    char genre;			// 类型
+    char title[30]; 	// title
+    char artist[30];	// author
+    char album[30];		// album
+    char year[4];		// Year of production
+    char comment[30];	// Remark
+    char genre;			// type
 };
 
 struct id3_v2_hdl {
     char header[3];		// ID3
-    char ver;			// 版本号
-    char revision;		// 副版本号
-    char flag;			// 标志
-    u8   size[4];		// 标签大小，不包括标签头的10个字节
+    char ver;			// version number
+    char revision;		// Minor version number
+    char flag;			// logo
+    u8   size[4];		// Tag size, excluding the 10 bytes of the tag header
 };
 
 struct id3_v2_frame {
-    char frameID[4];	// 帧标识
-    u8   size[4]; 		// 帧大小，不包括帧头10个字节，不小于1
-    char flags[2];		// 标志
+    char frameID[4];	// Frame ID
+    u8   size[4]; 		// Frame size, excluding the 10 bytes of the frame header, not less than 1
+    char flags[2];		// logo
 };
 
 #define ID3_SIZEOF_ALIN(var,al)     ((((var)+(al)-1)/(al))*(al))
@@ -106,12 +106,12 @@ static void id3_v1_analysis(MP3_ID3_OBJ *obj)
 }
 
 static const u8 ID3_V2_FRAME_ID[][4] = {
-    "TIT2",	// 标题
-    "TPE1",	// 作者
-    "TALB",	// 专辑
-    "TYER",	// 年代
-    "TCON",	// 类型
-    "COMM",	// 备注
+    "TIT2",	// title
+    "TPE1",	// author
+    "TALB",	// album
+    "TYER",	// Era
+    "TCON",	// type
+    "COMM",	// Remark
 };
 
 static void id3_v2_analysis(void *file, void *buf)

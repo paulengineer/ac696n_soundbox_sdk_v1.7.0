@@ -9,9 +9,9 @@
 #include "le_smartbox_module.h"
 
 #if (SMART_BOX_EN)
-//这个模式主要是提供一个空模式， 处理一些需要占用时间不较长的交互处理， 处理做完之后退回到原来的模式
+//This mode mainly provides an empty mode to handle some interactive processing that does not take a long time. After the processing is completed, it returns to the original mode.
 struct __action_event {
-    u8	type;		//1:手机端触发, 0:固件触发
+    u8	type;		//1: Triggered by mobile phone, 0: Triggered by firmware
     u8 	OpCode_SN;
     u8	action;
 };
@@ -37,7 +37,7 @@ static void app_smartbox_task_start(void)
 {
     clock_add_set(SMARTBOX_ACTION_CLK);
     app_smartbox_task_get_ready();
-    //根据不同的场景， 做不同的处理， 例如：初始化不同的UI显示
+    //According to different scenarios, do different processing, for example: initialize different UI displays
     switch (action_prepare.action)		{
     case SMARTBOX_TASK_ACTION_FILE_TRANSFER:
         file_transfer_init(app_smartbox_action_end_callback);
@@ -90,7 +90,7 @@ void app_smartbox_task_prepare(u8 type, u8 action, u8 OpCode_SN)
     action_prepare.type = type;
     action_prepare.action = action;
     action_prepare.OpCode_SN = OpCode_SN;
-    //切换模式
+    //Switch mode
     if (app_get_curr_task() != APP_SMARTBOX_ACTION_TASK) {
         app_task_switch_to(APP_SMARTBOX_ACTION_TASK);
     } else {
@@ -127,5 +127,5 @@ void app_smartbox_task(void)
 {
 
 }
-#endif//SMART_BOX_EN
+#endif//Smart box one
 

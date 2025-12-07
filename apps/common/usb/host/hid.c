@@ -355,7 +355,7 @@ static u32 _hid_report_parse(struct hid_device_t *hid, const u8 *report, u32 len
                 cur_usage = itemVal;
                 if (!collection_deep) {
                     if (itemVal == 0x06 || itemVal == 0x07 || itemVal == 0x02) {
-                        //仅限键盘和鼠标
+                        //Keyboard and mouse only
                         rpt->usage = itemVal;
                         log_info("set typee %x", rpt->usage);
                     }

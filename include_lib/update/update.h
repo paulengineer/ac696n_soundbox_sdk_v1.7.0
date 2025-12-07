@@ -6,9 +6,9 @@
 extern u32 UPDATA_BEG;
 
 #define UPDATA_FLAG_ADDR		((void *)((u32)&UPDATA_BEG + 0x08))
-#define BOOT_STATUS_ADDR		((void *)((u32)&UPDATA_BEG)) //预留8个bytes
+#define BOOT_STATUS_ADDR		((void *)((u32)&UPDATA_BEG)) //Reserve 8 bytes
 
-#define UPDATA_MAGIC            (0x5A00)        //防止CRC == 0 的情况
+#define UPDATA_MAGIC            (0x5A00)        //Prevent CRC == 0 case
 
 typedef enum {
     UPDATA_NON = UPDATA_MAGIC,
@@ -20,8 +20,8 @@ typedef enum {
 } UPDATA_RESULT;
 
 typedef enum {
-    USB_UPDATA = UPDATA_MAGIC,      //0x5A00
-    SD0_UPDATA,                     //0x5A01
+    USB_UPDATA = UPDATA_MAGIC,      //0x5 a00
+    SD0_UPDATA,                     //0x5 a01
     SD1_UPDATA,
     PC_UPDATA,
     UART_UPDATA,
@@ -31,13 +31,13 @@ typedef enum {
     DUAL_BANK_UPDATA,
     BLE_TEST_UPDATA,
     NORFLASH_UPDATA,
-    //NOTE:以上的定义不要调整,新升级方式在此下面定义;
+    //Note: Do not adjust the above definition, the new upgrade method is defined below;
     USER_NORFLASH_UFW_UPDATA,
 
     NON_DEV = 0xFFFF,
 } UPDATA_TYPE;
 
-// sd
+// Sd
 enum {
     SD_CONTROLLER_0 = 1,
     SD_CONTROLLER_1,
@@ -64,13 +64,13 @@ typedef struct _UPDATA_SD {
     u8 power;
 } UPDATA_SD;
 
-// uart
+// Uart
 typedef struct _UPDATA_UART {
-    u32  control_io_tx;      //<IO口对接
-    u32  control_io_rx;      //<IO口对接
-    u32  control_baud;        //<波特率
-    u32  control_timeout;  //<超时，单位10ms
-} UPDATA_UART; /*共12个bytes*/
+    u32  control_io_tx;      //<io port docking
+    u32  control_io_rx;      //<io port docking
+    u32  control_baud;        //<Baud rate
+    u32  control_timeout;  //<Timeout, unit 10ms
+} UPDATA_UART; /*12 bytes in total*/
 
 
 #define UPDATE_PARAM_MAGIC		0x5441
@@ -83,14 +83,14 @@ typedef struct _UPDATA_PARM {
     //8byte
     union {
         struct {
-            u8  file_path[32];         //updata file path
+            u8  file_path[32];         //update file path
         };
         struct {
-            u8  file_patch[32];         //updata file path
+            u8  file_patch[32];         //update file path
         };
     };
-    u8  parm_priv[32];          //sd updata
-    //64byte
+    u8  parm_priv[32];          //sd update
+    //64 bit
     u32 ota_addr;
     u16 ext_arg_len;
     u16 ext_arg_crc;
@@ -102,8 +102,8 @@ typedef struct _UPDATA_PARM {
     u16 parm_crc;
     u16 parm_type;              //UPDATA_TYPE:sdk pass parm to uboot
     u16 parm_result;            //UPDATA_TYPE:uboot return result to sdk
-    u8  file_patch[32];         //updata file patch
-    u8  parm_priv[32];          //sd updata
+    u8  file_patch[32];         //patch file update
+    u8  parm_priv[32];          //sd update
 } UPDATA_PARM;
 #endif
 #define UPDATE_PRIV_PARAM_LEN	32

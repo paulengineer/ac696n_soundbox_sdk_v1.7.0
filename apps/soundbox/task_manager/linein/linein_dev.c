@@ -1,8 +1,8 @@
 
 /*************************************************************
-   此文件函数主要是linein 插入检测
+   This file function is mainly linein insertion detection
 
-   支持和sd卡 io复用检测
+   Support io multiplexing detection with sd card
 
 
 
@@ -25,7 +25,7 @@
 #define LINEIN_STU_ON		1
 #define LINEIN_STU_OFF		2
 
-#define LINEIN_DETECT_CNT   3//滤波计算
+#define LINEIN_DETECT_CNT   3//Filter calculation
 
 
 #define LOG_TAG_CONST       APP_LINEIN
@@ -39,22 +39,22 @@
 
 struct linein_dev_opr {
     struct linein_dev_data *dev;
-    u8 cnt;//滤波计算
-    u8 stu;//当前状态
-    u16 timer;//定时器句柄
-    u8 online: 1; //是否在线
-    u8 active: 1; //进入sniff的判断标志
-    u8 init: 1; //初始化完成标志
-    u8 step: 3; //检测阶段
+    u8 cnt;//Filter calculation
+    u8 stu;//Current status
+    u16 timer;//timer handle
+    u8 online: 1; //Is online
+    u8 active: 1; //Enter the judgment flag of sniff
+    u8 init: 1; //Initialization complete flag
+    u8 step: 3; //detection phase
 };
 static struct linein_dev_opr linein_dev_hdl = {0};
 #define __this 	(&linein_dev_hdl)
 
 /*----------------------------------------------------------------------------*/
-/*@brief   获取linein是否在线
+/*@brief Get whether linein is online
   @param
-  @return  1:在线 0：不在线
-  @note    app通过这个接口判断linein是否在线
+  @return 1: online 0: not online
+  @note app determines whether linein is online through this interface
  */
 /*----------------------------------------------------------------------------*/
 u8 linein_is_online(void)
@@ -63,15 +63,15 @@ u8 linein_is_online(void)
     return 1;
 #else
     return __this->online;
-#endif//TCFG_LINEIN_DETECT_ENABLE
+#endif//Tcfg linein detect enable
 
 }
 
 /*----------------------------------------------------------------------------*/
-/*@brief   设置inein是否在线
-  @param    1:在线 0：不在线
-  @return  null
-  @note    检测驱动通过这个接口判断linein是否在线
+/*@brief Set whether inine is online
+  @param 1: online 0: not online
+  @return null
+  @note The detection driver determines whether linein is online through this interface
  */
 /*----------------------------------------------------------------------------*/
 void linein_set_online(u8 online)
@@ -80,8 +80,8 @@ void linein_set_online(u8 online)
 }
 
 /*----------------------------------------------------------------------------*/
-/*@brief   发布设备上下线消息
-  @param    上下线消息
+/*@brief publishes device online and offline information
+  @param Online and offline messages
  */
 /*----------------------------------------------------------------------------*/
 void linein_event_notify(u8 arg)
@@ -102,16 +102,16 @@ void linein_event_notify(u8 arg)
 
 
 /*----------------------------------------------------------------------------*/
-/*@brief   检测前使能io
-  @param    null
-  @return  null
-  @note    检测驱动检测前使能io ，检测完成后设为高阻 可以节约功耗
-  (io检测、sd复用ad检测动态使用，单独ad检测不动态修改)
+/*@brief Enable io before detection
+  @param null
+  @return null
+  @note Enable io before the detection driver detects, and set it to high impedance after the detection is completed to save power consumption.
+  (io detection, sd multiplexing ad detection are used dynamically, separate ad detection is not dynamically modified)
   */
 /*----------------------------------------------------------------------------*/
 static void linein_io_start(void)
 {
-    /* printf("<<<linein_io_start\n"); */
+    /* Printf("<<<linein io start\n"); */
     struct linein_dev_data *linein_dev = (struct linein_dev_data *)__this->dev;
     if (__this->init) {
         return ;
@@ -138,16 +138,16 @@ static void linein_io_start(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/*@brief   检测完成关闭使能io
-  @param    null
-  @return  null
-  @note    检测驱动检测前使能io ，检测完成后设为高阻 可以节约功耗
-  (io检测、sd复用ad检测动态使用，单独ad检测不动态修改)
+/*@brief Detection completes closing enable io
+  @param null
+  @return null
+  @note Enable io before the detection driver detects, and set it to high impedance after the detection is completed to save power consumption.
+  (io detection, sd multiplexing ad detection are used dynamically, separate ad detection is not dynamically modified)
  */
 /*----------------------------------------------------------------------------*/
 static void linein_io_stop(void)
 {
-    /* printf("<<<linein_io_stop\n"); */
+    /* Printf("<<<linein io stop\n"); */
     struct linein_dev_data *linein_dev = (struct linein_dev_data *)__this->dev;
     if (!__this->init) {
         return ;
@@ -162,11 +162,11 @@ static void linein_io_stop(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/*@brief   检测是否在线
-  @param    驱动句柄
-  @return    1:有设备插入 0：没有设备插入
-  @note    检测驱动检测前使能io ，检测完成后设为高阻 可以节约功耗
-  (io检测、sd复用ad检测动态使用，单独ad检测不动态修改)
+/*@brief Check whether it is online
+  @param driver handle
+  @return 1: There is a device plugged in 0: There is no device plugged in
+  @note Enable io before the detection driver detects, and set it to high impedance after the detection is completed to save power consumption.
+  (io detection, sd multiplexing ad detection are used dynamically, separate ad detection is not dynamically modified)
   */
 /*----------------------------------------------------------------------------*/
 static int linein_sample_detect(void *arg)
@@ -190,11 +190,11 @@ static int linein_sample_detect(void *arg)
 }
 
 /*----------------------------------------------------------------------------*/
-/*@brief   sd cmd 复用检测是否在线
-  @param    驱动句柄
-  @return    1:有设备插入 0：没有设备插入
-  @note    检测驱动检测前使能io ，检测完成后设为高阻 可以节约功耗
-  (io检测、sd复用ad检测动态使用，单独ad检测不动态修改)
+/*@brief sd cmd multiplexing detection is online
+  @param driver handle
+  @return 1: There is a device plugged in 0: There is no device plugged in
+  @note Enable io before the detection driver detects, and set it to high impedance after the detection is completed to save power consumption.
+  (io detection, sd multiplexing ad detection are used dynamically, separate ad detection is not dynamically modified)
   */
 /*----------------------------------------------------------------------------*/
 static int linein_sample_mult_sd(void *arg)
@@ -218,17 +218,17 @@ static int linein_sample_mult_sd(void *arg)
     }
 
     /* putchar('A'+cur_stu); */
-    /* putchar(cur_stu); */
+    /* putchar(put_stu); */
     linein_io_stop();
     return cur_stu;
 }
 
 
 /*----------------------------------------------------------------------------*/
-/*@brief   注册的定时器回调检测函数
-  @param    驱动句柄
-  @return    null
-  @note    定时进行检测
+/*@brief registered timer callback detection function
+  @param driver handle
+  @return null
+  @note Check regularly
   */
 /*----------------------------------------------------------------------------*/
 static void linein_detect(void *arg)
@@ -236,22 +236,22 @@ static void linein_detect(void *arg)
     int cur_stu;
     struct sys_event event = {0};
 #if ((TCFG_LINEIN_MULTIPLEX_WITH_SD == ENABLE))
-    if (sd_io_suspend(TCFG_LINEIN_SD_PORT, 0) == 0) {//判断sd 看是否空闲
+    if (sd_io_suspend(TCFG_LINEIN_SD_PORT, 0) == 0) {//Judge sd to see if it is free
         cur_stu = linein_sample_mult_sd(arg);
-        sd_io_resume(TCFG_LINEIN_SD_PORT, 0);//使用完，回复sd
+        sd_io_resume(TCFG_LINEIN_SD_PORT, 0);//After use, reply to sd
     } else {
         return;
     }
 #else
     if (__this->step == 0) {
         __this->step = 1;
-        sys_timer_modify(__this->timer, 10);//猜测是检测状态变化的时候改变定时器回调时间
+        sys_timer_modify(__this->timer, 10);//The guess is to change the timer callback time when detecting status changes.
         return ;
     }
     cur_stu = linein_sample_detect(arg);
     if (!__this->active) {
         __this->step = 0;
-        sys_timer_modify(__this->timer, 500);//猜测是检测状态不变化的时候改变定时器回调时间
+        sys_timer_modify(__this->timer, 500);//The guess is to change the timer callback time when the detection status does not change.
     }
 #endif
 
@@ -263,21 +263,21 @@ static void linein_detect(void *arg)
         __this->cnt ++;
     }
 
-    if (__this->cnt < LINEIN_DETECT_CNT) {//滤波计算
+    if (__this->cnt < LINEIN_DETECT_CNT) {//Filter calculation
         return;
     }
 
-    __this->active = 0;//检测一次完成
+    __this->active = 0;//Detection is completed once
 
 
-    /* putchar(cur_stu); */
+    /* Putchar(put stu); */
 
     if ((linein_is_online()) && (!__this->stu)) {
         linein_set_online(false);
-        linein_event_notify(DEVICE_EVENT_OUT);//发布下线消息
+        linein_event_notify(DEVICE_EVENT_OUT);//Publish offline news
     } else if ((!linein_is_online()) && (__this->stu)) {
         linein_set_online(true);
-        linein_event_notify(DEVICE_EVENT_IN);//发布上线消息
+        linein_event_notify(DEVICE_EVENT_IN);//Publish online news
     }
     return;
 }
@@ -307,20 +307,20 @@ static int linein_driver_init(const struct dev_node *node,  void *arg)
         return 0;
     }
 #if ((defined TCFG_LINEIN_DETECT_ENABLE) && (TCFG_LINEIN_DETECT_ENABLE == 0))
-    linein_set_online(true);//没有配置detcct 默认在线
+    linein_set_online(true);//If detcct is not configured, it will be online by default.
     return 0;
 #endif
 
     if (linein_dev->port == (u8)NO_CONFIG_PORT) {
-        linein_set_online(true);//配置的io 不在范围 ，默认在线
+        linein_set_online(true);//The configured io is not in the scope and is online by default.
         return 0;
     }
     linein_set_online(false);
 
     __this->dev = linein_dev;
-#if (!(TCFG_LINEIN_MULTIPLEX_WITH_SD))//复用情况和io检测仅在使用的时候配置io
+#if (!(TCFG_LINEIN_MULTIPLEX_WITH_SD))//Reuse and io detection only configure io when using it
     if (linein_dev->ad_channel != (u8)NO_CONFIG_PORT) {
-        linein_io_start();//初始化io
+        linein_io_start();//initializeio
         adc_add_sample_ch(linein_dev->ad_channel);
     }
 #endif
@@ -335,10 +335,10 @@ const struct device_operations linein_dev_ops = {
 
 
 /*----------------------------------------------------------------------------*/
-/*@brief   注册的定功耗检测函数
+/*@brief Registered constant power consumption detection function
   @param
-  @return    null
-  @note   用于防止检测一次未完成进入了低功耗
+  @return null
+  @note is used to prevent the detection from entering low power consumption once it is not completed.
   */
 /*----------------------------------------------------------------------------*/
 static u8 linein_dev_idle_query(void)

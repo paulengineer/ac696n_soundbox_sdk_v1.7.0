@@ -2,14 +2,14 @@
 #define _CHGBOX_UI_H_
 
 #include "typedef.h"
-//关于仓ui的说明，分为三个部分
-//1.ui状态层
-//2.ui中间层
-//3.ui驱动层
-//状态层主要就是外部把仓的状态传进来，中间层是一个过渡，如不想用本驱动，可以自己更换中间层
-//或者只使用本驱动层作其他使用
+//The description of warehouse ui is divided into three parts
+//1.ui status layer
+//2.ui middle layer
+//3.ui driver layer
+//The status layer mainly transmits the status of the warehouse from the outside. The middle layer is a transition. If you don’t want to use this driver, you can replace the middle layer yourself.
+//Or just use this driver layer for other purposes
 /////////////////////////////////////////////////////////////////////////////////////////////
-//ui状态层
+//ui state layer
 typedef enum {
     CHGBOX_UI_NULL = 0,
 
@@ -55,18 +55,18 @@ u8 chgbox_get_ui_power_on(void);
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////
-//ui中间层
+//ui middle layer
 
-//点灯模式
+//Lighting mode
 enum {
-    CHGBOX_LED_RED_OFF,//呼吸灭
-    CHGBOX_LED_RED_FAST_OFF,//直接灭
-    CHGBOX_LED_RED_ON,//呼吸亮
-    CHGBOX_LED_RED_FAST_ON,//直接亮
-    CHGBOX_LED_RED_SLOW_FLASH,//慢闪
-    CHGBOX_LED_RED_FLAST_FLASH,//快闪
-    CHGBOX_LED_RED_SLOW_BRE,//呼吸慢闪
-    CHGBOX_LED_RED_FAST_BRE,//呼吸快闪
+    CHGBOX_LED_RED_OFF,//Breathing out
+    CHGBOX_LED_RED_FAST_OFF,//Directly destroy
+    CHGBOX_LED_RED_ON,//Breathe brightly
+    CHGBOX_LED_RED_FAST_ON,//light directly
+    CHGBOX_LED_RED_SLOW_FLASH,//slow flash
+    CHGBOX_LED_RED_FLAST_FLASH,//flash mob
+    CHGBOX_LED_RED_SLOW_BRE,//Breathing flashes slowly
+    CHGBOX_LED_RED_FAST_BRE,//breathing flash
 
     CHGBOX_LED_GREEN_OFF,
     CHGBOX_LED_GREEN_FAST_OFF,
@@ -95,8 +95,8 @@ void chgbox_led_set_mode(u8 mode);
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////
-//ui驱动层
-//定义n个灯
+//ui driver layer
+//Define n lights
 enum {
     CHG_LED_RED,
     CHG_LED_GREEN,
@@ -104,18 +104,18 @@ enum {
     CHG_LED_MAX,
 };
 
-//闪烁快慢
+//Flashing speed
 enum {
     LED_FLASH_FAST,
     LED_FLASH_SLOW,
 };
 
-//led驱动初始化
+//Led driver initialization
 void chgbox_led_init(void);
 void chgbox_set_led_stu(u8 led_type, u8 on_off, u8 sp_flicker, u8 fade);
 void chgbox_set_led_bre(u8 led_type, u8 speed_mode, u8 is_bre, u16 time);
 void chgbox_set_led_all_off(u8 fade);
 void chgbox_set_led_all_on(u8 fade);
 
-#endif    //_APP_CHARGEBOX_H_
+#endif    //App chargebox h
 

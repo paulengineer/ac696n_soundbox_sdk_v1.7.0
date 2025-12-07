@@ -12,200 +12,200 @@
 #define WRITE_MODE_FORCE            1
 
 struct audio_cfifo {
-    u8 sample_channel;          /*fifo采样声道数*/
-    s16 *addr;                  /*fifo首地址*/
-    u16 sample_size;            /*fifo采样长度*/
-    u16 wp;                     /*fifo写偏移*/
-    u16 rp;                     /*fifo读偏移*/
-    u16 lock_rp;                /*fifo不可擦写的已读偏移*/
-    u16 free_samples;           /*fifo可写入样点个数*/
-    s16 unread_samples;         /*fifo未读样点个数*/
-    int sample_rate;            /*fifo对应的音频采样率*/
+    u8 sample_channel;          /*Number of Fifo sampling channels*/
+    s16 *addr;                  /*Fifo first address*/
+    u16 sample_size;            /*Fifo sample length*/
+    u16 wp;                     /*Fifo write offset*/
+    u16 rp;                     /*Fifo read offset*/
+    u16 lock_rp;                /*Fifo non-erasable read offset*/
+    u16 free_samples;           /*Fifo can write the number of sample points*/
+    s16 unread_samples;         /*Number of unread sample points in Fifo*/
+    int sample_rate;            /*Audio sampling rate corresponding to Fifo*/
     u32 sw_ptr;
     u32 hw_ptr;
-    struct list_head head;      /*子通道数据链表头*/
+    struct list_head head;      /*Subchannel data link table header*/
 };
 
 struct audio_cfifo_channel {
-    u8  write_mode;             /*写入模式*/
-    u16 delay_time;             /*最大延时(ms)*/
-    u16 rsp;                    /*读偏移*/
-    u16 wsp;                    /*写偏移*/
-    s16 unread_samples;         /*通道未读样点个数*/
-    u16 max_samples;            /*通道缓冲最大样点个数*/
+    u8  write_mode;             /*write mode*/
+    u16 delay_time;             /*Maximum delay (ms)*/
+    u16 rsp;                    /*Read offset*/
+    u16 wsp;                    /*write offset*/
+    s16 unread_samples;         /*The number of unread sample points in the channel*/
+    u16 max_samples;            /*Maximum number of sample points in channel buffer*/
     u32 sw_ptr;
     u32 hw_ptr;
-    struct audio_cfifo *fifo;   /*主fifo指针*/
-    struct list_head entry;     /*通道接入entry*/
+    struct audio_cfifo *fifo;   /*main fifo pointer*/
+    struct list_head entry;     /*Channel access entry*/
 };
 
 /*************************************************************************
- * Audio cfifo主fifo初始化
- * INPUT    :  fifo - 主fifo结构指针，
- *             buf  - fifo缓冲地址
- *             len  - fifo缓冲长度
- *             sample_rate - fifo音频采样率
- *             channel     - fifo音频声道数
- * OUTPUT   :  0 - 成功，非0 - 失败.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *Audio cfifo main fifo initialization
+ *INPUT: fifo -main fifo structure pointer,
+ *buf -fifo buffer address
+ *len -fifo buffer length
+ *sample_rate -fifo audio sample rate
+ *channel -number of fifo audio channels
+ *OUTPUT: 0 -success, non-0 -failure.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_init(struct audio_cfifo *fifo, void *buf, int len, int sample_rate, u8 channel);
 
 /*************************************************************************
- * Audio cfifo主fifo复位
- * INPUT    :  fifo - 主fifo结构指针，
- *             buf  - fifo缓冲地址
- *             len  - fifo缓冲长度
- *             sample_rate - fifo音频采样率
- *             channel     - fifo音频声道数
- * OUTPUT   :  0 - 成功，非0 - 失败.
- * WARNINGS :  这里与audio_cfifo_init类似但意义不一样，不可以当作init使用.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *Audio cfifo main fifo reset
+ *INPUT: fifo -main fifo structure pointer,
+ *buf -fifo buffer address
+ *len -fifo buffer length
+ *sample_rate -fifo audio sample rate
+ *channel -number of fifo audio channels
+ *OUTPUT: 0 -success, non-0 -failure.
+ *WARNINGS: This is similar to audio_cfifo_init but has different meanings and cannot be used as init.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_reset(struct audio_cfifo *fifo, void *buf, int len, int sample_rate, u8 channel);
 
 /*************************************************************************
- * 添加fifo子通道
- * INPUT    :  fifo - 主fifo结构指针，
- *             ch   - fifo子通道
- *             delay_time  - 子通道延时
- *             write_mode  - 子通道写入模式
- * OUTPUT   :  0 - 成功，非0 - 失败.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *Add fifo sub-channel
+ *INPUT: fifo -main fifo structure pointer,
+ *ch -fifo sub-channel
+ *delay_time -sub-channel delay
+ *write_mode -subchannel write mode
+ *OUTPUT: 0 -success, non-0 -failure.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_channel_add(struct audio_cfifo *fifo, struct audio_cfifo_channel *ch, int delay_time, u8 write_mode);
 
 /*************************************************************************
- * 删除fifo子通道
- * INPUT    :  ch   - fifo子通道
- * OUTPUT   :  无.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *Delete fifo sub-channel
+ *INPUT: ch -fifo sub-channel
+ *OUTPUT : None.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 void audio_cfifo_channel_del(struct audio_cfifo_channel *ch);
 
 /*************************************************************************
- * 主fifo读数更新
- * INPUT    :  fifo - 主fifo结构指针, samples - 读取的样点个数
- * OUTPUT   :  成功更新的样点个数.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *Main fifo readings updated
+ *INPUT: fifo -main fifo structure pointer, samples -the number of sample points read
+ *OUTPUT: The number of successfully updated sample points.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_read_update(struct audio_cfifo *fifo, int samples);
 
 /*************************************************************************
- * fifo子通道数据写入
- * INPUT    :  ch - fifo子通道, data - 数据指针, len - 数据长度
- * OUTPUT   :  写入fifo的长度.
- * WARNINGS :  强制写入模式无论是否可以写入都将返回预期写入长度.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *Fifo sub-channel data writing
+ *INPUT: ch -fifo subchannel, data -data pointer, len -data length
+ *OUTPUT: Write the length of fifo.
+ *WARNINGS: Forced write mode will return the expected write length regardless of whether it can be written.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_channel_write(struct audio_cfifo_channel *ch, void *data, int len);
 
 /*************************************************************************
- * fifo子通道写入直流数据
- * INPUT    :  ch - fifo子通道, data - 直流值, len - 长度
- * OUTPUT   :  写入fifo的长度.
- * WARNINGS :  强制写入模式无论是否可以写入都将返回预期写入长度.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *FIFO sub-channel writes DC data
+ *INPUT: ch -fifo sub-channel, data -DC value, len -length
+ *OUTPUT: Write the length of fifo.
+ *WARNINGS: Forced write mode will return the expected write length regardless of whether it can be written.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_channel_write_fixed_data(struct audio_cfifo_channel *ch, s16 data, int len);
 
 /*************************************************************************
- * fifo子通道擦除
- * INPUT    :  ch - fifo子通道
- * OUTPUT   :  未知.
- * WARNINGS :  待开发.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *fifo subchannel erasure
+ *INPUT: ch -fifo sub-channel
+ *OUTPUT: Unknown.
+ *WARNINGS: To be developed.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_channel_clear(struct audio_cfifo_channel *ch);
 
 /*************************************************************************
- * 主fifo获取写偏移
- * INPUT    :  fifo - 主fifo结构指针
- * OUTPUT   :  fifo写入偏移.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *The main fifo gets the write offset
+ *INPUT: fifo -main fifo structure pointer
+ *OUTPUT: fifo write offset.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_get_write_offset(struct audio_cfifo *fifo);
 
 /*************************************************************************
- * 主fifo获取未读样点查询
- * INPUT    :  fifo - 主fifo结构指针
- * OUTPUT   :  样点个数.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *Main fifo obtains unread sample point query
+ *INPUT: fifo -main fifo structure pointer
+ *OUTPUT: Number of sample points.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_get_unread_samples(struct audio_cfifo *fifo);
 
 /*************************************************************************
- * 主fifo与子fifo未读样点个数差值
- * INPUT    :  ch - fifo子通道
- * OUTPUT   :  样点个数.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *The difference in the number of unread sample points between the main fifo and the sub-fifo
+ *INPUT: ch -fifo sub-channel
+ *OUTPUT: Number of sample points.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_channel_unread_diff_samples(struct audio_cfifo_channel *ch);
 
 /*************************************************************************
- * 主fifo通道个数
- * INPUT    :  fifo - 主fifo结构指针
- * OUTPUT   :  通道个数.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *Number of main fifo channels
+ *INPUT: fifo -main fifo structure pointer
+ *OUTPUT: Number of channels.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_channel_num(struct audio_cfifo *fifo);
 
 /*************************************************************************
- * 主fifo设置已读样点不可擦除区域
- * INPUT    :  fifo - 主fifo结构指针, samples - 不可擦除样点个数
- * OUTPUT   :  无.
- * WARNINGS :  特殊处理，无需理解，仅作为开发人员使用.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *The main fifo sets the non-erasable area of the read sample points
+ *INPUT: fifo -main fifo structure pointer, samples -the number of non-erasable sample points
+ *OUTPUT : None.
+ *WARNINGS: Special processing, no need to understand, only used as a developer.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 void audio_cfifo_set_readlock_samples(struct audio_cfifo *fifo, int samples);
 
 /*************************************************************************
- * fifo使用回调读取通道的有效混合数据
- * INPUT    :  fifo     - 主fifo结构指针
- *             offset   - 读偏移
- *             samples  - 读取样点个数
- *             priv     - 回调私有指针
- *             read_callback - 读回调
- * OUTPUT   :  读取长度.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *fifo uses callback to read the valid mixed data of the channel
+ *INPUT: fifo -main fifo structure pointer
+ *offset -read offset
+ *samples -read the number of sample points
+ *priv -callback private pointer
+ *read_callback -read callback
+ *OUTPUT: Read length.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_read_with_callback(struct audio_cfifo *fifo, int offset, int samples,
                                    void *priv, int (*read_callback)(void *priv, void *data, int len));
 
 /*************************************************************************
- * fifo子通道未读样点查询
- * INPUT    :  ch - fifo子通道
- * OUTPUT   :  样点个数.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *FIFO sub-channel unread sample point query
+ *INPUT: ch -fifo sub-channel
+ *OUTPUT: Number of sample points.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_channel_unread_samples(struct audio_cfifo_channel *ch);
 
 /*************************************************************************
- * fifo子通道获取写偏移
- * INPUT    :  ch - fifo子通道
- * OUTPUT   :  偏移.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *FIFO sub-channel gets the write offset
+ *INPUT: ch -fifo sub-channel
+ *OUTPUT: offset.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 int audio_cfifo_channel_write_offset(struct audio_cfifo_channel *ch);
 
 /*************************************************************************
- * fifo获取缓冲最小的子通道
- * INPUT    :  fifo - 主fifo结构指针
- * OUTPUT   :  fifo子通道指针.
- * WARNINGS :  无.
- * HISTORY  :  2020/12/28 by Lichao.
- *=======================================================================*/
+ *fifo gets the sub-channel with the smallest buffer
+ *INPUT: fifo -main fifo structure pointer
+ *OUTPUT: fifo sub-channel pointer.
+ *WARNINGS: None.
+ *HISTORY : 2020/12/28 by Lichao.
+ *=========================================================================*/
 struct audio_cfifo_channel *audio_cfifo_min_samples_channel(struct audio_cfifo *fifo);
 
 int audio_cfifo_get_sw_ptr(struct audio_cfifo *fifo);

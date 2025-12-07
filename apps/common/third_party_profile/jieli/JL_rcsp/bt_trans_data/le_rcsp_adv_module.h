@@ -101,7 +101,7 @@ static const uint8_t profile_data[] = {
 #define ATTR_TYPE_ANC_VOICE_KEY		(10)
 #define ATTR_TYPE_ANC_VOICE			(11)
 
-//rcsp功能模块使能
+//Rcsp function module enable
 #define RCSP_ADV_NAME_SET_ENABLE        1
 #define RCSP_ADV_KEY_SET_ENABLE         1
 #define RCSP_ADV_LED_SET_ENABLE         1

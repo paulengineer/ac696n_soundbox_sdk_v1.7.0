@@ -6,20 +6,20 @@
 #if TCFG_TOUCH_KEY_ENABLE
 
 
-/* =========== 触摸键使用说明 ============= */
-//1. 使用plcnt模块作计数;
-//2. 配置参数时, 在配置好时钟后, 需要调试no_touch_cnt和touch_cnt的值;
+/*=========== Touch key usage instructions ============= */
+//1. Use the plcnt module for counting;
+//2. When configuring parameters, after configuring the clock, you need to debug the values of no_touch_cnt and touch_cnt;
 
 static const struct touch_key_platform_data *__this = NULL;
 
-//按键驱动扫描参数列表
+//Button driver scan parameter list
 struct key_driver_para touch_key_scan_para = {
-    .scan_time 	  	  = 10,				//按键扫描频率, 单位: ms
-    .last_key 		  = NO_KEY,  		//上一次get_value按键值, 初始化为NO_KEY;
-    .filter_time  	  = 1,				//按键消抖延时;
-    .long_time 		  = 75,  			//按键判定长按数量
-    .hold_time 		  = (75 + 15),  	//按键判定HOLD数量
-    .click_delay_time = 20,				//按键被抬起后等待连击延时数量
+    .scan_time 	  	  = 10,				//Key scanning frequency, unit: ms
+    .last_key 		  = NO_KEY,  		//The last get_value key value is initialized to NO_KEY;
+    .filter_time  	  = 1,				//Button debounce delay;
+    .long_time 		  = 75,  			//Key press to determine the number of long presses
+    .hold_time 		  = (75 + 15),  	//Key press to determine the number of holds
+    .click_delay_time = 20,				//The number of delays to wait for combos after the button is lifted
     .key_type		  = KEY_DRIVER_TYPE_TOUCH,
     .get_value 		  = touch_key_get_value,
 };

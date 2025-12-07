@@ -19,22 +19,22 @@
 #define lcd_e(fmt, ...)	printf("[LCD ERROR]: "fmt, ##__VA_ARGS__)
 #endif
 
-// 两毫秒延时
+// Two millisecond delay
 extern void delay_2ms(int cnt);
 #define delay2ms(t) delay_2ms(t)
 
 
-/* 定义初始化数据结构体 */
+/* Define initialization data structure */
 typedef struct {
-    u8 cmd;		// 地址
-    u8 cnt;		// 数据个数
-    u8 dat[64];	// 数据
+    u8 cmd;		// address
+    u8 cnt;		// Number of data
+    u8 dat[64];	// data
 } InitCode;
 
 #define REGFLAG_DELAY		0xFF
 
 struct spi_lcd_init {
-    char *name;			// 名称
+    char *name;			// name
     u8 spi_pending;
     u8 soft_spi;
     u16 lcd_width;
@@ -46,13 +46,13 @@ struct spi_lcd_init {
     u8  backlight_status;
     u8  *dispbuf;
     u32 bufsize;
-    InitCode *initcode;	// 初始化代码
-    u16 initcode_cnt;	// 初始化代码条数
+    InitCode *initcode;	// Initialization code
+    u16 initcode_cnt;	// Number of initialization codes
     void (*Init)(void);
-    void (*WriteComm)(u16 cmd);	// 写命令
-    void (*WriteData)(u16 dat);	// 写数据
-    void (*WriteMap)(char *map, int size);	// 写整个buf
-    void (*WritePAGE)(char *map, u8 page_star, u8 page_len);	// 写page
+    void (*WriteComm)(u16 cmd);	// write command
+    void (*WriteData)(u16 dat);	// write data
+    void (*WriteMap)(char *map, int size);	// Write the entire buf
+    void (*WritePAGE)(char *map, u8 page_star, u8 page_len);	// write page
     void (*SetDrawArea)(int, int, int, int);
     void (*Reset)(void);
     void (*BackLightCtrl)(u8);
@@ -79,7 +79,7 @@ struct lcd_spi_platform_data {
 
 
 
-// LCD 初始化接口
+// LCD initialization interface
 #define REGISTER_LCD_DRIVE() \
 	const struct spi_lcd_init dev_drive
 

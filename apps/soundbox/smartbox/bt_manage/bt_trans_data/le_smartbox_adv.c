@@ -145,12 +145,12 @@ int smartbox_make_set_adv_data(void)
 #endif
 
 #if (MUTIl_CHARGING_BOX_EN)
-    buf[8] = 0x01;	//   0:音箱类型   |  protocol verson
+    buf[8] = 0x01;	//   0: Speaker type | protocol verson
 #else // MUTIl_CHARGING_BOX_EN
 #if (SOUNDCARD_ENABLE)
-    buf[8] = 0x40;	//   4:声卡类型   |  protocol verson
+    buf[8] = 0x40;	//   4: Sound card type | protocol verson
 #else
-    buf[8] = 0x0;	//   0:音箱类型   |  protocol verson
+    buf[8] = 0x0;	//   0: Speaker type | protocol verson
 #endif
     if (RCSP_SPP == get_defalut_bt_channel_sel()) {
         buf[8] |= 2;
@@ -234,9 +234,9 @@ static int update_adv_data(u8 *buf)
 #endif
 
 #if (SOUNDCARD_ENABLE)
-    buf[6] = 0x40;	//   4:声卡类型   |  protocol verson
+    buf[6] = 0x40;	//   4: Sound card type | protocol verson
 #else
-    buf[6] = 0x0;	//   0:音箱类型   |  protocol verson
+    buf[6] = 0x0;	//   0: Speaker type | protocol verson
 #endif
     if (RCSP_SPP == get_defalut_bt_channel_sel()) {
         buf[6] |= 2;
@@ -557,7 +557,7 @@ void bt_ble_rcsp_adv_disable(void)
     bt_adv_seq_change();
 }
 
-// 同步seq到对端
+// Synchronize seq to the peer
 #define TWS_FUNC_ID_SEQ_RAND_SYNC	(('S' << (3 * 8)) | ('E' << (2 * 8)) | ('Q' << (1 * 8)) | ('\0'))
 void tws_conn_switch_role();
 static void deal_sibling_seq_rand_sync(void *data, u16 len, bool rx)
@@ -573,7 +573,7 @@ static void deal_sibling_seq_rand_sync(void *data, u16 len, bool rx)
             printf("get sibling version:0x%x\n", ((u8 *)data)[1] | ((u8 *)data)[2] << 8);
             sibling_ver_info  = ((u8 *)data)[1] | ((u8 *)data)[2] << 8;
             u16 cur_ver_info  = get_vid_pid_ver_from_cfg_file(GET_VER_FROM_EX_CFG);
-            if ((cur_ver_info > sibling_ver_info) && (tws_api_get_role() == TWS_ROLE_MASTER)) { //如果主机版本号比从机高需要进行role_switch
+            if ((cur_ver_info > sibling_ver_info) && (tws_api_get_role() == TWS_ROLE_MASTER)) { //If the master version number is higher than the slave machine, role_switch is required.
                 //tws_conn_switch_role();
             }
             break;
@@ -632,7 +632,7 @@ void set_connect_flag(u8 value)
 void bt_ble_init_do(void)
 {
     log_info("bt_ble_test_tag_do\n");
-    //初始化三个电量值
+    //Initialize three power values
     /* swapX(bt_get_mac_addr(), &user_tag_data[7], 6); */
 
     __this->connect_flag = 0;
@@ -772,7 +772,7 @@ static void adv_state_info_sync(void)
 #endif
 }
 
-// type : 0 - 正常关机检查		// 1 - 低电关机检测
+// type : 0 -Normal shutdown check //1 -Low power shutdown detection
 u8 adv_tws_both_in_charge_box(u8 type)
 {
     if (0 == ((!!__this->bat_percent_L) & (!!__this->bat_percent_R))) {
@@ -803,7 +803,7 @@ check_changes:
     return 0;
 }
 
-// 切换后触发
+// Triggered after switching
 void adv_role_switch_handle(void)
 {
 #if TCFG_USER_TWS_ENABLE

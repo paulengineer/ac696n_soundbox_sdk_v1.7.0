@@ -13,8 +13,8 @@
 #include "effect_reg.h"
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief  用户自定义录音输入例子
+//*------------------------------------------------------------------------------------------*/
+/**@brief User-defined recording input example
    @param
    @return
    @note
@@ -22,14 +22,14 @@
 /*----------------------------------------------------------------------------*/
 u16 rec_test_timer = 0;
 FILE *pcm_file = NULL;
-/*---调用recorder_userdata_to_enc将数据输入到编码器-----------------------------*/
+/*Call recorder userdata to enc to input data into the encoder*/
 void rec_userinput_sun()
 {
     char data2[512];
     fread(pcm_file, data2, 512);
     recorder_userdata_to_enc((s16 *)data2, 512);
 }
-/*--关闭pcm文件，关闭定时器---------------------------------------------------*/
+/*Close the pcm file and close the timer*/
 void rec_userinput_del()
 {
     if (pcm_file) {
@@ -41,7 +41,7 @@ void rec_userinput_del()
         rec_test_timer = 0;
     }
 }
-/*---打开pcm文件，启动一个定时器将pcm数据发给编码器---------------------------*/
+/*Open the pcm file and start a timer to send the pcm data to the encoder*/
 void rec_userinput_init()
 {
     pcm_file = fopen(SDFILE_RES_ROOT_PATH"sine.pcm", "r");
@@ -51,37 +51,37 @@ void rec_userinput_init()
     }
     rec_test_timer = sys_timer_add(NULL, rec_userinput_sun, 100);
 }
-//*----------------------------------------------------------------------------*/
-/**@brief  文件录音接口
+//*------------------------------------------------------------------------------------------*/
+/**@brief file recording interface
    @param
    @return
-   @note   1.
+   @note 1.
 */
 /*----------------------------------------------------------------------------*/
 void record_file_start(void)
 {
     struct record_file_fmt fmt = {0};
-    //char *logo = dev_manager_get_logo(dev_manager_find_active(0));//录音设备
+    //char *logo = dev_manager_get_logo(dev_manager_find_active(0));//Recording device
     char logo[] = {"sd0"};
-    char folder[] = {"JL_REC"};        //录音文件夹名称
-    char filename[] = {"REC_TEST"};     //录音文件名，不需要加后缀，录音接口会根据编码格式添加后缀
+    char folder[] = {"JL_REC"};        //Recording folder name
+    char filename[] = {"REC_TEST"};     //The recording file name does not need to be added with a suffix. The recording interface will add a suffix according to the encoding format.
 
     fmt.dev = logo;
     fmt.folder = folder;
     fmt.filename = filename;
-    fmt.coding_type = AUDIO_CODING_MP3; //编码格式：AUDIO_CODING_WAV, AUDIO_CODING_MP3
-    fmt.channel = 1;                    //声道数： 1：单声道 2：双声道
-    fmt.sample_rate = 16000;            //采样率：8000，16000，32000，44100
-    fmt.cut_head_time = 300;            //录音文件去头时间,单位ms
-    fmt.cut_tail_time = 300;            //录音文件去尾时间,单位ms
-    fmt.limit_size = 3000;              //录音文件大小最小限制， 单位byte
+    fmt.coding_type = AUDIO_CODING_MP3; //Coding format: AUDIO_CODING_WAV, AUDIO_CODING_MP3
+    fmt.channel = 1;                    //Number of channels: 1: Mono 2: Dual channel
+    fmt.sample_rate = 16000;            //Sampling rate: 8000, 16000, 32000, 44100
+    fmt.cut_head_time = 300;            //Heading time of recording file, unit: ms
+    fmt.cut_tail_time = 300;            //Tail-off time of recording file, unit: ms
+    fmt.limit_size = 3000;              //Minimum limit on recording file size, unit: byte
     fmt.gain = 8;
-    fmt.source = ENCODE_SOURCE_MIC;     //录音输入源：ENCODE_SOURCE_MIC, ENCODE_SOURCE_LINE0_LR, ENCODE_SOURCE_USER
+    fmt.source = ENCODE_SOURCE_MIC;     //Recording input source: ENCODE_SOURCE_MIC, ENCODE_SOURCE_LINE0_LR, ENCODE_SOURCE_USER
 
     int ret = recorder_encode_start(&fmt);
 
     if (fmt.source == ENCODE_SOURCE_USER) {
-        rec_userinput_init();//初始化自定义录音源
+        rec_userinput_init();//Initialize custom recording source
     }
 }
 

@@ -1,9 +1,9 @@
 /*************************************************************/
-/** @file:		usb_device.h
-    @brief:		USB 从机驱动重写，加入iAP协议
+/** @file: usb_device.h
+    @brief: USB slave driver rewritten, adding iAP protocol
     @details:
-    @author:	Bingquan Cai
-    @date: 		2013-10-11,09:34
+    @author: Bingquan Cai
+    @date: 2013-10-11,09:34
     @note:
 */
 /*************************************************************/

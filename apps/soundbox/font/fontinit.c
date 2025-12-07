@@ -7,8 +7,8 @@
 #if (TCFG_SPI_LCD_ENABLE || TCFG_SIMPLE_LCD_ENABLE)
 
 
-extern void platform_putchar(struct font_info *info, u8 *pixel, u16 width, u16 height, u16 x, u16 y);//字库输出显示函数
-extern void ui_simple_putchar(struct font_info *info, u8 *pixel, u16 width, u16 height, u16 x, u16 y);//字库输出显示函数
+extern void platform_putchar(struct font_info *info, u8 *pixel, u16 width, u16 height, u16 x, u16 y);//Font output display function
+extern void ui_simple_putchar(struct font_info *info, u8 *pixel, u16 width, u16 height, u16 x, u16 y);//Font output display function
 
 #if TCFG_SPI_LCD_ENABLE
 #define font_putchar (platform_putchar)
@@ -16,7 +16,7 @@ extern void ui_simple_putchar(struct font_info *info, u8 *pixel, u16 width, u16 
 #define font_putchar (ui_simple_putchar)
 #endif
 
-/* 语言字库配置 */
+/* Language font configuration */
 
 #define LANGUAGE  BIT(Chinese_Simplified)|\
 	              BIT(English)|\
@@ -25,7 +25,7 @@ extern void ui_simple_putchar(struct font_info *info, u8 *pixel, u16 width, u16 
 const struct font_info font_info_table[] = {
 
 #if LANGUAGE&BIT(Chinese_Simplified)
-    //gb2312
+    //Gb2312
     {
         .language_id = Chinese_Simplified,
         .flags = FONT_SHOW_PIXEL | FONT_SHOW_MULTI_LINE,
@@ -75,7 +75,7 @@ const struct font_info font_info_table[] = {
     },
 #endif
     {
-        .language_id = 0,//不能删
+        .language_id = 0,//cannot be deleted
     },
 
 };

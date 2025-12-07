@@ -45,7 +45,7 @@ int tuya_ota_file_end_response(void *priv)
 
     int old_sys_clk = clk_get("sys");
 
-    clk_set("sys", 120 * 1000000L);     //提升系统时钟提高校验速度
+    clk_set("sys", 120 * 1000000L);     //Increase system clock to increase verification speed
     if (dual_bank_update_verify_without_crc() == 0) {
         printf("UPDATE SUCCESS");
         ota_end_response.state = 0;
@@ -54,7 +54,7 @@ int tuya_ota_file_end_response(void *priv)
         printf("UPDATE FAILURE");
         ota_end_response.state = 2;
     }
-    clk_set("sys", old_sys_clk);     //恢复时钟
+    clk_set("sys", old_sys_clk);     //restore clock
     response.type = TUYA_BLE_OTA_END;
     response.p_data = &ota_end_response;
     response.data_len = 2;
@@ -89,7 +89,7 @@ void tuya_ota_proc(u16 type, u8 *recv_data, u32 recv_len)
     switch (type) {
     case TUYA_BLE_OTA_REQ:
         printf("TUYA_BLE_OTA_REQ\n");
-        dual_bank_passive_update_exit(NULL);            //tuya APP退到后台会中断发数，重新开始REQ要退出上一次的任务
+        dual_bank_passive_update_exit(NULL);            //When tuya APP returns to the background, it will interrupt sending numbers. To restart REQ, you have to exit the last task.
         tuya_ota_req_response_t ota_req_response;
         ota_req_response.flag = tuya_start_ota_check();
         ota_req_response.ota_version = 3;
@@ -193,7 +193,7 @@ void tuya_ota_proc(u16 type, u8 *recv_data, u32 recv_len)
         break;
     case TUYA_BLE_OTA_END:
         printf("TUYA_BLE_OTA_END\n");
-        if (tuya_ota.buff_size != 0) {          //把剩余的数据写入flash
+        if (tuya_ota.buff_size != 0) {          //Write remaining data to flash
             dual_bank_update_write(tuya_ota.buff, tuya_ota.buff_size, tuya_ota_file_end_response);
         } else {
             tuya_ota_file_end_response(NULL);

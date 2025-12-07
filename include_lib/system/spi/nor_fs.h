@@ -18,14 +18,14 @@
 #define REC_FILE_END 0xFE
 
 
-//文件索引
+//File index
 typedef struct __RECF_INDEX_INFO {
-    u16 index;  //文件索引号
-    u16 sector; //文件所在扇区
+    u16 index;  //File index number
+    u16 sector; //The sector where the file is located
 } RECF_INDEX_INFO ;
 
 #define FLASH_PAGE_SIZE 256
-//文件系统句柄
+//file system handle
 typedef struct __RECFILESYSTEM {
     RECF_INDEX_INFO index;
     u8 buf[FLASH_PAGE_SIZE];
@@ -41,7 +41,7 @@ typedef struct __RECFILESYSTEM {
 
 
 
-//文件句柄
+//file handle
 typedef struct __REC_FILE {
     RECF_INDEX_INFO index;
     RECFILESYSTEM *pfs;
@@ -83,7 +83,7 @@ u32 recfs_scan(RECFILESYSTEM *pfs);
 void init_nor_fs(RECFILESYSTEM *pfs, u16 sector_start, u16 sector_end, u8 sector_size);
 
 u32 nor_fs_init(void);
-int nor_fs_set_rec_capacity(int capacity); //需要先设置容量。
+int nor_fs_set_rec_capacity(int capacity); //The capacity needs to be set first.
 int nor_fs_ops_init(void);
 int recfs_scan_ex();
 u32 nor_get_capacity(void);
@@ -92,7 +92,7 @@ int sdfile_rec_scan_ex();
 void rec_clear_norfs_fileindex(void);
 void clear_norfs_fileindex(void);
 u32 _sdfile_rec_init(void);
-int set_rec_capacity(int capacity); //需要先设置容量。
+int set_rec_capacity(int capacity); //The capacity needs to be set first.
 int sdfile_rec_ops_init(void);
 u32 nor_get_index(void);
 u32 flashinsize_rec_get_index(void);

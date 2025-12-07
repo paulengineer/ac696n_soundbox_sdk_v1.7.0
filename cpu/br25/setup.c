@@ -59,9 +59,9 @@ void exception_irq_handler(void)
 
 
 /*
- * 此函数在cpu0上电后首先被调用,负责初始化cpu内部模块
+ *This function is first called after cpu0 is powered on and is responsible for initializing the cpu internal module.
  *
- * 此函数返回后，操作系统才开始初始化并运行
+ *After this function returns, the operating system begins to initialize and run
  *
  */
 
@@ -201,7 +201,7 @@ void setup_arch()
 #endif
 
 #if (TCFG_CLOCK_SYS_SRC == SYS_CLOCK_INPUT_PLL_RCL)
-    mode = CLOCK_MODE_USR;//免晶振时,用usr,并提高内核电压
+    mode = CLOCK_MODE_USR;//When no crystal oscillator is required, use usr and increase the core voltage.
     clk_voltage_init(mode, SYSVDD_VOL_SEL_120V, VDC13_VOL_SEL_110V, TCFG_LOWPOWER_POWER_SEL);
 #else
     clk_voltage_init(mode, SYSVDD_VOL_SEL_102V, VDC13_VOL_SEL_110V, TCFG_LOWPOWER_POWER_SEL);
@@ -267,7 +267,7 @@ void setup_arch()
 
 /* --------------------------------------------------------------------------*/
 /**
- * @brief 通过遍历链表获取当前已创建的任务
+ * @brief Get the currently created tasks by traversing the linked list
  */
 /* ----------------------------------------------------------------------------*/
 extern const char *pcTaskName(void *pxTCB);

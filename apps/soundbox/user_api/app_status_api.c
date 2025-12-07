@@ -3,7 +3,7 @@
 #include "app_config.h"
 extern void app_status_6083_handler(enum APP_STATUS status);
 
-void app_status_handler(enum APP_STATUS status)//必须在对应板级定义对应处理接口
+void app_status_handler(enum APP_STATUS status)//The corresponding processing interface must be defined at the corresponding board level
 {
 #ifdef CONFIG_BOARD_AC6083A
     app_status_6083_handler(status);

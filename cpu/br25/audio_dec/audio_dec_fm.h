@@ -8,30 +8,30 @@
 #include "media/audio_decoder.h"
 #include "mic_effect.h"
 
-// fm数据填充
+// Fm data filling
 void fm_sample_output_handler(s16 *data, int len);
-// fm解码释放
+// Fm decoding release
 void fm_dec_relaese();
 
-// fm解码开始
+// Fm decoding starts
 int fm_dec_start();
-// 打开fm解码
+// Open fm decoding
 int fm_dec_open(u8 source, u32 sample_rate);
-// 关闭fm解码
+// Turn off fm decoding
 void fm_dec_close(void);
-// fm解码重新开始
+// Fm decoding restarts
 int fm_dec_restart(int magic);
-// 推送fm解码重新开始命令
+// Push fm decoding restart command
 int fm_dec_push_restart(void);
-// 暂停/启动 fm解码mix ch输出
+// Pause/start FM decoding mix ch output
 void fm_dec_pause_out(u8 pause);
 
-/***********************inein pcm enc******************************/
-// fm录音停止
+/*************************inein pcm enc*************************************/
+// fm recording stops
 void fm_pcm_enc_stop(void);
-// fm录音开始
+// Fm recording starts
 int fm_pcm_enc_start(void);
-// 检测fm是否在录音
+// Check if fm is recording
 bool fm_pcm_enc_check();
 
 #endif

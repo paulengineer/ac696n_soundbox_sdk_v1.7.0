@@ -14,13 +14,13 @@ typedef struct _VirtualBassUdateParam {
 
 
 typedef struct _vbass_hdl {
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
     struct list_head hentry;                         //
-    void *workbuf;           //vbass 运行句柄及buf
+    void *workbuf;           //vbass run handle and buf
     VirtualBassParam parm;
     u32 vbass_name;
-    u8 status;                           //内部运行状态机
-    u8 update;                           //设置参数更新标志
+    u8 status;                           //Internal operating state machine
+    u8 update;                           //Set parameter update flag
 } vbass_hdl;
 
 

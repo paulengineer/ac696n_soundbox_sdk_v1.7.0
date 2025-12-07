@@ -11,10 +11,10 @@
     SPI_QUAD_MODE,
 };*/
 enum spi_mode {
-    SPI_MODE_BIDIR_1BIT,    //支持SPIx(x=0,1,2)，全双工，di接收，do发送
-    SPI_MODE_UNIDIR_1BIT,   //支持SPIx(x=0,1,2)，半双工，do分时发送/接收
-    SPI_MODE_UNIDIR_2BIT,   //支持SPIx(x=0)，半双工，di & do共2bit分时发送/接收
-    SPI_MODE_UNIDIR_4BIT,   //支持SPIx(x=0)，半双工，di & do & d2 & d3共4bit分时发送/接收
+    SPI_MODE_BIDIR_1BIT,    //Support sp ix(x=0,1,2), full duplex, di receiving, do sending
+    SPI_MODE_UNIDIR_1BIT,   //Support sp ix(x=0,1,2), half-duplex, do time-sharing sending/receiving
+    SPI_MODE_UNIDIR_2BIT,   //Support SPIx (x=0), half-duplex, di & do, total 2bit time sharing sending/receiving
+    SPI_MODE_UNIDIR_4BIT,   //Support SPIx (x=0), half-duplex, di & do & d2 & d3, a total of 4bit time-sharing sending/receiving
 };
 
 enum {
@@ -36,7 +36,7 @@ struct spi_io {
 };
 
 struct spi_io_mapping {
-    u32 num;                                //可选端口数量
+    u32 num;                                //Optional number of ports
     struct spi_io io[SPI_MAX_IO_GROUP];
 };
 
@@ -46,10 +46,10 @@ enum spi_role {
 };
 
 struct spi_platform_data {
-    u8 port;  //端口，可选'A', 'B'，'C'
-    u8 mode;  //模式，选项为enum spi_mode中的枚举常量
-    u8 role;  //角色，选项为enum spi_role中的枚举常量
-    u32 clk;  //波特率
+    u8 port;  //Port, optional 'A', 'B', 'C'
+    u8 mode;  //Mode, the option is the enumeration constant in enum spi_mode
+    u8 role;  //Role, the options are enumeration constants in enum spi_role
+    u32 clk;  //baud rate
 };
 
 extern const struct spi_platform_data spi0_p_data;

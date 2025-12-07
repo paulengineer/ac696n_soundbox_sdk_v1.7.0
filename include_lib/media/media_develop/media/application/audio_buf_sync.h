@@ -1,9 +1,9 @@
-/***********************************Jieli tech************************************************
-  File : audio_buf_sync.c
-  By   : Huxi
-  brief: 跟随buf变化动态同步调整采样率
+/***********************************Jieli tech******************************************************
+  File: audio_buf_sync.c
+  By: Huxi
+  brief: Dynamically adjust the sampling rate following buf changes
   Email: huxi@zh-jieli.com
-  date : 2020-06-11
+  date: 2020-06-11
 ********************************************************************************************/
 
 #ifndef _AUDIO_BUF_SYNC_H_
@@ -19,99 +19,99 @@
 #include "media/audio_encoder.h"
 
 
-// buf_sync调整参数
+// Buf sync adjustment parameters
 struct audio_buf_sync_open_param {
-    int total_len;		// buf总长度
-    int begin_per;		// 起始百分比，默认60
-    int top_per;		// 最大百分比，默认80
-    int bottom_per;		// 最小百分比，默认30
-    int in_sr;			// 输入采样率
-    int out_sr;			// 输出采样率
-    u8 inc_step;		// 每次调整增加步伐，默认5
-    u8 dec_step;		// 每次调整减少步伐，默认5
-    u16 max_step;		// 最大调整步伐，默认80
-    u8 check_in_out;	// 检测in和out是否相同，默认不检测
-    u8 ch_num;			// 通道数
+    int total_len;		// Buf total length
+    int begin_per;		// Starting percentage, default 60
+    int top_per;		// Maximum percentage, default 80
+    int bottom_per;		// Minimum percentage, default 30
+    int in_sr;			// Input sample rate
+    int out_sr;			// Output sample rate
+    u8 inc_step;		// Each adjustment increases the pace, default 5
+    u8 dec_step;		// Each adjustment reduces the pace, default is 5
+    u16 max_step;		// Maximum adjustment pace, default 80
+    u8 check_in_out;	// Check whether in and out are the same, not checked by default
+    u8 ch_num;			// Number of channels
     void *output_hdl;
     int (*output_handler)(void *hdl, void *, int);
 };
 
 /*
- * 跟随buf中的数据量动态调整
- * 数据量小于bottom_size时输出采样率增加inc_step，最多调整max_step
- * 数据量大于top_size时输出采样率减小dec_step，最多调整max_step
- * 数据量处于bottom_size和top_size之间时，adjust_step逐步回归于0
- * 建议buf使用大空间，避免总是超出bottom_size、top_size
+ *Dynamically adjust according to the amount of data in buf
+ *When the amount of data is less than bottom_size, the output sampling rate increases by inc_step, and the maximum adjustment is max_step.
+ *When the amount of data is greater than top_size, the output sampling rate is reduced by dec_step, and the maximum adjustment is max_step.
+ *When the amount of data is between bottom_size and top_size, adjust_step gradually returns to 0
+ *It is recommended that buf use a large space to avoid always exceeding bottom_size and top_size.
  */
 struct audio_buf_sync_hdl {
-    int begin_size;		// 数据量起始大小
-    int top_size;		// 数据量限定范围最大值
-    int bottom_size;	// 数据量限定范围最小值
-    int sample_rate;	// 输入采样率
-    int audio_new_rate;	// 输出采样率
-    int rate_offset;	// 采样偏移
-    s16 adjust_step;	// 动态采样调整值
-    u16 max_step;		// 采样率调整最大值
-    u8 inc_step;		// 采样率调整增加复读
-    u8 dec_step;		// 采样率调整减小复读
-    u8 start;			// 启动采样率调整标志
+    int begin_size;		// Data volume starting size
+    int top_size;		// Maximum data volume limit range
+    int bottom_size;	// Minimum value of data volume limit range
+    int sample_rate;	// Input sample rate
+    int audio_new_rate;	// Output sample rate
+    int rate_offset;	// Sample offset
+    s16 adjust_step;	// Dynamic sampling adjustment value
+    u16 max_step;		// Sampling rate adjustment maximum value
+    u8 inc_step;		// Sampling rate adjustment to increase replay
+    u8 dec_step;		// Sampling rate adjustment reduces rereading
+    u8 start;			// Enable sample rate adjustment flag
     struct audio_src_handle *src_sync;
 };
 
 /*
 *********************************************************************
-*                  Audio Buf Sync Open
-* Description: 按参数配置创建句柄
-* Arguments  : *sync	buf同步句柄
-*              *param	参数
-* Return	 : true		成功
-* Note(s)    : None.
+*Audio Buf Sync Open
+*Description: Create handle according to parameter configuration
+*Arguments: *sync buf synchronization handle
+**param parameter
+*Return: true success
+*Note(s): None.
 *********************************************************************
 */
 int audio_buf_sync_open(struct audio_buf_sync_hdl *sync, struct audio_buf_sync_open_param *param);
 /*
 *********************************************************************
-*                  Audio Buf Sync Close
-* Description: 关闭句柄
-* Arguments  : *sync	buf同步句柄
-* Return	 : true		成功
-* Note(s)    : None.
+*Audio Buf Sync Close
+*Description: Close handle
+*Arguments: *sync buf synchronization handle
+*Return: true success
+*Note(s): None.
 *********************************************************************
 */
 int audio_buf_sync_close(struct audio_buf_sync_hdl *sync);
 
 /*
 *********************************************************************
-*                  Audio Buf Sync Adjust
-* Description: 跟随数据量动态调整
-* Arguments  : *sync		buf同步句柄
-*              data_size	当前数据量大小
-* Return	 : true		成功
-* Note(s)    : None.
+*Audio Buf Sync Adjust
+*Description: Dynamically adjust according to data volume
+*Arguments: *sync buf synchronization handle
+*data_size current data size
+*Return: true success
+*Note(s): None.
 *********************************************************************
 */
 int audio_buf_sync_adjust(struct audio_buf_sync_hdl *sync, int data_size);
 /*
 *********************************************************************
-*                  Audio Buf Sync Follow Rate
-* Description: 跟随输入输出采样变化动态调整
-* Arguments  : *sync		buf同步句柄
-*              in_rate		跟随的输入采样率
-*              out_rate		跟随的输出采样率
-* Return	 : true		成功
-* Note(s)    : None.
+*Audio Buf Sync Follow Rate
+*Description: Dynamically adjust following input and output sampling changes
+*Arguments: *sync buf synchronization handle
+*in_rate follows the input sampling rate
+*out_rate follows the output sampling rate
+*Return: true success
+*Note(s): None.
 *********************************************************************
 */
 int audio_buf_sync_follow_rate(struct audio_buf_sync_hdl *sync, int in_rate, int out_rate);
 
 /*
 *********************************************************************
-*                  Audio Buf Sync Update out Sample Rate
-* Description: 重新设置输出采样率
-* Arguments  : *sync		buf同步句柄
-*              out_rate		输出采样率
-* Return	 : true		成功
-* Note(s)    : None.
+*Audio Buf Sync Update out Sample Rate
+*Description: Reset the output sampling rate
+*Arguments: *sync buf synchronization handle
+*out_rate output sampling rate
+*Return: true success
+*Note(s): None.
 *********************************************************************
 */
 int audio_buf_sync_update_out_sr(struct audio_buf_sync_hdl *sync, int out_sr);

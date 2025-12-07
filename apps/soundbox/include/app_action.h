@@ -34,7 +34,7 @@ extern struct application app_end[];
 struct application_reg {
     const char *tone_name;
     int (*tone_play_check)(void);
-    void (*tone_prepare)(void);//模式提示音预处理， 在模式提示音前， 可以是显示定义
+    void (*tone_prepare)(void);//Mode prompt sound preprocessing, before the mode prompt sound, can be a display definition
     int (*enter_check)(void);
     int (*exit_check)(void);
     int (*user_msg)(int msg, int argc, int *argv);
@@ -46,8 +46,8 @@ struct application_reg {
 
 //int app_task_switch(const char *name, int action, void *param);
 // int app_task_switch_last(void);
-//int app_task_switch_target(void);//一般不使用, 目前只有蓝牙模式使用
-//int app_task_target_check(const char *name);//一般不使用, 目前只有蓝牙模式使用
+//int app_task_switch_target(void);//Generally not used, currently only used in Bluetooth mode
+//int app_task_target_check(const char *name);//Generally not used, currently only used in Bluetooth mode
 int app_task_next(void);
 
 //int app_cur_task_check(char *name); // true or false

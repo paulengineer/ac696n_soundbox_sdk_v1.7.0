@@ -21,20 +21,20 @@ const int config_update_mode = UPDATE_BT_LMP_EN | UPDATE_STORAGE_DEV_EN | UPDATE
 #endif
 #endif
 
-//是否采用双备份升级方案:0-单备份;1-双备份
+//Whether to adopt double backup upgrade scheme: 0 single backup; 1 double backup
 #if CONFIG_DOUBLE_BANK_ENABLE
 const int support_dual_bank_update_en = 1;
 #else
 const int support_dual_bank_update_en = 0;
 #endif
 
-//是否支持外挂flash升级,需要打开Board.h中的TCFG_NOR_FS_ENABLE
+//Whether to support external flash upgrade, you need to open tcfg nor fs enable in board.h
 const int support_norflash_update_en  = 0;
 
-//支持从外挂flash读取ufw文件升级使能
+//Support reading ufw file from external flash to enable upgrade
 const int support_norflash_ufw_update_en = 0;
 
-#if OTA_TWS_SAME_TIME_NEW       //使用新的同步升级流程
+#if OTA_TWS_SAME_TIME_NEW       //Use the new sync upgrade process
 const int support_ota_tws_same_time_new =  1;
 #else
 const int support_ota_tws_same_time_new =  0;
@@ -42,7 +42,7 @@ const int support_ota_tws_same_time_new =  0;
 
 /* u32 config_update_features = BIT(CONFIG_UPDATE_FEATRUES_CONTENT_COMPARE_EN); */
 
-//是否支持升级之后保留vm数据
+//Whether to support retaining vm data after upgrade
 #if (((defined CONFIG_CPU_BR25) || (defined CONFIG_CPU_BR23)) && SMART_BOX_EN)
 const int support_vm_data_keep = 1;
 #else

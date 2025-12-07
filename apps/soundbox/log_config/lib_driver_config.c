@@ -1,15 +1,15 @@
 /*********************************************************************************************
-    *   Filename        : lib_driver_config.c
+    *Filename: lib_driver_config.c
 
-    *   Description     : Optimized Code & RAM (编译优化配置)
+    *Description: Optimized Code & RAM (compilation optimization configuration)
 
-    *   Author          : Bingquan
+    *Author: Bingquan
 
-    *   Email           : caibingquan@zh-jieli.com
+    *Email: caibingquan@zh-jieli.com
 
-    *   Last modifiled  : 2019-03-18 14:58
+    *Last modified : 2019-03-18 14:58
 
-    *   Copyright:(c)JIELI  2011-2019  @ , All Rights Reserved.
+    *Copyright:(c)JIELI 2011-2019 @ , All Rights Reserved.
 *********************************************************************************************/
 #include "app_config.h"
 #include "system/includes.h"
@@ -40,8 +40,8 @@ const int sdx_can_operate_mmc_card = 1;
 const int sdx_can_operate_mmc_card = 0;
 #endif
 
-#if (TCFG_CLOCK_SYS_SRC == SYS_CLOCK_INPUT_PLL_RCL) //系统时钟源选择
-const int  clock_sys_src_use_lrc_hw = 1; //当使用lrc时timer.c需要特殊设置
+#if (TCFG_CLOCK_SYS_SRC == SYS_CLOCK_INPUT_PLL_RCL) //System clock source selection
+const int  clock_sys_src_use_lrc_hw = 1; //timer.c requires special settings when using lrc
 #else
 const int  clock_sys_src_use_lrc_hw = 0;
 #endif

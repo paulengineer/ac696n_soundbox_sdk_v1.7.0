@@ -4,18 +4,18 @@
 typedef struct _lcd_seg3x9_var {
     u8  bCoordinateX;
     u8  bFlashChar;
-    u8  bShowBuff[4]; //[0] ~ [3]显示的数字/字母显示的所有段
-    u32 bShowIcon;    //每1bit对应LED4的1段, maybe icon > 7段
-    u32 bFlashIcon;   //闪烁标志
+    u8  bShowBuff[4]; //[0] ~ [3] Display numbers/letters for all segments displayed
+    u32 bShowIcon;    //Each 1 bit corresponds to 1 segment of LED4, maybe icon > 7 segments
+    u32 bFlashIcon;   //flashing sign
 } LCD_SEG3X9_VAR;
 
-#define LCD_SEG3X9_USB   		BIT(0) 		//0: USB图标
-#define LCD_SEG3X9_SD   		BIT(1) 		//1: SD图标
-#define LCD_SEG3X9_VOL   		BIT(2) 		//2: SD图标
-#define LCD_SEG3X9_MHZ 			BIT(3) 		//3: FM图标
-#define LCD_SEG3X9_DIGIT1 		BIT(4) 		//4: 数字1
-#define LCD_SEG3X9_2POINT 		BIT(5) 		//5: 冒号
-#define LCD_SEG3X9_DOT 			BIT(6) 		//6: 点
+#define LCD_SEG3X9_USB   		BIT(0) 		//0: USB icon
+#define LCD_SEG3X9_SD   		BIT(1) 		//1: SD icon
+#define LCD_SEG3X9_VOL   		BIT(2) 		//2: SD icon
+#define LCD_SEG3X9_MHZ 			BIT(3) 		//3: FM icon
+#define LCD_SEG3X9_DIGIT1 		BIT(4) 		//4: Number 1
+#define LCD_SEG3X9_2POINT 		BIT(5) 		//5: colon
+#define LCD_SEG3X9_DOT 			BIT(6) 		//6: point
 
 typedef u32 UI_LCD_SEG3X9_ICON;
 
@@ -57,19 +57,19 @@ struct lcd_seg3x9_platform_data {
 };
 
 
-//=================================================================================//
-//                        		关于LCD段码屏接线问题 							   //
-// 1.COM口需要从COM0按顺序开始连接, 如3COM, 则IO必须占用COM0/1/2，而不能COM1/2/3;
-// 2.COM0/1/2与LCD屏可以不按照对应需要接线, 如:
+//==================================================================================//
+//                        		Regarding the LCD segment code screen wiring problem //
+// 1. The COM port needs to be connected in order starting from COM0, such as 3COM, then the IO must occupy COM0/1/2, not COM1/2/3;
+// 2.COM0/1/2 and LCD screen do not need to be connected according to corresponding requirements, such as:
 // 		LCD_COM0 --> CHIP_COM2;
 // 		LCD_COM1 --> CHIP_COM1;
 // 		LCD_COM2 --> CHIP_COM0;
-// 	但一般建议按顺序接线;
-// 2.SEG可以根据实际情况选择SEG0~SEG21接线, 如;
+// 	But it is generally recommended to wire in order;
+// 2.SEG can choose SEG0~SEG21 wiring according to the actual situation, such as;
 // 		LCD_SEG0 --> CHIP_SEG7;
 // 		LCD_SEG1 --> CHIP_SEG8;
 // 		LCD_SEG2 --> CHIP_SEG9;
-//=================================================================================//
+//==================================================================================//
 #define LCD_SEG3X9_PLATFORM_DATA_BEGIN(data) \
 		const struct lcd_seg3x9_platform_data data = {
 
@@ -77,57 +77,57 @@ struct lcd_seg3x9_platform_data {
 };
 
 //UI LED7 API:
-//=================================================================================//
-//                        		模块初始化显示接口                    			   //
-//=================================================================================//
+//==================================================================================//
+//                        		Module initialization display interface //
+//==================================================================================//
 void lcd_seg3x9_init(const struct lcd_seg3x9_platform_data *_data);
 const struct ui_display_api *ui_lcd_seg3x9_init(void *para);
-//=================================================================================//
-//                        		设置显示坐标接口                    			   //
+//==================================================================================//
+//                        		Set display coordinate interface //
 /*
-  	   ___    ___    ___
-	  |___|  |___|  |___|
-	  |___|  |___|  |___|
+  	   ___ ___ ___
+	  |___| |___| |___|
+	  |___| |___| |___|
 	 ---0------1------2----> X
 */
-//=================================================================================//
+//==================================================================================//
 void lcd_seg3x9_setX(u8 X);
 
-//=================================================================================//
-//                        		字符类显示接口                    				   //
-//=================================================================================//
-void lcd_seg3x9_show_char(u8 chardata); 			//显示字符(追加方式)
-void lcd_seg3x9_flash_char_start(u8 index);       	//闪烁单个字符
-void lcd_seg3x9_flash_char_stop(u8 index);        	//取消闪烁单个字符
-void lcd_seg3x9_show_string(u8 *str);   			//显示字符串(追加方式)
-void lcd_seg3x9_show_string_reset_x(u8 *str);  		//显示字符串, x从0开始
-void lcd_seg3x9_show_string_align_right(u8 *str); //led7显示字符串(清屏&右方式)
-void lcd_seg3x9_show_string_align_left(u8 *str);  //led7显示字符串(清屏&左方式)
+//==================================================================================//
+//                        		Character class display interface //
+//==================================================================================//
+void lcd_seg3x9_show_char(u8 chardata); 			//Display characters (append mode)
+void lcd_seg3x9_flash_char_start(u8 index);       	//flash single character
+void lcd_seg3x9_flash_char_stop(u8 index);        	//Unblink a single character
+void lcd_seg3x9_show_string(u8 *str);   			//Display string (append mode)
+void lcd_seg3x9_show_string_reset_x(u8 *str);  		//Display a string, x starts from 0
+void lcd_seg3x9_show_string_align_right(u8 *str); //Led7 displays string (clear screen & right mode)
+void lcd_seg3x9_show_string_align_left(u8 *str);  //Led7 displays string (clear screen & left mode)
 
-//=================================================================================//
-//                        		数字类显示接口                    				   //
-//=================================================================================//
-void lcd_seg3x9_show_number(u16 val); //显示数字(清屏&高位显示0)
-void lcd_seg3x9_show_number2(u16 val); //显示数字(清屏&高位不显示)
-void lcd_seg3x9_show_number_add(u16 val); //显示数字(追加方式)
+//==================================================================================//
+//                        		Digital display interface //
+//==================================================================================//
+void lcd_seg3x9_show_number(u16 val); //Display numbers (clear screen & high-order display 0)
+void lcd_seg3x9_show_number2(u16 val); //Display numbers (clear screen & high bits not displayed)
+void lcd_seg3x9_show_number_add(u16 val); //Display numbers (append mode)
 
-//=================================================================================//
-//                        		图标类显示接口                    				   //
-//=================================================================================//
-void lcd_seg3x9_show_icon(UI_LCD_SEG3X9_ICON icon); //显示单个图标(追加)
-void lcd_seg3x9_flash_icon(UI_LCD_SEG3X9_ICON icon); //闪烁单个图标(追加)
+//==================================================================================//
+//                        		Icon class display interface //
+//==================================================================================//
+void lcd_seg3x9_show_icon(UI_LCD_SEG3X9_ICON icon); //Show single icon (append)
+void lcd_seg3x9_flash_icon(UI_LCD_SEG3X9_ICON icon); //Flash single icon (append)
 
-//=================================================================================//
-//                        		模式类类显示接口                    			   //
-//=================================================================================//
+//==================================================================================//
+//                        		Mode class display interface //
+//==================================================================================//
 
-//=================================================================================//
-//                        		清屏类显示接口                    				   //
-//=================================================================================//
-void lcd_seg3x9_show_null(void); //清除所有显示(数字,字符串和图标)
-void lcd_seg3x9_clear_string(void); //清除显示数字和字母
-void lcd_seg3x9_clear_icon(UI_LCD_SEG3X9_ICON icon); //清除显示单个图标
-void lcd_seg3x9_clear_all_icon(void); //清除显示所有图标
+//==================================================================================//
+//                        		Clear screen display interface //
+//==================================================================================//
+void lcd_seg3x9_show_null(void); //Clear all displays (numbers, strings and icons)
+void lcd_seg3x9_clear_string(void); //Clear display of numbers and letters
+void lcd_seg3x9_clear_icon(UI_LCD_SEG3X9_ICON icon); //Clear Show Single Icon
+void lcd_seg3x9_clear_all_icon(void); //Clear show all icons
 
 
 #endif /* #ifndef _LCD_SEG3X9_DRV_H_ */

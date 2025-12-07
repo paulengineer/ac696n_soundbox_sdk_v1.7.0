@@ -35,7 +35,7 @@ struct storage_dev *storage_dev_last_active(void);
 struct storage_dev *storage_dev_next(struct storage_dev *cur);
 struct storage_dev *storage_dev_prev(struct storage_dev *cur);
 struct storage_dev *storage_dev_last_active(void);
-struct storage_dev *storage_dev_find_by_index(u16 index);//根据号码获取设备
+struct storage_dev *storage_dev_find_by_index(u16 index);//Get device by number
 void storage_dev_active_mark(void *logo);
 
 

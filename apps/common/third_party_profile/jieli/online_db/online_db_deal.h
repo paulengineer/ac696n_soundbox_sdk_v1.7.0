@@ -32,51 +32,51 @@ struct db_online_api_t {
 };
 
 /*
-   @funtion 获取可写入缓存的数据长度
+   @funtion Get the length of data that can be written to the cache
    @param [in] type
-   @return 可写入的长度
+   @return the writable length
  */
 int app_online_get_buf_remain(db_pkt_e type);
 
 /*
-   @funtion 大数据包发送,超过253,会拆包，蓝牙一次发多包
+   @funtion When sending large data packets, if it exceeds 253, it will be unpacked. Bluetooth sends multiple packets at a time.
    @param [in] type
-   @param [in] packet  数据地址
-   @param [in] size    数据长度, range:1~512
-   @return  0 sucess,others fail
+   @param [in] packet data address
+   @param [in] size data length, range:1~512
+   @return 0 success, others fail
  */
 int app_online_db_send_more(db_pkt_e type, u8 *packet, u16 size);
 
 
 /*
-   @funtion 数据包发送
+   @funtion packet sending
    @param [in] type
-   @param [in] packet  数据地址
-   @param [in] size    数据长度, range:1~253
-   @return  0 sucess,others fail
+   @param [in] packet data address
+   @param [in] size data length, range:1~253
+   @return 0 success, others fail
  */
 int app_online_db_send(db_pkt_e type, u8 *packet, u8 size);
 
 /*
-   @funtion 应答包发送
-   @param [in] seq  应答对应接收包数据的seq值
-   @param [in] packet  数据地址
-   @param [in] size    数据长度, range:1~253
-   @return  0 sucess,others fail
+   @funtion response packet sent
+   @param [in] seq The seq value of the response corresponding to the received packet data
+   @param [in] packet data address
+   @param [in] size data length, range:1~253
+   @return 0 success, others fail
  */
 int app_online_db_ack(u8 seq, u8 *packet, u8 size);
 
 /*
-   @funtion 注册接收数据包类型的处理函数
+   @funtion registers a processing function that receives the packet type
    @param [in] type
-   @param [in] db_parse_datap,  funtion to callback
+   @param [in] db_parse_datap, function to callback
 
    int (*db_parse_data)(u8 *packet, u8 size, u8 *ext_data, u16 ext_size)
-   @param [in] packet  数据地址
-   @param [in] size    数据长度, range:1~253
-   @param [in] ext_data ,协议层head的起始地址,db_head_t
-   @param [in] ext_size ,数据 0~2
-   @return  0 sucess,others fail
+   @param [in] packet data address
+   @param [in] size data length, range:1~253
+   @param [in] ext_data, the starting address of the protocol layer head, db_head_t
+   @param [in] ext_size, data 0~2
+   @return 0 success, others fail
 
  */
 void app_online_db_register_handle(db_pkt_e type, int (*db_parse_data)(u8 *packet, u8 size, u8 *ext_data, u16 ext_size));
@@ -88,7 +88,7 @@ void app_online_db_register_handle(db_pkt_e type, int (*db_parse_data)(u8 *packe
 struct db_online_api_t *app_online_get_api_table(void);
 
 
-//debug printf,提供简单打印接口
+//debug printf, provides a simple printing interface
 void app_online_putchar(char a);
 void app_online_puts(char *str);
 void app_online_put_u8hex(u8 dat);

@@ -67,7 +67,7 @@ static void led7_show_wait(void *hd)
 static void *ui_open_bt(void *hd)
 {
     void *private = NULL;
-    ui_set_auto_reflash(500);//设置主页500ms自动刷新
+    ui_set_auto_reflash(500);//Set the homepage to automatically refresh in 500ms
     return private;
 }
 
@@ -82,7 +82,7 @@ static void ui_close_bt(void *hd, void *private)
     }
 }
 
-static void ui_bt_main(void *hd, void *private) //主界面显示
+static void ui_bt_main(void *hd, void *private) //Main interface display
 {
     if (!hd) {
         return;
@@ -110,7 +110,7 @@ static void ui_bt_main(void *hd, void *private) //主界面显示
 }
 
 
-static int ui_bt_user(void *hd, void *private, u8 menu, u32 arg)//子界面显示 //返回true不继续传递 ，返回false由common统一处理
+static int ui_bt_user(void *hd, void *private, u8 menu, u32 arg)//Sub-interface display //Return true and do not continue to transfer. Return false and it will be processed uniformly by common.
 {
     int ret = true;
     LCD_API *dis = (LCD_API *)hd;

@@ -12,29 +12,29 @@
 #include "ui/ui_sys_param.h"
 
 struct SYS_INFO {
-    u32 version_log;                 //版本日期
-    u32 space_log;                   //内存大小
+    u32 version_log;                 //version date
+    u32 space_log;                   //Memory size
 };
 
 struct UI_DISPLAY {
-    u16 backlight_time;             //背光时间
-    u16 backlight_brightness;       //背光亮度
+    u16 backlight_time;             //Backlight time
+    u16 backlight_brightness;       //Backlight brightness
 };
 
 typedef struct _UI_SYS_PARAM {
-    u16 cur_auto_close_time;        //当前设置的关机时间
-    struct SYS_INFO sys_infomation; //系统信息
-    struct UI_DISPLAY display;      //显示信息
+    u16 cur_auto_close_time;        //The currently set shutdown time
+    struct SYS_INFO sys_infomation; //System information
+    struct UI_DISPLAY display;      //Show information
 } UI_SYS_PARAM;
 
-//背光亮度
+//Backlight brightness
 static const char table_system_lcd_value[] = {
     100,
     60,
     30,
 };
 
-//背光时间
+//Backlight time
 static const u16 table_system_lcd_protect[] = {
     0,
     10,
@@ -43,7 +43,7 @@ static const u16 table_system_lcd_protect[] = {
     60,
 };
 
-//自动关机时间
+//Automatic shutdown time
 static const u16 table_system_auto_close[] = {
     0,
     15 * 60,
@@ -54,14 +54,14 @@ static const u16 table_system_auto_close[] = {
 };
 
 static UI_SYS_PARAM sys_param;
-volatile static int system_auto_close_timer;                 //自动关机定时器
-volatile static int system_backlight_timer;                 //背光时间
+volatile static int system_auto_close_timer;                 //Automatic shutdown timer
+volatile static int system_backlight_timer;                 //Backlight time
 #define __this 	(&sys_param)
 
 extern void sys_enter_soft_poweroff(void *priv);
 void auto_power_off_timer_close(void);
 //*********************************************************************************//
-//                                 配置开始                                        //
+//                                 Configuration starts //
 //*********************************************************************************//
 static void sys_ui_backlight_close()
 {
@@ -90,16 +90,16 @@ void sys_param_init(void)
     ret = syscfg_read(CFG_UI_SYS_INFO, __this, sizeof(UI_SYS_PARAM));
     if (ret != sizeof(UI_SYS_PARAM)) {
         r_printf("sys_param read err\n");
-        memset(__this, 0, sizeof(UI_SYS_PARAM)); //暂时默认都为0；
+        memset(__this, 0, sizeof(UI_SYS_PARAM)); //The default is 0 for now;
         set_sys_param_default();
         sys_param_write2vm();
     } else {
-        __this->display.backlight_brightness = 0;//屏幕亮度重新开机不设置，默认高亮
+        __this->display.backlight_brightness = 0;//Screen brightness is not set after restarting, and is highlighted by default.
         sys_param_write2vm();
     }
 
     if (__this->cur_auto_close_time && (!system_auto_close_timer)) {
-        //每次重新开机把上次设置的自动关机时间设置进去
+        //Each time you restart your computer, set the last auto-shutdown time.
         system_auto_close_timer = sys_s_hi_timerout_add(NULL, sys_enter_soft_poweroff, (table_system_auto_close[__this->cur_auto_close_time ] * 1000));
     }
 
@@ -110,7 +110,7 @@ void sys_param_init(void)
 }
 
 //*********************************************************************************//
-//                                 系统信息配置                                    //
+//                                 System information configuration //
 //*********************************************************************************//
 void set_version_log(u32 log)
 {
@@ -133,7 +133,7 @@ u32 get_space_log(void)
 }
 
 //*********************************************************************************//
-//                                 自动关机配置                                    //
+//                                 Automatic shutdown configuration //
 //*********************************************************************************//
 void set_auto_poweroff_timer(int sel_item)
 {
@@ -168,7 +168,7 @@ u16 get_cur_auto_power_time(void)
 }
 
 //*********************************************************************************//
-//                                 背光配置                                        //
+//                                 Backlight configuration //
 //*********************************************************************************//
 void set_backlight_time(u16 time)
 {
@@ -249,7 +249,7 @@ u16 get_backlight_brightness(void)
 }
 
 //*********************************************************************************//
-//                                 其他配置                                        //
+//                                 Other configuration //
 //*********************************************************************************//
 void set_sys_info_reset(void)
 {
@@ -280,7 +280,7 @@ static int app_key_event(struct sys_event *e)
 
 
     if (!lcd_backlight_status()) {
-        e->consumed = 1;//接管按键消息,app应用不会收到消息
+        e->consumed = 1;//Take over the key press message, the app application will not receive the message
         if (__this->display.backlight_time && (!system_backlight_timer)) {
             system_backlight_timer = sys_s_hi_timerout_add(NULL, sys_ui_backlight_close, (table_system_lcd_protect[ __this->display.backlight_time] * 1000));
             ui_backlight_open();

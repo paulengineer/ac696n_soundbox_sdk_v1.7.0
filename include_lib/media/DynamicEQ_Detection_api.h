@@ -19,8 +19,8 @@
 
 #endif
 typedef struct _DynamicEQDetectionParam {
-    int fc;                  //中心频率  与动态eq参数中的fc一致
-} DynamicEQDetectionParam;   //检测参数
+    int fc;                  //The center frequency is consistent with fc in the dynamic eq parameter
+} DynamicEQDetectionParam;   //Detection parameters
 
 int getDynamicEQDetectionBuf(int nSection, int channel);
 int *getDynamicEQDetectionCoeff(void *WorkBuf);

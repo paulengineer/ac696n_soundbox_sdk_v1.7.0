@@ -29,7 +29,7 @@ static void  lcd_ui_power_on_timeout(void *p)
 #if (TCFG_SPI_LCD_ENABLE)
     /* sys_key_event_enable(); */
     /* logo_time = timer_get_ms(); */
-    /* while (timer_get_ms() - logo_time <= 2 * 1000) { //显示开机logo */
+    /* while (timer_get_ms() -logo_time <= 2 *1000) { //Display boot logo */
     /* os_time_dly(10); */
     /* } */
 
@@ -55,9 +55,9 @@ static void  lcd_ui_power_on()
 
 static int power_on_init(void)
 {
-    ///有些需要在开机提示完成之后再初始化的东西， 可以在这里初始化
+    ///Some things that need to be initialized after the boot prompt is completed can be initialized here.
 #if (TCFG_SPI_LCD_ENABLE)
-    lcd_ui_power_on();//由ui决定切换的模式
+    lcd_ui_power_on();//The switching mode is determined by UI
     return 0;
 #endif
 
@@ -65,14 +65,14 @@ static int power_on_init(void)
     app_task_switch_to(APP_BT_TASK);
 #else
 
-#if TCFG_USB_APPLE_DOCK_EN //苹果iap协议使用pc模式
+#if TCFG_USB_APPLE_DOCK_EN //Apple iap protocol uses pc mode
     app_task_switch_to(APP_PC_TASK);
 #else
     app_task_switch_to(APP_SLEEP_TASK);
     /* app_task_switch_to(APP_PC_TASK); */
     /* app_task_switch_to(APP_MUSIC_TASK); */
     /* app_task_switch_to(APP_IDLE_TASK); */
-    /* app_task_switch_to(APP_LINEIN_TASK);//如果带检测，设备不在线，则不跳转 */
+    /* app_task_switch_to(APP_LINEIN_TASK);//If with detection and the device is not online, there will be no jump */
 #endif
 
 #endif
@@ -133,7 +133,7 @@ void app_poweron_task()
     UI_SHOW_MENU(MENU_POWER_UP, 0, 0, NULL);
 
     int err =  tone_play_with_callback_by_name(tone_table[IDEX_TONE_POWER_ON], 1, tone_play_end_callback, (void *)IDEX_TONE_POWER_ON);
-    /* if (err) { //提示音没有,播放失败，直接init流程 */
+    /* if (err) { //There is no prompt sound, playback fails, direct init process */
     /* power_on_init(); */
     /* } */
 
@@ -143,7 +143,7 @@ void app_poweron_task()
         switch (msg[0]) {
         case APP_MSG_SYS_EVENT:
             if (poweron_sys_event_handler((struct sys_event *)(msg + 1)) == false) {
-                app_default_event_deal((struct sys_event *)(&msg[1]));    //由common统一处理
+                app_default_event_deal((struct sys_event *)(&msg[1]));    //Processed uniformly by common
             }
             break;
         default:

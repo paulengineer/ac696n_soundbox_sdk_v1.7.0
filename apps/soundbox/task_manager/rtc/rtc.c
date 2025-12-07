@@ -14,7 +14,7 @@
 #include "ui_manage.h"
 
 /*************************************************************
-   此文件函数主要是rtc模式按键处理和事件处理
+   This file function is mainly rtc mode key processing and event processing
 
 **************************************************************/
 
@@ -94,9 +94,9 @@ struct ui_rtc_display *__attribute__((weak)) rtc_ui_get_display_buf()
 
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    rtc 闹钟设置 \ 时间设置转换
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief rtc alarm clock settings \ time setting conversion
+   @param None
    @return
    @note
 */
@@ -139,9 +139,9 @@ static void set_rtc_sw()
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    rtc 设置调整时钟的位置
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief rtc sets the position of the clock
+   @param None
    @return
    @note
 */
@@ -247,9 +247,9 @@ static void set_rtc_pos()
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    rtc 调整时钟 加时间
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief rtc adjust clock and add time
+   @param None
    @return
    @note
 */
@@ -362,9 +362,9 @@ static void set_rtc_up()
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    rtc 调整时钟 减时间
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief rtc adjust clock and subtract time
+   @param None
    @return
    @note
 */
@@ -511,9 +511,9 @@ static void rtc_app_init()
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    rtc 退出
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief rtc exit
+   @param None
    @return
    @note
 */
@@ -535,10 +535,10 @@ static void rtc_task_close()
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    rtc 按键消息入口
-   @param    无
-   @return   1、消息已经处理，不需要发送到common  0、消息发送到common处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief rtc key message entry
+   @param None
+   @return 1. The message has been processed and does not need to be sent to common 0. The message is sent to common for processing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -590,10 +590,10 @@ static int rtc_key_event_opr(struct sys_event *event)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    rtc 按键消息入口
-   @param    无
-   @return   1、消息已经处理，不需要发送到common  0、消息发送到common处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief rtc key message entry
+   @param None
+   @return 1. The message has been processed and does not need to be sent to common 0. The message is sent to common for processing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -611,9 +611,9 @@ static int rtc_sys_event_handler(struct sys_event *event)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief   rtc 启动
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief rtc start
+   @param None
    @return
    @note
 */
@@ -626,8 +626,8 @@ void rtc_task_start()
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    rtc 模式提示音播放结束处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief rtc mode prompt tone playback end processing
    @param
    @return
    @note
@@ -644,17 +644,17 @@ static void  rtc_tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_RTC:
-        ///提示音播放结束， 启动播放器播放
+        ///When the prompt tone ends, start the player to play.
         break;
     default:
         break;
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    rtc 主任务
-   @param    无
-   @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief rtc main task
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -678,7 +678,7 @@ void app_rtc_task()
         switch (msg[0]) {
         case APP_MSG_SYS_EVENT:
             if (rtc_sys_event_handler((struct sys_event *)(&msg[1])) == false) {
-                app_default_event_deal((struct sys_event *)(&msg[1]));    //由common统一处理
+                app_default_event_deal((struct sys_event *)(&msg[1]));    //Processed uniformly by common
             }
             break;
         default:

@@ -16,7 +16,7 @@ typedef enum {
     EQ_MODE_CLASSIC,
     EQ_MODE_JAZZ,
     EQ_MODE_COUNTRY,
-    EQ_MODE_CUSTOM,//自定义
+    EQ_MODE_CUSTOM,//Customize
     EQ_MODE_MAX,
 } EQ_MODE;
 
@@ -32,22 +32,22 @@ typedef enum {
 typedef int (*audio_eq_filter_cb)(void *eq, int sr, struct audio_eq_filter_info *info);
 
 struct audio_eq_param {
-    u32 channels : 2;    //通道数
-    u32 online_en : 1;   //是否支持在线调试  1:支持 0：不支持
-    u32 mode_en : 1;     //支持默认系数表写1
-    u32 remain_en : 1;   //数据输出支持remain,写1
-    u32 no_wait : 1;     //是否使能异步eq, 1:使能  0：不使能
-    u32 max_nsection : 6;//最大的eq段数,根据使用填写，要小于等于EQ_SECTION_MAX
-    u32 nsection : 6;    //实际需要的eq段数，需小于等于max_nsection
-    u32 drc_en: 1;       //16bit drc时，使用硬件eq对分频器部分进行加速，目前默认使用32bit drc。
-    u8 out_32bit : 1;    //是否支持32bit eq输出，仅在 no_wait 写1时，out_32bit 才能写1
-    audio_eq_filter_cb cb;//获取eq系数的回调函数
-    u32 eq_name;         //eq名字，在线调试时，用于区分不同eq更新系数 播歌一般写song_eq_mode
-    u32 sr;              //采样率，更根据当前数据实际采样率填写
+    u32 channels : 2;    //Number of channels
+    u32 online_en : 1;   //Whether to support online debugging 1: Support 0: Not support
+    u32 mode_en : 1;     //Support writing 1 in the default coefficient table
+    u32 remain_en : 1;   //Data output supports remain, write 1
+    u32 no_wait : 1;     //Whether to enable asynchronous eq, 1: enabled 0: not enabled
+    u32 max_nsection : 6;//The maximum number of eq sections, fill in according to use, should be less than or equal to eq section max
+    u32 nsection : 6;    //The actual number of eq segments required must be less than or equal to max nsection
+    u32 drc_en: 1;       //When using 16bit DRC, hardware eq is used to accelerate the divider part. Currently, 32bit DRC is used by default.
+    u8 out_32bit : 1;    //Whether to support 32bit eq output, out_32bit can only write 1 when no_wait writes 1
+    audio_eq_filter_cb cb;//Get the callback function of eq coefficient
+    u32 eq_name;         //The eq name is used to distinguish different eq update coefficients during online debugging. When playing songs, it is generally written as song_eq_mode.
+    u32 sr;              //Sampling rate, fill in based on the actual sampling rate of the current data
 
-    void *priv;          //私有指针
-    int (*output)(void *priv, void *data, u32 len);//异步eq输出回调
-    void (*irq_callback)(void *priv);//总段回调函数，数据流激活
+    void *priv;          //private pointer
+    int (*output)(void *priv, void *data, u32 len);//Asynchronous eq output callback
+    void (*irq_callback)(void *priv);//Total segment callback function, data flow activation
 };
 
 #ifdef CONFIG_EQ_SUPPORT_ASYNC
@@ -62,41 +62,41 @@ struct audio_eq_async {
 #endif
 
 struct audio_eq {
-    void *eq_ch;                               //硬件eq句柄
-    u32 sr;                                    //采样率
-    u32 remain_flag : 1;                       //数据未输出完
-    u32 updata : 1;                            //系数是否需要更新
-    u32 online_en : 1;                         //是否支持在线调试  1:支持 0：不支持
-    u32 mode_en : 1;                           //支持默认系数表写1
-    u32 remain_en : 1;                         //数据输出支持remain,写1
-    u32 start : 1;                             //eq start标识
-    u32 max_nsection : 6;                      //eq最大段数
-    u32 check_hw_running : 1;                  //检测到硬件正在运行时不等待其完成1:设置检查  0：不检查
-    u32 eq_name;                               //eq标识
+    void *eq_ch;                               //Hardware eq handle
+    u32 sr;                                    //Sampling rate
+    u32 remain_flag : 1;                       //The data has not been output yet
+    u32 updata : 1;                            //Whether the coefficient needs to be updated
+    u32 online_en : 1;                         //Whether to support online debugging 1: Support 0: Not support
+    u32 mode_en : 1;                           //Support writing 1 in the default coefficient table
+    u32 remain_en : 1;                         //Data output supports remain, write 1
+    u32 start : 1;                             //eqstartidentification
+    u32 max_nsection : 6;                      //EqMaximum number of segments
+    u32 check_hw_running : 1;                  //When detecting that the hardware is running, do not wait for it to complete 1: Set the check 0: Do not check
+    u32 eq_name;                               //Eq identification
 
 #ifdef CONFIG_EQ_SUPPORT_ASYNC
     void *run_buf;
     void *run_out_buf;
     int run_len;
-    struct audio_eq_async async;                     //异步eq 输出管理
+    struct audio_eq_async async;                     //Asynchronous eq output management
 #endif
 
-    u32 mute_cnt_l;                                  //左声道eq mem清除计数
-    u32 mute_cnt_r;                                  //右声道eq mem清除计数
-    u32 mute_cnt_max;                                //记录最大点数，超过该点数，清eq mem
+    u32 mute_cnt_l;                                  //Left channel eq mem clear count
+    u32 mute_cnt_r;                                  //Right channel eq mem clear count
+    u32 mute_cnt_max;                                //Record the maximum number of points. If this number is exceeded, eq mem is cleared.
 
-    audio_eq_filter_cb cb;                           //系数回调
-    void *output_priv;                               //私有指针
-    int (*output)(void *priv, void *data, u32 len);  //输出回调
+    audio_eq_filter_cb cb;                           //Coefficient callback
+    void *output_priv;                               //private pointer
+    int (*output)(void *priv, void *data, u32 len);  //Output callback
 
-    struct eq_seg_info *eq_seg_tab;                 //运算前系数表
-    int *eq_coeff_tab;                              //运算后系数表
-    void *entry;                                   //无效
-    const char *event_owner;                        //记录data_handler所处的任务
+    struct eq_seg_info *eq_seg_tab;                 //Coefficient table before operation
+    int *eq_coeff_tab;                              //Coefficient table after operation
+    void *entry;                                   //invalid
+    const char *event_owner;                        //Record the task in which the data handler is located
 };
 
 /*----------------------------------------------------------------------------*/
-/**@brief    eq模块初始化
+/**@brief eq module initialization
    @param
    @return
    @note
@@ -104,44 +104,44 @@ struct audio_eq {
 /*----------------------------------------------------------------------------*/
 void audio_eq_init(void);
 /*----------------------------------------------------------------------------*/
-/**@brief    eq 打开
-   @param    *param: eq参数句柄,参数详见结构体struct audio_eq_param
-   @return   eq句柄
+/**@brief eq open
+   @param *param: eq parameter handle, see the structure struct audio_eq_param for parameters details
+   @return eq handle
    @note
 */
 /*----------------------------------------------------------------------------*/
 int audio_eq_open(struct audio_eq *eq, struct audio_eq_param *param);
 /*----------------------------------------------------------------------------*/
-/**@brief    异步eq设置输出回调
-   @param    eq:句柄
-   @param    *output:回调函数
+/**@brief asynchronous eq setting output callback
+   @param eq: handle
+   @param *output: callback function
    @return
    @note
 */
 /*----------------------------------------------------------------------------*/
 void audio_eq_set_output_handle(struct audio_eq *eq, int (*output)(void *priv, void *data, u32 len), void *output_priv);
 /*----------------------------------------------------------------------------*/
-/**@brief    同步eq设置输出buf
-   @param    eq:句柄
-   @param    *output:回调函数
+/**@brief Synchronous eq setting output buf
+   @param eq: handle
+   @param *output: callback function
    @return
    @note
 */
 /*----------------------------------------------------------------------------*/
 void audio_eq_set_output_buf(struct audio_eq *eq, s16 *buf, u32 len);
 /*----------------------------------------------------------------------------*/
-/**@brief    eq设置采样率
-   @param    eq:句柄
-   @param    sr:采样率
+/**@brief eq sets the sampling rate
+   @param eq: handle
+   @param sr: sampling rate
    @return
    @note
 */
 /*----------------------------------------------------------------------------*/
 void audio_eq_set_samplerate(struct audio_eq *eq, int sr);
 /*----------------------------------------------------------------------------*/
-/**@brief    eq设置输入输出通道数
-   @param    eq:句柄
-   @param    channel:通道数
+/**@brief eq sets the number of input and output channels
+   @param eq: handle
+   @param channel: number of channels
    @return
    @note
 */
@@ -149,45 +149,45 @@ void audio_eq_set_samplerate(struct audio_eq *eq, int sr);
 void audio_eq_set_channel(struct audio_eq *eq, u8 channel);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置检查eq是否正在运行
-   @param    eq:句柄
-   @param    check_hw_running: 1:设置检查  0：不检查
+/**@brief Set to check whether eq is running
+   @param eq: handle
+   @param check_hw_running: 1: Set check 0: No check
    @return
-   @note     检测到硬件正在运行时不等待其完成，直接返回, 仅异步EQ有效
+   @note When it is detected that the hardware is running, it does not wait for its completion and returns directly. Only asynchronous EQ is valid.
 */
 /*----------------------------------------------------------------------------*/
 int audio_eq_set_check_running(struct audio_eq *eq, u8 check_hw_running);
 /*----------------------------------------------------------------------------*/
-/**@brief    设置eq信息
-   @param    eq:句柄
-   @param    channels:设置输入输出通道数
-   @param    out_32bit:使能eq输出32bit数据，1：输出32bit数据， 0：输出16bit是数据
+/**@brief Set eq information
+   @param eq: handle
+   @param channels: Set the number of input and output channels
+   @param out_32bit: enable eq to output 32bit data, 1: output 32bit data, 0: output 16bit data
    @return
    @note
 */
 /*----------------------------------------------------------------------------*/
 int audio_eq_set_info(struct audio_eq *eq, u8 channels, u8 out_32bit);
 /*----------------------------------------------------------------------------*/
-/**@brief    eq启动
-   @param    eq:句柄
+/**@brief eq start
+   @param eq: handle
    @return
    @note
 */
 /*----------------------------------------------------------------------------*/
 int audio_eq_start(struct audio_eq *eq);
 /*----------------------------------------------------------------------------*/
-/**@brief    eq的数据处理
-   @param    eq:句柄
-   @param    *data:输入数据地址
-   @param    len:输入数据长度
+/**@brief eq data processing
+   @param eq: handle
+   @param *data: input data address
+   @param len: input data length
    @return
    @note
 */
 /*----------------------------------------------------------------------------*/
 int audio_eq_run(struct audio_eq *eq, s16 *data, u32 len);
 /*----------------------------------------------------------------------------*/
-/**@brief    eq关闭
-   @param    eq:句柄
+/**@brief eqclose
+   @param eq: handle
    @return
    @note
 */
@@ -197,8 +197,8 @@ int audio_eq_close(struct audio_eq *eq);
 
 #ifdef CONFIG_EQ_SUPPORT_ASYNC
 /*----------------------------------------------------------------------------*/
-/**@brief    清除异步eq剩余的数据
-   @param    eq:句柄
+/**@brief Clear the remaining data of asynchronous eq
+   @param eq: handle
    @return
    @note
 */
@@ -206,8 +206,8 @@ int audio_eq_close(struct audio_eq *eq);
 void audio_eq_async_data_clear(struct audio_eq *eq);
 #endif
 /*----------------------------------------------------------------------------*/
-/**@brief    获取异步eq剩余的数据
-   @param    eq:句柄
+/**@brief Get the remaining data of asynchronous eq
+   @param eq: handle
    @return
    @note
 */

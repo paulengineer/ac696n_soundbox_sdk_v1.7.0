@@ -119,13 +119,13 @@ int ui_grid_set_item_num(struct ui_grid *grid, int item_num);
 int ui_grid_set_slide_direction(struct ui_grid *grid, int dir);
 int ui_grid_slide_with_callback(struct ui_grid *grid, int direction, int steps, void(*callback)(void *ctrl));
 
-int ui_grid_dynamic_slide(struct ui_grid *grid, int direction, int steps);//动态列表滚动
-int ui_grid_dynamic_create(struct ui_grid *grid, int direction, int list_total, int (*event_handler_cb)(void *, int, int, int)); //动态列表创建
-int ui_grid_dynamic_release(struct ui_grid *grid);//动态列表释放
+int ui_grid_dynamic_slide(struct ui_grid *grid, int direction, int steps);//Dynamic list scrolling
+int ui_grid_dynamic_create(struct ui_grid *grid, int direction, int list_total, int (*event_handler_cb)(void *, int, int, int)); //Dynamic list creation
+int ui_grid_dynamic_release(struct ui_grid *grid);//Dynamic list release
 
-int ui_grid_dynamic_cur_item(struct ui_grid *grid);//动态列表获取选项
-int ui_grid_dynamic_set_item_by_id(int id, int count);//修改动态列表数
-int ui_grid_dynamic_reset(struct ui_grid *grid, int index); //重置动态列表
+int ui_grid_dynamic_cur_item(struct ui_grid *grid);//Dynamic list retrieval options
+int ui_grid_dynamic_set_item_by_id(int id, int count);//Modify the number of dynamic lists
+int ui_grid_dynamic_reset(struct ui_grid *grid, int index); //Reset dynamic list
 void ui_grid_set_scroll_area(struct ui_grid *grid, struct scroll_area *area);
 
 int ui_grid_init_dynamic(struct ui_grid *grid, int *row, int *col);

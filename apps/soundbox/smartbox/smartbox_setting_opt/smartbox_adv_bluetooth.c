@@ -243,7 +243,7 @@ int JL_smartbox_adv_event_handler(struct rcsp_event *rcsp)
     return 0;
 }
 
-// 下面是弹窗的其他设置
+// The following are other settings for the pop-up window
 int app_core_data_for_send(u8 *packet, u16 size)
 {
     //printf("for app send size %d\n", size);

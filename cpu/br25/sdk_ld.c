@@ -324,7 +324,7 @@ SECTIONS
     } > code0
 
     . = ORIGIN(ram0);
-    //TLB 起始需要16K 对齐；
+    //TLB start requires 16K alignment;
     .mmu_tlb ALIGN(0x4000):
     {
         *(.mmu_tlb_segment);
@@ -380,7 +380,7 @@ SECTIONS
 
     .bss ALIGN(32):
     {
-        *(.usb_h_dma)   //由于usb有个bug，会导致dma写的数据超出预设的buf，最长可能写超1k，为了避免死机，所以usb dma buffer后面放一些其他模块的buff来避免死机
+        *(.usb_h_dma)   //Because USB has a bug, it will cause the data written by DMA to exceed the preset buf, and the longest write may exceed 1k. In order to avoid a crash, some buffs from other modules are placed behind the USB dma buffer to avoid a crash.
         *(.usb_ep0)
         *(.dec_mix_buff)
         *(.sd0_var)

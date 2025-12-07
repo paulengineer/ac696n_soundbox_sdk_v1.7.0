@@ -60,18 +60,18 @@ static u8 search_ram_buffer[SEARCH_PROFILE_BUFSIZE] __attribute__((aligned(4)));
 #define scan_buffer search_ram_buffer
 //---------------
 
-//搜索类型
+//Search type
 #define SET_SCAN_TYPE       SCAN_ACTIVE
-//搜索 周期大小
+//Search cycle size
 #define SET_SCAN_INTERVAL   ADV_SCAN_MS(10) // unit: ms
-//搜索 窗口大小
+//Search window size
 #define SET_SCAN_WINDOW     ADV_SCAN_MS(10) // unit: ms
 
-//连接周期
+//connection cycle
 #define SET_CONN_INTERVAL   (24*1) //(unit:1.25ms)
-//连接latency
+//connection latency
 #define SET_CONN_LATENCY    0  //(unit:conn_interval)
-//连接超时
+//Connection timeout
 #define SET_CONN_TIMEOUT    400 //(unit:10ms)
 //----------------------------------------------------------------------------
 static u8 scan_ctrl_en;
@@ -81,7 +81,7 @@ static void (*app_ble_state_callback)(void *priv, ble_state_e state) = NULL;
 static void (*ble_resume_send_wakeup)(void) = NULL;
 static u32 channel_priv;
 
-static s8 cur_dev_cid; // 当前操作的多机id
+static s8 cur_dev_cid; // The multi-machine ID of the current operation
 
 #define BLE_VM_HEAD_TAG           (0xB95C)
 #define BLE_VM_TAIL_TAG           (0x5CB9)
@@ -105,7 +105,7 @@ typedef struct {
     uint16_t indicate_handle;
 } target_hdl_t;
 
-//记录handle 使用
+//Record handle usage
 static target_hdl_t target_handle[SUPPORT_MAX_CLIENT];
 static opt_handle_t opt_handle_table[OPT_HANDLE_MAX];
 static u8 opt_handle_used_cnt;
@@ -344,7 +344,7 @@ static void check_target_uuid_match(search_result_t *result_info)
 
 }
 
-//操作handle，完成 write ccc
+//Operate handle and complete write ccc
 static void do_operate_search_handle(void)
 {
     u16 tmp_16;
@@ -406,7 +406,7 @@ opt_end:
 
 }
 
-//协议栈内部调用
+//Protocol stack internal call
 //return: 0--accept,1--reject
 int l2cap_connection_update_request_just(u8 *packet, hci_con_handle_t handle)
 {
@@ -418,7 +418,7 @@ int l2cap_connection_update_request_just(u8 *packet, hci_con_handle_t handle)
     /* return 1; */
 }
 
-//协议栈内部调用
+//Protocol stack internal call
 void user_client_report_search_result(search_result_t *result_info)
 {
     if (result_info == (void *) - 1) {
@@ -426,7 +426,7 @@ void user_client_report_search_result(search_result_t *result_info)
         do_operate_search_handle();
         client_event_report(CLI_EVENT_SEARCH_PROFILE_COMPLETE, 0, 0);
 
-        //搜索完profile,尝试开新设备scan
+        //After searching the profile, try to open a new device scan
         ble_enable_new_dev_scan();
         return;
     }
@@ -487,7 +487,7 @@ static target_uuid_t *get_match_handle_target(u16 handle)
     return NULL;
 }
 
-//协议栈内部调用
+//Protocol stack internal call
 void user_client_report_data_callback(att_data_report_t *report_data)
 {
     /* log_info("\n-report_data:type %02x,handle %04x,offset %d,len %d:",report_data->packet_type, */
@@ -904,7 +904,7 @@ static void client_profile_start(u16 conn_handle)
     }
 }
 
-//尝试开新设备scan
+//Try to open a new device scan
 int ble_enable_new_dev_scan(void)
 {
     log_info("%s\n", __FUNCTION__);
@@ -1068,14 +1068,14 @@ void client_cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *p
             ble_op_multi_att_send_conn_handle(0, tmp_index, MULTI_ROLE_CLIENT);
 
             if (0 == client_con_handle[cur_dev_cid]) {
-                //判断当前设备是否正在scan 或者 creat
+                //Determine whether the current device is scanning or creating
                 if (BLE_ST_SCAN == get_ble_work_state(cur_dev_cid) || BLE_ST_CREATE_CONN == get_ble_work_state(cur_dev_cid)) {
-                    //直接退出，不做别的操作
+                    //Exit directly without doing anything else
                     break;
                 }
             }
 
-            //配设备开scan
+            //Equipped with equipment to enable scanning
             cur_dev_cid = tmp_index;
 
             //auto to do
@@ -1245,7 +1245,7 @@ const struct __ext_scan_enable ext_scan_disable = {
 
 #endif /* EXT_ADV_MODE_EN */
 
-//扫描数设置
+//Scan number settings
 static void scanning_setup_init(void)
 {
     ble_op_set_scan_param(SET_SCAN_TYPE, SET_SCAN_INTERVAL, SET_SCAN_WINDOW);
@@ -1325,7 +1325,7 @@ static int client_regiest_state_cbk(void *priv, void *cbk)
     return APP_BLE_NO_ERROR;
 }
 
-//该接口重新配置搜索的配置项
+//This interface reconfigures the search configuration items.
 static int client_init_config(void *priv, const client_conn_cfg_t *cfg)
 {
     log_info("client_init_config\n");
@@ -1333,14 +1333,14 @@ static int client_init_config(void *priv, const client_conn_cfg_t *cfg)
     return APP_BLE_NO_ERROR;
 }
 
-//可配置进入强制搜索方式连接，更加信号强度过滤设备
+//Configurable to enter forced search mode connection, more signal strength filtering equipment
 static int client_force_search(u8 onoff, s8 rssi)
 {
     force_seach_rssi = rssi;
     if (force_seach_onoff != onoff) {
 
         force_seach_onoff = onoff;
-        //强制搜索前后，关创建监听
+        //Before and after forced search, turn off creating a monitor
         if (get_ble_work_state(cur_dev_cid) == BLE_ST_CREATE_CONN) {
             client_create_connection_cannel();
         }
@@ -1375,7 +1375,7 @@ static int client_create_connect_api(u8 *addr, u8 addr_type, u8 mode)
     if (mode == 1) {
         if (conn_pair_info.pair_flag) {
             if (conn_pair_info.pair_flag) {
-                //有配对,跳过搜索,直接创建init_creat
+                //If there is a match, skip the search and directly create init create
                 log_info("pair to creat!\n");
                 log_info_hexdump(conn_pair_info.peer_address_info, 7);
                 bt_ble_create_connection(&conn_pair_info.peer_address_info[1], conn_pair_info.peer_address_info[0]);
@@ -1460,7 +1460,7 @@ REGISTER_LP_TARGET(multi_client_target) = {
     .is_idle = multi_client_idle_query,
 };
 
-//模块开关
+//Module switch
 void ble_client_module_enable(u8 en)
 {
     log_info("mode_en:%d\n", en);
@@ -1514,7 +1514,7 @@ void bt_multi_client_exit(void)
     ble_client_module_enable(0);
 }
 
-//主机请求更新连接参数
+//Host request to update connection parameters
 void client_send_conn_param_update(void)
 {
     struct conn_update_param_t *param = (void *)&connection_param_table[send_param_index];//for test
@@ -1532,7 +1532,7 @@ void client_send_conn_param_update(void)
 /* sys_timeout_add(0,test_send_conn_update,10000); */
 /* } */
 
-//切换已连接多机
+//Switch multiple connected machines
 int le_multi_client_switch_connect_cid(u8 cid)
 {
     if (cid < SUPPORT_MAX_CLIENT && client_con_handle[cid]) {

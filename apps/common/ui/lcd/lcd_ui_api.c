@@ -85,13 +85,13 @@ __retry:
 }
 
 
-//=================================================================================//
-// @brief: 显示主页 应用于非ui线程显示主页使用
-//有针对ui线程进行处理，允许用于ui线程等同ui_show使用
-//=================================================================================//
+//==================================================================================//
+// @brief: Display the home page. It is used to display the home page in non-UI threads.
+//There is processing for the ui thread, allowing it to be used in the ui thread equivalent to ui_show
+//==================================================================================//
 int ui_show_main(int id)
 {
-    u32 rets;//, reti;
+    u32 rets;//, rarely;
     __asm__ volatile("%0 = rets":"=r"(rets));
     printf("__func__ %s %x\n", __func__, rets);
 
@@ -158,13 +158,13 @@ int ui_show_main(int id)
 }
 
 
-//=================================================================================//
-// @brief: 关闭主页 应用于非ui线程关闭使用
-//有针对ui线程进行处理，允许用于ui线程等同ui_hide使用
-//=================================================================================//
+//==================================================================================//
+// @brief: Close the home page, which is used to close non-UI threads.
+//There is processing for the ui thread, allowing the ui thread to be used equivalent to ui_hide
+//==================================================================================//
 int ui_hide_main(int id)
 {
-    u32 rets;//, reti;
+    u32 rets;//, rarely;
     __asm__ volatile("%0 = rets":"=r"(rets));
     printf("__func__ %s %x\n", __func__, rets);
 
@@ -202,10 +202,10 @@ int ui_hide_main(int id)
     return 0;
 }
 
-//=================================================================================//
-// @brief: 关闭当前主页 灵活使用自动判断当前主页进行关闭
-//用户可以不用关心当前打开的主页,特别适用于一个任务使用了多个主页的场景
-//=================================================================================//
+//==================================================================================//
+// @brief: Close the current homepage. Flexibly use it to automatically determine the current homepage and close it.
+//Users do not need to care about the currently opened homepage, which is especially suitable for scenarios where multiple homepages are used for one task.
+//==================================================================================//
 int ui_hide_curr_main()
 {
     return ui_hide_main(CURR_WINDOW_MAIN);
@@ -213,12 +213,12 @@ int ui_hide_curr_main()
 
 
 
-//=================================================================================//
-// @brief: 应用往ui发送消息，ui主页需要注册回调函数关闭当前主页
-// //消息发送方法demo： UI_MSG_POST("test1:a=%4,test2:bcd=%4,test3:efgh=%4,test4:hijkl=%4", 1,2,3,4);
-// 往test1、test2、test3、test4发送了字符为a、bcd、efgh、hijkl，附带变量为1、2、3、4
-// 每次可以只发一个消息，也可以不带数据例如:UI_MSG_POST("test1")
-//=================================================================================//
+//==================================================================================//
+// @brief: The application sends a message to the ui, and the ui homepage needs to register a callback function to close the current homepage.
+// //Message sending method demo: UI_MSG_POST("test1:a=%4,test2:bcd=%4,test3:efgh=%4,test4:hijkl=%4", 1,2,3,4);
+// The characters sent to test1, test2, test3, and test4 are a, bcd, efgh, and hijkl, and the accompanying variables are 1, 2, 3, and 4.
+// You can send only one message at a time or without data. For example: UI_MSG_POST("test1")
+//==================================================================================//
 int ui_server_msg_post(const char *msg, ...)
 {
     int ret = 0;
@@ -234,9 +234,9 @@ int ui_server_msg_post(const char *msg, ...)
     return post_ui_msg(argv, 9);
 }
 
-//=================================================================================//
-// @brief: 应用往ui发送key消息，由ui控件分配
-//=================================================================================//
+//==================================================================================//
+// @brief: The application sends a key message to the ui, which is allocated by the ui control
+//==================================================================================//
 int ui_key_msg_post(int key)
 {
     u8 count = 0;
@@ -252,9 +252,9 @@ int ui_key_msg_post(int key)
 }
 
 
-//=================================================================================//
-// @brief: 应用往ui发送触摸消息，由ui控件分配
-//=================================================================================//
+//==================================================================================//
+// @brief: The application sends touch messages to the ui, which are allocated by the ui control
+//==================================================================================//
 int ui_touch_msg_post(struct touch_event *event)
 {
     int msg[8];
@@ -270,9 +270,9 @@ int ui_touch_msg_post(struct touch_event *event)
     return post_ui_msg(msg, sizeof(struct touch_event) / 4 + 2);
 }
 
-//=================================================================================//
-// @brief: 应用往ui发送触摸消息，由ui控件分配
-//=================================================================================//
+//==================================================================================//
+// @brief: The application sends touch messages to the ui, which are allocated by the ui control
+//==================================================================================//
 int ui_touch_msg_post_withcallback(struct touch_event *event, void (*cb)(u8 finish))
 {
     int msg[8];
@@ -443,7 +443,7 @@ static u8 open_flag = 0;
 void ui_backlight_open(void)
 {
 
-    u32 rets;//, reti;
+    u32 rets;//, rarely;
     __asm__ volatile("%0 = rets":"=r"(rets));
 
     lcd_bl_idle_flag = 0;
@@ -462,11 +462,11 @@ void ui_backlight_open(void)
 
 
         /* UI_MSG_POST("ui_lp_cb:exit=%4", 1); */
-        /* sys_key_event_enable();//关闭按键 */
+        /* sys_key_event_enable();//Turn off the key */
         ui_auto_shut_down_enable();
-        //lcd_sleep_ctrl(0);//屏幕退出低功耗
+        //Lcd sleep ctrl(0);//The screen exits low power consumption
 #if UI_WATCH_RES_ENABLE
-        ui_show_main(0);//恢复当前ui
+        ui_show_main(0);//Restore current UI
 #endif
         ui_touch_timer_start();
     }
@@ -484,9 +484,9 @@ void ui_backlight_close(void)
 
     if (lcd_backlight_status()) {
         /* UI_MSG_POST("ui_lp_cb:enter=%4", 0); */
-        /* sys_key_event_disable();//关闭按键 */
+        /* sys_key_event_disable();//Turn off the key */
 #if UI_WATCH_RES_ENABLE
-        ui_hide_curr_main();//关闭当前页面
+        ui_hide_curr_main();//Close current page
 #endif
         ui_auto_shut_down_disable();
         ui_touch_timer_delete();
@@ -583,16 +583,16 @@ static void ui_task(void *p)
     struct element_touch_event t;
 
     if (__ui_display.touch_event_call && __ui_display.touch_event_interval) {
-        __ui_display.timer = sys_timer_add((void *)NULL, __ui_display.touch_event_call, __ui_display.touch_event_interval); //注册按键扫描定时器
+        __ui_display.timer = sys_timer_add((void *)NULL, __ui_display.touch_event_call, __ui_display.touch_event_interval); //Register key scan timer
     }
 
     while (1) {
-        ret = os_taskq_pend(NULL, msg, ARRAY_SIZE(msg)); //500ms_reflash
+        ret = os_taskq_pend(NULL, msg, ARRAY_SIZE(msg)); //500ms reflash
         if (ret != OS_TASKQ) {
             continue;
         }
 
-        switch (msg[0]) { //action
+        switch (msg[0]) { //Action
         case UI_MSG_EXIT:
             os_sem_post((OS_SEM *)msg[1]);
             os_time_dly(10000);
@@ -621,7 +621,7 @@ static void ui_task(void *p)
             break;
         case UI_MSG_SHOW:
             if (!lcd_backlight_status()) {
-                lcd_sleep_ctrl(0);//退出低功耗
+                lcd_sleep_ctrl(0);//Exit low power consumption
             }
 
             if (ui_id2type((msg[1])) == CTRL_TYPE_WINDOW && ui_get_current_window_id() > 0) {
@@ -651,7 +651,7 @@ static void ui_task(void *p)
                 break;
             }
             if (__ui_display.touch_event_call && __ui_display.touch_event_interval) {
-                __ui_display.timer = sys_timer_add((void *)NULL, __ui_display.touch_event_call, __ui_display.touch_event_interval); //注册按键扫描定时器
+                __ui_display.timer = sys_timer_add((void *)NULL, __ui_display.touch_event_call, __ui_display.touch_event_interval); //Register key scan timer
             }
             break;
         case UI_TIME_TOUCH_SUPEND:

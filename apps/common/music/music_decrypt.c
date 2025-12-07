@@ -17,10 +17,10 @@
 #include "debug.h"
 
 /*----------------------------------------------------------------------------*/
-/**@brief  解密读使能开关
-  @param  u8 ctl
-  @return 无
-  @note   void cipher_ctl(u8 ctl)
+/**@brief Decrypt read enable switch
+  @param u8 ctl
+  @return None
+  @note void cipher_ctl(u8 ctl)
  */
 /*----------------------------------------------------------------------------*/
 static void cipher_ctl(CIPHER *pcipher, u8 ctl)
@@ -29,10 +29,10 @@ static void cipher_ctl(CIPHER *pcipher, u8 ctl)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  解密读文件数据的回调函数，用于底层的物理读
-  @param  void* buf, u32 lba
-  @return 无
-  @note   void cryptanalysis_buff(void* buf, u32 faddr, u32 len)
+/**@brief Callback function for decrypting read file data, used for underlying physical reading
+  @param void*buf, u32 lba
+  @return None
+  @note void cryptanalysis_buff(void*buf, u32 faddr, u32 len)
  */
 /*----------------------------------------------------------------------------*/
 #define ALIN_SIZE	4
@@ -75,8 +75,8 @@ void cryptanalysis_buff(CIPHER *pcipher, void *buf, u32 faddr, u32 len)
     j = 3;
     for (i = head_rem; i > 0; i--) {
         buf_1b_ali[i - 1] ^= cipher_code[j--];
-        /* log_info("i = %d \n", i - 1); */
-        /* log_info("buf_1b_ali[i] = %x \n", buf_1b_ali[i - 1]); */
+        /* log_info("i = %d \n", i -1); */
+        /* log_info("buf_1b_ali[i] = %x \n", buf_1b_ali[i -1]); */
     }
     /* log_info("\n\n-----------TEST_HEAD-----------------"); */
     /* put_buf(buf_1b_ali, head_rem); */
@@ -95,7 +95,7 @@ void cryptanalysis_buff(CIPHER *pcipher, void *buf, u32 faddr, u32 len)
     /* log_info("\n\n-----------TEST_MAIN-----------------"); */
     /* put_buf(buf_1b_ali, len_ali); */
 
-    /* log_info("deal_tail_buf\n"); */
+    /* Log info("deal tail buf\n"); */
     buf_1b_ali = buf;
     buf_1b_ali += len - tail_rem;
     j = 0;
@@ -110,10 +110,10 @@ void cryptanalysis_buff(CIPHER *pcipher, void *buf, u32 faddr, u32 len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  解密判断
-  @param  void *file：当前解码文件的句柄
-  @return 无
-  @note   void cipher_check_decode_file(void *file)
+/**@brief Decryption judgment
+  @param void *file: handle of the currently decoded file
+  @return None
+  @note void cipher_check_decode_file(void *file)
  */
 /*----------------------------------------------------------------------------*/
 void cipher_check_decode_file(CIPHER *pcipher, void *file)
@@ -126,7 +126,7 @@ void cipher_check_decode_file(CIPHER *pcipher, void *file)
     /* put_buf(name, sizeof(name)); */
     u8 *ext_name = strrchr(name, '.');
     if (ext_name == NULL) {
-        // 可能是83结构文件名
+        // May be 83 structure file name
         int name_len = strlen(name);
         if (name_len > 3) {
             rlen = name_len - 4;
@@ -144,8 +144,8 @@ __check_ext:
         /* log_info("file exname : %s \n", &name[rlen+1]); */
         /* log_info("rlen:%d \n", rlen); */
         /* put_buf(name, sizeof(name)); */
-        if (((name[rlen + 1] == 'S') && (name[rlen + 2] == 'M') && (name[rlen + 3] == 'P')) // assci
-            || ((name[rlen + 2] == 'S') && (name[rlen + 4] == 'M') && (name[rlen + 6] == 'P')) // unicode
+        if (((name[rlen + 1] == 'S') && (name[rlen + 2] == 'M') && (name[rlen + 3] == 'P')) // Ascii
+            || ((name[rlen + 2] == 'S') && (name[rlen + 4] == 'M') && (name[rlen + 6] == 'P')) // Unicode
            ) {
             log_info("\n----It's a SMP FILE---\n");
             cipher_ctl(pcipher, 1);
@@ -156,10 +156,10 @@ __check_ext:
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  解密读初始化
-  @param  无
-  @return 无
-  @note   void cipher_init(u32 key)
+/**@brief decryption read initialization
+  @param None
+  @return None
+  @note void cipher_init(u32 key)
  */
 /*----------------------------------------------------------------------------*/
 void cipher_init(CIPHER *pcipher, u32 key)
@@ -169,10 +169,10 @@ void cipher_init(CIPHER *pcipher, u32 key)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  解密读初关闭
-  @param  无
-  @return 无
-  @note   void cipher_close(void)
+/**@brief Decryption reading is initially closed
+  @param None
+  @return None
+  @note void cipher_close(void)
  */
 /*----------------------------------------------------------------------------*/
 void cipher_close(CIPHER *pcipher)

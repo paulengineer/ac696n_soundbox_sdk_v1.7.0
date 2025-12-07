@@ -62,29 +62,29 @@ Typedef definitions
 #define ARM_BIT_8               0
 
 #if ARM_BIT_8
-//如下数据类型是在8位机上定义的，在其它平台（比如32位）可能存在差别，需要根据实际情况修改 。
-typedef unsigned char    u8_m;                   /* 无符号8位整型变量*/
-typedef signed   char    s8_m;                   /* 有符号8位整型变量*/
-typedef unsigned int     u16_m;                  /* 无符号16位整型变量*/
-typedef signed   int     s16_m;                  /* 有符号16位整型变量*/
-typedef unsigned long    u32_m;                  /* 无符号32位整型变量*/
-typedef signed   long    s32_m;                  /* 有符号32位整型变量*/
-typedef float            fp32_m;                 /* 单精度浮点数（32位长度）*/
-typedef double           fp64_m;                 /* 双精度浮点数（64位长度）*/
+//The following data types are defined on 8-bit machines. There may be differences on other platforms (such as 32-bit) and need to be modified according to the actual situation.
+typedef unsigned char    u8_m;                   /* Unsigned 8-bit integer variable*/
+typedef signed   char    s8_m;                   /* Signed 8-bit integer variable*/
+typedef unsigned int     u16_m;                  /* Unsigned 16-bit integer variable*/
+typedef signed   int     s16_m;                  /* Signed 16-bit integer variable*/
+typedef unsigned long    u32_m;                  /* Unsigned 32-bit integer variable*/
+typedef signed   long    s32_m;                  /* Signed 32-bit integer variable*/
+typedef float            fp32_m;                 /* Single-precision floating point number (32-bit length)*/
+typedef double           fp64_m;                 /* Double precision floating point number (64-bit length)*/
 #else
-//如下数据类型是在32位机上定义的，在其它平台（比如8位）可能存在差别，需要根据实际情况修改 。
-typedef unsigned char    u8_m;                   /* 无符号8位整型变量*/
-typedef signed   char    s8_m;                   /* 有符号8位整型变量*/
-typedef unsigned short   u16_m;                  /* 无符号16位整型变量*/
-typedef signed   short   s16_m;                  /* 有符号16位整型变量*/
-typedef unsigned int     u32_m;                  /* 无符号32位整型变量*/
-typedef signed   int     s32_m;                  /* 有符号32位整型变量*/
-typedef float            fp32_m;                 /* 单精度浮点数（32位长度）*/
-typedef double           fp64_m;                 /* 双精度浮点数（64位长度）*/
+//The following data types are defined on 32-bit machines. There may be differences on other platforms (such as 8-bit) and need to be modified according to the actual situation.
+typedef unsigned char    u8_m;                   /* Unsigned 8-bit integer variable*/
+typedef signed   char    s8_m;                   /* Signed 8-bit integer variable*/
+typedef unsigned short   u16_m;                  /* Unsigned 16-bit integer variable*/
+typedef signed   short   s16_m;                  /* Signed 16-bit integer variable*/
+typedef unsigned int     u32_m;                  /* Unsigned 32-bit integer variable*/
+typedef signed   int     s32_m;                  /* Signed 32-bit integer variable*/
+typedef float            fp32_m;                 /* Single-precision floating point number (32-bit length)*/
+typedef double           fp64_m;                 /* Double precision floating point number (64-bit length)*/
 #endif
 
 typedef struct AccData_tag {
-    s16_m ax;                                   //加速度计原始数据结构体  数据格式 0 0 1024
+    s16_m ax;                                   //Accelerometer original data structure data format 0 0 1024
     s16_m ay;
     s16_m az;
 

@@ -6,18 +6,18 @@
 #if 0
 /*
     [[[ README ]]]
-    1. 本spi测试demo提供了spi.c的API使用例程，测试方式为两个spi的环回测试。
-    spi1设置为主机模式，spi2设置为从机模式，spi1发送数据到spi2，然后接收spi2
-    原样返回的数据，然后比较发送出去的数据与接收的数据是否一致，一致则说明
-    验证通过。
-    2. 本demo涉及BYTE收发测试及DMA收发测试，通过宏SPI_TEST_MODE选择。另外
-    demo还涉及到spi中断中调用可用于中断的spi API的使用。
-    3. spi.c的API不包含CS引脚，CS由API以外控制。
-    4. 请在board_xxx.c中定义配置结构体，例如用到spi1，需要定义spi1_p_data，
-    否则编译出错。
-    5. spi的DMA地址需要4字节对齐。
-    6. 虽然spi.c的API带有spi0，但在有挂spi flash的芯片上使用可能会出问题，
-    避免使用spi0。
+    1. This spi test demo provides API usage routines of spi.c, and the test method is a loopback test of two spi.
+    spi1 is set to master mode, spi2 is set to slave mode, spi1 sends data to spi2, and then receives spi2
+    Return the data as it is, and then compare whether the sent data is consistent with the received data. If they are consistent, it means
+    Verification passed.
+    2. This demo involves BYTE transceiver testing and DMA transceiver testing, which are selected through the macro SPI_TEST_MODE. In addition
+    The demo also involves the use of spi API that can be used for interrupts in spi interrupts.
+    3. The API of spi.c does not include the CS pin, and CS is controlled outside the API.
+    4. Please define the configuration structure in board_xxx.c. For example, if spi1 is used, spi1_p_data needs to be defined.
+    Otherwise, a compilation error occurs.
+    5. The DMA address of spi requires 4-byte alignment.
+    6. Although the API of spi.c comes with spi0, there may be problems when using it on a chip with spi flash.
+    Avoid using spi0.
 
 */
 
@@ -51,28 +51,28 @@ static spi_dev spi2_hdl = 2;
 
 #define SPI_TEST_BYTE_MODE      0x01
 #define SPI_TEST_DMA_MODE       0x02
-//测试模式选择
+//Test mode selection
 #define SPI_TEST_MODE           SPI_TEST_BYTE_MODE
 
 static void my_put_u8hex(u8 b)
 {
     u8 dat;
-    dat = b / 16;
+    dat = b /16;
     if (dat >= 0 && dat <= 9) {
         putchar('0' + dat);
     } else {
-        putchar('A' + dat - 10);
+        putchar('A' + dat -10);
     }
     dat = b % 16;
     if (dat >= 0 && dat <= 9) {
         putchar('0' + dat);
     } else {
-        putchar('A' + dat - 10);
+        putchar('A' + dat -10);
     }
     putchar(' ');
 }
 
-//中断函数，需以下特殊声明
+//Interrupt function requires the following special declaration
 __attribute__((interrupt("")))
 static void spi2_isr()
 {
@@ -102,13 +102,13 @@ static void spi2_isr()
     }
 }
 
-#if 1  //仅用于spi demo，正式工程请放到board_xxx.c文件中
-/* const struct spi_platform_data spi0_p_data = { */
-/* .port = 'A', */
-/* .mode = SPI_MODE_BIDIR_1BIT, */
-/* .clk = 1000000, */
-/* .role = SPI_ROLE_MASTER, */
-/* }; */
+#if 1 //Only for spi demo, please put the formal project in the board_xxx.c file
+/*const struct spi_platform_data spi0_p_data = { */
+/*.port = 'A', */
+/*.mode = SPI_MODE_BIDIR_1BIT, */
+/*.clk = 1000000, */
+/*.role = SPI_ROLE_MASTER, */
+/*}; */
 
 const struct spi_platform_data spi1_p_data = {
     .port = 'A',
@@ -134,7 +134,7 @@ void spi_test_main()
     spi_open(spi1_hdl);
     spi_open(spi2_hdl);
     spi_set_ie(spi2_hdl, 1);
-    //配置中断优先级，中断函数
+    //Configure interrupt priority, interrupt function
     request_irq(IRQ_SPI2_IDX, 3, spi2_isr, 0);
 
     SPI1_CS_OUT();

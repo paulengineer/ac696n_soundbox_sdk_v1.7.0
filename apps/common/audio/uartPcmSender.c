@@ -5,23 +5,23 @@
 #include "asm/uart_dev.h"
 
 /*
- *串口导出数据配置
- *注意IO口设置不要和普通log输出uart冲突
+ *Serial port export data configuration
+ *Please note that the IO port settings do not conflict with the normal log output uart.
  */
-#define PCM_UART1_TX_PORT			IO_PORT_DP	/*数据导出发送IO*/
+#define PCM_UART1_TX_PORT			IO_PORT_DP	/*Data export and send io*/
 #define PCM_UART1_RX_PORT			-1
-#define PCM_UART1_BAUDRATE			2000000		/*数据导出波特率,不用修改，和接收端设置一直*/
+#define PCM_UART1_BAUDRATE			2000000		/*The data export baud rate does not need to be modified, it remains the same as the receiving end setting.*/
 
 #if ((TCFG_UART0_ENABLE == ENABLE_THIS_MOUDLE) && (PCM_UART1_TX_PORT == TCFG_UART0_TX_PORT))
-//IO口配置冲突，请检查修改
+//Io port configuration conflict, please check and modify
 #error "PCM_UART1_TX_PORT conflict with TCFG_UART0_TX_PORT"
-#endif/*PCM_UART1_TX_PORT*/
+#endif/*Pcm uar t1 tx port*/
 
 
 static u8 uart_cbuf[32] __attribute__((aligned(4)));
 const uart_bus_t *uart_bus = NULL;
 
-//设备事件响应demo
+//Device event response demo
 void uart_event_handler(struct sys_event *e)
 {
     u8 uart_rxbuf[12] = {0};
@@ -70,7 +70,7 @@ static void uart_isr_hook(void *arg, u32 status)
     const uart_bus_t *ubus = arg;
     struct sys_event e;
 
-    //当CONFIG_UARTx_ENABLE_TX_DMA（x = 0, 1）为1时，不要在中断里面调用ubus->write()，因为中断不能pend信号量
+    //When CONFIG_UARTx_ENABLE_TX_DMA (x = 0, 1) is 1, do not call ubus->write() in the interrupt, because the interrupt cannot pend the semaphore
     if (status == UT_RX) {
         printf("uart_rx_isr\n");
 #if 1//(UART_DEV_USAGE_TEST_SEL == 1)
@@ -97,10 +97,10 @@ static void uart_isr_hook(void *arg, u32 status)
     }
 }
 
-void uartSendData(void *buf, u16 len) 			//发送数据的接口。
+void uartSendData(void *buf, u16 len) 			//The interface for sending data.
 {
     if (uart_bus) {
-        uart_bus->write(buf, len);		//把数据写到DMA
+        uart_bus->write(buf, len);		//write data to dma
     }
 }
 

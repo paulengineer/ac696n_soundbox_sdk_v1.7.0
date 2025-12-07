@@ -21,16 +21,16 @@
 #include "user_api/app_status_api.h"
 
 /*************************************************************
-   此文件函数主要是music模式按键处理和事件处理
+   This file function is mainly music mode key processing and event processing
 
 	void app_music_task()
-   music模式主函数
+   music mode main function
 
 	static int music_sys_event_handler(struct sys_event *event)
-   music模式系统事件所有处理入口
+   All processing entrances for music mode system events
 
 	static void music_task_close(void)
-	music模式退出
+	music mode exit
 
 **************************************************************/
 
@@ -47,18 +47,18 @@
 
 static u8 music_idle_flag = 1;
 
-///模式参数结构体
+///Mode parameter structure
 struct __music_task_parm {
     u8 type;
     int val;
 };
 
-///music模式控制结构体
+///Music mode control structure
 struct __music {
     struct __music_task_parm task_parm;
-    u16 file_err_counter;//错误文件统计
-    u8 file_play_direct;//0:下一曲， 1：上一曲
-    u8 scandisk_break;//扫描设备打断标志
+    u16 file_err_counter;//Error file statistics
+    u8 file_play_direct;//0: next song, 1: previous song
+    u8 scandisk_break;//Scan device interrupt flag
     char device_tone_dev[16];
 #if SD_BAUD_RATE_CHANGE_WHEN_SCAN
     u32 old_speed;
@@ -72,7 +72,7 @@ static struct __breakpoint *breakpoint = NULL;
 
 static void music_player_play_start(void);
 
-///设备提示音使能
+///Enable device prompt tone
 #define MUSIC_DEVICE_TONE_EN				0
 #if (MUSIC_DEVICE_TONE_EN)
 struct __dev_tone {
@@ -83,7 +83,7 @@ struct __dev_tone {
 };
 
 enum {
-    ///0x1000起始为了不要跟提示音的IDEX_TONE_重叠了
+    ///Starting from 0x1000 in order not to overlap with the idex tone of the prompt tone.
     DEVICE_INDEX_UDISK = 0x1000,
     DEVICE_INDEX_UDISK_REC,
     DEVICE_INDEX_SD0,
@@ -130,7 +130,7 @@ int music_device_tone_play(char *logo)
 
 
 #if TCFG_LFN_EN
-static u8 music_file_name[128] = {0}; //长文件名
+static u8 music_file_name[128] = {0}; //long file name
 u16    music_file_name_len = 0;
 #else
 static u8 music_file_name[12 + 1] = {0}; //8.3+\0
@@ -166,10 +166,10 @@ static void music_set_dev_sync_mode(char *logo, u8 mode)
                         || dec->file_dec.decoder.dec_ops->coding_type == AUDIO_CODING_FLAC
                         || dec->file_dec.decoder.dec_ops->coding_type == AUDIO_CODING_DTS
                         || dec->file_dec.decoder.dec_ops->coding_type == AUDIO_CODING_WAV) {
-                        ///指定解码格式开启该功能
+                        ///Specify the decoding format to enable this function
                         dev_ioctl(mount_hdl->dev.fd, IOCTL_SET_ASYNC_MODE, (u32)async_mode);
                     } else {
-                        ///不指定的解码格式不开启
+                        ///Unspecified decoding format is not enabled
                         async_mode = 0;
                         dev_ioctl(mount_hdl->dev.fd, IOCTL_SET_ASYNC_MODE, (u32)async_mode);
                     }
@@ -177,7 +177,7 @@ static void music_set_dev_sync_mode(char *logo, u8 mode)
                 }
             }
         } else {
-            //不是udisk, 如果udisk在线， 将udisk设置成非AYSNC_MODE
+            //Not udisk, if udisk is online, set udisk to non-AYSNC_MODE
             mount_hdl = dev_manager_get_mount_hdl(dev_manager_find_spec("udisk0", 0));
             if (mount_hdl) {
                 async_mode = 0;
@@ -189,18 +189,18 @@ static void music_set_dev_sync_mode(char *logo, u8 mode)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music 解码成功回调
-   @param    priv:私有参数， parm:暂时未用
+//*------------------------------------------------------------------------------------------*/
+/**@brief music decoding success callback
+   @param priv: private parameter, parm: temporarily unused
    @return
-   @note	 此处可以做一些用户操作， 如断点保存， 显示， 获取播放信息等
+   @note You can do some user operations here, such as breakpoint saving, display, obtaining playback information, etc.
 */
 /*----------------------------------------------------------------------------*/
 static void music_player_play_success(void *priv, int parm)
 {
     char *logo = music_player_get_dev_cur();
 
-    //使能usb预读功能
+    //Enable USB read-ahead function
     music_set_dev_sync_mode(logo, 1);
 
     log_i("\n\n----------------music_player_play_success----------------------\n");
@@ -226,7 +226,7 @@ static void music_player_play_success(void *priv, int parm)
 
 
 
-    ///save breakpoint, 只保存文件信息
+    ///save breakpoint, only save file information
     if (music_player_get_playing_breakpoint(breakpoint, 0) == true) {
         breakpoint_vm_write(breakpoint, logo);
     }
@@ -240,44 +240,44 @@ static void music_player_play_success(void *priv, int parm)
                     BIT(MUSIC_INFO_ATTR_STATUS) | BIT(MUSIC_INFO_ATTR_FILE_NAME) | BIT(MUSIC_INFO_ATTR_FILE_PLAY_MODE));
 
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music 解码结束回调处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief music decoding end callback processing
    @param
    @return
-   @note	此处统一将错误通过消息的方式发出， 在key msg中统一响应
+   @note Here, errors are uniformly sent through messages and responded uniformly in key msg.
 */
 /*----------------------------------------------------------------------------*/
 static void music_player_play_end(void *priv, int parm)
 {
     log_i("music_player_play_end\n");
-    ///这里推出消息， 目的是在music主流程switch case统一入口
+    ///The purpose of launching the message here is to unify the entrance in the switch case of the main process of music.
     app_task_put_key_msg(KEY_MUSIC_PLAYER_END, parm);
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music 解码错误回调
+//*------------------------------------------------------------------------------------------*/
+/**@brief music decoding error callback
    @param
    @return
-   @note	此处统一将错误通过消息的方式发出， 在key msg中统一响应
+   @note Here, errors are uniformly sent through messages and responded uniformly in key msg.
 */
 /*----------------------------------------------------------------------------*/
 static void music_player_decode_err(void *priv, int parm)
 {
     log_i("music_player_decode_err\n");
-    ///这里推出消息， 目的是在music主流程switch case统一入口
+    ///The purpose of launching the message here is to unify the entrance in the switch case of the main process of music.
     app_task_put_key_msg(KEY_MUSIC_PLAYER_DEC_ERR, parm);
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music 播放器扫盘打断接口
+//*------------------------------------------------------------------------------------------*/
+/**@brief music player scan and interrupt interface
    @param
-   @return  1:打断当前扫描，0:正常扫描
-   @note	设备扫描耗时长的情况下， 此接口提供打断机制
+   @return 1: interrupt current scan, 0: normal scan
+   @note When device scanning takes a long time, this interface provides an interruption mechanism.
 */
 /*----------------------------------------------------------------------------*/
 static int music_player_scandisk_break(void)
 {
-    ///注意：
-    ///需要break fsn的事件， 请在这里拦截,
-    ///需要结合MUSIC_PLAYER_ERR_FSCAN错误，做相应的处理
+    ///Note:
+    ///Events that require break fsn, please intercept here.
+    ///It is necessary to combine the MUSIC_PLAYER_ERR_FSCAN error and handle it accordingly.
     int msg[32] = {0};
     struct sys_event *event = NULL;
     char *logo = NULL;
@@ -297,18 +297,18 @@ static int music_player_scandisk_break(void)
                 if ((u32)event->arg == DEVICE_EVENT_FROM_OTG) {
                     evt_logo = (char *)"udisk0";
                 }
-                ///设备上下线底层推出的设备逻辑盘符是跟跟音乐设备一致的（音乐/录音设备, 详细看接口注释）
+                ///The logical drive letter of the device launched at the bottom of the device is consistent with the music device (music/recording device, please see the interface notes for details)
                 int str_len   = 0;
                 logo = music_player_get_phy_dev(&str_len);
-                ///响应设备插拔打断
+                ///Respond to device plugging and unplugging interruptions
                 if (event->u.dev.event == DEVICE_EVENT_OUT) {
                     log_i("__func__ = %s logo=%s evt_logo=%s %d\n", __FUNCTION__, logo, evt_logo, str_len);
                     if (logo && (0 == memcmp(logo, evt_logo, str_len))) {
-                        ///相同的设备才响应
+                        ///Only the same device will respond
                         __this->scandisk_break = 1;
                     }
                 } else {
-                    ///响应新设备上线
+                    ///Respond to new equipment coming online
                     __this->scandisk_break = 1;
                 }
                 if (__this->scandisk_break == 0) {
@@ -327,12 +327,12 @@ static int music_player_scandisk_break(void)
         case SYS_KEY_EVENT:
             switch (event->u.key.event) {
             case KEY_CHANGE_MODE:
-                ///响应切换模式事件
+                ///Respond to switch mode events
                 __this->scandisk_break = 1;
                 break;
-                //其他按键case 在这里增加
+                //Other button cases are added here
             }
-            ///因为TWS转发sys_event_notify需要用原始的按键序号， 未经过按键表处理， 所以这里要特殊处理
+            ///Because TWS needs to use the original key sequence number to forward sys_event_notify, which has not been processed by the key table, so special treatment is required here.
             if (__this->scandisk_break) {
                 app_task_put_key_msg(event->u.key.event, (int)event->u.key.value);
                 printf("key break scan!!");
@@ -343,7 +343,7 @@ static int music_player_scandisk_break(void)
         break;
     }
     if (__this->scandisk_break) {
-        ///查询到需要打断的事件， 返回1， 并且重新推送一次该事件,跑主循环处理流程
+        ///Query the event that needs to be interrupted, return 1, and push the event again to run the main loop processing process
         sys_event_notify(event);
         printf("scandisk_break!!!!!!\n");
         return 1;
@@ -366,8 +366,8 @@ static void scan_enter(struct __dev *dev)
     if (mount_hdl) {
         if ((!memcmp(dev_manager_get_logo(dev), "sd0", strlen("sd0")))
             || (!memcmp(dev_manager_get_logo(dev), "sd1", strlen("sd1")))) {
-            dev_ioctl(mount_hdl->dev.fd, IOCTL_GET_SPEED, (u32)&__this->old_speed);   //获取sd速度
-            if (SD_BAUD_RATE_CHANGE_WHEN_SCAN > __this->old_speed) {                  //设定速度大于获取的才加速
+            dev_ioctl(mount_hdl->dev.fd, IOCTL_GET_SPEED, (u32)&__this->old_speed);   //Get sd speed
+            if (SD_BAUD_RATE_CHANGE_WHEN_SCAN > __this->old_speed) {                  //Accelerate only when the set speed is greater than the obtained speed
                 dev_ioctl(mount_hdl->dev.fd, IOCTL_SET_SPEED, SD_BAUD_RATE_CHANGE_WHEN_SCAN);
             }
         }
@@ -384,7 +384,7 @@ static void scan_exit(struct __dev *dev)
         if ((!memcmp(dev_manager_get_logo(dev), "sd0", strlen("sd0")))
             || (!memcmp(dev_manager_get_logo(dev), "sd1", strlen("sd1")))) {
             if (SD_BAUD_RATE_CHANGE_WHEN_SCAN > __this->old_speed) {
-                dev_ioctl(mount_hdl->dev.fd, IOCTL_SET_SPEED, __this->old_speed);//恢复原速
+                dev_ioctl(mount_hdl->dev.fd, IOCTL_SET_SPEED, __this->old_speed);//Return to original speed
             }
         }
     }
@@ -398,8 +398,8 @@ static const struct __scan_callback scan_cb = {
     .scan_break = music_player_scandisk_break,
 };
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music 模式提示音播放结束处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief music mode prompt sound playback end processing
    @param
    @return
    @note
@@ -417,7 +417,7 @@ static void  music_tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_MUSIC:
-        ///提示音播放结束， 启动播放器播放
+        ///When the prompt tone ends, start the player to play.
         music_player_play_start();
         break;
 #if (MUSIC_DEVICE_TONE_EN)
@@ -442,9 +442,9 @@ static void  music_tone_play_end_callback(void *priv, int flag)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music 模式解码错误处理
-   @param    err:错误码，详细错误码描述请看MUSIC_PLAYER错误码表枚举
+//*------------------------------------------------------------------------------------------*/
+/**@brief music mode decoding error handling
+   @param err: Error code. For detailed error code description, please see MUSIC_PLAYER error code table enumeration.
    @return
    @note
 */
@@ -454,7 +454,7 @@ void music_player_err_deal(int err)
     u16 msg = KEY_NULL;
     char *logo = NULL;
     if (err != MUSIC_PLAYER_ERR_NULL && err != MUSIC_PLAYER_ERR_DECODE_FAIL) {
-        __this->file_err_counter = 0;///清除错误文件累计
+        __this->file_err_counter = 0;///Clear error file accumulation
     }
 
     if (err != MUSIC_PLAYER_ERR_NULL && err != MUSIC_PLAYER_SUCC) {
@@ -469,40 +469,40 @@ void music_player_err_deal(int err)
         break;
     case MUSIC_PLAYER_ERR_POINT:
     case MUSIC_PLAYER_ERR_NO_RAM:
-        msg = KEY_MUSIC_PLAYER_QUIT;//退出音乐模式
+        msg = KEY_MUSIC_PLAYER_QUIT;//Exit music mode
         break;
     case MUSIC_PLAYER_ERR_DECODE_FAIL:
         if (__this->file_err_counter >= music_player_get_file_total()) {
             __this->file_err_counter = 0;
-            dev_manager_set_valid_by_logo(music_player_get_dev_cur(), 0);///将设备设置为无效设备
-            if (dev_manager_get_total(1) == 0) {//参数为1 ：获取所有有效设备  参数0：获取所有设备
-                msg = KEY_MUSIC_PLAYER_QUIT;//没有设备了，退出音乐模式
+            dev_manager_set_valid_by_logo(music_player_get_dev_cur(), 0);///Set device as invalid device
+            if (dev_manager_get_total(1) == 0) {//Parameter 1: Get all valid devices Parameter 0: Get all devices
+                msg = KEY_MUSIC_PLAYER_QUIT;//There is no device left, exit music mode
             } else {
-                msg = KEY_MUSIC_AUTO_NEXT_DEV;///所有文件都是错误的， 切换到下一个设备
+                msg = KEY_MUSIC_AUTO_NEXT_DEV;///All files are wrong, switch to next device
             }
         } else {
             __this->file_err_counter ++;
             if (__this->file_play_direct == 0) {
-                msg = KEY_MUSIC_NEXT;//播放下一曲
+                msg = KEY_MUSIC_NEXT;//Play next song
             } else {
-                msg = KEY_MUSIC_PREV;//播放上一曲
+                msg = KEY_MUSIC_PREV;//Play previous song
             }
         }
         break;
     case MUSIC_PLAYER_ERR_DEV_NOFOUND:
         log_e("MUSIC_PLAYER_ERR_DEV_NOFOUND \n");
-        if (dev_manager_get_total(1) == 0) {//参数为1 ：获取所有有效设备  参数0：获取所有设备
-            msg = KEY_MUSIC_PLAYER_QUIT;///没有设备在线， 退出音乐模式
+        if (dev_manager_get_total(1) == 0) {//Parameter 1: Get all valid devices Parameter 0: Get all devices
+            msg = KEY_MUSIC_PLAYER_QUIT;///No device online, exit music mode
         } else {
-            msg = KEY_MUSIC_PLAYER_START;///没有找到指定设备， 播放之前的活动设备
+            msg = KEY_MUSIC_PLAYER_START;///The specified device was not found. Play the previous active device.
         }
         break;
 
     case MUSIC_PLAYER_ERR_FSCAN:
-        ///需要结合music_player_scandisk_break中处理的标志位处理
+        ///Need to be combined with the flag processing in music player scandisk break
         if (__this->scandisk_break) {
             __this->scandisk_break = 0;
-            ///此处不做任何处理， 打断的事件已经重发， 由重发事件执行后续处理
+            ///No processing is done here. The interrupted event has been retransmitted, and subsequent processing will be performed by the retransmitted event.
             break;
         }
     case MUSIC_PLAYER_ERR_DEV_READ:
@@ -510,59 +510,59 @@ void music_player_err_deal(int err)
         log_e("MUSIC_PLAYER_ERR_DEV_OFFLINE \n");
         logo = music_player_get_dev_cur();
         if (dev_manager_online_check_by_logo(logo, 1)) {
-            ///如果错误失败在线， 并且是播放过程中产生的，先记录下断点
+            ///If the error fails online and occurs during playback, record the breakpoint first
             if (music_player_get_playing_breakpoint(breakpoint, 1) == true) {
-                music_player_stop(0);//先停止，防止下一步操作VM卡顿
+                music_player_stop(0);//Stop first to prevent the vm from getting stuck in the next step.
                 breakpoint_vm_write(breakpoint, logo);
             }
             if (err == MUSIC_PLAYER_ERR_FSCAN) {
-                dev_manager_set_valid_by_logo(logo, 0);///将设备设置为无效设备
+                dev_manager_set_valid_by_logo(logo, 0);///Set device as invalid device
             } else {
-                //针对读错误， 因为时间推到应用层有延时导致下一个模式判断不正常， 此处需要将设备卸载
+                //For read errors, because there is a delay in pushing the time to the application layer, the next mode judgment is abnormal, and the device needs to be uninstalled here.
                 dev_manager_unmount(logo);
             }
         }
         if (dev_manager_get_total(1) == 0) {
             app_status_handler(APP_STATUS_MUSIC_QUIT);
-            msg = KEY_MUSIC_PLAYER_QUIT;///没有设备在线， 退出音乐模式
+            msg = KEY_MUSIC_PLAYER_QUIT;///No device online, exit music mode
         } else {
-            msg = KEY_MUSIC_AUTO_NEXT_DEV;///切换设备
+            msg = KEY_MUSIC_AUTO_NEXT_DEV;///Switch device
         }
         break;
     case MUSIC_PLAYER_ERR_FILE_NOFOUND:
-        ///查找文件有扫盘的可能，也需要结合music_player_scandisk_break中处理的标志位处理
+        ///It is possible to scan the disk when searching for files, and it also needs to be combined with the flag processing in the music player scandisk break.
         if (__this->scandisk_break) {
             __this->scandisk_break = 0;
-            ///此处不做任何处理， 打断的事件已经重发， 由重发事件执行后续处理
+            ///No processing is done here. The interrupted event has been retransmitted, and subsequent processing will be performed by the retransmitted event.
             break;
         }
     case MUSIC_PLAYER_ERR_PARM:
         logo = music_player_get_dev_cur();
         if (dev_manager_online_check_by_logo(logo, 1)) {
             if (music_player_get_file_total()) {
-                msg = KEY_MUSIC_PLAYER_PLAY_FIRST;///有文件,播放第一个文件
+                msg = KEY_MUSIC_PLAYER_PLAY_FIRST;///There are files, play the first file
                 break;
             }
         }
 
         if (dev_manager_get_total(1) == 0) {
-            msg = KEY_MUSIC_PLAYER_QUIT;//没有设备了，退出音乐模式
+            msg = KEY_MUSIC_PLAYER_QUIT;//There is no device left, exit music mode
         } else {
             msg = KEY_MUSIC_AUTO_NEXT_DEV;
         }
         break;
-    case MUSIC_PLAYER_ERR_FILE_READ://文件读错误
-        msg = KEY_MUSIC_NEXT;//播放下一曲
+    case MUSIC_PLAYER_ERR_FILE_READ://File read error
+        msg = KEY_MUSIC_NEXT;//Play next song
         break;
     }
     if (msg != KEY_NULL) {
         app_task_put_key_msg(msg, 0);
     }
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music 按键消息入口
-   @param    无
-   @return   1、消息已经处理，common不再处理  0、消息发送到common处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief music key message entry
+   @param None
+   @return 1. The message has been processed and common will no longer process it. 0. The message is sent to common for processing.
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -598,11 +598,11 @@ static int music_key_event_opr(struct sys_event *event)
     case KEY_MUSIC_PLAYER_START:
         log_i("KEY_MUSIC_PLAYER_START !!\n");
         app_status_handler(APP_STATUS_MUSIC_PLAY);
-        ///断点播放活动设备
+        ///Breakpoint playback activity device
         logo = dev_manager_get_logo(dev_manager_find_active(1));
         if (music_player_get_play_status() == FILE_DEC_STATUS_PLAY) {
             if (music_player_get_dev_cur() && logo) {
-                ///播放的设备跟当前活动的设备是同一个设备，不处理
+                ///The playing device is the same as the currently active device, so it will not be processed.
                 if (0 == strcmp(logo, music_player_get_dev_cur())) {
                     log_w("the same dev!!\n");
                     break;
@@ -620,21 +620,21 @@ static int music_key_event_opr(struct sys_event *event)
             err = music_player_play_first_file(logo);
         }
         break;
-    ///播放器退出处理
+    ///Player exit processing
     case KEY_MUSIC_PLAYER_QUIT:
         log_i("KEY_MUSIC_PLAYER_QUIT !!\n");
         app_task_switch_next();
         break;
-    ///结束消息处理
+    ///End message processing
     case KEY_MUSIC_PLAYER_END:
         log_i("KEY_MUSIC_PLAYER_END\n");
         err = music_player_end_deal(msg[1]);
         break;
-    //播放器解码错误处理
+    //Player decoding error handling
     case KEY_MUSIC_PLAYER_DEC_ERR:
         err = music_player_decode_err_deal(msg[1]);
         break;
-    ///播放执行类消息
+    ///Play execution messages
     case  KEY_MUSIC_PP:
         log_i("KEY_MUSIC_PP\n");
         err = music_player_pp();
@@ -682,12 +682,12 @@ static int music_key_event_opr(struct sys_event *event)
         auto_next_dev = ((msg[0] == KEY_MUSIC_AUTO_NEXT_DEV) ? 1 : 0);
         logo = music_player_get_dev_next(auto_next_dev);
         printf("next dev = %s\n", logo);
-        if (logo == NULL) { ///找不到下一个设备，不响应设备切换
+        if (logo == NULL) { ///Cannot find next device, does not respond to device switching
             break;
         }
-        ///切换设备前先保存一下上一个设备的断点信息,包括文件和解码信息
+        ///Before switching devices, save the breakpoint information of the previous device, including file and decoding information.
         if (music_player_get_playing_breakpoint(breakpoint, 1) == true) {
-            music_player_stop(0);//先停止，防止下一步操作VM卡顿
+            music_player_stop(0);//Stop first to prevent the vm from getting stuck in the next step.
             breakpoint_vm_write(breakpoint, music_player_get_dev_cur());
         }
 #if (MUSIC_DEVICE_TONE_EN)
@@ -704,7 +704,7 @@ static int music_key_event_opr(struct sys_event *event)
     case KEY_MUSIC_PLAYE_REC_FOLDER_SWITCH:
         log_i("KEY_MUSIC_PLAYE_REC_FOLDER_SWITCH\n");
 #if (TCFG_RECORD_FOLDER_DEV_ENABLE)
-        ///尝试保存断点
+        ///Try saving breakpoints
         if (music_player_get_playing_breakpoint(breakpoint, 1) == true) {
             breakpoint_vm_write(breakpoint, music_player_get_dev_cur());
         }
@@ -713,7 +713,7 @@ static int music_key_event_opr(struct sys_event *event)
         } else {
             err = music_player_play_record_folder(NULL, NULL);
         }
-#endif//TCFG_RECORD_FOLDER_DEV_ENABLE
+#endif//Tcfg record folder dev enable
         break;
     case KEY_MUSIC_PLAYE_BY_DEV_FILENUM:
         log_i("KEY_MUSIC_PLAYE_BY_DEV_FILENUM, file_number = %d\n", msg[1]);
@@ -731,7 +731,7 @@ static int music_key_event_opr(struct sys_event *event)
         break;
 
 
-    ///非播放执行类消息
+    ///Non-playback execution messages
     case KEY_MUSIC_FF:
         log_i("KEY_MUSIC_FF\n");
         app_status_handler(APP_STATUS_MUSIC_FFR);
@@ -763,7 +763,7 @@ static int music_key_event_opr(struct sys_event *event)
     }
 
 
-    ///错误处理
+    ///Error handling
     music_player_err_deal(err);
     ///smartbox info update
     SMARTBOX_UPDATE(MUSIC_FUNCTION_MASK,
@@ -773,10 +773,10 @@ static int music_key_event_opr(struct sys_event *event)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music 设备事件响应接口
-   @param    无
-   @return   1、当前消息已经处理，comomon不再做处理 0、common统一处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief music device event response interface
+   @param None
+   @return 1. The current message has been processed, and comomon will no longer process it. 0. Common will process it uniformly.
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -806,15 +806,15 @@ static int music_sys_event_handler(struct sys_event *event)
                     break;
                 }
                 if (logo && (0 == memcmp(logo, evt_logo, str_len))) {
-                    ///相同的设备才响应
+                    ///Only the same device will respond
                     if (music_player_get_playing_breakpoint(breakpoint, 1) == true) {
                         breakpoint_vm_write(breakpoint, logo);
                     }
                     memset(__this->device_tone_dev, 0, sizeof(__this->device_tone_dev));
-                    ///停止解码,防止设备掉线后还继续使用
+                    ///Stop decoding to prevent continued use of the device after it is offline
                     music_player_stop(1);
-                    ///重新选择活动设备播放
-                    app_task_put_key_msg(KEY_MUSIC_PLAYER_START, 0);//卸载了设备再执行
+                    ///Reselect active device for playback
+                    app_task_put_key_msg(KEY_MUSIC_PLAYER_START, 0);//Uninstall the device and then execute
                     log_i("KEY_MUSIC_PLAYER_START AFTER UMOUNT\n");
                 }
             } else {
@@ -823,10 +823,10 @@ static int music_sys_event_handler(struct sys_event *event)
 #endif
             }
             break;
-        default://switch((u32)event->arg)
+        default://Switch((u32)event >arg)
             break;
         }
-        break;//SYS_DEVICE_EVENT
+        break;//Sys device event
     default://switch (event->type)
         break;
     }
@@ -834,14 +834,14 @@ static int music_sys_event_handler(struct sys_event *event)
     return false;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music 模式切换前参数设置
-   @param    type:播放方式,暂时支持：
-  				  MUSIC_TASK_START_BY_NORMAL：首次播放按照正常断点播放
-				  MUSIC_TASK_START_BY_SCLUST：首次播放按照簇号播放
-			 val:播放参数
+//*------------------------------------------------------------------------------------------*/
+/**@brief music parameter settings before switching mode
+   @param type: playback method, temporarily supported:
+  				  MUSIC_TASK_START_BY_NORMAL: The first playback will be played according to the normal breakpoint
+				  MUSIC_TASK_START_BY_SCLUUST: Play according to the cluster number for the first time
+			 val: play parameter
    @return
-   @note	 首次播放执行参考music_player_play_start接口
+   @note First play execution reference music_player_play_start interface
 */
 /*----------------------------------------------------------------------------*/
 void music_task_set_parm(u8 type, int val)
@@ -849,12 +849,12 @@ void music_task_set_parm(u8 type, int val)
     __this->task_parm.type = type;
     __this->task_parm.val = val;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music 模式首次播放
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief music mode is played for the first time
+   @param None
    @return
-   @note	 切换到音乐模式前可以通过接口music_task_set_parm设置参数,
-   			 进入音乐模式后会按照对应参数播放
+   @note You can set parameters through the interface music_task_set_parm before switching to music mode.
+   			 After entering the music mode, it will be played according to the corresponding parameters.
 */
 /*----------------------------------------------------------------------------*/
 static void music_player_play_start(void)
@@ -872,13 +872,13 @@ static void music_player_play_start(void)
         log_i("other MUSIC_TASK_START!!!\n");
         break;
     }
-    ///提示音播放失败，直接推送KEY_MUSIC_PLAYER_START启动播放
+    ///The prompt sound fails to play. Directly push key music player start to start playback.
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music 模式新设备上线处理
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief music mode new device online processing
+   @param None
    @return
    @note
 */
@@ -888,26 +888,26 @@ void music_task_dev_online_start(void)
     u8 save = 0;
     char *logo = music_player_get_dev_cur();
     if (logo && breakpoint) {
-        ///新设备上线, 先记录当前设备断点， 然后播放活动设备
+        ///When a new device comes online, first record the breakpoint of the current device, and then play the active device
         if (music_player_get_playing_breakpoint(breakpoint, 1) == true) {
             save = 1;
-            //这里不要直接记忆断点， 解码停了之后再记忆
+            //Don’t memorize breakpoints directly here. Memorize them after decoding stops.
             //breakpoint_vm_write(breakpoint, logo);
         }
     }
-    ///停止解码，播放新活动设备
+    ///Stop decoding, play new active device
     music_player_stop(1);
     if (save && breakpoint) {
         breakpoint_vm_write(breakpoint, logo);
     }
     app_task_put_key_msg(KEY_MUSIC_PLAYER_START, 0);
     log_i("KEY_MUSIC_PLAYER_START AFTER MOUNT\n");
-    //先挂载了设备再执行
+    //Mount the device first and then execute
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music 模式初始化处理
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief music mode initialization processing
+   @param None
    @return
    @note
 */
@@ -923,31 +923,31 @@ static void music_task_start()
     lrc_init();
 #endif
 
-    ///显示初始化
+    ///Display initialization
     UI_SHOW_WINDOW(ID_WINDOW_MUSIC);
     UI_SHOW_MENU(MENU_WAIT, 0, 0, NULL);
-    ///时钟初始化
+    ///Clock initialization
     clock_idle(MUSIC_IDLE_CLOCK);
-    ///按键使能
+    ///Button enable
     sys_key_event_enable();
 
 
-    ///播放器初始化
+    ///Player initialization
     struct __player_parm parm = {0};
     parm.cb = &music_player_callback;
     parm.scan_cb = &scan_cb;
     music_player_creat(NULL, &parm);
-    ///获取断点句柄， 后面所有断点读/写都需要用到
+    ///Get the breakpoint handle, which is needed for all subsequent breakpoint reading/writing
     breakpoint = breakpoint_handle_creat();
-    ///初始化一些参数
+    ///Initialize some parameters
     __this->file_err_counter = 0;
     __this->file_play_direct = 0;
     __this->scandisk_break = 0;
     memset(__this->device_tone_dev, 0, sizeof(__this->device_tone_dev));
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music 模式退出处理
-   @param    无
+//*------------------------------------------------------------------------------------------*/
+/**@brief music mode exit processing
+   @param None
    @return
    @note
 */
@@ -955,7 +955,7 @@ static void music_task_start()
 static void music_task_close()
 {
     UI_HIDE_CURR_WINDOW();
-    tone_play_stop_by_path(tone_table[IDEX_TONE_MUSIC]);//停止播放提示音
+    tone_play_stop_by_path(tone_table[IDEX_TONE_MUSIC]);//Stop playing tone
     char *logo = music_player_get_dev_cur();
     if (music_player_get_playing_breakpoint(breakpoint, 1) == true) {
         breakpoint_vm_write(breakpoint, logo);
@@ -972,10 +972,10 @@ static void music_task_close()
     memset(__this, 0, sizeof(struct __music));
     music_idle_flag = 1;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    music 在线检测  切换模式判断使用
-   @param    无
-   @return   1 设备在线 0 设备不在线
+//*------------------------------------------------------------------------------------------*/
+/**@brief music online detection switch mode judgment use
+   @param None
+   @return 1 The device is online 0 The device is not online
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -987,10 +987,10 @@ int music_app_check(void)
     return false;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    music 主任务
-   @param    无
-   @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief music main task
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1006,7 +1006,7 @@ void app_music_task()
 #if TCFG_DEC2TWS_ENABLE
     extern void set_tws_background_connected_flag(u8 flag);
     extern u8 get_tws_background_connected_flag();
-    if (get_tws_background_connected_flag()) { //不播放提示音
+    if (get_tws_background_connected_flag()) { //Don't play the tone
         music_player_play_start();
         set_tws_background_connected_flag(0);
     } else

@@ -106,8 +106,8 @@ void app_task_loop()
             app_smartbox_task();
             break;
         }
-        app_task_clear_key_msg();//清理按键消息
-        //检查整理VM
+        app_task_clear_key_msg();//Clear key messages
+        //Check and organize VM
         vm_check_all(0);
     }
 }

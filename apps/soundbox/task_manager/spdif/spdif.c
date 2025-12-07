@@ -1,15 +1,15 @@
 
 /*************************************************************
-   此文件函数主要是spdif模式按键处理和事件处理
+   This file function is mainly spdif mode key processing and event processing
 
 	void app_spdif_task()
-   spdif模式主函数
+   spdif mode main function
 
 	static int spdif_sys_event_handler(struct sys_event *event)
-    spdif模式系统事件所有处理入口
+    All processing entries for system events in spdif mode
 
 	static void spdif_task_close(void)
-	spdif模式退出
+	spdif mode exit
 
 **************************************************************/
 
@@ -44,10 +44,10 @@ extern struct audio_spdif_hdl spdif_slave_hdl;
 
 static u8 source = 0;
 
-///*----------------------------------------------------------------------------*/
-/**@brief    spdif 硬件设置
-   @param    无
-   @return   无
+///*------------------------------------------------------------------------------------------*/
+/**@brief spdif hardware settings
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -68,10 +68,10 @@ static void spdif_open(void)
 }
 
 
-///*----------------------------------------------------------------------------*/
-/**@brief    spdif 模式初始化
-   @param    无
-   @return   无
+///*------------------------------------------------------------------------------------------*/
+/**@brief spdif mode initialization
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -87,10 +87,10 @@ static void spdif_app_init(void)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    spdif 模式退出
-   @param    无
-   @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief spdif mode exit
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -107,10 +107,10 @@ static void spdif_task_close(void)
 #endif
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    spdif 输入io口设置
-   @param    无
-   @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief spdif input io port settings
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -136,10 +136,10 @@ static void switch_spdif_input_port(void)
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    spdif 按键消息入口
-   @param    无
-   @return   1、消息已经处理，不需要发送到common  0、消息发送到common处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief spdif key message entry
+   @param None
+   @return 1. The message has been processed and does not need to be sent to common 0. The message is sent to common for processing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -165,10 +165,10 @@ static int spdif_key_event_opr(struct sys_event *event)
     return ret;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    spdif 模式活跃状态 所有消息入口
-   @param    无
-   @return   1、当前消息已经处理，不需要发送comomon 0、当前消息不是linein处理的，发送到common统一处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief spdif mode active status all message entries
+   @param None
+   @return 1. The current message has been processed and does not need to be sent to comomon. 0. The current message is not processed by linein. It is sent to common for unified processing.
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -186,10 +186,10 @@ static int spdif_sys_event_handler(struct sys_event *event)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    spdif 主任务
-   @param    无
-   @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief spdif main task
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -205,7 +205,7 @@ void app_spdif_task()
         switch (msg[0]) {
         case APP_MSG_SYS_EVENT:
             if (spdif_sys_event_handler((struct sys_event *)(&msg[1])) == false) {
-                app_default_event_deal((struct sys_event *)(&msg[1]));    //由common统一处理
+                app_default_event_deal((struct sys_event *)(&msg[1]));    //Processed uniformly by common
             }
             break;
         default:

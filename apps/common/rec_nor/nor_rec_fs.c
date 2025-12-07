@@ -16,8 +16,8 @@
 #define y_printf(...)
 #endif
 
-OS_MUTEX recfs_mutex;             ///<互斥信号量
-void recfs_mutex_init(void)       ///<信号量初始化
+OS_MUTEX recfs_mutex;             ///<mutually exclusive semaphore
+void recfs_mutex_init(void)       ///<Semaphore initialization
 {
     static u8 init = 0;
     if (init) {
@@ -26,24 +26,24 @@ void recfs_mutex_init(void)       ///<信号量初始化
     init = 1;
     os_mutex_create(&recfs_mutex);
 }
-void recfs_mutex_enter(void)      ///<申请信号量
+void recfs_mutex_enter(void)      ///<Apply for semaphore
 {
     recfs_mutex_init();
     os_mutex_pend(&recfs_mutex, 0);
 }
-void recfs_mutex_exit(void)       ///<释放信号量
+void recfs_mutex_exit(void)       ///< Release the semaphore
 {
     os_mutex_post(&recfs_mutex);
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   提供给录音文件系统的物理读函数
-   @param   addr:读取的地址，字节单位。
-   @param   len:读取的长度，字节单位。
-   @param   buf:读取的目标BUFF。
-   @return  u16:读取的长度
-   @author  liujie
-   @note    u8 recpfs_read(u32 addr,u8 *buf,u16 len)
+/**@brief The physical reading function provided for the recording file system
+   @param addr: The address to be read, in bytes.
+   @param len: The length of reading, in bytes.
+   @param buf: The target BUFF to read.
+   @return u16: read length
+   @author liujie
+   @note u8 recpfs_read(u32 addr,u8 *buf,u16 len)
 */
 /*----------------------------------------------------------------------------*/
 u16 recpfs_read(NOR_RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
@@ -56,13 +56,13 @@ u16 recpfs_read(NOR_RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   提供给录音文件系统的物理写函数
-   @param   addr:要写入设备的地址，字节单位。
-   @param   len:需要写入的长度，字节单位。
-   @param   buf:数据来源BUFF。
-   @return  u16:写入的长度
-   @author  liujie
-   @note    u16 recpfs_write(u32 addr,u8 *buf,u16 len)
+/**@brief The physical writing function provided for the recording file system
+   @param addr: The address of the device to be written, in bytes.
+   @param len: The length to be written, in bytes.
+   @param buf: data source BUFF.
+   @return u16: written length
+   @author liujie
+   @note u16 recpfs_write(u32 addr,u8 *buf,u16 len)
 */
 /*----------------------------------------------------------------------------*/
 u16 recpfs_write(NOR_RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
@@ -76,14 +76,14 @@ u16 recpfs_write(NOR_RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   提供给录音文件系统的物理写函数(对齐)
-   @param   pfs:文件系统句柄
-   @param   addr:要写入设备的地址，字节单位。
-   @param   len:需要写入的长度，字节单位。
-   @param   buf:数据来源BUFF。
-   @return  u16:写入的长度
-   @author  liujie
-   @note    u16 recpfs_write_align(NOR_RECFILESYSTEM *pfs, u32 addr,u8 *buf,u16 len)
+/**@brief Physical write function (alignment) provided to the recording file system
+   @param pfs: file system handle
+   @param addr: The address of the device to be written, in bytes.
+   @param len: The length to be written, in bytes.
+   @param buf: data source BUFF.
+   @return u16: written length
+   @author liujie
+   @note u16 recpfs_write_align(NOR_RECFILESYSTEM *pfs, u32 addr,u8 *buf,u16 len)
 */
 /*----------------------------------------------------------------------------*/
 u16 recpfs_write_align(NOR_RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
@@ -133,13 +133,13 @@ u16 recpfs_write_align(NOR_RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   提供给录音文件系统的物理擦除函数
-   @param   pfs:要写入设备的地址，字节单位。
-   @param   start_sector:需要擦除的第一个扇区。
-   @param   end_sector:需要擦除的最后一个扇区。
-   @return  u16:擦除的扇区数目
-   @author  liujie
-   @note    u16 recpfs_erase_sector(NOR_RECFILESYSTEM *pfs,u16 start_sector,u16 end_sector)
+/**@brief The physical erasure function provided for the recording file system
+   @param pfs: The address of the device to be written, in bytes.
+   @param start_sector: The first sector that needs to be erased.
+   @param end_sector: The last sector that needs to be erased.
+   @return u16: Number of sectors erased
+   @author liujie
+   @note u16 recpfs_erase_sector(NOR_RECFILESYSTEM *pfs,u16 start_sector,u16 end_sector)
 */
 /*----------------------------------------------------------------------------*/
 u16 recpfs_erase_sector(NOR_RECFILESYSTEM *pfs, u16 start_sector, u16 end_sector)
@@ -170,13 +170,13 @@ u16 recpfs_erase_sector(NOR_RECFILESYSTEM *pfs, u16 start_sector, u16 end_sector
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   录音文件seek函数
-   @param   pfile:文件句柄
-   @param   type:seek的格式
-   @param   offsize:seek的偏移量。
-   @return  u8:返回值
-   @author  liujie
-   @note    u8 recfile_seek (REC_FILE *pfile, u8 type, u32 offsize)
+/**@brief recording file seek function
+   @param pfile: file handle
+   @param type:seek format
+   @param offsize: offset of seek.
+   @return u8: return value
+   @author liujie
+   @note u8 recfile_seek (REC_FILE *pfile, u8 type, u32 offsize)
 */
 /*----------------------------------------------------------------------------*/
 u8 recfile_seek(NOR_REC_FILE *pfile, u8 type, int offsize)
@@ -203,13 +203,13 @@ u8 recfile_seek(NOR_REC_FILE *pfile, u8 type, int offsize)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   录音文件读函数
-   @param   pfile:文件句柄
-   @param   buff:数据BUFF
-   @param   btr:需要读取的数据长度，字节单位
-   @return  u16:读取回来的长度
-   @author  liujie
-   @note    u16 recfile_read(REC_FILE _xdata *pfile ,u8 _xdata *buff , u16 btr)
+/**@brief recording file reading function
+   @param pfile: file handle
+   @param buff:data BUFF
+   @param btr: length of data to be read, in bytes
+   @return u16: The length read back
+   @author liujie
+   @note u16 recfile_read(REC_FILE _xdata *pfile ,u8 _xdata *buff , u16 btr)
 */
 /*----------------------------------------------------------------------------*/
 u16 recfile_read(NOR_REC_FILE *pfile, u8 *buff, u16 btr)
@@ -251,13 +251,13 @@ u16 recfile_read(NOR_REC_FILE *pfile, u8 *buff, u16 btr)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   录音文件写函数
-   @param   pfile:文件句柄
-   @param   buff:数据BUFF
-   @param   btr:需要写入的数据长度，字节单位
-   @return  u16:写入的长度
-   @author  liujie
-   @note    u16 recf_write(NOR_REC_FILE *pfile,u8 *buff,u16 btw)
+/**@brief recording file writing function
+   @param pfile: file handle
+   @param buff:data BUFF
+   @param btr: length of data to be written, in bytes
+   @return u16: written length
+   @author liujie
+   @note u16 recf_write(NOR_REC_FILE *pfile,u8 *buff,u16 btw)
 */
 /*----------------------------------------------------------------------------*/
 u16 recfile_write(NOR_REC_FILE *pfile, u8 *buff, u16 btw)
@@ -274,7 +274,7 @@ u16 recfile_write(NOR_REC_FILE *pfile, u8 *buff, u16 btw)
     /*printf(">>>[test]:addr =0x%x,max_addr =0x%x, min_addr=0x%x,offset_addr=0x%x, pfile->rw_p =0x%x\n",addr, max_addr, min_addr, offset_addr,pfile->rw_p);*/
     while (1) {
         if ((pfile->rw_p + btw) > pfile->len) {
-            //获取更多的空间；
+            //Get more space;
             sector = (pfile->len + (1L << pfile->pfs->sector_size) - 1) >> pfile->pfs->sector_size;
             sector += pfile->index.sector;
             if (sector > pfile->pfs->last_sector) {
@@ -313,7 +313,7 @@ u16 recfile_write(NOR_REC_FILE *pfile, u8 *buff, u16 btw)
         } else {
             btw = len0;
         }
-        /* y_printf(">>>[test]:btw = %d\n", btw); */
+        /* yprintf(">>>[test]:bto = %d\n", bto); */
         recpfs_write_align(pfile->pfs, addr, buff, btw);
         /* y_printf(">>>[test]:len0 = %d\n",len0); */
         addr += btw;
@@ -328,11 +328,11 @@ u16 recfile_write(NOR_REC_FILE *pfile, u8 *buff, u16 btw)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   清除索引
-   @param   pfs:文件系统句柄
-   @return  void
-   @author  liujie
-   @note    void recfile_idx_clear(NOR_RECFILESYSTEM *pfs)
+/**@brief clear index
+   @param pfs: file system handle
+   @return void
+   @author liujie
+   @note void recfile_idx_clear(NOR_RECFILESYSTEM *pfs)
 */
 /*----------------------------------------------------------------------------*/
 void recfile_idx_clear(NOR_RECFILESYSTEM *pfs)
@@ -352,10 +352,10 @@ void recfile_idx_clear(NOR_RECFILESYSTEM *pfs)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   delete a rec_file
-   @param   pfs:文件系统句柄
-   @return  void
-   @author  phew
+/**@brief delete a rec_file
+   @param pfs: file system handle
+   @return void
+   @author phew
 */
 /*----------------------------------------------------------------------------*/
 void recpfs_clear(NOR_REC_FILE *pfile)
@@ -372,14 +372,14 @@ void recpfs_clear(NOR_REC_FILE *pfile)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   扫描文件系统
-   @param   pfs:文件系统句柄
-   @return  u32：总文件数
-   @author  liujie
-   @note    u32 recfs_scan(NOR_RECFILESYSTEM *pfs)
+/**@brief scan file system
+   @param pfs: file system handle
+   @return u32: total number of files
+   @author liujie
+   @note u32 recfs_scan(NOR_RECFILESYSTEM *pfs)
 */
 /*----------------------------------------------------------------------------*/
-/*扫描出最少的文件*/
+/*Scan out minimal files*/
 u32 rec_pfs_scan(NOR_RECFILESYSTEM *pfs)
 {
     RECFILEHEAD file_h __attribute__((aligned(4)));
@@ -425,7 +425,7 @@ u32 rec_pfs_scan(NOR_RECFILESYSTEM *pfs)
     }
 
     if (max_index.index < 0) {
-        //清空整个MEM()
+        //Clear the entire mem()
         y_printf(">>>[test]:goto clear  index.sector\n");
         recfile_idx_clear(pfs);
         pfs->total_file = 0;
@@ -442,13 +442,13 @@ u32 rec_pfs_scan(NOR_RECFILESYSTEM *pfs)
     return file_cnt;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief   检查指定扇区是否存爱文件
-   @param   pfs:文件系统的句柄
-   @param   pfile_h:文件头指针
-   @param   sector:需要分析的扇区
-   @return  u16:下一个有效扇区
-   @author  liujie
-   @note    u16 check_head(NOR_RECFILESYSTEM *pfs,RECFILEHEAD *pfile_h,u16 sector)
+/**@brief Check whether the specified sector contains files
+   @param pfs: handle of the file system
+   @param pfile_h: file header pointer
+   @param sector: sector to be analyzed
+   @return u16: next valid sector
+   @author liujie
+   @note u16 check_head(NOR_RECFILESYSTEM *pfs,RECFILEHEAD *pfile_h,u16 sector)
 */
 /*----------------------------------------------------------------------------*/
 u16 nor_check_head(NOR_RECFILESYSTEM *pfs, RECFILEHEAD *pfile_h, u16 sector)
@@ -480,12 +480,12 @@ u16 nor_check_head(NOR_RECFILESYSTEM *pfs, RECFILEHEAD *pfile_h, u16 sector)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   建立一个文件
-   @param   pfs:文件系统的句柄
-   @param   pfile:文件的句柄
-   @return  u32:建立文件索引
-   @author  liujie
-   @note    u32 create_nor_recfile(NOR_RECFILESYSTEM *pfs,NOR_REC_FILE *pfile)
+/**@brief Create a file
+   @param pfs: handle of the file system
+   @param pfile: handle of the file
+   @return u32: Create file index
+   @author liujie
+   @note u32 create_nor_recfile(NOR_RECFILESYSTEM *pfs,NOR_REC_FILE *pfile)
 */
 /*----------------------------------------------------------------------------*/
 u32 create_nor_recfile(NOR_RECFILESYSTEM *pfs, NOR_REC_FILE *pfile)
@@ -519,11 +519,11 @@ u32 create_nor_recfile(NOR_RECFILESYSTEM *pfs, NOR_REC_FILE *pfile)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   关闭一个文件
-   @param   pfile:文件的句柄
-   @return  u32:建立文件索引
-   @author  liujie
-   @note    u32 close_nor_recfile(NOR_REC_FILE *pfile)
+/**@brief Close a file
+   @param pfile: handle of the file
+   @return u32: Create file index
+   @author liujie
+   @note u32 close_nor_recfile(NOR_REC_FILE *pfile)
 */
 /*----------------------------------------------------------------------------*/
 u32 close_nor_recfile(NOR_REC_FILE *pfile)
@@ -533,7 +533,7 @@ u32 close_nor_recfile(NOR_REC_FILE *pfile)
     memset(&file_h, 0xff, sizeof(RECFILEHEAD));
     pfile->w_len = pfile->rw_p;
     pfile->len = pfile->w_len;
-    pfile->rw_p = 0;//sizeof(RECFILEHEAD);
+    pfile->rw_p = 0;//Sizeof(recfilehead);
     file_h.len = pfile->w_len;
     file_h.index = pfile->index.index;
     file_h.addr = pfile->addr;
@@ -559,12 +559,12 @@ void recfile_save_sr(NOR_REC_FILE *pfile, u16 sr)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   按照索引号，搜索一个文件
-   @param   index:索引号
-   @param   pfile:文件的句柄
-   @return  u32:找到文件的索引
-   @author  liujie
-   @note    u32 recfile_index_scan(u32 index,NOR_REC_FILE *pfile)
+/**@brief Search a file according to the index number
+   @param index:index number
+   @param pfile: handle of the file
+   @return u32: The index of the found file
+   @author liujie
+   @note u32 recfile_index_scan(u32 index,NOR_REC_FILE *pfile)
 */
 /*----------------------------------------------------------------------------*/
 u32 recfile_index_scan(u32 index, NOR_REC_FILE *pfile)
@@ -622,13 +622,13 @@ u32 recfile_index_scan(u32 index, NOR_REC_FILE *pfile)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   按照索引号打开一个文件
-   @param   index:索引号
-   @param   pfs:文件系统的句柄
-   @param   pfile:文件的句柄
-   @return  u32:找到文件的索引
-   @author  liujie
-   @note    u32 open_nor_recfile(u32 index,NOR_RECFILESYSTEM *pfs,NOR_REC_FILE *pfile)
+/**@brief Open a file according to the index number
+   @param index:index number
+   @param pfs: handle of the file system
+   @param pfile: handle of the file
+   @return u32: The index of the found file
+   @author liujie
+   @note u32 open_nor_recfile(u32 index,NOR_RECFILESYSTEM *pfs,NOR_REC_FILE *pfile)
 */
 /*----------------------------------------------------------------------------*/
 u32 open_nor_recfile(u32 index, NOR_RECFILESYSTEM *pfs, NOR_REC_FILE *pfile)
@@ -641,14 +641,14 @@ u32 open_nor_recfile(u32 index, NOR_RECFILESYSTEM *pfs, NOR_REC_FILE *pfile)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   初始化文件系统信息
-   @param   pfs:文件系统的句柄
-   @param   sector_start:起始扇区
-   @param   sector_end:结束扇区
-   @param   sector_size:扇区大小（1L<<sector_size）
-   @return  u32:找到文件的索引
-   @author  liujie
-   @note    void init_nor_fs(NOR_RECFILESYSTEM *pfs,u16 sector_start,u16 sector_end,u8 sector_size)
+/**@brief initialize file system information
+   @param pfs: handle of the file system
+   @param sector_start:Start sector
+   @param sector_end: end sector
+   @param sector_size: sector size (1L<<sector_size)
+   @return u32: The index of the found file
+   @author liujie
+   @note void init_nor_fs(NOR_RECFILESYSTEM *pfs,u16 sector_start,u16 sector_end,u8 sector_size)
 */
 /*----------------------------------------------------------------------------*/
 void nor_pfs_init(NOR_RECFILESYSTEM *pfs, u16 sector_start, u16 sector_end, u8 sector_size)

@@ -10,14 +10,14 @@
 static const struct adkey_platform_data *__this = NULL;
 
 u8 ad_get_key_value(void);
-//按键驱动扫描参数列表
+//Button driver scan parameter list
 struct key_driver_para adkey_scan_para = {
-    .scan_time 	  	  = 10,				//按键扫描频率, 单位: ms
-    .last_key 		  = NO_KEY,  		//上一次get_value按键值, 初始化为NO_KEY;
-    .filter_time  	  = 2,				//按键消抖延时;
-    .long_time 		  = 75,  			//按键判定长按数量
-    .hold_time 		  = (75 + 15),  	//按键判定HOLD数量
-    .click_delay_time = 20,				//按键被抬起后等待连击延时数量
+    .scan_time 	  	  = 10,				//Key scanning frequency, unit: ms
+    .last_key 		  = NO_KEY,  		//The last get_value key value is initialized to NO_KEY;
+    .filter_time  	  = 2,				//Button debounce delay;
+    .long_time 		  = 75,  			//Key press to determine the number of long presses
+    .hold_time 		  = (75 + 15),  	//Key press to determine the number of holds
+    .click_delay_time = 20,				//The number of delays to wait for combos after the button is lifted
     .key_type		  = KEY_DRIVER_TYPE_AD,
     .get_value 		  = ad_get_key_value,
 };
@@ -51,7 +51,7 @@ int adkey_init(const struct adkey_platform_data *adkey_data)
     if (!__this->enable) {
         return KEY_NOT_SUPPORT;
     }
-    adc_add_sample_ch(__this->ad_channel);          //注意：初始化AD_KEY之前，先初始化ADC
+    adc_add_sample_ch(__this->ad_channel);          //Note: Before initializing ad key, initialize adc first.
 #if (TCFG_ADKEY_LED_IO_REUSE || TCFG_ADKEY_IR_IO_REUSE || TCFG_ADKEY_LED_SPI_IO_REUSE)
 #else
     gpio_set_die(__this->adkey_pin, 0);

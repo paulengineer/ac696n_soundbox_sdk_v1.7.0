@@ -61,7 +61,7 @@ static const char user_tag_string[] = {EIR_TAG_STRING};
 
 //------
 #define ATT_LOCAL_PAYLOAD_SIZE    (200)                   //note: need >= 20
-#define ATT_SEND_CBUF_SIZE        (512)                   //note: need >= 20,缓存大小，可修改
+#define ATT_SEND_CBUF_SIZE        (512)                   //note: need >= 20, cache size, can be modified
 #define ATT_RAM_BUFSIZE           (ATT_CTRL_BLOCK_SIZE + ATT_LOCAL_PAYLOAD_SIZE + ATT_SEND_CBUF_SIZE)                   //note:
 static u8 att_ram_buffer[ATT_RAM_BUFSIZE] __attribute__((aligned(4)));
 //---------------
@@ -71,10 +71,10 @@ static u8 att_ram_buffer[ATT_RAM_BUFSIZE] __attribute__((aligned(4)));
 
 static hci_con_handle_t con_handle;
 
-//加密设置
+//Encryption settings
 static const uint8_t sm_min_key_size = 7;
 
-//连接参数设置
+//Connection parameter settings
 static const uint8_t connection_update_enable = 1; ///0--disable, 1--enable
 static uint8_t connection_update_cnt = 0; //
 static const struct conn_update_param_t connection_param_table[] = {
@@ -117,7 +117,7 @@ static int app_send_user_data_check(u16 len);
 static int app_send_user_data_do(void *priv, u8 *data, u16 len);
 static int app_send_user_data(u16 handle, u8 *data, u16 len, u8 handle_type);
 //------------------------------------------------------
-//广播参数设置
+//Broadcast parameter settings
 static void advertisements_setup_init();
 extern const char *bt_get_local_name();
 static int set_adv_enable(void *priv, u32 en);
@@ -516,7 +516,7 @@ u8 *ble_get_gatt_profile_data(u16 *len)
     return (u8 *)profile_data;
 }
 
-//广播参数设置
+//Broadcast parameter settings
 static void advertisements_setup_init()
 {
     uint8_t adv_type = 0;

@@ -15,7 +15,7 @@
 #include "fs.h"
 #include "smartbox/func_cmd/rtc_func.h"
 
-////<<<<<<<<APP 下发命令响应处理
+////<<<<<<<<APP sends command response processing
 #if (SMART_BOX_EN)
 
 #define RES_MD5_FILE	SDFILE_RES_ROOT_PATH"md5.bin"
@@ -53,7 +53,7 @@ static void switch_device(void *priv, u8 OpCode, u8 OpCode_SN, u8 *data, u16 len
     if (smart == NULL) {
         return ;
     }
-    smart->trans_chl = data[0];//指spp还是ble
+    smart->trans_chl = data[0];//Does it mean spp or ble?
     printf("smart->trans_chl:%x\n", smart->trans_chl);
     JL_CMD_response_send(OpCode, JL_PRO_STATUS_SUCCESS, OpCode_SN, NULL, 0);
     smartbox_switch_device(data);
@@ -178,12 +178,12 @@ static void find_device_handle(void *priv, u8 OpCode, u8 OpCode_SN, u8 *data, u1
     u8 type = data[0];
     u8 opt = data[1];
     if (opt) {
-        // 播放铃声
+        // Play ringtone
         u16 timeout = READ_BIG_U16(data + 2);
         extern void find_device_timeout_handle(u32 sec);
         find_device_timeout_handle(timeout);
     } else {
-        // 关闭铃声
+        // turn off ringtone
         extern void smartbox_stop_find_device(void *priv);
         smartbox_stop_find_device(NULL);
     }
@@ -313,7 +313,7 @@ void cmd_recieve(void *priv, u8 OpCode, u8 OpCode_SN, u8 *data, u16 len)
         break;
 
     default:
-#if 1//RCSP_SMARTBOX_ADV_EN
+#if 1//Rcsp smartbox adv en
         if (0 == JL_smartbox_adv_cmd_resp(priv, OpCode, OpCode_SN, data, len)) {
             break;
         }
@@ -327,4 +327,4 @@ void cmd_recieve(void *priv, u8 OpCode, u8 OpCode_SN, u8 *data, u16 len)
     }
 }
 
-#endif//SMART_BOX_EN
+#endif//Smart box one

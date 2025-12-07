@@ -4,71 +4,71 @@ Copyright (c) 2019 Silan MEMS. All Rights Reserved.
 #ifndef SC7A20_H
 #define SC7A20_H
 
-/********添加IIC头文件******************/
+/********Add IIC header file*******************/
 //#include "i2c.h"
 /***************************************/
 
 
-/***使用驱动前请根据实际接线情况配置（7bit）IIC地址******/
-/**SC7A20的SDO 脚接地：            0x18****************/
-/**SC7A20的SDO 脚接电源：           0x19****************/
+/***Please configure the (7bit) IIC address according to the actual wiring conditions before using the driver******/
+/**SC7A20’s SDO pin is grounded: 0x18*******************/
+/**The SDO pin of SC7A20 is connected to the power supply: 0x19*******************/
 #define SC7A20_W_ADDR          (0x19U << 1 | 0x0)
 #define SC7A20_R_ADDR          (0x19U << 1 | 0x1)
 /*******************************************************/
 
-#define SC7A20_CLICK_TH          0x38                //Click触发阈值,如果单次敲击无法触发中断，请将下面这个参数适当调小,如果单次敲击太过灵敏，请将下面这个参数适当调大
-#define SC7A20_CLICK_WINDOWS     0x05                //Click有效窗口
-#define SC7A20_CLICK_LATENCY     0x10                //Click中断持续时间,odr = 0x10时， 时间 = 16 * 2.5ms
-#define SC7A20_INT_LEVEL         0x02                //0x02为中断时低电平，0x0为高电平
-//如果中断能够触发，但是无法识别为单击，请调小如下函数中的参数 TH1
-//如果单击能够触发，摇晃都会触发多击，请调小如下函数中的参数 TH2
-//如果单击能够触发，多击功能比较难实现，请调大如下函数中的参数 TH2
+#define SC7A20_CLICK_TH          0x38                //Click trigger threshold. If a single tap cannot trigger an interrupt, please adjust the following parameter to a smaller value. If a single tap is too sensitive, please adjust the following parameter to a larger value.
+#define SC7A20_CLICK_WINDOWS     0x05                //Click effective window
+#define SC7A20_CLICK_LATENCY     0x10                //Click interrupt duration, when odr = 0x10, time = 16 *2.5ms
+#define SC7A20_INT_LEVEL         0x02                //0x02 is low level during interrupt, 0x0 is high level
+//If the interrupt can be triggered but cannot be recognized as a click, please adjust the parameter TH1 in the following function.
+//If single click can trigger, shaking will trigger multiple clicks. Please reduce the parameter TH2 in the following function.
+//If a single click can trigger, the multi-click function is difficult to implement. Please increase the parameter TH2 in the following function.
 #define SC7A20_TH1               40
 #define SC7A20_TH2               50
 
-#define click_pp_num    (unsigned short)10*25  //10对应0.5s(不需要管后面的*25)
-#define click_max_num   (unsigned short)60*25  // 60对应3s
+#define click_pp_num    (unsigned short)10*25  //10 corresponds to 0.5s (you don’t need to worry about the *25 at the end)
+#define click_max_num   (unsigned short)60*25  // 60 corresponds to 3 seconds
 
 
 
-/*************驱动初始化函数**************/
+/*************Driver initialization function*******************/
 unsigned char  SC7A20_Config(void);
-/**SC7A20_Config 函数中， ODR 默认0x7f 400HZ/6f 200HZ ************/
-/**SC7A20_Config 函数中， HP  默认0xOC 开启高通滤波 ************/
-/**SC7A20_Config 函数中， click_int  默认0x80  将Click中断映射到INT1************/
-/**SC7A20_Config 函数中， range  默认0x90  4g量程************/
-/**SC7A20_Config 函数中， fifo_en  默认0x40  使能fifo************/
-/**SC7A20_Config 函数中， fifo_mode  默认0x80  Stream模式************/
-/**SC7A20_Config 函数中， click_mode  默认0x15  单击3轴触发************/
-/**SC7A20_Config 函数中， click_th  默认0x38  Click触发阈值************/
-/**SC7A20_Config 函数中， click_window  默认0x05  Click有效窗口************/
-/**SC7A20_Config 函数中， click_latency  默认0x10  Click中断持续时间************/
+/*In *SC7A20_Config function, ODR defaults to 0x7f 400HZ/6f 200HZ **************/
+/**In the SC7A20_Config function, HP defaults to 0xOC to enable high-pass filtering **************/
+/*In the *SC7A20_Config function, click_int defaults to 0x80 and maps the Click interrupt to INT1*************/
+/**In the SC7A20_Config function, range defaults to 0x90 4g range*****************/
+/*In the *SC7A20_Config function, fifo_en defaults to 0x40 to enable fifo************/
+/**In the SC7A20_Config function, fifo_mode defaults to 0x80 Stream mode*****************/
+/**In the SC7A20_Config function, click_mode defaults to 0x15 and clicks on the 3rd axis to trigger ****************/
+/**In the SC7A20_Config function, click_th defaults to 0x38 Click trigger threshold*******************/
+/**In the SC7A20_Config function, click_window defaults to 0x05 Click effective window*******************/
+/**In the SC7A20_Config function, click_latency defaults to 0x10 Click interrupt duration*******************/
 
-/*************返回数据情况如下*****************/
-/**return : 1       IIC通讯正常IC在线***************/
-/**return : 0;      IIC通讯异常或IC不在线***************/
+/*************The returned data is as follows*****************/
+/**return: 1 IIC communication is normal, IC is online***************/
+/**return: 0; IIC communication abnormality or IC not online***************/
 
-/*************单击状态检测**************/
+/*************Click status detection*******************/
 char SC7A20_Click_Read(int TH1, int TH2);
-/*************TH1  调节单击灵敏度，默认9000*****************/
-/*************TH2  默认6000*****************/
-/*************TH3  默认7000*****************/
-/*************返回数据情况如下*****************/
-/**return : 1       单次敲击有效***************/
-/**return : 0;      单次敲击无效***************/
+/*************TH1 Adjust click sensitivity, default 9000*****************/
+/*************TH2 Default 6000*****************/
+/*************TH3 default 7000*******************/
+/*************The returned data is as follows*****************/
+/**return: 1 Single tap is valid*******************/
+/**return: 0; Single tap is invalid***************/
 
 
-/*************外部中断调用Click敲击函数**************/
+/*************External interrupt calls the click function*****************/
 char SC7A20_Click_Alog(void);
-/*************返回数据情况如下*****************/
-/**return : 1       单次敲击有效***************/
-/**return : 0;      单次敲击无效***************/
+/*************The returned data is as follows*****************/
+/**return: 1 Single tap is valid*******************/
+/**return: 0; Single tap is invalid***************/
 
 
-/*************定时器中断调用Click状态函数**************/
+/*************The timer interrupt calls the click status function*************/
 char SC7A20_click_status(void);
-/*************返回数据情况如下*****************/
-/**return : N       N次敲击有效***************/
+/*************The returned data is as follows*******************/
+/**return: N N taps are valid*******************/
 
 
 /**reg map***************/
@@ -112,5 +112,5 @@ char SC7A20_click_status(void);
 #define SC7A20_ACT_THS          0x3E
 #define SC7A20_ACT_DURATION     0x3F
 
-#endif // SC7A20_H
+#endif // S c7 a20 h
 

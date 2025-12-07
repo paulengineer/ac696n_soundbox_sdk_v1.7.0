@@ -44,7 +44,7 @@ extern void chargestore_init(const struct chargestore_platform_data *);
 extern void chargestore_set_update_ram(void);
 extern u8 chargestore_get_det_level(u8 chip_type);
 
-//app层使用的接口
+//Interface used by App layer
 extern void chargestore_api_close(void);
 extern int chargestore_api_write(u8 *buf, u8 len);
 extern void chargestore_api_init(const struct chargestore_platform_data *arg);

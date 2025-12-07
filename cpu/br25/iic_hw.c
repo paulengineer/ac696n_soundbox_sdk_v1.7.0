@@ -6,11 +6,11 @@
 #include "update.h"
 
 /*
-    [[  注意!!!  ]]
-    * 适用于带cfg_done的硬件IIC，另一种硬件IIC另作说明
-    * 硬件IIC的START / ACK(NACK)必须在发送或接收字节cfg_done前设置，且不能
-      接cfg_done单独发送；而STOP则应在发送或接收字节cfg_done后设置，必须接
-      cfg_done单独发送
+    [[ ATTENTION!!! ]]
+    *Applicable to hardware IIC with cfg_done, another hardware IIC will be explained separately
+    *The START /ACK (NACK) of the hardware IIC must be set before sending or receiving the byte cfg_done, and cannot
+      Receive cfg_done and send it separately; while STOP should be set after sending or receiving byte cfg_done and must be connected
+      cfg_done is sent separately
 */
 struct iic_iomapping {
     u8 scl;

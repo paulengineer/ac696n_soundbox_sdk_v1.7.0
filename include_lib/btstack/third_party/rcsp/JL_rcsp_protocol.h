@@ -63,9 +63,9 @@
 
 
 /***************************************/
-/*     注意：不能在这个枚举里加代码    */
-/*     注意：不能在这个枚举里加代码    */
-/*     注意：不能在这个枚举里加代码    */
+/*     Note: You cannot add code to this enumeration    */
+/*     Note: You cannot add code to this enumeration    */
+/*     Note: You cannot add code to this enumeration    */
 /***************************************/
 enum {
     JL_OPCODE_DATA = 0x01,
@@ -86,12 +86,12 @@ enum {
     JL_OPCODE_SYS_UPDATE_BT_STATUS = 0X13,
     JL_OPCODE_SYS_STOP_BT_SCAN = 0X14,
     JL_OPCODE_SYS_BT_CONNECT_SPEC = 0X15,
-    JL_OPCODE_SYS_EMITTER_BT_CONNECT_STATUS = 0XD3, // 临时调整， 被遗忘的指令
+    JL_OPCODE_SYS_EMITTER_BT_CONNECT_STATUS = 0XD3, // Temporary adjustments, forgotten instructions
     JL_OPCODE_SYS_FIND_DEVICE = 0X19,
 
     JL_OPCODE_EXTRA_FLASH_OPT = 0X1A,
 
-    //文件传输相关命令
+    //File transfer related commands
     JL_OPCODE_FILE_TRANSFER_START = 0X1B,
     JL_OPCODE_FILE_TRANSFER_END = 0X1C,
     JL_OPCODE_FILE_TRANSFER = 0X1D,
@@ -99,10 +99,10 @@ enum {
     JL_OPCODE_FILE_DELETE = 0X1F,
     JL_OPCODE_FILE_RENAME = 0X20,
 
-    JL_OPCODE_ACTION_PREPARE = 0X21,//APP操作预处理
-    JL_OPCODE_DEVICE_FORMAT = 0X22,//设备格式化
-    JL_OPCODE_ONE_FILE_DELETE = 0x23,//删除一个文件
-    JL_OPCODE_ONE_FILE_TRANS_BACK = 0x24,//回传一个文件
+    JL_OPCODE_ACTION_PREPARE = 0X21,//App operation preprocessing
+    JL_OPCODE_DEVICE_FORMAT = 0X22,//Device formatting
+    JL_OPCODE_ONE_FILE_DELETE = 0x23,//delete a file
+    JL_OPCODE_ONE_FILE_TRANS_BACK = 0x24,//Return a file
     JL_OPCODE_ALARM_EXTRA = 0x25,
 
     JL_OPCODE_GET_MD5 = 0xD4,

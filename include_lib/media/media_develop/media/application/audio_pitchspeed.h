@@ -11,11 +11,11 @@
 typedef struct _s_pitchspeed_hdl {
     PS69_API_CONTEXT *ops;
     PS69_CONTEXT_CONF param;
-    unsigned char 	*ptr;           	//运算buf指针
+    unsigned char 	*ptr;           	//Arithmetic buf pointer
     PS69_audio_IO    speed_IO;
     u8 updata_mark;
 
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
     int out_len;
     int process_len;
     u8 run_en;

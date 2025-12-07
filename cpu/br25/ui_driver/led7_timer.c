@@ -16,10 +16,10 @@
 /* #define LOG_DEBUG_ENABLE */
 #include "debug.h"
 /*
-注意
+Note
 
-timer 现在定义优先级为6 ，关总中断不关闭该优先级，
-该中断里面使用函数 const 变量都必须定义在ram，否则会跑飞
+The timer now defines priority level 6. Turning off the total interrupt does not turn off this priority level.
+Function const variables used in this interrupt must be defined in ram, otherwise they will run away.
 
 
 
@@ -72,7 +72,7 @@ static const u32 timer_div[] = {
 #define TIMER_PRD               JL_TIMER4->PRD
 #define TIMER_VETOR             IRQ_TIME4_IDX
 
-#define TIMER_UNIT_MS           2 //1ms起一次中断
+#define TIMER_UNIT_MS           2 //Interrupt once every 1ms
 #define MAX_TIMER_PERIOD_MS     (1000/TIMER_UNIT_MS)
 
 /*-----------------------------------------------------------*/
@@ -85,7 +85,7 @@ void app_timer_led_scan(void (*led_scan)(void *))
     timer_led_scan = led_scan;
 }
 
-/////下面函数调用的使用函数都必须放在ram
+/////The functions called below must be placed in RAM
 ___interrupt
 AT_VOLATILE_RAM_CODE
 static void timer2_isr()

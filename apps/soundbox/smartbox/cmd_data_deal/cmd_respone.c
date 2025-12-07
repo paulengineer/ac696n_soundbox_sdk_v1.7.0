@@ -3,7 +3,7 @@
 #include "smartbox_update.h"
 #include "file_transfer.h"
 
-///>>>>>>>>>>>>>>>设备接收到上报给APP端命令的回复
+///>>>>>>>>>>>>>>>>The device receives the reply to the command reported to the app.
 void cmd_respone(void *priv, u8 OpCode, u8 status, u8 *data, u16 len)
 {
     printf("cmd_respone:%x\n", OpCode);

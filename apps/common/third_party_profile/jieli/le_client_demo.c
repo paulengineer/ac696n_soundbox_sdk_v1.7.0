@@ -55,7 +55,7 @@
 
 //------
 #define ATT_LOCAL_MTU_SIZE        (64*2)                    //note: need >= 20
-#define ATT_SEND_CBUF_SIZE        (512)                   //note: need >= 20,缓存大小，可修改
+#define ATT_SEND_CBUF_SIZE        (512)                   //note: need >= 20, cache size, can be modified
 #define ATT_RAM_BUFSIZE           (ATT_CTRL_BLOCK_SIZE + ATT_LOCAL_MTU_SIZE + ATT_SEND_CBUF_SIZE)                   //note:
 static u8 att_ram_buffer[ATT_RAM_BUFSIZE] __attribute__((aligned(4)));
 
@@ -63,18 +63,18 @@ static u8 att_ram_buffer[ATT_RAM_BUFSIZE] __attribute__((aligned(4)));
 static u8 search_ram_buffer[SEARCH_PROFILE_BUFSIZE] __attribute__((aligned(4)));
 #define scan_buffer search_ram_buffer
 //---------------
-//搜索类型
+//Search type
 #define SET_SCAN_TYPE       SCAN_ACTIVE
-//搜索 周期大小
+//Search cycle size
 #define SET_SCAN_INTERVAL   48 //(unit:0.625ms)
-//搜索 窗口大小
+//Search window size
 #define SET_SCAN_WINDOW     16 //(unit:0.625ms)
 
-//连接周期
+//connection cycle
 #define SET_CONN_INTERVAL   24 //(unit:1.25ms)
-//连接latency
+//connection latency
 #define SET_CONN_LATENCY    0  //(unit:conn_interval)
-//连接超时
+//Connection timeout
 #define SET_CONN_TIMEOUT    400 //(unit:10ms)
 //----------------------------------------------------------------------------
 static u8 scan_ctrl_en;
@@ -107,7 +107,7 @@ typedef struct {
     uint16_t indicate_handle;
 } target_hdl_t;
 
-//记录handle 使用
+//Record handle usage
 static target_hdl_t target_handle;
 static opt_handle_t opt_handle_table[OPT_HANDLE_MAX];
 static u8 opt_handle_used_cnt;
@@ -120,8 +120,8 @@ static int client_write_send(void *priv, u8 *data, u16 len);
 static int client_operation_send(u16 handle, u8 *data, u16 len, u8 att_op_type);
 //---------------------------------------------------------------------------
 #if 1//default
-//指定搜索uuid
-//指定搜索uuid
+//Specify search uuid
+//Specify search uuid
 static const target_uuid_t  default_search_uuid_table[] = {
 
     // for uuid16
@@ -194,14 +194,14 @@ static u16 test_client_timer = 0;
 
 static const client_match_cfg_t match_dev01 = {
     .create_conn_mode = BIT(CLI_CREAT_BY_NAME),
-    .compare_data_len = sizeof(test_remoter_name1) - 1, //去结束符
+    .compare_data_len = sizeof(test_remoter_name1) - 1, //Remove the terminator
     .compare_data = test_remoter_name1,
     .bonding_flag = 0,
 };
 
 /* static const client_match_cfg_t match_dev02 = { */
 /* .create_conn_mode = BIT(CLI_CREAT_BY_NAME), */
-/* .compare_data_len = sizeof(test_remoter_name2) - 1, //去结束符 */
+/* .compare_data_len = sizeof(test_remoter_name2) -1, //Remove the terminator */
 /* .compare_data = test_remoter_name2, */
 /* .bonding_flag = 1, */
 /* }; */
@@ -465,7 +465,7 @@ static void check_target_uuid_match(search_result_t *result_info)
 
 }
 
-//操作handle，完成 write ccc
+//Operate handle and complete write ccc
 static void do_operate_search_handle(void)
 {
     u16 tmp_16;
@@ -521,7 +521,7 @@ opt_end:
 
 }
 
-//协议栈内部调用
+//Protocol stack internal call
 //return: 0--accept,1--reject
 int l2cap_connection_update_request_just(u8 *packet, hci_con_handle_t handle)
 {
@@ -532,7 +532,7 @@ int l2cap_connection_update_request_just(u8 *packet, hci_con_handle_t handle)
     /* return 1; */
 }
 
-//协议栈内部调用
+//Protocol stack internal call
 void user_client_report_search_result(search_result_t *result_info)
 {
     if (result_info == (void *) - 1) {
@@ -598,7 +598,7 @@ static target_uuid_t *get_match_handle_target(u16 handle)
     return NULL;
 }
 
-//协议栈内部调用
+//Protocol stack internal call
 void user_client_report_data_callback(att_data_report_t *report_data)
 {
     /* log_info("\n-report_data:type %02x,handle %04x,offset %d,len %d:",report_data->packet_type, */
@@ -1218,7 +1218,7 @@ const struct __ext_scan_enable ext_scan_disable = {
 
 #endif /* EXT_ADV_MODE_EN */
 
-//扫描数设置
+//Scan number settings
 static void scanning_setup_init(void)
 {
     ble_op_set_scan_param(SET_SCAN_TYPE, SET_SCAN_INTERVAL, SET_SCAN_WINDOW);
@@ -1298,7 +1298,7 @@ static int client_regiest_state_cbk(void *priv, void *cbk)
     return APP_BLE_NO_ERROR;
 }
 
-//该接口重新配置搜索的配置项
+//This interface reconfigures the search configuration items.
 static int client_init_config(void *priv, const client_conn_cfg_t *cfg)
 {
     log_info("client_init_config\n");
@@ -1306,14 +1306,14 @@ static int client_init_config(void *priv, const client_conn_cfg_t *cfg)
     return APP_BLE_NO_ERROR;
 }
 
-//可配置进入强制搜索方式连接，更加信号强度过滤设备
+//Configurable to enter forced search mode connection, more signal strength filtering equipment
 static int client_force_search(u8 onoff, s8 rssi)
 {
     force_seach_rssi = rssi;
     if (force_seach_onoff != onoff) {
 
         force_seach_onoff = onoff;
-        //强制搜索前后，关创建监听
+        //Before and after forced search, turn off creating a monitor
         if (get_ble_work_state() == BLE_ST_CREATE_CONN) {
             client_create_connection_cannel();
         }
@@ -1348,7 +1348,7 @@ static int client_create_connect_api(u8 *addr, u8 addr_type, u8 mode)
     if (mode == 1) {
         if (conn_pair_info.pair_flag) {
             if (conn_pair_info.pair_flag) {
-                //有配对,跳过搜索,直接创建init_creat
+                //If there is a match, skip the search and directly create init create
                 log_info("pair to creat!\n");
                 log_info_hexdump(conn_pair_info.peer_address_info, 7);
                 bt_ble_create_connection(&conn_pair_info.peer_address_info[1], conn_pair_info.peer_address_info[0]);
@@ -1398,19 +1398,19 @@ struct ble_client_operation_t *ble_get_client_operation_table(void)
     return &client_operation;
 }
 
-#define PASSKEY_ENTER_ENABLE      0 //输入passkey使能，可修改passkey
-//重设passkey回调函数，在这里可以重新设置passkey
-//passkey为6个数字组成，十万位、万位。。。。个位 各表示一个数字 高位不够为0
+#define PASSKEY_ENTER_ENABLE      0 //Enter passkey to enable, passkey can be modified
+//Reset the passkey callback function, where you can reset the passkey
+//The passkey consists of 6 numbers, one hundred thousand digits and one thousand digits. . . . The units digits each represent a number. If the high digit is not enough, it is 0.
 static void reset_passkey_cb(u32 *key)
 {
 #if 1
-    u32 newkey = rand32();//获取随机数
+    u32 newkey = rand32();//Get random number
 
     newkey &= 0xfffff;
     if (newkey > 999999) {
-        newkey = newkey - 999999; //不能大于999999
+        newkey = newkey - 999999; //Cannot be greater than 999999
     }
-    *key = newkey; //小于或等于六位数
+    *key = newkey; //Less than or equal to six digits
     log_info("set new_key= %06u\n", *key);
 #else
     *key = 123456; //for debug
@@ -1418,7 +1418,7 @@ static void reset_passkey_cb(u32 *key)
 }
 
 
-//协议栈内部调用
+//Protocol stack internal call
 void ble_sm_setup_init(io_capability_t io_type, u8 auth_req, uint8_t min_key_size, u8 security_en)
 {
     //setup SM: Display only
@@ -1435,7 +1435,7 @@ void ble_sm_setup_init(io_capability_t io_type, u8 auth_req, uint8_t min_key_siz
 }
 
 
-//协议栈内部调用
+//Protocol stack internal call
 void ble_profile_init(void)
 {
     log_info("ble profile init\n");
@@ -1510,13 +1510,13 @@ void bt_ble_exit(void)
     log_info("***** ble_exit******\n");
 }
 
-//统一接口，关闭模块
+//Unify the interface and close the module
 void bt_ble_adv_enable(u8 enable)
 {
     ble_module_enable(enable);
 }
 
-//模块开关
+//Module switch
 void ble_module_enable(u8 en)
 {
     log_info("mode_en:%d\n", en);

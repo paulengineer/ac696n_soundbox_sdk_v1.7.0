@@ -1,11 +1,11 @@
 #include "system/includes.h"
 #include "system/event.h"
 
-///自定义事件推送的线程
+///Thread for custom event push
 extern const struct task_info task_info_table[];
 
-#define Q_USER_DEAL   0xAABBCC ///自定义队列类型
-#define Q_USER_DATA_SIZE  10///理论Queue受任务声明struct task_info.qsize限制,但不宜过大,建议<=6
+#define Q_USER_DEAL   0xAABBCC ///Custom queue type
+#define Q_USER_DATA_SIZE  10///The theoretical Queue is limited by the task declaration struct task_info.qsize, but it should not be too large. It is recommended to <=6
 
 enum {
     KEY_USER_DEAL_POST = 0,
@@ -38,7 +38,7 @@ void user_deal_send_msg(void)
     os_taskq_post_event("user_deal", 1, KEY_USER_DEAL_POST_EVENT);
 }
 
-void user_deal_send_test(void)///模拟测试函数,可按键触发调用，自行看打印
+void user_deal_send_test(void)///Simulate the test function, you can press the button to trigger the call, and you can see the printing by yourself
 {
     user_deal_send_ver();
     user_deal_rand_set(0x11223344);

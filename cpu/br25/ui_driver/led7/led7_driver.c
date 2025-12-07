@@ -34,7 +34,7 @@ static struct ui_led7_env _led7_env = {0};
 
 #define __this 		(&_led7_env)
 
-//数字'0' ~ '9'显示段码表
+//Numbers '0' ~ '9' display segment code table
 static const  u8 LED7_NUMBER_2_SEG[10] = {
     (u8)(LED_A | LED_B | LED_C | LED_D | LED_E | LED_F), 		 //'0'
     (u8)(LED_B | LED_C), 										 //'1'
@@ -48,7 +48,7 @@ static const  u8 LED7_NUMBER_2_SEG[10] = {
     (u8)(LED_A | LED_B | LED_C | LED_D | LED_F | LED_G), 		 //'9'
 };
 
-//字母'A' ~ 'Z'显示段码表
+//Letters 'A' ~ 'Z' display segment code table
 static const  u8 LED7_LARGE_LETTER_2_SEG[26] = {
     0x77, 0x40, 0x39, 0x3f, 0x79, ///<ABCDE
     0x71, 0x40, 0x76, 0x06, 0x40, ///<FGHIJ
@@ -58,7 +58,7 @@ static const  u8 LED7_LARGE_LETTER_2_SEG[26] = {
     0x40 ///<Z
 };
 
-//字母'a' ~ 'z'显示段码表
+//Letters 'a' ~ 'z' display segment code table
 static const  u8 LED7_SMALL_LETTER_2_SEG[26] = {
     0x77, 0x7c, 0x58, 0x5e, 0x79, ///<abcde
     0x71, 0x40, 0x40, 0x40, 0x40, ///<fghij
@@ -69,11 +69,11 @@ static const  u8 LED7_SMALL_LETTER_2_SEG[26] = {
 };
 
 /*----------------------------------------------------------------------------*/
-/**@brief  显示图标类
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void ui_led7_show_icon(UI_LED7_ICON icon)
+/**@brief display icon class
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void ui_led7_show_icon(UI_LED7_ICON icon)
 */
 /*----------------------------------------------------------------------------*/
 void led7_show_icon(UI_LED7_ICON icon)
@@ -83,11 +83,11 @@ void led7_show_icon(UI_LED7_ICON icon)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  显示图标类
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void ui_led7_flash_icon(UI_LED7_ICON icon)
+/**@brief display icon class
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void ui_led7_flash_icon(UI_LED7_ICON icon)
 */
 /*----------------------------------------------------------------------------*/
 void led7_flash_icon(UI_LED7_ICON icon)
@@ -97,11 +97,11 @@ void led7_flash_icon(UI_LED7_ICON icon)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 状态位缓存清除函数
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void led7_clear_icon(void)
+/**@brief led7_drv status bit cache clearing function
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void led7_clear_icon(void)
 */
 /*----------------------------------------------------------------------------*/
 void led7_clear_icon(UI_LED7_ICON icon)
@@ -112,11 +112,11 @@ void led7_clear_icon(UI_LED7_ICON icon)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 清楚所有图标显示
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void led7_clear_icon(void)
+/**@brief led7_drv clear all icon display
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void led7_clear_icon(void)
 */
 /*----------------------------------------------------------------------------*/
 void led7_clear_all_icon(void)
@@ -128,11 +128,11 @@ void led7_clear_all_icon(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 显示坐标设置
-   @param   x：显示横坐标
-   @return  void
-   @author  Change.tsai
-   @note    void led7_setX(u8 X)
+/**@brief led7_drv display coordinate settings
+   @param x: display the abscissa
+   @return void
+   @authorChange.tsai
+   @note void led7_setX(u8 X)
 */
 /*----------------------------------------------------------------------------*/
 void led7_setX(u8 X)
@@ -141,11 +141,11 @@ void led7_setX(u8 X)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 清除显示数字和字母
-   @param 	void
-   @return  void
-   @author  Change.tsai
-   @note    void led7_clear_string(void)
+/**@brief led7_drv Clear display of numbers and letters
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void led7_clear_string(void)
 */
 /*----------------------------------------------------------------------------*/
 void led7_clear_string(void)
@@ -157,11 +157,11 @@ void led7_clear_string(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED 清屏函数
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void led7_show_null(void)
+/**@brief LED screen clear function
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void led7_show_null(void)
 */
 /*----------------------------------------------------------------------------*/
 void led7_show_null(void)
@@ -172,15 +172,15 @@ void led7_show_null(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 单个字符显示函数
-   @param   chardata：显示字符
-   @return  void
-   @author  Change.tsai
-   @note    void led7_show_char(u8 chardata)
-   @ display:
-	   ___    ___    ___    ___
-	  |___|  |___|  |___|  |___|
-	  |___|  |___|  |___|  |___|
+/**@brief led7_drv single character display function
+   @param chardata: display characters
+   @return void
+   @authorChange.tsai
+   @note void led7_show_char(u8 chardata)
+   @display:
+	   ___ ___ ___ ___
+	  |___| |___| |___| |___|
+	  |___| |___| |___| |___|
 	 ---0------1------2------3------> X
 */
 /*----------------------------------------------------------------------------*/
@@ -205,17 +205,17 @@ void led7_show_char(u8 chardata)
     } else if (chardata == ' ') {
         __this->led7_var.bShowBuff[__this->led7_var.bCoordinateX++] = 0;
     } else {
-        __this->led7_var.bShowBuff[__this->led7_var.bCoordinateX++] = LED_G; //显示'-'
+        __this->led7_var.bShowBuff[__this->led7_var.bCoordinateX++] = LED_G; //show' '
     }
 }
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 某一位字符闪烁
-   @param   index
-   @return  void
-   @author  Change.tsai
-   @note    void led7_flash_char_start(u8 index)
+/**@brief led7_drv A certain character flashes
+   @param index
+   @return void
+   @authorChange.tsai
+   @note void led7_flash_char_start(u8 index)
 */
 /*----------------------------------------------------------------------------*/
 void led7_flash_char_start(u8 index)
@@ -226,11 +226,11 @@ void led7_flash_char_start(u8 index)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 某一位取消字符闪烁
-   @param   index
-   @return  void
-   @author  Change.tsai
-   @note    void led7_flash_char_stop(u8 index)
+/**@brief led7_drv A certain bit cancels character flashing
+   @param index
+   @return void
+   @authorChange.tsai
+   @note void led7_flash_char_stop(u8 index)
 */
 /*----------------------------------------------------------------------------*/
 void led7_flash_char_stop(u8 index)
@@ -242,11 +242,11 @@ void led7_flash_char_stop(u8 index)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 字符串显示函数, 默认左对齐, 从x = 0开始显示
-   @param   *str：字符串的指针   offset：显示偏移量
-   @return  void
-   @author  Change.tsai
-   @note    void led7_show_string_left(u8 *str)
+/**@brief led7_drv string display function, left-aligned by default, starting from x = 0
+   @param *str: pointer to string offset: display offset
+   @return void
+   @authorChange.tsai
+   @note void led7_show_string_left(u8 *str)
 */
 /*----------------------------------------------------------------------------*/
 void led7_show_string_reset_x(u8 *str)
@@ -258,11 +258,11 @@ void led7_show_string_reset_x(u8 *str)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 字符串显示函数, 默认左对齐, 追加形式
-   @param   *str：字符串的指针   offset：显示偏移量
-   @return  void
-   @author  Change.tsai
-   @note    void led7_show_string_left(u8 *str)
+/**@brief led7_drv string display function, left aligned by default, append form
+   @param *str: pointer to string offset: display offset
+   @return void
+   @authorChange.tsai
+   @note void led7_show_string_left(u8 *str)
 */
 /*----------------------------------------------------------------------------*/
 void led7_show_string(u8 *str)
@@ -273,11 +273,11 @@ void led7_show_string(u8 *str)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 字符串显示函数, 左对齐, 清屏
-   @param   *str：字符串的指针
-   @return  void
-   @author  Change.tsai
-   @note    void led7_show_string_left(u8 *str)
+/**@brief led7_drv string display function, left aligned, clear screen
+   @param *str: pointer to string
+   @return void
+   @authorChange.tsai
+   @note void led7_show_string_left(u8 *str)
 */
 /*----------------------------------------------------------------------------*/
 void led7_show_string_align_left(u8 *str)
@@ -287,11 +287,11 @@ void led7_show_string_align_left(u8 *str)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7_drv 字符串显示函数, 右对齐, 清屏
-   @param   *str：字符串的指针
-   @return  void
-   @author  Change.tsai
-   @note    void led7_show_string_left(u8 *str)
+/**@brief led7_drv string display function, right-aligned, clear screen
+   @param *str: pointer to string
+   @return void
+   @authorChange.tsai
+   @note void led7_show_string_left(u8 *str)
 */
 /*----------------------------------------------------------------------------*/
 void led7_show_string_align_right(u8 *str)
@@ -314,11 +314,11 @@ void led7_show_string_align_right(u8 *str)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   数字显示函数, 默认高位显示0
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void led7_show_number(u8 val)
+/**@brief digital display function, the default high-order display is 0
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void led7_show_number(u8 val)
 */
 /*----------------------------------------------------------------------------*/
 void led7_show_number(u16 val)
@@ -332,11 +332,11 @@ void led7_show_number(u16 val)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   数字显示函数, 高位不显示0
-   @param   val, 显示数字
-   @return  void
-   @author  Change.tsai
-   @note    void led7_show_number2(u8 val)
+/**@brief digital display function, the high bit does not display 0
+   @param val, display number
+   @return void
+   @authorChange.tsai
+   @note void led7_show_number2(u8 val)
 */
 /*----------------------------------------------------------------------------*/
 void led7_show_number2(u16 val)
@@ -354,11 +354,11 @@ void led7_show_number2(u16 val)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   数字显示函数(追加方式)
-   @param   val, 显示数字
-   @return  void
-   @author  Change.tsai
-   @note    void led7_show_number_add(u8 val)
+/**@brief digital display function (append mode)
+   @param val, display number
+   @return void
+   @authorChange.tsai
+   @note void led7_show_number_add(u8 val)
 */
 /*----------------------------------------------------------------------------*/
 void led7_show_number_add(u16 val)
@@ -417,7 +417,7 @@ static void __ui_led7_update_bShowbuf1(void)
     if (__ui_led7_get_sys_halfsec()) { //500ms display, or char off
         if (__this->led7_var.bFlashChar) {
             for (j = 0; j < 4; j++) {
-                if (BIT(j) & __this->led7_var.bFlashChar) { //某一位不显示
+                if (BIT(j) & __this->led7_var.bFlashChar) { //A certain person is not displayed
                     //look up the seg2pin table, set the pin should be output 0
                     for (i = 0; i < 7; i++) {
                         __this->led7_var.bShowBuff1[led7_digit_seg2pin[7 * j + i].pinH] &= ~(BIT(led7_digit_seg2pin[7 * j + i].pinL));
@@ -461,11 +461,11 @@ static void __ui_led7_update_bShowbuf1(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   把所有IO设置为高阻
-   @param   x：显示横坐标
-   @return  void
-   @author  Change.tsai
-   @note    void led7_clear(void)
+/**@brief Set all IO to high impedance
+   @param x: display the abscissa
+   @return void
+   @authorChange.tsai
+   @note void led7_clear(void)
 */
 /*----------------------------------------------------------------------------*/
 AT_LED_CODE
@@ -477,11 +477,11 @@ static void __ui_led7_port_set_hz(u8 port)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED清屏函数, 把所有IO设置为高阻
-   @param   x：显示横坐标
-   @return  void
-   @author  Change.tsai
-   @note    void led7_clear(void)
+/**@brief LED screen clear function, set all IO to high impedance
+   @param x: display the abscissa
+   @return void
+   @authorChange.tsai
+   @note void led7_clear(void)
 */
 /*----------------------------------------------------------------------------*/
 AT_LED_CODE
@@ -526,11 +526,11 @@ __attribute__((weak)) u8 led7_skip_vm_flag(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   LED扫描函数
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void led7_scan(void *param)
+/**@brief LED scan function
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void led7_scan(void *param)
 */
 /*----------------------------------------------------------------------------*/
 AT_LED_CODE
@@ -659,11 +659,11 @@ static LCD_API LED7_HW = {
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   led7段数码管初始化
-   @param   void
-   @return  void
-   @author  Change.tsai
-   @note    void led7_init(void)
+/**@brief led7-segment digital tube initialization
+   @param void
+   @return void
+   @authorChange.tsai
+   @note void led7_init(void)
 */
 /*----------------------------------------------------------------------------*/
 void *led7_init(const struct led7_platform_data *_data)
@@ -768,7 +768,7 @@ void led7_test()
     }
     led7_debug("%d : %d", Hour, Min);
     ui_led7_show_RTC_time(Hour, Min);
-#endif /* #if LED7_RTC_DISPLAY_TEST */
+#endif /*#if LED7_RTC_DISPLAY_TEST */
 
 #if LED7_ICON_DISPLAY_TEST
     ui_led7_show_icon(LED7_PLAY);
@@ -784,7 +784,7 @@ void led7_test()
     ui_led7_show_icon(LED7_BT); //
     ui_led7_show_icon(LED7_AUX); //
     ui_led7_show_icon(LED7_WMA); //
-#endif /* #if LED7_ICON_DISPLAY_TEST */
+#endif /*#if LED7_ICON_DISPLAY_TEST */
 
 #if LED7_ICON_FLASH_TEST
     ui_led7_flash_icon(LED7_PLAY);
@@ -800,14 +800,14 @@ void led7_test()
     ui_led7_flash_icon(LED7_BT);
     ui_led7_flash_icon(LED7_AUX);
     ui_led7_flash_icon(LED7_WMA);
-#endif /* #if LED7_ICON_FLASH_TEST */
+#endif /*#if LED7_ICON_FLASH_TEST */
 
 #if LED7_SHOW_NUMBER_TEST
     static u8 cnt = 0;
     if (!(cnt % 5)) {
-        ui_led7_show_number(123); //高位显示0
+        ui_led7_show_number(123); //High bit displays 0
     } else {
-        ui_led7_show_number2(123); //高位不显示0
+        ui_led7_show_number2(123); //The high bit does not display 0
     }
     if (cnt == 0) {
         ui_led7_setX(0);
@@ -816,37 +816,37 @@ void led7_test()
 #endif
 
 #if LED7_SHOW_STRING_TEST
-    /* static u8 cnt = '0'; */
-    /* if (cnt < ('z' + 1)) { */
-    /* ui_led7_show_char(cnt++); //显示数字 */
-    /* } else { */
-    /* cnt = '0'; */
-    /* } */
+    /*static u8 cnt = '0'; */
+    /*if (cnt < ('z' + 1)) { */
+    /*ui_led7_show_char(cnt++); //Display numbers */
+    /*} else { */
+    /*cnt = '0'; */
+    /*} */
 
-    /* u8 buf[3] = {0}; */
-    /* if (cnt < 'z') { */
-    /* buf[0] = cnt; */
-    /* buf[1] = cnt + 1; */
-    /* buf[2] = '\0'; */
-    /* ui_led7_show_string(buf); //显示字符串 */
-    /* cnt++; */
-    /* } else { */
-    /* cnt = '0'; */
-    /* } */
+    /*u8 buf[3] = {0}; */
+    /*if (cnt < 'z') { */
+    /*buf[0] = cnt; */
+    /*buf[1] = cnt + 1; */
+    /*buf[2] = '\0'; */
+    /*ui_led7_show_string(buf); //display string */
+    /*cnt++; */
+    /*} else { */
+    /*cnt = '0'; */
+    /*} */
 #endif
 
 #if LED7_SHOW_MODE_MENU_TEST
     static u8 index = 0;
-    /* ui_led7_show_string_menu(index++); */
-    /* if (index > ARRAY_SIZE(menu_string_table)) { */
-    /* index = 0; */
-    /* } */
+    /*ui_led7_show_string_menu(index++); */
+    /*if (index > ARRAY_SIZE(menu_string_table)) { */
+    /*index = 0; */
+    /*} */
 
     //ui_led7_show_music_play_time(index++);
-    /* ui_led7_show_volume(index++); */
-    /* if (index > 99) { */
-    /* index = 0; */
-    /* } */
+    /*ui_led7_show_volume(index++); */
+    /*if (index > 99) { */
+    /*index = 0; */
+    /*} */
     ui_led7_show_fm_station(index++);
 #endif
 }

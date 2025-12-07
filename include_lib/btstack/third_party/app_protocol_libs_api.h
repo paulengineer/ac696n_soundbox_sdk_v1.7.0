@@ -6,22 +6,22 @@
 
 
 ///***************************************///
-//GMA的函数接口汇集,begin
+//GMA function interface collection, begin
 int gma_prev_init(void);
 int gma_opus_voice_mic_send(uint8_t *voice_buf, uint16_t voice_len);
-/*gma的总初始化函数**/
+/*Gma's total initialization function**/
 void gma_all_init(void);
-/*gma的总的释放函数**/
+/*Gma’s total release function**/
 void gma_all_exit(void);
 bool gma_connect_success(void);
 void gma_set_active_ali_para(void *addr);
-/*TWS的公共地址配置*/
+/*Public address configuration of Tws*/
 void gma_set_sibling_mac_para(void *mac);
 void gma_ble_adv_enable(u8 enable);
 void gma_ble_ibeacon_adv(u8 enable);
-//gma接收的数据处理函数
+//Data processing function received by Gma
 int gma_rx_loop(void);
-/*gma命令和数据发送处理*/
+/*Gma command and data sending processing*/
 int tm_data_send_process_thread(void);
 int gma_start_voice_recognition(int flag);
 
@@ -32,7 +32,7 @@ void gma_message_callback_register(int (*handler)(int opcode, u8 *data, u32 len)
 void gma_is_tws_master_callback_register(bool (*handler)(void));
 void gma_tx_resume_register(bool (*handler)(void));
 void gma_rx_resume_register(bool (*handler)(void));
-/*注册电量的获取回调函数*/
+/*Register the power acquisition callback function*/
 void gma_get_battery_callback_register(bool (*handler)(u8 battery_type, u8 *value));
 
 //ota interface

@@ -16,7 +16,7 @@ extern int last_enc_file_path_get(char path[64]);
 
 //////////////////////////////////////////////////////////////////////////////
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭录音文件播放
+/**@brief Close recording file playback
    @param
    @return
    @note
@@ -32,10 +32,10 @@ void record_file_close(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    录音播放事件回调
-   @param    *priv:  私有句柄
-   @param    argc: 参数个数
-   @param    *argv: 参数
+/**@brief Recording playback event callback
+   @param *priv: private handle
+   @param argc: number of parameters
+   @param *argv: parameter
    @return
    @note
 */
@@ -50,9 +50,9 @@ static void record_file_play_evt_handler(void *priv, int argc, int *argv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    录音文件播放
+/**@brief Recording file playback
    @param
-   @return   0:成功
+   @return 0:success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -79,10 +79,10 @@ int record_file_play(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    按照路径播放录音文件
+/**@brief Play the recording file according to the path
    @param
-   @return   0:成功
-   @note	 针对特殊需求， 用户可以直接指定录音路径播放,盘符在路径中直接指定
+   @return 0:success
+   @note For special needs, users can directly specify the recording path for playback, and the drive letter is directly specified in the path.
 */
 /*----------------------------------------------------------------------------*/
 int record_file_play_by_path(char *path)
@@ -104,9 +104,9 @@ int record_file_play_by_path(char *path)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取录音播放总事件
+/**@brief Get the total events of recording playback
    @param
-   @return   总时间
+   @return total time
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -119,9 +119,9 @@ int record_file_get_total_time(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取录音播放当前时间
+/**@brief Get the current time of recording playback
    @param
-   @return   当前时间
+   @return current time
    @note
 */
 /*----------------------------------------------------------------------------*/

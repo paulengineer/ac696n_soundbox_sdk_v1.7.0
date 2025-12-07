@@ -26,8 +26,8 @@
 #endif
 
 struct __file_del {
-    struct __dev 			*dev;//当前设备节点
-    struct vfscan			*fsn;//设备扫描句柄
+    struct __dev 			*dev;//Current device node
+    struct vfscan			*fsn;//Device scan handle
     u8 						scandisk_break;
     u8						busy;
     u16 					timerout;
@@ -37,7 +37,7 @@ struct __file_del {
 struct __file_del *file_d = NULL;
 #define __this	   file_d
 
-///播放参数，文件扫描时用，文件后缀等
+///Playback parameters, used for file scanning, file suffix, etc.
 static const char scan_parm[] = "-t"
 #if (TCFG_DEC_MP3_ENABLE)
                                 "MP1MP2MP3"
@@ -72,17 +72,17 @@ static const char scan_parm[] = "-t"
                                 " -sn -r"
                                 ;
 
-//*----------------------------------------------------------------------------*/
-/**@brief    文件删除扫盘匹配文件过程系统消息获取处理接口
+//*------------------------------------------------------------------------------------------*/
+/**@brief file deletion scanning matching file process system message acquisition processing interface
    @param
-   @return   1：中断文件扫描处理， 0:继续扫盘
-   @note	 可以在这个函数内相应所需的消息事件
+   @return 1: Interrupt file scanning processing, 0: Continue scanning
+   @note You can respond to the required message events within this function
 */
 /*----------------------------------------------------------------------------*/
 static int file_delete_scandisk_break(void)
 {
-    ///注意：
-    ///需要break fsn的事件， 请在这里拦截,
+    ///Note:
+    ///Events that require break fsn, please intercept here.
     int msg[32] = {0};
     struct sys_event *event = NULL;
     char *logo = NULL;
@@ -102,17 +102,17 @@ static int file_delete_scandisk_break(void)
                 if ((u32)event->arg == DEVICE_EVENT_FROM_OTG) {
                     evt_logo = (char *)"udisk0";
                 }
-                ///设备上下线底层推出的设备逻辑盘符是跟跟音乐设备一致的（音乐/录音设备, 详细看接口注释）
+                ///The logical drive letter of the device launched at the bottom of the device is consistent with the music device (music/recording device, please see the interface notes for details)
                 logo = dev_manager_get_phy_logo(__this->dev);
-                ///响应设备插拔打断
+                ///Respond to device plugging and unplugging interruptions
                 if (event->u.dev.event == DEVICE_EVENT_OUT) {
                     log_i("__func__ = %s logo=%s evt_logo=%s \n", __FUNCTION__, logo, evt_logo);
                     if (logo && evt_logo && (0 == strcmp(logo, evt_logo))) {
-                        ///相同的设备才响应
+                        ///Only the same device will respond
                         __this->scandisk_break = 1;
                     }
                 } else {
-                    ///响应新设备上线
+                    ///Respond to new equipment coming online
                     __this->scandisk_break = 1;
                 }
                 if (__this->scandisk_break == 0) {
@@ -131,7 +131,7 @@ static int file_delete_scandisk_break(void)
         case SYS_KEY_EVENT:
             switch (event->u.key.event) {
             case KEY_CHANGE_MODE:
-                ///响应切换模式事件
+                ///Respond to switch mode events
                 __this->scandisk_break = 1;
                 break;
             }
@@ -144,7 +144,7 @@ static int file_delete_scandisk_break(void)
         break;
     }
     if (__this->scandisk_break) {
-        ///查询到需要打断的事件， 返回1， 并且重新推送一次该事件,跑主循环处理流程
+        ///Query the event that needs to be interrupted, return 1, and push the event again to run the main loop processing process
         file_del_printf("\n--func=%s, line=%d\n", __FUNCTION__, __LINE__);
         sys_event_notify(event);
         file_del_printf("scandisk_break!!!!!!\n");
@@ -173,27 +173,27 @@ static const struct __scan_callback scan_cb = {
 };
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    文件删除超时处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief file deletion timeout processing
    @param
    @return
-   @note	 这里是等待手机删除命令超时(即没有等到删除命令)
+   @note Here is the timeout waiting for the delete command on the phone (that is, the delete command is not waited for)
 */
 /*----------------------------------------------------------------------------*/
 static void file_delete_timeout(void *p)
 {
-    //批量删除超时， 退出删除流程
+    //Batch deletion times out and exits the deletion process.
     if (__this && __this->timerout) {
         file_del_printf("file_delete_timeout !!\n");
         file_delete_end();
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    文件删除结束处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief file deletion end processing
    @param
    @return
-   @note	 释放资源
+   @note Release resources
 */
 /*----------------------------------------------------------------------------*/
 void file_delete_end(void)
@@ -213,9 +213,9 @@ void file_delete_end(void)
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    文件删除开始处理
-   @param	 OpCode_SN:命名包的sn码， 命名回复时用到
+//*------------------------------------------------------------------------------------------*/
+/**@brief File deletion starts processing
+   @param OpCode_SN: The sn code of the named package, used when naming the reply
    @return
    @note
 */
@@ -261,14 +261,14 @@ void file_delete_start(u8 OpCode_SN, u8 *data, u16 len)
     } else {
         file_del_printf("%s, fscan aready\n", __FUNCTION__);
         if (__this->busy) {
-            //正在执行删除， 回复APP繁忙
+            //Deletion is being executed, reply APP is busy
             printf("file delete busy\n");
             JL_CMD_response_send(JL_OPCODE_FILE_DELETE, JL_PRO_STATUS_BUSY, OpCode_SN, NULL, 0);
             return ;
         }
     }
 
-    file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_SCLUST, sclust, &scan_cb);//根据文件簇号查找断点文件
+    file = file_manager_select(__this->dev, __this->fsn, FSEL_BY_SCLUST, sclust, &scan_cb);//Find breakpoint files based on file cluster number
     if (file) {
         fdelete(file);
         file_del_printf("delete file ok!!\n");
@@ -279,7 +279,7 @@ void file_delete_start(u8 OpCode_SN, u8 *data, u16 len)
             } else {
                 sys_timer_modify(__this->timerout, FILE_DELELET_TIMEOUT);
             }
-            //批量删除， 还没有删除完毕， 等待继续删除
+            //Batch deletion, deletion has not been completed yet, waiting to continue deletion
             file_del_printf("wait delete file more\n");
             return;
         }
@@ -296,9 +296,9 @@ __err:
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief    文件删除初始化
-   @param	 end_callback:文件删除结束回调处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief file deletion initialization
+   @param end_callback: file deletion end callback processing
    @return
    @note
 */
@@ -318,7 +318,7 @@ void file_delete_init(void (*end_callback)(void))
         return ;
     }
     __this->end_callback = end_callback;
-    //启动定时器， 防止APP后续没有发执行删除的命令过来， 可以超时退出
+    //Start the timer to prevent the APP from sending a deletion command later. You can time out and exit.
     __this->timerout = sys_timeout_add(NULL, file_delete_timeout, 2000);
 }
 #else

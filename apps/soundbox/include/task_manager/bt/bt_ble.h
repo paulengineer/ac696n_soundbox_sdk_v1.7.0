@@ -8,8 +8,8 @@
 #define ADV_RAND_MAX      7
 
 // typedef struct {
-// u16 pid; //厂家id，默认用杰理的id (0x5d6)
-// u8  private_data[17];//厂家自定义数据内容
+// u16 pid; //Manufacturer ID, the default is Jerry's ID (0x5d6)
+// u8 private_data[17];//Manufacturer-defined data content
 
 // } manufacturer_data_t;
 

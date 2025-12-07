@@ -16,36 +16,36 @@ static nor_update_info_parm nor_update_info;
 static void *update_fp = NULL;
 
 //=============================================================//
-//                  外挂NorFlash升级V2版本                     //
-/* APP NorFlash 升级模型(APP_NORFLASH_UFW_UPDATA)
-  ________                  ________                  ________
- |        |                |        |                |        |
- |        |     (1)        |        |    (2)         |        |
- |   APP  | --------->     |NorFlash|   -------->    |  CHIP  |
- |        | nor_update.ufw |        | nor_update.ufw |        |
- |________|                |________|                |________|
+//                  Plug-in NorFlash upgrade V2 version //
+/* APP NorFlash upgrade model (APP_NORFLASH_UFW_UPDATA)
+  ________              ________             ________
+ |        |            |        |           |        |
+ |        |        (1) |        |       (2) |        |
+ |    APP | ---------> |NorFlash| --------> |  CHIP  |
+ |        | nor_update.ufw | | nor_update.ufw | |
+ |________|            |________|           |________|
 
 NOTE:
- 关于流程(1): 该流程为从远端获取升级文件(nor_update.ufw)写到外置flash某个位置, nor_update.ufw文件在外置flash中需要保证在物理上连续存储, 注意该流程为用户在自己定义的ota中完成, 不在本文件流程中, 需要用户自己开发;
- 关于流程(2): 该流程为本文件实现的升级流程, 改动较少(主要改动为跟读取外置flash的硬件相关接口), 在用户完成流程(1)后(nor_update.ufw已存在外置flash), 可随时调用norflash_update_ufw_init函数启动升级;
+ About the process (1): This process is to obtain the upgrade file (nor_update.ufw) from the remote end and write it to a certain location in the external flash. The nor_update.ufw file needs to be physically and continuously stored in the external flash. Note that this process is completed by the user in the ota defined by himself, and is not included in this file process and needs to be developed by the user himself;
+ About process (2): This process is the upgrade process implemented in this document, with few changes (the main changes are related to the hardware-related interface for reading external flash). After the user completes process (1) (nor_update.ufw already has an external flash), the norflash_update_ufw_init function can be called at any time to start the upgrade;
 
  */
 //============================================================//
 
-#define NORFLASH_UFW_UPDATE_VERIFY_ALL_FILE 		1 //1: 进升级前校验用户写到外置flash的nor_update.ufw文件; 0: 不校验
+#define NORFLASH_UFW_UPDATE_VERIFY_ALL_FILE 		1 //1: Verify the nor_update.ufw file written by the user to the external flash before upgrading; 0: Do not verify
 
 extern const int support_norflash_ufw_update_en;
 
-//=========================================================//
-// norflash 操作接口
-//=========================================================//
+//===========================================================//
+// norflash operation interface
+//===========================================================//
 
 static u32 user_remote_base_addr = 0; //
 static u32 user_remote_cur_offset = 0;
 static void *dev_ptr = NULL;
 /*----------------------------------------------------------------------------*/
-/**@brief  获取升级文件在外flash存放位置和长度
-   @param  buf, 结构为nor_update_info
+/**@brief Get the location and length of the upgrade file stored in external flash
+   @param buf, the structure is nor_update_info
    @return void
    @note
 */
@@ -53,8 +53,8 @@ static void *dev_ptr = NULL;
 static void get_nor_update_info_param(void *buf)
 {
     if (buf) {
-        printf("src_file_addr = 0x%x", nor_update_info.src_file_addr); //外挂flash存放flash.bin文件物理地址
-        printf("src_file_len = 0x%x", nor_update_info.src_file_len);   //外挂flash存放flash.bin文件物理地址
+        printf("src_file_addr = 0x%x", nor_update_info.src_file_addr); //External flash stores the physical address of the flash.bin file
+        printf("src_file_len = 0x%x", nor_update_info.src_file_len);   //External flash stores the physical address of the flash.bin file
         memcpy(buf, (u8 *)&nor_update_info, sizeof(nor_update_info));
     }
 }
@@ -66,10 +66,10 @@ static u32 user_remote_device_get_cur_addr(void)
     return (user_remote_base_addr + user_remote_cur_offset);
 }
 /*----------------------------------------------------------------------------*/
-/**@brief   打开外置flash升级文件(初始化外置flash读接口)
-   @param   void
-   @return  0: 打开错误;
-   		   非0: 打开成功
+/**@brief Open the external flash upgrade file (initialize the external flash reading interface)
+   @param void
+   @return 0: open error;
+   		   Non-0: Open successfully
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -89,18 +89,18 @@ static u16 norflash_ufw_update_f_open(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   读取外置flash升级文件内容
-   @param   fp: NULL, 保留
-   @param   buff: 读取数据buf
-   @param   len: 读取数据长度
-   @return  len: 读取成功
-            (-1): 读取出错
+/**@brief Read the contents of the external flash upgrade file
+   @param fp: NULL, reserved
+   @param buff: read data buf
+   @param len: read data length
+   @return len: read successfully
+            (-1): Reading error
    @note
 */
 /*----------------------------------------------------------------------------*/
 static u16 norflash_ufw_update_f_read(void *fp, u8 *buff, u16 len)
 {
-    //TODO:
+    //All:
     int rlen = 0;
     if (dev_ptr) {
         wdt_clear();
@@ -114,18 +114,18 @@ static u16 norflash_ufw_update_f_read(void *fp, u8 *buff, u16 len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   偏移升级文件地址
-   @param   fp: NULL, 保留
-   @param   type: SEEK_SET, SEEK_CUR, SEEK_END
-   @param   offset: 偏移长度
-   @return  0: 操作成功
-            非0: 操作出错
+/**@brief offset upgrade file address
+   @param fp: NULL, reserved
+   @param type: SEEK_SET, SEEK_CUR, SEEK_END
+   @param offset: offset length
+   @return 0: Operation successful
+            Non-0: Operation error
    @note
 */
 /*----------------------------------------------------------------------------*/
 static int norflash_ufw_update_f_seek(void *fp, u8 type, u32 offset)
 {
-    //TODO:
+    //ALL:
     //printf("%s", __func__);
     if (type == SEEK_SET) {
         user_remote_cur_offset = offset;
@@ -136,33 +136,33 @@ static int norflash_ufw_update_f_seek(void *fp, u8 type, u32 offset)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   关闭外置flash读操作
-   @param   err: 传入升级状态
-   @return  0: 操作成功
-            非0: 操作出错
+/**@brief Close external flash read operation
+   @param err: Incoming upgrade status
+   @return 0: Operation successful
+            Non-0: Operation error
    @note
 */
 /*----------------------------------------------------------------------------*/
 static u16 norflash_ufw_update_f_stop(u8 err)
 {
-    //TODO:
+    //All:
     printf("%s, err = 0x%x", __func__, err);
 
     return 0;
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   通知升级文件大小
-   @param   priv: NULL, 保留
-   @param   size: 待升级文件大小
-   @return  0: 操作成功
-            非0: 操作出错
+/**@brief notification upgrade file size
+   @param priv: NULL, reserved
+   @param size: size of file to be upgraded
+   @return 0: Operation successful
+            Non-0: Operation error
    @note
 */
 /*----------------------------------------------------------------------------*/
 static int norflash_ufw_update_notify_update_content_size(void *priv, u32 size)
 {
-    //TODO:
+    //All:
     printf("%s: size: 0x%x", __func__, size);
 
     return 0;
@@ -179,32 +179,32 @@ static const update_op_api_t norflash_ufw_update_op_api = {
 };
 
 /*----------------------------------------------------------------------------*/
-/**@brief   外置flash升级文件校验完成, 会调用该函数
-   @param   priv: 回调传入参数
-   @param   type: 升级模式
-   @param   cmd: 1) UPDATE_LOADER_OK 外置flash升级文件校验成功, cpu复位, 启动内置flash固件升级流程
-   				 2) UPDATE_LOADER_ERR 外置flash升级文件校验失败
+/**@brief When the external flash upgrade file verification is completed, this function will be called
+   @param priv: callback incoming parameters
+   @param type: upgrade mode
+   @param cmd: 1) UPDATE_LOADER_OK The external flash upgrade file is verified successfully, the CPU is reset, and the built-in flash firmware upgrade process is started.
+   				 2) UPDATE_LOADER_ERR External flash upgrade file verification failed
    @return
    @note
 */
 /*----------------------------------------------------------------------------*/
 static void norflash_ufw_update_end_callback(void *priv, int type, u8 cmd)
 {
-    //TODO:
+    //All:
     printf("%s: type: 0x%x, cmd = 0x%x", __func__, type, cmd);
 
     if (type == USER_NORFLASH_UFW_UPDATA) {
         if (cmd == UPDATE_LOADER_OK) {
             printf("soft reset to update >>>");
-            cpu_reset(); //复位让主控进入升级内置flash
+            cpu_reset(); //Reset allows the main control to enter the upgrade built-in flash
         }
     }
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   填充升级结构体私有参数
-   @param   p: 升级结构体指针(UPDATA_PARM)
-   @return  void
+/**@brief fills in the private parameters of the upgrade structure
+   @param p: Upgrade structure pointer (UPDATA_PARM)
+   @return void
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -214,24 +214,24 @@ static void norflash_ufw_update_private_param_fill(UPDATA_PARM *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   固件升级校验流程完成, cpu reset跳转升级新的固件
-   @param   type: 升级类型
-   @return  void
+/**@brief The firmware upgrade verification process is completed, cpu reset jumps to upgrade the new firmware
+   @param type: upgrade type
+   @return void
    @note
 */
 /*----------------------------------------------------------------------------*/
 static void norflash_ufw_update_before_jump_handle(int type)
 {
     printf("soft reset to update >>>");
-    cpu_reset(); //复位让主控进入升级内置flash
+    cpu_reset(); //Reset allows the main control to enter the upgrade built-in flash
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   外置norflash升级流程状态处理
-   @param   type: 升级类型
-   @param   state: 当前升级状态
-   @param   priv: 跟状态相关的私有参数指针
-   @return  void
+/**@brief External norflash upgrade process status processing
+   @param type: upgrade type
+   @param state: current upgrade status
+   @param priv: Private parameter pointer related to state
+   @return void
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -244,7 +244,7 @@ static void norflash_ufw_update_state_cbk(int type, u32 state, void *priv)
     switch (state) {
     case UPDATE_CH_EXIT:
         if ((0 == ret_code->stu) && (0 == ret_code->err_code)) {
-            //update_mode_api(BT_UPDATA);
+            //Update mode api (bt update);
             update_mode_api_v2(USER_NORFLASH_UFW_UPDATA,
                                norflash_ufw_update_private_param_fill,
                                norflash_ufw_update_before_jump_handle);
@@ -258,11 +258,11 @@ static void norflash_ufw_update_state_cbk(int type, u32 state, void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  通过地址读取升级文件内容
-   @param  buf, 读取数据缓存
-   @param  addr, 读取外置flash数据的地址
-   @param  len, 读取外置flash数据的长度
-   @return u16 读取长度
+/**@brief Read the content of the upgrade file through the address
+   @param buf, read data cache
+   @param addr, the address to read external flash data
+   @param len, read the length of external flash data
+   @return u16 read length
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -281,13 +281,13 @@ static u16 norflash_update_file_read(void *buf, u32 addr, u32 len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief  启动外置flash升级接口, 该接口为用户在保证将nor_update.ufw烧写到外置flash之后, 调用该接口进行内置flash升级
-   @param  norflash_addr: 升级文件在外置flash的物理地址
-   @return  void
+/**@brief Start the external flash upgrade interface. This interface allows users to call this interface to upgrade the built-in flash after ensuring that nor_update.ufw is programmed to the external flash.
+   @param norflash_addr: The physical address of the upgrade file in the external flash
+   @return void
    @note
 */
 /*----------------------------------------------------------------------------*/
-//使用ufw文件格式
+//Using ufw file format
 void norflash_update_ufw_init(u32 norflash_addr)
 {
     if (support_norflash_ufw_update_en == 0) {
@@ -299,7 +299,7 @@ void norflash_update_ufw_init(u32 norflash_addr)
 #if NORFLASH_UFW_UPDATE_VERIFY_ALL_FILE
     if (norflash_ufw_update_f_open()) {
         if (update_file_verify(norflash_addr, norflash_update_file_read) != 0) {
-            //校验失败
+            //Verification failed
             return;
         }
     }

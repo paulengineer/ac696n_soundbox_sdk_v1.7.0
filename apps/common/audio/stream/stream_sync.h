@@ -8,21 +8,21 @@ struct stream_sync_info {
     u16 i_sr;
     u16 o_sr;
     u8	ch_num;
-    int begin_per;		// 起始百分比
-    int top_per;		// 最大百分比
-    int bottom_per;		// 最小百分比
-    u8 inc_step;		// 每次调整增加步伐
-    u8 dec_step;		// 每次调整减少步伐
-    u8 max_step;		// 最大调整步伐
-    void *priv;			// get_total,get_size私有句柄
-    int (*get_total)(void *priv);	// 获取buf总长
-    int (*get_size)(void *priv);	// 获取buf数据长度
+    int begin_per;		// starting percentage
+    int top_per;		// maximum percentage
+    int bottom_per;		// minimum percentage
+    u8 inc_step;		// Each adjustment increases the pace
+    u8 dec_step;		// Decrease pace with each adjustment
+    u8 max_step;		// maximum adjustment pace
+    void *priv;			// Get total,get size private handle
+    int (*get_total)(void *priv);	// Get the total length of buf
+    int (*get_size)(void *priv);	// Get buf data length
 };
 
 struct __stream_sync_cb {
-    void *priv;			// get_total,get_size私有句柄
-    int (*get_total)(void *priv);	// 获取buf总长
-    int (*get_size)(void *priv);	// 获取buf数据长度
+    void *priv;			// Get total,get size private handle
+    int (*get_total)(void *priv);	// Get the total length of buf
+    int (*get_size)(void *priv);	// Get buf data length
 };
 
 
@@ -40,5 +40,5 @@ struct __stream_sync *stream_sync_open(struct stream_sync_info *info, u8 always)
 void stream_sync_close(struct __stream_sync **hdl);
 void stream_sync_resume(struct __stream_sync *hdl);
 
-#endif// __STREAM_SYNC_H__
+#endif// Stream sync h
 

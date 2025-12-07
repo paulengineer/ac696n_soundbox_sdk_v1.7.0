@@ -34,14 +34,14 @@ static u32 spp_test_start;
 #endif
 
 /*
- 打开流控使能后,确定配置接口 transport_spp_flow_cfg 被调用初始化配置
- 然后使用过程 通过接口 transport_spp_flow_enable 来控制流控开关
+ After enabling flow control, make sure that the configuration interface transport_spp_flow_cfg is called to initialize the configuration.
+ Then use the process to control the flow control switch through the interface transport_spp_flow_enable
  */
-#define SPP_DATA_RECIEVT_FLOW              0//流控功能使能
+#define SPP_DATA_RECIEVT_FLOW              0//Flow control function enabled
 
-//流控速度控制，可以不用更改
-#define FLOW_SEND_CREDITS_NUM              1 //控制命令中 控制可接收的数据包个数,发送给对方的,range(1~32)
-#define FLOW_SEND_CREDITS_TRIGGER_NUM      1 //触发更新控制命令的阈值,range(1 to <= FLOW_SEND_CREDITS_NUM)
+//Flow control speed control, no need to change
+#define FLOW_SEND_CREDITS_NUM              1 //In the control command, control the number of data packets that can be received and sent to the other party, range (1~32)
+#define FLOW_SEND_CREDITS_TRIGGER_NUM      1 //Threshold for triggering update control commands, range(1 to <= FLOW_SEND_CREDITS_NUM)
 
 
 void rfcomm_change_credits_setting(u16 init_credits, u8 base);
@@ -192,7 +192,7 @@ static void timer_spp_flow_test(void)
     }
 }
 
-//配置流控制的参数，蓝牙协议栈初始化前调用配置
+//Configure flow control parameters and call the configuration before the Bluetooth protocol stack is initialized.
 void transport_spp_flow_cfg(void)
 {
 #if SPP_DATA_RECIEVT_FLOW
@@ -203,7 +203,7 @@ void transport_spp_flow_cfg(void)
 #endif
 }
 
-//流控使能 EN: 1-停止收数 or 0-继续收数
+//Flow control enable EN: 1-stop collecting numbers or 0-continue collecting numbers
 int transport_spp_flow_enable(u8 en)
 {
     int ret = -1;

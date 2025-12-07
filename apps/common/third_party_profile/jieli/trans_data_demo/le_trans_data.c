@@ -51,12 +51,12 @@
 #include "btstack/btstack_event.h"
 #endif
 
-#define TEST_SEND_DATA_RATE          0  //测试上行发送数据
+#define TEST_SEND_DATA_RATE          0  //Test sending data uplink
 #define TEST_SEND_HANDLE_VAL         ATT_CHARACTERISTIC_ae02_01_VALUE_HANDLE
 /* #define TEST_SEND_HANDLE_VAL         ATT_CHARACTERISTIC_ae05_01_VALUE_HANDLE */
 #define EXT_ADV_MODE_EN              0
 
-#define TEST_AUDIO_DATA_UPLOAD       0 //测试文件上传
+#define TEST_AUDIO_DATA_UPLOAD       0 //Test file upload
 
 
 #if LE_DEBUG_PRINT_EN
@@ -80,12 +80,12 @@ extern void printf_buf(u8 *buf, u32 len);
 /* #include "debug.h" */
 
 //------
-//ATT发送的包长,    note: 20 <=need >= MTU
+//Packet length sent by ATT, note: 20 <=need >= MTU
 #define ATT_LOCAL_MTU_SIZE    (200)                   //
-//ATT缓存的buffer大小,  note: need >= 20,可修改
+//Buffer size of ATT cache, note: need >= 20, can be modified
 #define ATT_SEND_CBUF_SIZE        (512)                   //
 
-//共配置的RAM
+//Total configured ram
 #define ATT_RAM_BUFSIZE           (ATT_CTRL_BLOCK_SIZE + ATT_LOCAL_MTU_SIZE + ATT_SEND_CBUF_SIZE)                   //note:
 static u8 att_ram_buffer[ATT_RAM_BUFSIZE] __attribute__((aligned(4)));
 //---------------
@@ -97,7 +97,7 @@ static u8 test_data_start;
 #endif
 
 //---------------
-// 广播周期 (unit:0.625ms)
+// Broadcast period (unit:0.625ms)
 #define ADV_INTERVAL_MIN          (160*5)
 
 #define HOLD_LATENCY_CNT_MIN  (3)  //(0~0xffff)
@@ -106,16 +106,16 @@ static u8 test_data_start;
 
 static volatile hci_con_handle_t con_handle;
 
-//加密设置
+//Encryption settings
 /* static const uint8_t sm_min_key_size = 7; */
 
-//连接参数更新请求设置
-//是否使能参数请求更新,0--disable, 1--enable
+//Connection parameter update request settings
+//Whether to enable parameter request update, 0--disable, 1--enable
 static const uint8_t connection_update_enable = 1; ///0--disable, 1--enable
-//当前请求的参数表index
+//Parameter table index of the current request
 static uint8_t connection_update_cnt = 0; //
 
-//参数表
+//Parameter table
 static const struct conn_update_param_t connection_param_table[] = {
     {16, 24, 10, 600},//11
     {12, 28, 10, 600},//3.7
@@ -124,14 +124,14 @@ static const struct conn_update_param_t connection_param_table[] = {
     /* {12, 24, 30, 600},//3.05 */
 };
 
-//共可用的参数组数
+//Total number of parameter groups available
 #define CONN_PARAM_TABLE_CNT      (sizeof(connection_param_table)/sizeof(struct conn_update_param_t))
 
 #if (ATT_RAM_BUFSIZE < 64)
 #error "adv_data & rsp_data buffer error!!!!!!!!!!!!"
 #endif
 
-//用户可配对的，这是样机跟客户开发的app配对的秘钥
+//User-pairable, this is the key to pair the prototype with the app developed by the customer.
 /* const u8 link_key_data[16] = {0x06, 0x77, 0x5f, 0x87, 0x91, 0x8d, 0xd4, 0x23, 0x00, 0x5d, 0xf1, 0xd8, 0xcf, 0x0c, 0x14, 0x2b}; */
 #define EIR_TAG_STRING   0xd6, 0x05, 0x08, 0x00, 'J', 'L', 'A', 'I', 'S', 'D','K'
 static const char user_tag_string[] = {EIR_TAG_STRING};
@@ -145,9 +145,9 @@ static u8 scan_rsp_data[ADV_RSP_PACKET_MAX];//max is 31
 /* #define scan_rsp_data  &att_ram_buffer[32] */
 
 static char gap_device_name[BT_NAME_LEN_MAX] = "jl_ble_test";
-static u8 gap_device_name_len = 0; //名字长度，不包含结束符
-static u8 ble_work_state = 0;      //ble 状态变化
-static u8 adv_ctrl_en;             //广播控制
+static u8 gap_device_name_len = 0; //The length of the name, excluding the terminator
+static u8 ble_work_state = 0;      //ble state change
+static u8 adv_ctrl_en;             //broadcast control
 
 static u8 test_read_write_buf[4];
 
@@ -160,10 +160,10 @@ static int app_send_user_data_check(u16 len);
 static int app_send_user_data_do(void *priv, u8 *data, u16 len);
 static int app_send_user_data(u16 handle, u8 *data, u16 len, u8 handle_type);
 
-// Complete Local Name  默认的蓝牙名字
+// Complete Local Name Default Bluetooth name
 
 //------------------------------------------------------
-//广播参数设置
+//Broadcast parameter settings
 static void advertisements_setup_init();
 static int set_adv_enable(void *priv, u32 en);
 static int get_buffer_vaild_len(void *priv);
@@ -353,7 +353,7 @@ static void server_timer_stop(void)
 
 void test_data_send_packet(void)
 {
-    u32 vaild_len = get_buffer_vaild_len(0);//获取发送buffer可写入的数据
+    u32 vaild_len = get_buffer_vaild_len(0);//Get the writable data of the send buffer
     if (!test_data_start) {
         return;
     }
@@ -389,7 +389,7 @@ static void ble_auto_shut_down_enable(u8 enable)
 {
 #if TCFG_AUTO_SHUT_DOWN_TIME
     if (enable) {
-        if (get_total_connect_dev() == 0) {    //已经没有设备连接
+        if (get_total_connect_dev() == 0) {    //No device is connected
             sys_auto_shut_down_enable();
         }
     } else {
@@ -726,7 +726,7 @@ static int att_write_callback(hci_con_handle_t connection_handle, uint16_t att_h
         printf("\n-ae01_rx(%d):", buffer_size);
         printf_buf(buffer, buffer_size);
 
-        //收发测试，自动发送收到的数据;for test
+        //Send and receive test, automatically send received data; for test
         if (app_send_user_data_check(buffer_size)) {
             app_send_user_data(ATT_CHARACTERISTIC_ae02_01_VALUE_HANDLE, buffer, buffer_size, ATT_OP_AUTO_READ_CCC);
         }
@@ -744,7 +744,7 @@ static int att_write_callback(hci_con_handle_t connection_handle, uint16_t att_h
         printf("\n-ae_rx(%d):", buffer_size);
         printf_buf(buffer, buffer_size);
 
-        //收发测试，自动发送收到的数据;for test
+        //Send and receive test, automatically send received data; for test
         if (app_send_user_data_check(buffer_size)) {
             app_send_user_data(ATT_CHARACTERISTIC_ae05_01_VALUE_HANDLE, buffer, buffer_size, ATT_OP_AUTO_READ_CCC);
         }
@@ -867,7 +867,7 @@ static int make_set_rsp_data(void)
     return 0;
 }
 
-//广播参数设置
+//Broadcast parameter settings
 static void advertisements_setup_init()
 {
     uint8_t adv_type = ADV_IND;
@@ -886,19 +886,19 @@ static void advertisements_setup_init()
 
 }
 
-#define PASSKEY_ENTER_ENABLE      0 //输入passkey使能，可修改passkey
-//重设passkey回调函数，在这里可以重新设置passkey
-//passkey为6个数字组成，十万位、万位。。。。个位 各表示一个数字 高位不够为0
+#define PASSKEY_ENTER_ENABLE      0 //Enter passkey to enable, passkey can be modified
+//Reset the passkey callback function, where you can reset the passkey
+//The passkey consists of 6 numbers, one hundred thousand digits and one thousand digits. . . . The units digits each represent a number. If the high digit is not enough, it is 0.
 static void reset_passkey_cb(u32 *key)
 {
 #if 1
-    u32 newkey = rand32();//获取随机数
+    u32 newkey = rand32();//Get random number
 
     newkey &= 0xfffff;
     if (newkey > 999999) {
-        newkey = newkey - 999999; //不能大于999999
+        newkey = newkey - 999999; //Cannot be greater than 999999
     }
-    *key = newkey; //小于或等于六位数
+    *key = newkey; //Less than or equal to six digits
     printf("set new_key= %06u\n", *key);
 #else
     *key = 123456; //for debug
@@ -1238,7 +1238,7 @@ void bt_ble_init(void)
         gap_device_name_len = BT_NAME_LEN_MAX - ext_name_len;
     }
 
-    //增加后缀，区分名字
+    //Add suffix to distinguish names
     memcpy(gap_device_name, name_p, gap_device_name_len);
     memcpy(&gap_device_name[gap_device_name_len], "(BLE)", ext_name_len);
     gap_device_name_len += ext_name_len;

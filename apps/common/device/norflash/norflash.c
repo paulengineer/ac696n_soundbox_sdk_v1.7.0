@@ -151,7 +151,7 @@ static int norflash_verify_part(struct norflash_partition *p)
 
 #if FLASH_CACHE_ENABLE
 static u32 flash_cache_addr;
-static u8 *flash_cache_buf = NULL; //缓存4K的数据，与flash里的数据一样。
+static u8 *flash_cache_buf = NULL; //Cache 4k of data, which is the same as the data in flash.
 static u8 flash_cache_is_dirty;
 static u16 flash_cache_timer;
 
@@ -307,7 +307,7 @@ int _norflash_open(void *arg)
 #if FLASH_CACHE_ENABLE
         flash_cache_buf = (u8 *)malloc(4096);
         ASSERT(flash_cache_buf, "flash_cache_buf is not ok\n");
-        flash_cache_addr = 4096;//先给一个大于4096的数
+        flash_cache_addr = 4096;//First give a number greater than 4096
         _norflash_read(0, flash_cache_buf, 4096, 1);
         flash_cache_addr = 0;
 #endif
@@ -658,7 +658,7 @@ __exit:
 
 
 /*************************************************************************************
- *                                  挂钩 device_api
+ *Hook device_api
  ************************************************************************************/
 
 static int norflash_dev_init(const struct dev_node *node, void *arg)
@@ -742,7 +742,7 @@ static int norflash_dev_ioctl(struct device *device, u32 cmd, u32 arg)
     return _norflash_ioctl(cmd, arg, 512, part);
 }
 
-#if 0  //下面这组接口不再使用
+#if 0  //The following set of interfaces are no longer used
 int hook_norflash_init(struct norflash_dev_platform_data *pdata)
 {
     return _norflash_init("xxxx", pdata);
@@ -771,22 +771,22 @@ void hook_norflash_spirec_eraser(u32 addr)
 #endif
 
 /*
- * 1. 外部调用时以512字节为单位的地址和长度，且需要驱动write自己处理擦除，
- * 请使用norflash_dev_ops接口，否则使用本文件内的其他ops
+ *1. When calling externally, the address and length are in units of 512 bytes, and the write driver needs to handle erasure by itself.
+ *Please use the norflash_dev_ops interface, otherwise use other ops in this file
  *
- * 2. 如果不需要驱动自己处理擦除，可以把宏FLASH_CACHE_ENABLE清零，或者把
- * norflash_dev_read()里面调用的_norflash_read()的实参cache填0，
- * norflash_dev_write()同理
+ *2. If you do not need the driver to handle erasure by itself, you can clear the macro FLASH_CACHE_ENABLE or change
+ *The actual parameter cache of _norflash_read() called in norflash_dev_read() is filled with 0,
+ *norflash_dev_write() works the same way
  *
- * 3. norflash_dev_ops可以被多个设备名注册，每个设备名被认为是不同分区，所以
- * 需要填不同的分区起始地址和大小，若分区地址有重叠或者最大分区结束地址大于
- * flash容量，会触发ASSERT()
+ *3. norflash_dev_ops can be registered by multiple device names, and each device name is considered a different partition, so
+ *You need to fill in different partition starting addresses and sizes. If the partition addresses overlap or the maximum partition end address is greater than
+ *flash capacity will trigger ASSERT()
  *
- * 4. 关于IOCTL_GET_CAPACITY，有多个分区注册时返回分区的大小，如果只注册了1
- * 个分区，分区起始地址 == 0时返回flash容量，起始地址 != 0时返回分区大小，
- * norflash_dev_ops返回的长度以512字节为单位
+ *4. Regarding IOCTL_GET_CAPACITY, when multiple partitions are registered, the size of the partition is returned. If only 1 is registered
+ *partition, the flash capacity is returned when the partition starting address == 0, the partition size is returned when the starting address != 0,
+ *The length returned by norflash_dev_ops is in 512 bytes
  *
- * 5. 本文件内的各个ops可以同时使用
+ *5. Each ops in this file can be used at the same time
  */
 const struct device_operations norflash_dev_ops = {
     .init   = norflash_dev_init,
@@ -875,24 +875,24 @@ static int norfs_dev_ioctl(struct device *device, u32 cmd, u32 arg)
 }
 
 /*
- * 1. 外部调用时以1字节为单位的地址和长度，且驱动write自己不处理擦除，
- * 请使用norfs_dev_ops接口，否则使用本文件内的其他ops。注意：有些文件系
- * 统需要满足这个条件的驱动，如果期望修改成驱动内部处理擦除，需要测试所
- * 有关联的文件系统是否支持，或者新建一个符合需求的ops
+ *1. The address and length are in units of 1 byte when called externally, and the driver write does not handle erasure itself.
+ *Please use the norfs_dev_ops interface, otherwise use other ops in this file. Note: Some files are
+ *The system needs a driver that meets this condition. If you expect to modify the driver to handle erasure internally, you need to test all
+ *Whether the associated file system supports it, or create a new ops that meets the requirements
  *
- * 2. 如果需要驱动自己处理擦除，需要把宏FLASH_CACHE_ENABLE置1，且
- * norfs_dev_read()里面调用的_norflash_read()的实参cache填1，
- * norfs_dev_write()同理
+ *2. If you need the driver to handle erasure by itself, you need to set the macro FLASH_CACHE_ENABLE to 1, and
+ *Fill in the actual parameter cache of _norflash_read() called in norfs_dev_read() with 1,
+ *Norfs_dev_write() works the same way
  *
- * 3. norfs_dev_ops可以被多个设备名注册，每个设备名被认为是不同分区，所以
- * 需要填不同的分区起始地址和大小，若分区地址有重叠或者最大分区结束地址大于
- * flash容量，会触发ASSERT()
+ *3. norfs_dev_ops can be registered by multiple device names, and each device name is considered a different partition, so
+ *You need to fill in different partition starting addresses and sizes. If the partition addresses overlap or the maximum partition end address is greater than
+ *flash capacity will trigger ASSERT()
  *
- * 4. 关于IOCTL_GET_CAPACITY，有多个分区注册时返回分区的大小，如果只注册了1
- * 个分区，分区起始地址 == 0时返回flash容量，起始地址 != 0时返回分区大小
- * norfs_dev_ops返回的长度以1字节为单位
+ *4. Regarding IOCTL_GET_CAPACITY, when multiple partitions are registered, the size of the partition is returned. If only 1 is registered
+ *partition, when the partition starting address == 0, the flash capacity is returned, when the starting address != 0, the partition size is returned
+ *The length returned by norfs_dev_ops is in 1 byte units
  *
- * 5. 本文件内的各个ops可以同时使用
+ *5. Each ops in this file can be used at the same time
  */
 const struct device_operations norfs_dev_ops = {
     .init   = norfs_dev_init,
@@ -905,8 +905,8 @@ const struct device_operations norfs_dev_ops = {
 };
 
 /*
- * 对ops的读写单位有另外需求，或者驱动内部是否支持擦除，可以参照上面的ops，
- * 不同条件自由组合，建立新的ops
+ *If you have other requirements for the read and write units of ops, or whether the driver supports erasure, you can refer to the ops above.
+ *Free combination of different conditions to create new ops
  */
 
 #endif

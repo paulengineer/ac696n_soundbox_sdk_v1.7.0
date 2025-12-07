@@ -7,89 +7,89 @@
 #include "media/effect_sur_api.h"
 
 typedef struct _surround_update_parm {
-    int surround_type;                  //音效类型
-    int rotatestep;                     //旋转速度
-    int damping;	                    //高频衰减速度
-    int feedback;                       //整体衰减速度
-    int roomsize;                       //空间大小
+    int surround_type;                  //Sound effect type
+    int rotatestep;                     //Rotation speed
+    int damping;	                    //High frequency attenuation speed
+    int feedback;                       //overall decay rate
+    int roomsize;                       //Space size
 } surround_update_parm;
 
 typedef struct _surround_open_parm {
     u32 sur_name;
-    u8 channel;                         //通道数立体声配2， 左声道配EFFECT_CH_L, 右声道配EFFECT_CH_R
-    u8 surround_effect_type;            //默认的环绕音效类型
+    u8 channel;                         //The number of channels for stereo is 2, the left channel is equipped with EFFECT_CH_L, the right channel is equipped with EFFECT_CH_R
+    u8 surround_effect_type;            //Default surround sound type
 } surround_open_parm;
 
 
 typedef struct _surround_hdl {
-    SUR_FUNC_API *ops;                  //环绕音效底层io
-    void *work_buf;                     //底层模块运行的句柄及buf
+    SUR_FUNC_API *ops;                  //Surround sound underlying io
+    void *work_buf;                     //The handle and buf of the underlying module running
 
-    surround_open_parm parm;            //打开模块传入的参数
-    surround_update_parm nparm;         //参数更新
+    surround_open_parm parm;            //Open the parameters passed in by the module
+    surround_update_parm nparm;         //Parameter update
     u8 new;
-    u8 status;                           //内部运行状态机
-    u8 update;                           //设置参数更新标志
+    u8 status;                           //Internal operating state machine
+    u8 update;                           //Set parameter update flag
     u8 eff_type;
 
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
     struct list_head hentry;                         //
 
 } surround_hdl;
 
 /*cmd*/
 enum {
-    EFFECT_3D_PANORAMA = 0,             //3d全景
-    EFFECT_3D_ROTATES,                  //3d环绕
-    EFFECT_FLOATING_VOICE,              //流动人声
-    EFFECT_GLORY_OF_KINGS,              //王者荣耀
-    EFFECT_FOUR_SENSION_BATTLEFIELD,    //四季战场
+    EFFECT_3D_PANORAMA = 0,             //3d panorama
+    EFFECT_3D_ROTATES,                  //3d surround
+    EFFECT_FLOATING_VOICE,              //Flowing vocals
+    EFFECT_GLORY_OF_KINGS,              //King of Glory
+    EFFECT_FOUR_SENSION_BATTLEFIELD,    //Four Seasons Battlefield
 
-    EFFECT_SUR2,             //一种新的环绕声(仿某耳机的环绕音效)需将const_surround_en|BIT(2)
-    /*如使用以下效果，需将const_surround_en|BIT(1), mips占用 55M ram33k*/
-    EFFECT_3D_PANORAMA2,                //3d全景另一种效果
-    EFFECT_KTV,       	                //ktv模式
-    EFFECT_3DTHE,                       //3D影院
-    EFFECT_HALL,                        //音乐厅
-    EFFECT_VOICE,                       //清澈人声
-    EFFECT_SUR,                         //全景环绕
+    EFFECT_SUR2,             //A new surround sound (imitation of the surround sound effect of a certain headset) requires const_surround_en|BIT(2)
+    /*If you use the following effects, you need to use const_surround_en|BIT(1), mips occupy 55M ram33k*/
+    EFFECT_3D_PANORAMA2,                //3d panorama another effect
+    EFFECT_KTV,       	                //Ktv mode
+    EFFECT_3DTHE,                       //3d cinema
+    EFFECT_HALL,                        //concert hall
+    EFFECT_VOICE,                       //Clear vocals
+    EFFECT_SUR,                         //Panoramic surround
 
-    EFFECT_OFF2,               //音效开关(数据会经过模块，但不做处理,保证数据延续，避免由音效开关引起的哒哒音，)
-    EFFECT_OFF,               //音效开关(数据直接不经过模块)
+    EFFECT_OFF2,               //Sound effect switch (data will pass through the module, but will not be processed to ensure data continuation and avoid clicking sounds caused by the sound effect switch)
+    EFFECT_OFF,               //Sound effect switch (data does not pass through the module directly)
 };
 
 
-//{EFFECT_3D_TYPE1,  	2, 	120, 110, 128},//3D全景
-//{EFFECT_3D_ROTATE, 	2,   60,  70, 128},//3D旋转， step旋转速度 建议1~8
-//{EFFECT_3D_LRDRIFT,	140, 120,  95, 128}, //流动人声,step流动速度 建议40~400
-//{EFFECT_3D_TYPE0,  	2, 	120,  95, 128},//王者荣耀
-//{EFFECT_3D_TYPE1,  	2, 	 60, 100,  30},//四季战场,同全景，但把整体调小了
-//以上是内置默认效果
+//{EFFECT_3D_TYPE1, 2, 120, 110, 128},//3D panorama
+//{EFFECT_3D_ROTATE, 2, 60, 70, 128},//3D rotation, step rotation speed recommended 1~8
+//{EFFECT_3D_LRDRIFT, 140, 120, 95, 128}, //Flowing vocals, step flow speed recommended 40~400
+//{EFFECT_3D_TYPE0, 2, 120, 95, 128},//Glory of the King
+//{EFFECT_3D_TYPE1, 2, 60, 100, 30},//Four Seasons Battlefield, the same panorama, but the overall size is smaller
+//The above are the built-in default effects
 
 
 #if 0
-//如启用多效果调节，需将const_surround_en|BIT(1),调用update接口传参使用。
-//{EFFECT_3D_TYPE2,  	2, 	 90, 100,  100},//3d全景的另一效果，该效果，mips占用 55M ram33k.
-//第一个参数2是无效参数.
-//第2个参数90调节反馈强度范围是1到150，大点的话空间感比较强。
-//第3个参数是 湿声增益，可调范围是0到128。
-//第4个参数调节空间大小，范围是0-100，是反馈参数，有效范围0到100。
+//If you enable multi-effect adjustment, you need to pass const_surround_en|BIT(1) and call the update interface to pass parameters.
+//{EFFECT_3D_TYPE2, 2, 90, 100, 100},//Another effect of 3D panorama, this effect takes up 55M ram33k in mips.
+//The first parameter 2 is an invalid parameter.
+//The second parameter 90 adjusts the feedback intensity from 1 to 150. If it is larger, the sense of space will be stronger.
+//The third parameter is wet sound gain, the adjustable range is 0 to 128.
+//The fourth parameter adjusts the space size, the range is 0-100, it is the feedback parameter, the valid range is 0 to 100.
 
-//例如：
+//For example:
 surround_update_parm parm = {0};
 parm.surround_type = EFFECT_3D_TYPE2;
-parm.rotatestep 	 = 2;
-parm.damping       = 90;
-parm.feedback      = 100;
-parm.roomsize      = 100;
+parm.rotatestep = 2;
+parm.damping = 90;
+parm.feedback = 100;
+parm.roomsize = 100;
 audio_surround_parm_update(hdl, EFFECT_3D_PANORAMA2, &parm);
 #endif
 
 #if 0
-//如需要自定义 ktv模式、3d影院、音乐厅、清澈人声、全景环绕
-//参数顺序
+//If you need to customize ktv mode, 3d theater, concert hall, clear vocals, panoramic surround
+//Parameter order
 //dry,wet,delay,rot60,Erwet,Erfactor,Ewidth,Ertolate,predelay,width,diffusion,dampinglpf,basslpf,bassB
-const static  int  surmode_present[][14] = {
+const static int surmode_present[][14] = {
     {55, 70, 35, 8000, 80, 80, 80, 80, 20, 100, 70, 6500, 4000, 18}, //EFFECT_KTV
     {60, 60, 90, 9030, 90, 90, 90, 90, 18, 100, 75, 7000, 1000, 29}, //EFFECT_3DTHE
     {50, 70, 100, 12000, 100, 100, 100, 100, 20, 100, 72, 9000, 50, 3}, //EFFECT_HALL
@@ -98,13 +98,13 @@ const static  int  surmode_present[][14] = {
 };
 
 parm.surround_type = EFFECT_3D_TYPE2;
-parm.rotatestep 	 = 2;
-parm.damping       = -1;
-parm.feedback      = 100;
-parm.roomsize      = (int)surmode_present[0];
+parm.rotatestep = 2;
+parm.damping = -1;
+parm.feedback = 100;
+parm.roomsize = (int)surmode_present[0];
 audio_surround_parm_update(hdl, EFFECT_KTV, &parm);
 
-//如使用默认的 ktv模式、3d影院、音乐厅、清澈人声、全景环绕
+//Such as using the default ktv mode, 3D theater, concert hall, clear vocals, panoramic surround
 audio_surround_parm_update(hdl, EFFECT_KTV, NULL);
 audio_surround_parm_update(hdl, EFFECT_3DTHE, NULL);
 audio_surround_parm_update(hdl, EFFECT_HALL, NULL);
@@ -114,57 +114,57 @@ audio_surround_parm_update(hdl, EFFECT_SUR, NULL);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   audio_surround_open  环绕音效打开
-   @param    *parm: 环绕音效始化参数，详见结构体surround_open_parm
-   @return   句柄
+/**@brief audio_surround_open Surround sound effect is turned on
+   @param *parm: Surround sound effect initialization parameters, see structure surround_open_parm for details
+   @return handle
    @note
 */
 /*----------------------------------------------------------------------------*/
 surround_hdl *audio_surround_open(surround_open_parm *parm);
 
 /*----------------------------------------------------------------------------*/
-/**@brief   audio_surround_parm_update 环绕音效参数更新
-   @param    cmd:EFFECT_3D_PANORAMA,EFFECT_3D_ROTATES,EFFECT_FLOATING_VOICE,EFFECT_GLORY_OF_KINGS,EFFECT_FOUR_SENSION_BATTLEFIELD
-   @param    *parm:参数指针,NULL则使用默认德参数，否则传入自定义参数
-   @return   0：成功  -1: 失败
-   @note    对耳时，左右声道效果，须设置保持一致
+/**@brief audio_surround_parm_update surround sound parameter update
+   @param cmd:EFFECT_3D_PANORAMA,EFFECT_3D_ROTATES,EFFECT_FLOATING_VOICE,EFFECT_GLORY_OF_KINGS,EFFECT_FOUR_SENSION_BATTLEFIELD
+   @param *parm: parameter pointer, NULL uses the default parameter, otherwise passes in the custom parameter
+   @return 0: success -1: failure
+   @note When paired with ears, the left and right channel effects must be set consistently.
 */
 /*----------------------------------------------------------------------------*/
 int audio_surround_parm_update(u32 sur_name, u32 cmd, surround_update_parm *parm);
 
 /* surround_update_parm parm = {0}; */
 // parm.surround_type = EFFECT_3D_TYPE1;
-// parm.rotatestep = 2;//旋转速度
-// parm.damping = 120;//高频衰减速度
-// parm.feedback = 110;//整体衰减速度
-// parm.roomsize = 128;//空间大小
+// parm.rotatestep = 2;//Rotation speed
+// parm.damping = 120; //High frequency attenuation speed
+// parm.feedback = 110; //Overall attenuation speed
+// parm.roomsize = 128;//Space size
 /* audio_surround_parm_update(hdl, EFFECT_3D_PANORAMA, &parm); */
 /*----------------------------------------------------------------------------*/
-/**@brief   audio_surround_close 环绕音效关闭处理
-   @param    _hdl:句柄
-   @return  0:成功  -1：失败
+/**@brief audio_surround_close surround sound effect closing processing
+   @param _hdl: handle
+   @return 0: success -1: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
 int audio_surround_close(surround_hdl *_hdl);
 
 /*----------------------------------------------------------------------------*/
-/**@brief   audio_surround_run 环绕音效处理
-   @param    _hdl:句柄
-   @param    data:需要处理的数据
-   @param    len:数据长度
-   @return  0:成功  -1：失败
-   @note    无数据流节点时，直接使用改接口进行环绕音效的处理
+/**@brief audio_surround_run surround sound effect processing
+   @param _hdl: handle
+   @param data: data to be processed
+   @param len: data length
+   @return 0: success -1: failure
+   @note When there is no data flow node, use the modified interface directly to process surround sound effects.
 */
 /*----------------------------------------------------------------------------*/
 int audio_surround_run(surround_hdl *_hdl, void *data, u32 len);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   audio_surround_switch_nch  通道切换
-   @param    _hdl:句柄
-   @param    nch:通道数 2 4 或者EFFECT_CH_L EFFECT_CH_R
-   @return  0:成功  -1：失败
+/**@brief audio_surround_switch_nch channel switching
+   @param _hdl: handle
+   @param nch: number of channels 2 4 or EFFECT_CH_L EFFECT_CH_R
+   @return 0: success -1: failure
    @note
 */
 /*----------------------------------------------------------------------------*/

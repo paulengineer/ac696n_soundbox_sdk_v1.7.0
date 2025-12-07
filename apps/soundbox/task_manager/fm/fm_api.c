@@ -34,22 +34,22 @@
 
 #if TCFG_APP_FM_EN
 
-#define TCFG_FM_SC_REVERB_ENABLE 1//搜索过程关闭混响
+#define TCFG_FM_SC_REVERB_ENABLE 1//Turn off reverb during search
 
 /*************************************************************
-   此文件函数主要是fm模式 实现函数
+   This file function is mainly fm mode implementation function
 
 
 
-   任务内初始化：
-   fm_api_init 主要申请空间、读取vm信息操作
+   Initialization within task:
+   fm_api_init mainly applies for space and reads vm information operations
 
-   释放资源：
+   Release resources:
    fm_api_release
 
-   注意：在逻辑操作上，sdk大部分是使用了虚拟频点,即(1,、2、3、4)代替了8750、8760、8770等真实的频率
-   转换规则：真实 = REAL_FREQ(虚拟)
-             虚拟 = VIRTUAL_FREQ(真实)
+   Note: In terms of logical operations, most of the SDK uses virtual frequency points, that is, (1, 2, 3, 4) instead of real frequencies such as 8750, 8760, 8770, etc.
+   Conversion rule: real = REAL_FREQ(virtual)
+             virtual = VIRTUAL_FREQ(real)
 **************************************************************/
 
 
@@ -57,16 +57,16 @@ struct fm_opr {
     void *dev;
     u8 volume: 7;
     u8 fm_dev_mute : 1;
-    u8 scan_flag;//搜索标志位,客户增加了自己了搜索标志位也要对应增加
-    u16 fm_freq_cur;		// 这是虚拟频率,从1计算  real_freq = fm_freq_cur + 874
-    u16 fm_freq_channel_cur;//当前的台号,从1计算
-    u16 fm_total_channel;//总共台数
-    s16 scan_fre;//搜索过程的虚拟频率,因为--会少于0，使用带符号
-    u16 fm_freq_temp;		// 这是虚拟频率,从1计算  real_freq = fm_freq_cur + 874，用来做记录
+    u8 scan_flag;//Search flag. If the customer adds his or her own search flag, the search flag should also be increased accordingly.
+    u16 fm_freq_cur;		// This is the virtual frequency, calculated from 1 real_freq = fm_freq_cur + 874
+    u16 fm_freq_channel_cur;//Current station number, calculated from 1
+    u16 fm_total_channel;//Total number of units
+    s16 scan_fre;//The virtual frequency of the search process, since will be less than 0, use signed
+    u16 fm_freq_temp;		// This is the virtual frequency, calculated from 1 real_freq = fm_freq_cur + 874, used for recording
 };
 
 #define  SCANE_ALL         (0x01)
-#define  SEMI_SCANE_DOWN   (0x02)//半自动搜索标志位
+#define  SEMI_SCANE_DOWN   (0x02)//Semi-automatic search for flags
 #define  SEMI_SCANE_UP     (0x03)
 
 
@@ -74,9 +74,9 @@ static struct fm_opr *fm_hdl = NULL;
 #define __this 	(fm_hdl)
 extern void fm_dec_pause_out(u8 pause);
 /*----------------------------------------------------------------------------*/
-/**@brief    fm 的 mute 操作
-   @param    1: mute  0:解mute
-   @return   无
+/**@brief fm’s mute operation
+   @param 1: mute 0: unmute
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -101,9 +101,9 @@ static void fm_app_mute(u8 mute)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm 获取vm 保存信息
-   @param    无
-   @return   无
+/**@brief fm Get vm save information
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -112,21 +112,21 @@ static void fm_read_info_init(void)
 {
     FM_INFO fm_info = {0};
 
-    fm_vm_check();//校验mask,不符合mask进行清0
-    fm_read_info(&fm_info);//获取vm信息
+    fm_vm_check();//Verification mask, if it does not match the mask, clear it to 0
+    fm_read_info(&fm_info);//Get vm information
 
-    __this->fm_freq_cur = fm_info.curFreq;//上一次的保存的频率(虚拟频率)
+    __this->fm_freq_cur = fm_info.curFreq;//The last saved frequency (virtual frequency)
     printf("__this->fm_freq_cur = 0x%x\n", __this->fm_freq_cur);
-    __this->fm_freq_channel_cur	= fm_info.curChanel;//上一次保存的频道
+    __this->fm_freq_channel_cur	= fm_info.curChanel;//Last saved channel
     printf("__this->fm_freq_channel_cur = 0x%x\n", __this->fm_freq_channel_cur);
-    __this->fm_total_channel = fm_info.total_chanel;//总台数
+    __this->fm_total_channel = fm_info.total_chanel;//Total number of units
     printf("__this->fm_total_channel = 0x%x\n", __this->fm_total_channel);
 
     if (__this->fm_freq_cur == 0 && __this->fm_freq_channel_cur && __this->fm_total_channel) {
-        __this->fm_freq_cur = get_fre_via_channel(__this->fm_freq_channel_cur);//上次记录操作是频道，则获取频道对应的频率
+        __this->fm_freq_cur = get_fre_via_channel(__this->fm_freq_channel_cur);//If the last recording operation is a channel, get the frequency corresponding to the channel.
         fm_manage_set_fre(REAL_FREQ(__this->fm_freq_cur));
     } else {
-        fm_manage_set_fre(REAL_FREQ(__this->fm_freq_cur));//上次记录操作的是频率
+        fm_manage_set_fre(REAL_FREQ(__this->fm_freq_cur));//The last recorded operation was the frequency
     }
 
 }
@@ -134,35 +134,35 @@ static void fm_read_info_init(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm ui 更新
-   @param    无
-   @return   无
+/**@brief fm ui update
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
-static  void __fm_ui_reflash_main()//刷新主页
+static  void __fm_ui_reflash_main()//Refresh homepage
 {
     UI_REFLASH_WINDOW(true);
     UI_MSG_POST("fm_fre", NULL);
 }
 
-static  void __fm_ui_show_station()//显示台号
+static  void __fm_ui_show_station()//Show station number
 {
     UI_SHOW_MENU(MENU_FM_STATION, 1000, __this->fm_total_channel, NULL);
     /* ui_menu_reflash(true); */
     UI_MSG_POST("fm_fre", NULL);
 }
 
-static  void __fm_ui_cur_station()//显示当前台号
+static  void __fm_ui_cur_station()//Display current station number
 {
     UI_SHOW_MENU(MENU_FM_STATION, 1000, __this->fm_freq_channel_cur, NULL);
     /* ui_menu_reflash(true); */
     UI_MSG_POST("fm_fre", NULL);
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    fm 搜台完毕开混响
-   @param    无
-   @return   无
+/**@brief fm After searching the channel, turn on the reverb
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -173,9 +173,9 @@ static void __fm_reverb_resume()
 #endif
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    fm 搜台前关混响
-   @param    无
-   @return   无
+/**@brief fm Turn off the reverb before searching the channel
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -188,9 +188,9 @@ static void __fm_reverb_pause()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm 下一个台
-   @param    无
-   @return   无
+/**@brief fm next station
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -221,16 +221,16 @@ static void __fm_scan_all(void)
 
     if (__this->scan_fre > VIRTUAL_FREQ(REAL_FREQ_MAX)) {
         __this->scan_fre = VIRTUAL_FREQ(REAL_FREQ_MIN);
-        //搜索完毕跑这里
+        //After searching, run here
         fm_app_mute(1);
 
         /////////////////////////////////////
-        //这里设置搜索完毕的默认台号
-        if (__this->fm_freq_channel_cur) { //搜索到台就自动跳转1第一台
+        //Here set the default station number after searching
+        if (__this->fm_freq_channel_cur) { //When a station is found in the search, it will automatically jump to the first station 1
             __this->fm_freq_cur = get_fre_via_channel(1);
             __this->fm_freq_channel_cur = 1;
         } else {
-            __this->fm_freq_cur = 1;    //搜索不了就默认第一个
+            __this->fm_freq_cur = 1;    //If it cannot be searched, it will default to the first one.
         }
         ///////////////////////////
         fm_manage_set_fre(REAL_FREQ(__this->fm_freq_cur));
@@ -248,7 +248,7 @@ static void __fm_scan_all(void)
         __this->fm_total_channel++;
         __this->fm_freq_channel_cur = __this->fm_total_channel;//++;
         save_fm_point(REAL_FREQ(__this->scan_fre));
-        sys_timeout_add(NULL, __fm_scan_all, 1500); //播放一秒
+        sys_timeout_add(NULL, __fm_scan_all, 1500); //play for one second
         __fm_ui_show_station();
         fm_app_mute(0);
     } else {
@@ -262,7 +262,7 @@ static void __fm_scan_all(void)
 }
 
 
-static void __fm_semi_scan(void)//半自动收台
+static void __fm_semi_scan(void)//Semi-automatic closing
 {
     if ((!__this) || (__this->scan_flag != SEMI_SCANE_UP && __this->scan_flag != SEMI_SCANE_DOWN)) {
         return;
@@ -305,9 +305,9 @@ static void __fm_semi_scan(void)//半自动收台
 
     if (fm_manage_set_fre(REAL_FREQ(__this->scan_fre))) {
         __this->fm_freq_cur  = __this->scan_fre;
-        save_fm_point(REAL_FREQ(__this->scan_fre));//保存当前频点
-        __this->fm_freq_channel_cur = get_channel_via_fre(REAL_FREQ(__this->scan_fre));//获取当前台号
-        __this->fm_total_channel = get_total_mem_channel();//获取新的总台数
+        save_fm_point(REAL_FREQ(__this->scan_fre));//Save current frequency point
+        __this->fm_freq_channel_cur = get_channel_via_fre(REAL_FREQ(__this->scan_fre));//Get the current station number
+        __this->fm_total_channel = get_total_mem_channel();//Get the new total number of units
         fm_app_mute(0);
         __fm_ui_show_station();
         __fm_reverb_resume();
@@ -315,7 +315,7 @@ static void __fm_semi_scan(void)//半自动收台
         return;
     } else {
         __fm_ui_reflash_main();
-        __this->fm_freq_cur  = __this->scan_fre; //影响半自动搜台结束条件,先进行注释,app问题要重新解决
+        __this->fm_freq_cur  = __this->scan_fre; //It affects the end conditions of semi-automatic station search. Please comment first, and the app problem needs to be solved again.
         sys_timeout_add(NULL, __fm_semi_scan, 20);
     }
 
@@ -337,7 +337,7 @@ void fm_delete_freq()
 
 
 
-void fm_scan_up()//半自动收台
+void fm_scan_up()//Semi-automatic closing
 {
     log_info("KEY_FM_SCAN_UP\n");
     if (!__this || __this->scan_flag) {
@@ -357,7 +357,7 @@ void fm_scan_up()//半自动收台
 
 
 
-void fm_scan_down()//半自动收台
+void fm_scan_down()//Semi-automatic closing
 {
     log_info("KEY_FM_SCAN_DOWN\n");
     if (!__this || __this->scan_flag) {
@@ -541,9 +541,9 @@ void fm_next_station()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm 入口初始化
-   @param    无
-   @return   无
+/**@brief fm entrance initialization
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -564,9 +564,9 @@ void fm_api_init()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    fm 任务资源释放
-   @param    无
-   @return   无
+/**@brief fm task resource release
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -664,34 +664,34 @@ u8 get_fm_scan_status(void)
     return __this->scan_flag;
 }
 
-//FM发射模式下扫描强台，避开强台发射
-//在最低优先级的线程运行、关闭解调、关闭FM解码
+//Scan for strong stations in FM transmitting mode and avoid transmitting from strong stations
+//Run in the lowest priority thread, turn off demodulation, turn off FM decoding
 void txmode_fm_inside_freq_scan(void)
 {
     u16 scan_cnt = 0;
     fm_vm_check();
-    fm_inside_init(NULL);//初始化FM模块
-    save_scan_freq_org(REAL_FREQ_MIN * 10); //搜台的起始频点
+    fm_inside_init(NULL);//Initialize fm module
+    save_scan_freq_org(REAL_FREQ_MIN * 10); //Starting frequency point for searching stations
     for (scan_cnt = 1; scan_cnt <= MAX_CHANNEL; scan_cnt++) {
-        wdt_clear();//搜台时间较长，每次切频点要清看门狗
-        if (fm_inside_set_fre(NULL, REAL_FREQ(scan_cnt))) {  //真 判为有台
-            save_fm_point(REAL_FREQ(scan_cnt));//保存频点到VM
+        wdt_clear();//The channel search takes a long time, and the watchdog needs to be cleared every time the frequency is switched.
+        if (fm_inside_set_fre(NULL, REAL_FREQ(scan_cnt))) {  //True, judged as having a platform
+            save_fm_point(REAL_FREQ(scan_cnt));//Save frequency points to vm
 
-            //REAL_FREQ(scan_cnt) * 10 ---->87.5M对应87500
+            //REAL_FREQ(scan_cnt) *10 ---->87.5M corresponds to 87500
             printf("get_freq = %d\n", REAL_FREQ(scan_cnt) * 10);
         }
     }
-    fm_inside_powerdown(NULL);//关闭FM模块
+    fm_inside_powerdown(NULL);//Close fm module
 }
 
-//FM发射模式下获取扫描到的强台
-//REAL_FREQ(get_fre_via_channel(freq_channel)) * 10 ---->87.5M对应87500
+//Acquire scanned strong stations in FM transmit mode
+//REAL_FREQ(get_fre_via_channel(freq_channel)) *10 ---->87.5M corresponds to 87500
 void txmode_fm_inside_freq_get(void)
 {
     u16 freq_channel = 0;
     FM_INFO info;
     fm_vm_check();
-    fm_read_info(&info);//读取扫完台的信息
+    fm_read_info(&info);//Read the information of the scanned table
     for (freq_channel = 1; freq_channel < info.total_chanel; freq_channel++) {
         printf("freq_channel_%d : %dKHz\n", freq_channel,
                REAL_FREQ(get_fre_via_channel(freq_channel)) * 10);

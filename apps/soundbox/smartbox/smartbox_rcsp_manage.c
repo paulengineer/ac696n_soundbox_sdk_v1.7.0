@@ -33,7 +33,7 @@ static void smartbox_user_state_handler(u8 *param, u8 param_len);
 
 u8 get_rcsp_connect_status(void)
 {
-#if 1//RCSP_UPDATE_EN
+#if 1//Rcsp update in
     if (RCSP_BLE == bt_3th_get_cur_bt_channel_sel()) {
         if (bt_3th_get_jl_ble_status() == BLE_ST_CONNECT || bt_3th_get_jl_ble_status() == BLE_ST_NOTIFY_IDICATE) {
             return 1;
@@ -88,7 +88,7 @@ int JL_rcsp_event_handler(struct rcsp_event *rcsp)
         printf("MSG_JL_SWITCH_DEVICE\n");
         static u16 wait_response_timeout = 0;
         static u8 wait_cnt = 0;
-        // ble切换spp：前一个条件开始不满足，之后满足; 后一个条件开始满足，之后不满足; 超时10次后自动断开ble
+        // ble switching spp: the previous condition is not met at first, then it is met; the latter condition is met at first, then it is not met; ble is automatically disconnected after 10 times of timeout
         if (wait_response_timeout || (RCSP_BLE ==  bt_3th_get_cur_bt_channel_sel() && RCSP_SPP == rcsp->args[0])) {
             if ((10 == wait_cnt) || (rcsp_send_list_is_empty() && check_le_pakcet_sent_finish_flag())) {
                 if (wait_response_timeout) {
@@ -137,7 +137,7 @@ int JL_rcsp_event_handler(struct rcsp_event *rcsp)
 #endif
 
     default:
-#if 1//RCSP_SMARTBOX_ADV_EN
+#if 1//Rcsp smartbox adv en
         if (0 == JL_smartbox_adv_event_handler(rcsp)) {
             break;
         }
@@ -247,7 +247,7 @@ static void rcsp_user_event_spp_handler(u8 spp_status, u8 flag)
         if (get_jl_update_flag()) {
             JL_rcsp_event_to_user(DEVICE_EVENT_FROM_RCSP, MSG_JL_UPDATE_START, NULL, 0);
         }
-#endif  //rcsp_update_en
+#endif  //Rcsp update in
         break;
     }
 }

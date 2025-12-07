@@ -162,7 +162,7 @@ static u32 target_feature_ota_double_parition(void *priv, u8 attr, u8 *buf, u16 
         double_partition_value = 0x0;
         ota_loader_need_download_flag = 0x01;
     }
-    update_channel_sel = 0x1;       //强制使用BLE升级
+    update_channel_sel = 0x1;       //Force upgrade using ble
     u8 update_param[3] = {
         double_partition_value,
         ota_loader_need_download_flag,

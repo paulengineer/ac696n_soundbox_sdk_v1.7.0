@@ -210,9 +210,9 @@ __exit:
 #endif
 
 /*
- * @brief otg检测中sof初始化，不要放在TCFG_USB_SLAVE_ENABLE里
- * @parm id usb设备号
- * @return null
+ *@brief otg detection sof initialization, do not put it in TCFG_USB_SLAVE_ENABLE
+ *@parm id usb device number
+ *@return null
  */
 void usb_otg_sof_check_init(const usb_dev id)
 {

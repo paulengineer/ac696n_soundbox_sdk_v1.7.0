@@ -64,7 +64,7 @@ static const char *const tone_index[] = {
 } ;
 
 #if TCFG_TONE2TWS_ENABLE
-// 用于转发的提示音
+// Tone for forwarding
 static const char *const tone2tws_index[] = {
     TONE_BT_MODE,
     TONE_MUSIC,
@@ -79,11 +79,11 @@ static const char *const tone2tws_index[] = {
 #endif
 
 /*
- * 参数配置:
- * freq : 实际频率 * 512
- * points : 正弦波点数
- * win : 正弦窗
- * decay : 衰减系数(百分比), 正弦窗模式下为频率设置：频率*512
+ *Parameter configuration:
+ *freq: actual frequency *512
+ *points: number of sine wave points
+ *win: sinusoidal window
+ *decay: attenuation coefficient (percentage), frequency setting in sine window mode: frequency *512
  *
  */
 static const struct sin_param sine_16k_normal[] = {
@@ -133,10 +133,10 @@ struct tone_dec_handle *tone_dec = NULL;
 
 //////////////////////////////////////////////////////////////////////////////
 /*----------------------------------------------------------------------------*/
-/**@brief    按序列号获取sine数组
-   @param    id: 序号
-   @param    *num: 数组个数
-   @return   sine数组
+/**@brief Get the sine array by serial number
+   @param id: serial number
+   @param *num: number of arrays
+   @return sine array
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -179,13 +179,13 @@ static const struct sin_param *get_sine_param_data(u8 id, u8 *num)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音播放基础函数（带有事件回调）
-   @param    **list: 文件名
-   @param    follow: 现有提示音播放完毕后跟随着播放
-   @param    preemption: 打断标记
-   @param    *evt_handler: 事件回调接口
-   @param    *evt_priv: 事件回调私有句柄
-   @return   0: 成功
+/**@brief Basic function for prompt sound playback (with event callback)
+   @param **list: file name
+   @param follow: Play after the existing prompt tone is played.
+   @param preemption: break mark
+   @param *evt_handler: event callback interface
+   @param *evt_priv: event callback private handle
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -227,10 +227,10 @@ static int tone_play_open_with_callback_base(const char **list, u8 follow, u8 pr
 static u32 tone2tws_dat = 0;
 
 /*----------------------------------------------------------------------------*/
-/**@brief    tws提示音数据处理
-   @param    dat: 数据
+/**@brief tws prompt tone data processing
+   @param dat: data
    @return
-   @note     在任务中集中处理tws信息
+   @note Centralize processing of tws information in tasks
 */
 /*----------------------------------------------------------------------------*/
 static void tone2tws_rx_play(u32 dat)
@@ -253,10 +253,10 @@ void tone2tws_bt_task_start(u8 tone_play)
         return ;
     }
     if (tone_play) {
-        // 播放蓝牙提示音，抛弃该提示音
+        // Play the Bluetooth prompt sound and discard the prompt sound
         tone2tws_dat = 0;
     } else {
-        // 播放该提示音
+        // Play this tone
         tone2tws_rx_play(tone2tws_dat);
         tone2tws_dat = 0;
     }
@@ -269,13 +269,13 @@ static void tone2tws_rx_callback_func(u32 dat)
         return ;
     }
 #if TCFG_DEC2TWS_ENABLE
-    if (tone2tws_dat) { // 释放旧的
+    if (tone2tws_dat) { // release old
         tone2tws_dat = 0;
     }
     if (APP_BT_TASK != app_get_curr_task()) {
         r_printf("tone2tws task:%d ", app_get_curr_task());
-        // 该提示音一定是在蓝牙模式播放，否则代表有问题。
-        // 等返回蓝牙模式再播放
+        // The beep must be played in Bluetooth mode, otherwise it means there is a problem.
+        // Wait to return to Bluetooth mode before playing again
         tone2tws_dat = dat;
         return ;
     }
@@ -285,10 +285,10 @@ static void tone2tws_rx_callback_func(u32 dat)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音tws私有信息处理
-   @param    *data: 数据
-   @param    len: 数据长度
-   @param    rx: 1-接受端
+/**@brief Prompt tone tws private information processing
+   @param *data: data
+   @param len: data length
+   @param rx: 1-receiving end
    @return
    @note
 */
@@ -306,7 +306,7 @@ static void tone2tws_tws_rx_data(void *data, u16 len, bool rx)
     memcpy(&dat, data, 4);
     /* y_printf("rx dat:%d \n", dat); */
 
-    // 该函数是在中断里面调用，实际处理放在task里面
+    // This function is called in the interrupt, and the actual processing is placed in the task.
     int argv[3];
     argv[0] = (int)tone2tws_rx_callback_func;
     argv[1] = 1;
@@ -326,13 +326,13 @@ REGISTER_TWS_FUNC_STUB(tws_tone2tws_rx) = {
 #endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音播放（带有事件回调）
-   @param    **list: 文件名
-   @param    follow: 现有提示音播放完毕后跟随着播放
-   @param    preemption: 打断标记
-   @param    *evt_handler: 事件回调接口
-   @param    *evt_priv: 事件回调私有句柄
-   @return   0: 成功
+/**@brief Prompt sound playback (with event callback)
+   @param **list: file name
+   @param follow: Play after the existing prompt tone is played.
+   @param preemption: break mark
+   @param *evt_handler: event callback interface
+   @param *evt_priv: event callback private handle
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -342,7 +342,7 @@ int tone_play_open_with_callback(const char **list, u8 follow, u8 preemption, vo
 #if TCFG_TONE2TWS_ENABLE
     int state = tws_api_get_tws_state();
     if (state & TWS_STA_SIBLING_CONNECTED) {
-        // 有tws连接，检查是否需要把提示音推送给对方
+        // If you have a tws connection, check whether you need to push the notification tone to the other party.
         char *name = list[0];
         for (int i = 0; i < ARRAY_SIZE(tone2tws_index); i++) {
             if (IS_REPEAT_BEGIN(name) || IS_REPEAT_END(name)) {
@@ -370,10 +370,10 @@ int tone_play_open_with_callback(const char **list, u8 follow, u8 preemption, vo
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    按文件播放提示音
-   @param    *name: 文件名
-   @param    preemption: 打断标记
-   @return   0: 成功
+/**@brief Play prompt sound by file
+   @param *name: file name
+   @param preemption: break mark
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -386,10 +386,10 @@ int tone_play(const char *name, u8 preemption)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    按文件播放提示音
-   @param    *name: 文件名
-   @param    preemption: 打断标记
-   @return   0: 成功
+/**@brief Play prompt sound by file
+   @param *name: file name
+   @param preemption: break mark
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -399,12 +399,12 @@ int tone_play_by_path(const char *name, u8 preemption)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    按序列号播放提示音
-   @param    index: 序列号
-   @param    preemption: 打断标记
-   @param    *evt_handler: 事件回调接口
-   @param    *evt_priv: 事件回调私有句柄
-   @return   0: 成功
+/**@brief Play prompt tone according to serial number
+   @param index: serial number
+   @param preemption: break mark
+   @param *evt_handler: event callback interface
+   @param *evt_priv: event callback private handle
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -420,10 +420,10 @@ int tone_play_index_with_callback(u8 index, u8 preemption, void (*evt_handler)(v
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    按序列号播放提示音（带有事件回调）
-   @param    index: 序列号
-   @param    preemption: 打断标记
-   @return   0: 成功
+/**@brief Play prompt tone according to sequence number (with event callback)
+   @param index: serial number
+   @param preemption: break mark
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -433,10 +433,10 @@ int tone_play_index(u8 index, u8 preemption)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    按文件名列表播放提示音
-   @param    **list: 文件名列表
-   @param    preemption: 打断标记
-   @return   0: 成功
+/**@brief Play prompt sounds based on file name list
+   @param **list: file name list
+   @param preemption: break mark
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -446,12 +446,12 @@ int tone_file_list_play(const char **list, u8 preemption)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    按序列号播放提示音
-   @param    index: 序列号
-   @param    preemption: 打断标记
-   @param    *evt_handler: 事件回调接口
-   @param    *evt_priv: 事件回调私有句柄
-   @return   0: 成功
+/**@brief Play prompt tone according to serial number
+   @param index: serial number
+   @param preemption: break mark
+   @param *evt_handler: event callback interface
+   @param *evt_priv: event callback private handle
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -470,12 +470,12 @@ int tone_play_with_callback_by_index(u8 index,
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    按名字播放提示音
-   @param    *name: 文件名
-   @param    preemption: 打断标记
-   @param    *evt_handler: 事件回调接口
-   @param    *evt_priv: 事件回调私有句柄
-   @return   0: 成功
+/**@brief Play prompt tone by name
+   @param *name: file name
+   @param preemption: break mark
+   @param *evt_handler: event callback interface
+   @param *evt_priv: event callback private handle
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -491,12 +491,12 @@ int tone_play_with_callback_by_name(char *name,
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    按列表播放提示音
-   @param    **list: 文件列表
-   @param    preemption: 打断标记
-   @param    *evt_handler: 事件回调接口
-   @param    *evt_priv: 事件回调私有句柄
-   @return   0: 成功
+/**@brief Play prompt sounds according to list
+   @param **list: file list
+   @param preemption: break mark
+   @param *evt_handler: event callback interface
+   @param *evt_priv: event callback private handle
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -510,9 +510,9 @@ int tone_play_with_callback_by_list(const char **list,
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    停止指定序号提示音
-   @param    index: 序号
-   @return   0: 成功
+/**@brief Stop the specified serial number prompt sound
+   @param index: serial number
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -526,9 +526,9 @@ int tone_play_stop_by_index(u8 index)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    停止指定序号提示音
-   @param    path: 序号
-   @return   0: 成功
+/**@brief Stop the specified serial number prompt sound
+   @param path: serial number
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -542,9 +542,9 @@ int tone_play_stop_by_path(char *path)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    停止提示音播放
+/**@brief Stop the prompt sound playing
    @param
-   @return   0: 成功
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -555,8 +555,8 @@ int tone_play_stop(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音暂停播放
-   @param    *dec 提示音解码句柄
+/**@brief Prompt tone pauses playback
+   @param *dec prompt sound decoding handle
    @return
    @note
 */
@@ -574,10 +574,10 @@ void tone_dec_list_pp(struct tone_dec_handle *dec)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音暂停播放
+/**@brief Prompt tone pauses playback
    @param
-   @return   0:成功
-   @note   	 该接口不适用于tws对箱版本
+   @return 0:success
+   @note This interface is not suitable for the tws box version
 */
 /*----------------------------------------------------------------------------*/
 int tone_play_pp(void)
@@ -587,10 +587,10 @@ int tone_play_pp(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取提示音播放状态
+/**@brief Get the prompt sound playback status
    @param
-   @return   TONE_START: 正在播放
-   @return   TONE_STOP: 不在播放
+   @return TONE_START: Now playing
+   @return TONE_STOP: Not playing
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -603,10 +603,10 @@ int tone_get_status(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取提示音播放解码器状态
+/**@brief Get the prompt tone playback decoder status
    @param
-   @return   TONE_START: 正在解码
-   @return   TONE_STOP: 不在解码
+   @return TONE_START: Decoding
+   @return TONE_STOP: Not decoding
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -626,10 +626,10 @@ int tone_get_dec_status()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    超时等待提示音播放解码完成
-   @param    timeout_ms: 超时等待
-   @return   TONE_START: 正在解码
-   @return   TONE_STOP: 不在解码
+/**@brief Timeout waiting for the prompt sound to play and decode to complete
+   @param timeout_ms: timeout waiting
+   @return TONE_START: Decoding
+   @return TONE_STOP: Not decoding
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -650,10 +650,10 @@ int tone_dec_wait_stop(u32 timeout_ms)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音idle判断
+/**@brief Presentation sound idle judgment
    @param
-   @return   1: idle
-   @return   0: busy
+   @return 1: idle
+   @return 0: busy
    @note
 */
 /*----------------------------------------------------------------------------*/

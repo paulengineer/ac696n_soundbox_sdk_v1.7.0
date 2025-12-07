@@ -56,7 +56,7 @@ int tws_ota_get_data_from_sibling(u8 opcode, u8 *data, u8 len)
     return 0;
 }
 
-void tws_ota_timeout(void *priv) 		//从机没收到命令超时就退出升级
+void tws_ota_timeout(void *priv) 		//The slave does not receive the command and times out and exits the upgrade.
 {
     tws_ota_close();
     dual_bank_passive_update_exit(NULL);
@@ -99,7 +99,7 @@ u8 dual_bank_update_burn_boot_info_callback(u8 ret)
     } else {
         log_info("slave update_burn_boot_info succ\n");
         rsp_data[2] = OTA_TWS_CMD_SUCC;
-        //确保从机的回复命令送达到主机
+        //Ensure that the reply command from the slave is delivered to the master
         /* os_time_dly(50); */
         /* tws_ota_event_post(SYS_BT_OTA_EVENT_TYPE_STATUS, OTA_UPDATE_SUCC); */
     }
@@ -181,7 +181,7 @@ int tws_ota_data_send_m_to_s(u8 *buf, u16 len)
 
 int tws_ota_data_send_pend(void)
 {
-    if (os_sem_pend(&tws_ota_sem, 300) ==  OS_TIMEOUT) {       //等待收到从机的RSP
+    if (os_sem_pend(&tws_ota_sem, 300) ==  OS_TIMEOUT) {       //Waiting to receive rsp from slave
         return -1;
     }
     return 0;
@@ -271,7 +271,7 @@ void tws_ota_stop(u8 reason)
     tws_ota_close();
     dual_bank_passive_update_exit(NULL);
 #if RCSP_UPDATE_EN
-    extern void rcsp_db_update_fail_deal(); //双备份升级失败处理
+    extern void rcsp_db_update_fail_deal(); //Dual backup upgrade failure handling
     rcsp_db_update_fail_deal();
 #endif
 }
@@ -321,7 +321,7 @@ int tws_ota_open(struct __tws_ota_para *para)
     if (tws_api_get_role() == TWS_ROLE_MASTER) {
         extern void bt_check_exit_sniff();
         bt_check_exit_sniff();
-        //master 发命令给slave启动升级
+        //The master sends a command to the slave to start the upgrade.
     }
 
     log_info("tws_ota_open1\n");
@@ -402,7 +402,7 @@ static void deal_sibling_tws_ota_trans(void *data, u16 len, bool rx)
     u8 *recv_data = (u8 *)data;
 
     if (rx) {
-        if (recv_data[1] == last_sync_update_sn) {        //处理同一包数据会出现两次回调的情况
+        if (recv_data[1] == last_sync_update_sn) {        //Two callbacks will occur when processing the same packet of data.
             g_printf("recv_data == last_sync_update_sn:%d %d %d\n", recv_data[0], recv_data[1], last_sync_update_sn);
             return;
         }
@@ -411,7 +411,7 @@ static void deal_sibling_tws_ota_trans(void *data, u16 len, bool rx)
         /* log_info(">>>%s\n len:%d", __func__, len); */
         /* put_buf(data, len); */
         if (tws_api_get_role() == TWS_ROLE_SLAVE) {
-            tws_ota_timeout_reset();                //从机接收命令超时
+            tws_ota_timeout_reset();                //Slave receiving command timeout
         }
         switch (recv_data[0]) {
         case OTA_TWS_START_UPDATE:
@@ -451,7 +451,7 @@ static void deal_sibling_tws_ota_trans(void *data, u16 len, bool rx)
             break;
         case OTA_TWS_VERIFY:
             g_printf("MSG_OTA_TWS_VERIFY\n");
-            clk_set("sys", 120 * 1000000L);                                      //提升主频加快CRC校验速度
+            clk_set("sys", 120 * 1000000L);                                      //Increase the main frequency to speed up CRC verification
             ret =  dual_bank_update_verify(sync_update_crc_init_hdl, sync_update_crc_calc_hdl, tws_verify_result_hdl);
             if (ret) {
                 rsp_data[0] = OTA_TWS_VERIFY_RSP;

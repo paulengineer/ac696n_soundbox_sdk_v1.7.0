@@ -2,7 +2,7 @@
 #define __USER_MSG_H__
 
 
-///用户自动消息定义, 注意此处是非按键消息
+///User automatic message definition, note that this is a non-key message
 
 enum {
 	USER_MSG_SYS_SMARTBOX_BEGIN = -0x1300,
@@ -24,10 +24,10 @@ enum {
     USER_MSG_SYS_MIXER_RECORD_STOP,
 
 
-    ///用户自定义消息从以下开始定义
+    ///User-defined messages are defined starting from the following
     USER_MSG_TEST = 0x0,
 };
 
 
-#endif//__USER_MSG_H__
+#endif//User msg h
 

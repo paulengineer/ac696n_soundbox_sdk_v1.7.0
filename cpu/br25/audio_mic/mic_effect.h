@@ -18,16 +18,16 @@ void switch_mic_effect_mode(void);
 // void set_mic_reverb_mode(void);
 void switch_mic_agc(void);
 /*----------------------------------------------------------------------------*/
-/**@brief    (mic数据流)混响打开接口
+/**@brief (mic data stream) reverberation open interface
    @param
-   @return   true - 成功, false - 失败.
+   @return true -success, false -failure.
    @note
 */
 /*----------------------------------------------------------------------------*/
 bool mic_effect_start(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    (mic数据流)混响关闭接口
+/**@brief (mic data stream) reverb close interface
    @param
    @return
    @note
@@ -37,8 +37,8 @@ void mic_effect_stop(void);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    (mic数据流)混响暂停接口(数据置0)
-   @param     mark :1 暂停 0：恢复
+/**@brief (mic data stream) reverberation pause interface (data set to 0)
+   @param mark: 1 pause 0: resume
    @return
    @note
 */
@@ -47,8 +47,8 @@ void mic_effect_pause(u8 mark);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    (mic数据流)混响暂停输出到DAC(数据流后级不写入DAC)
-   @param    mark :1 暂停 0：恢复
+/**@brief (mic data stream) reverberation pause output to DAC (data stream downstream stage does not write to DAC)
+   @param mark: 1 pause 0: resume
    @return
    @note
 */
@@ -56,17 +56,17 @@ void mic_effect_pause(u8 mark);
 void mic_effect_dac_pause(u8 mark);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    (mic数据流)混响状态获取接口
+/**@brief (mic data stream) reverberation status acquisition interface
    @param
-   @return true - 运行, false - 未启动
+   @return true -running, false -not started
    @note
 */
 /*----------------------------------------------------------------------------*/
 u8 mic_effect_get_status(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    数字音量调节接口
-   @param   vol 待设置的音量值[0,31]
+/**@brief digital volume adjustment interface
+   @param vol volume value to be set [0,31]
    @return
    @note
 */
@@ -74,9 +74,9 @@ u8 mic_effect_get_status(void);
 void mic_effect_set_dvol(u8 vol);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取数字音量接口
+/**@brief Get the digital volume interface
    @param
-   @return   当前数字数字音量等级
+   @return current digital volume level
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -84,9 +84,9 @@ u8 mic_effect_get_dvol(void);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取默认mic增益
+/**@brief Get the default mic gain
    @param
-   @return  默认mic增益值
+   @return default mic gain value
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -94,8 +94,8 @@ u8 mic_effect_get_micgain(void);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   设置reverb 湿声增益
-   @param   待设增益值[0,300]
+/**@brief Set reverb wet sound gain
+   @param Gain value to be set[0,300]
    @return
    @note
 */
@@ -103,17 +103,17 @@ u8 mic_effect_get_micgain(void);
 void mic_effect_set_reverb_wet(int wet);
 
 /*----------------------------------------------------------------------------*/
-/**@brief   获取当前reverb混响湿声增益值
+/**@brief Get the current reverb reverb wet sound gain value
    @param
-   @return   当前增益值[0,300]
+   @return current gain value[0,300]
    @note
 */
 /*----------------------------------------------------------------------------*/
 int mic_effect_get_reverb_wet(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief   设置reverb 干声增益
-   @param   待设增益值[0,200]
+/**@brief Set reverb dry gain
+   @param Gain value to be set[0,200]
    @return
    @note
 */
@@ -121,27 +121,27 @@ int mic_effect_get_reverb_wet(void);
 void mic_effect_set_reverb_dry(int wet);
 
 /*----------------------------------------------------------------------------*/
-/**@brief   获取当前reverb混响干声增益值
+/**@brief Get the current reverb dry sound gain value
    @param
-   @return   当前增益值[0,200]
+   @return current gain value[0,200]
    @note
 */
 /*----------------------------------------------------------------------------*/
 int mic_effect_get_reverb_dry(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置echo 回声延时
-   @param    delay 回声延时[0,max_ms]
+/**@brief Set echo echo delay
+   @param delay echo delay[0,max_ms]
    @return
-   @note   默认max_ms = 200
+   @note default max_ms = 200
 */
 /*----------------------------------------------------------------------------*/
 void mic_effect_set_echo_delay(u32 delay);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取当前 echo 回声延时值
+/**@brief Get the current echo echo delay value
    @param
-   @return    当前回声延时delay值
+   @return current echo delay delay value
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -149,8 +149,8 @@ u32 mic_effect_get_echo_delay(void);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置echo 回声衰减系数
-   @param    decay 衰减系数值%[0,90]
+/**@brief Set echo echo attenuation coefficient
+   @param decay decay coefficient value%[0,90]
    @return
    @note
 */
@@ -159,17 +159,17 @@ void mic_effect_set_echo_decay(u32 decay);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取echo 回声衰减系数
+/**@brief Get echo echo attenuation coefficient
    @param
-   @return   当前衰减系数值
+   @return current attenuation coefficient value
    @note
 */
 /*----------------------------------------------------------------------------*/
 u32 mic_effect_get_echo_decay(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置echo 回声wetgain参数
-   @param    wetgain 湿声增益系数%[0,200]
+/**@brief Set echo echo wetgain parameters
+   @param wetgain wet sound gain coefficient%[0,200]
    @return
    @note
 */
@@ -177,8 +177,8 @@ u32 mic_effect_get_echo_decay(void);
 void mic_effect_set_echo_wetgain(u32 wetgain);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取echo 回声wetgain参数
-   @param    wetgain 湿声增益系数%[0,200]
+/**@brief Get echo echo wetgain parameters
+   @param wetgain wet sound gain coefficient%[0,200]
    @return
    @note
 */
@@ -186,8 +186,8 @@ void mic_effect_set_echo_wetgain(u32 wetgain);
 u32 mic_effect_get_echo_wetgain(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置echo 回声drygain参数
-   @param    drygain 干声增益系数%[0,100]
+/**@brief Set echo echo drygain parameters
+   @param drygain dry gain coefficient %[0,100]
    @return
    @note
 */
@@ -195,8 +195,8 @@ u32 mic_effect_get_echo_wetgain(void);
 void mic_effect_set_echo_drygain(u32 drygain);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    获取echo 回声drygain参数
-   @param    drygain 干声增益系数%[0,100]
+/**@brief Get echo echo drygain parameters
+   @param drygain dry gain coefficient %[0,100]
    @return
    @note
 */
@@ -206,10 +206,10 @@ u32 mic_effect_get_echo_drygain(void);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    mic数据流参数更新
-   @param    parm 新参数，
+/**@brief mic data flow parameter update
+   @param parm new parameter,
    @return
-   @note       暂未使用
+   @note Not used yet
 */
 /*----------------------------------------------------------------------------*/
 void mic_effect_set_mic_parm(struct __mic_stream_parm *parm);
@@ -217,39 +217,39 @@ void mic_effect_set_mic_parm(struct __mic_stream_parm *parm);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置变声模式
-   @param    shiftv: 变声模式
-  			 sr ：数据采样率
-			 effect:变调比例[40,230]
-			 formant_shift:共振峰偏移比例 [40,230]
+/**@brief Set voice changing mode
+   @param shiftv: Voice changing mode
+  			 sr: data sampling rate
+			 effect:pitch ratio[40,230]
+			 formant_shift: formant shift ratio [40,230]
    @return
    @note
-   模式配置说明：
-   1.EFFECT_PITCH_SHIFT  移频，变调不变速，shiftv调节有效，formant_shift调节无效
-   2.EFFECT_VOICECHANGE_KIN0  变声，可以调节不同的 shiftv  跟 formant_shift ，调出更多的声音效果
-   3.EFFECT_VOICECHANGE_KIN1  变声，同EFFECT_VOICECHANGE_KIN0类似的，但是2者由于运算的不同，会有区别。
-   4.EFFECT_ROBORT 机器音效果，类似 喜马拉雅那样的
-   5.EFFECT_AUTOTUNE  电音效果
+   Mode configuration instructions:
+   1.EFFECT_PITCH_SHIFT shifts frequency, changes pitch without changing speed, shiftv adjustment is valid, formant_shift adjustment is invalid
+   2.EFFECT_VOICECHANGE_KIN0 voice change, you can adjust different shiftv and formant_shift to bring out more sound effects
+   3.EFFECT_VOICECHANGE_KIN1 voice change is similar to EFFECT_VOICECHANGE_KIN0, but there will be differences between the two due to different operations.
+   4.EFFECT_ROBORT machine sound effect, similar to Himalaya
+   5.EFFECT_AUTOTUNE electronic sound effect
 */
 /*----------------------------------------------------------------------------*/
 // void set_pitch_para(u32 shiftv, u32 sr, u8 effect, u32 formant_shift);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   设置音效模式
-   @param    mode 模式索引
+/**@brief Set sound effect mode
+   @param mode mode index
    @return
-   @note    模式与工具调试出的效果文件对应
-   			模式在effect_reg_echo.c和effect_reg_reverb.c中定义
+   @note mode corresponds to the effect file debugged by the tool
+   			Patterns are defined in effect_reg_echo.c and effect_reg_reverb.c
 */
 /*----------------------------------------------------------------------------*/
 void mic_effect_change_mode(u16 mode);
 
 /*----------------------------------------------------------------------------*/
-/**@brief   获取音效模式
+/**@brief Get the sound effect mode
    @param
-   @return   模式索引
-   @note    未使用效果文件时无效
+   @return pattern index
+   @note Invalid when no effect file is used
 */
 /*----------------------------------------------------------------------------*/
 u16 mic_effect_get_cur_mode(void);
@@ -257,7 +257,7 @@ u16 mic_effect_get_cur_mode(void);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    能量检测运行过程，是否触发闪避
+/**@brief Energy detection operation process, whether to trigger dodge
    @param
    @return
    @note
@@ -267,7 +267,7 @@ void mic_dodge_ctr(void);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    能量检测运行过程，是否触发闪避
+/**@brief Energy detection operation process, whether to trigger dodge
    @param
    @return
    @note
@@ -276,17 +276,17 @@ void mic_dodge_ctr(void);
 u8 mic_dodge_get_status(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    mic eq信息获取接口
-   @param   index:获取第几段eq
-   @return  返回struct eq_seg_info结构体
+/**@brief mic eq information acquisition interface
+   @param index: Get the eq section
+   @return Returns the struct eq_seg_info structure
    @note
 */
 /*----------------------------------------------------------------------------*/
 // struct eq_seg_info *mic_eq_get_info(u16 index);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    mic eq设置接口
-   @param   详见struct eq_seg_info结构体
+/**@brief mic eq setting interface
+   @param See struct eq_seg_info structure for details
    @return
    @note
 */
@@ -296,8 +296,8 @@ u8 mic_dodge_get_status(void);
 //
 //
 /*----------------------------------------------------------------------------*/
-/**@brief    变声音调重置为原声音调
-   @param    NULL
+/**@brief Reset the changed voice tone to the original tone
+   @param NULL
    @return
    @note
 */
@@ -305,8 +305,8 @@ u8 mic_dodge_get_status(void);
 void mic_pitchv_reset_parm(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    变声音调递增
-   @param    NULL
+/**@brief Voice changing tone increment
+   @param NULL
    @return
    @note
 */
@@ -314,8 +314,8 @@ void mic_pitchv_reset_parm(void);
 void mic_pitchv_up(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    变声音调递减
-   @param    NULL
+/**@brief Voice change tone decreases
+   @param NULL
    @return
    @note
 */
@@ -324,8 +324,8 @@ void mic_pitchv_down(void);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    变声音效循环切换
-   @param    NULL
+/**@brief Sound effect cycle switching
+   @param NULL
    @return
    @note
 */
@@ -333,8 +333,8 @@ void mic_pitchv_down(void);
 void mic_voicechange_loop(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    变声音效指定模式切换
-   @param    eff_mode 模式索引
+/**@brief Switch the specified mode of voice change effect
+   @param eff_mode mode index
    @return
    @note
 */
@@ -343,8 +343,8 @@ void mic_voicechange_switch(u8 eff_mode);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    混响mic数据到USB mic 开关
-   @param    mark : true 开 false 关
+/**@brief reverb mic data to USB mic switch
+   @param mark: true on false off
    @return
    @note
 */

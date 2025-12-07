@@ -9,12 +9,12 @@
 
 
 usb_dev g_usb_id = (usb_dev) - 1;
-//*----------------------------------------------------------------------------*/
-/**@brief    设备上线预处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief Device online preprocessing
    @param
-   			 event：设备事件
+   			 event: device event
    @return
-   @note	 根据特殊情景，这里可以处理一些例如io复用处理
+   @note According to special scenarios, some things such as io reuse processing can be handled here.
 */
 /*----------------------------------------------------------------------------*/
 static int dev_manager_add_prepare(struct sys_event *event)
@@ -24,7 +24,7 @@ static int dev_manager_add_prepare(struct sys_event *event)
     case DRIVER_EVENT_FROM_SD0:
     case DRIVER_EVENT_FROM_SD1:
     case DRIVER_EVENT_FROM_SD2:
-        //传入0 sd0 1：sd1
+        //Pass in 0 sd0 1: sd1
         vddiom_set_dynamic(TCFG_VDDIO_DEV_MOUNT_LEVEL);
         mult_sd_online_mount_before(!!((int)event->arg - DRIVER_EVENT_FROM_SD0), g_usb_id);
         break;
@@ -43,13 +43,13 @@ static int dev_manager_add_prepare(struct sys_event *event)
     }
     return ret;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    设备上线后处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief Processing after the device goes online
    @param
-   			 event：设备事件
-   			 err：设备上线错误码
+   			 event: device event
+   			 err: device online error code
    @return
-   @note	 根据特殊情景，这里可以处理一些例如io复用处理
+   @note According to special scenarios, some things such as io reuse processing can be handled here.
 */
 /*----------------------------------------------------------------------------*/
 static int dev_manager_add_after(struct sys_event *event, int err)
@@ -59,7 +59,7 @@ static int dev_manager_add_after(struct sys_event *event, int err)
     case DRIVER_EVENT_FROM_SD0:
     case DRIVER_EVENT_FROM_SD1:
     case DRIVER_EVENT_FROM_SD2:
-        //传入0 sd0 1：sd1
+        //Pass in 0 sd0 1: sd1
         mult_sd_online_mount_after(!!((int)event->arg - DRIVER_EVENT_FROM_SD0), g_usb_id, err);
         break;
 #if     TCFG_UDISK_ENABLE
@@ -70,12 +70,12 @@ static int dev_manager_add_after(struct sys_event *event, int err)
     }
     return ret;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    设备下线预处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief Equipment offline preprocessing
    @param
-   			 event：设备事件
+   			 event: device event
    @return
-   @note	 根据特殊情景，这里可以处理一些例如io复用处理
+   @note According to special scenarios, some things such as io reuse processing can be handled here.
 */
 /*----------------------------------------------------------------------------*/
 static int dev_manager_del_prepare(struct sys_event *event)
@@ -96,13 +96,13 @@ static int dev_manager_del_prepare(struct sys_event *event)
     }
     return ret;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    设备下线后处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief Processing after equipment goes offline
    @param
-   			 event：设备事件
-   			 err：设备下线错误码
+   			 event: device event
+   			 err: device offline error code
    @return
-   @note	 根据特殊情景，这里可以处理一些例如io复用处理
+   @note According to special scenarios, some things such as io reuse processing can be handled here.
 */
 /*----------------------------------------------------------------------------*/
 static int dev_manager_del_after(struct sys_event *event, int err)
@@ -122,13 +122,13 @@ static int dev_manager_del_after(struct sys_event *event, int err)
     }
     return ret;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    设备事件响应处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief device event response processing
    @param
-   			 event：设备事件
+   			 event: device event
    @return
-   @note	 设备上线和下线会动态添加到设备管理链表中，
-   			 通过dev_manager系列接口可以进行设备操作，例如：例如查找、检查在线等
+   @note The online and offline devices will be dynamically added to the device management list.
+   			 Device operations can be performed through the dev_manager series interface, such as searching, checking online, etc.
 */
 /*----------------------------------------------------------------------------*/
 int dev_status_event_filter(struct sys_event *event)
@@ -143,11 +143,11 @@ int dev_status_event_filter(struct sys_event *event)
     case DRIVER_EVENT_FROM_SD2:
         printf("DEVICE_EVENT_FROM_SD%d\n", (u32)event->arg - DRIVER_EVENT_FROM_SD0);
         if (event->u.dev.event == DEVICE_EVENT_IN) {
-            ///上线处理, 设备管理挂载
+            ///Online processing, device management mounting
             printf("DEVICE_EVENT_IN\n");
             add = (char *)event->u.dev.value;
         } else {
-            ///下线处理,设备管理卸载
+            ///Offline processing, device management uninstallation
             printf("DEVICE_EVENT_OUT\n");
             del = (char *)event->u.dev.value;
         }
@@ -157,9 +157,9 @@ int dev_status_event_filter(struct sys_event *event)
         printf("DEVICE_EVENT_FROM_OTG %d", event->u.dev.event);
         g_usb_id = ((char *)event->u.dev.value)[2] - '0';
         if (((char *)event->u.dev.value)[0] == 'h') {
-            ///是host, 准备挂载设备, usb host mount/umout
+            ///Is the host, ready to mount the device, usb host mount/umout
             if (event->u.dev.event == DEVICE_EVENT_IN) {
-                ///加入到设备管理列表
+                ///Add to device management list
                 printf("DEVICE_EVENT_IN\n");
                 add = (char *)"udisk0";
             } else {
@@ -177,7 +177,7 @@ int dev_status_event_filter(struct sys_event *event)
         break;
     }
 
-    ////dev manager add/del操作
+    ////dev manager add/del operation
     if (add) {
         err = dev_manager_add_prepare(event);
         if (!err) {
@@ -188,10 +188,10 @@ int dev_status_event_filter(struct sys_event *event)
 #endif
 #if (TCFG_DEV_UPDATE_IF_NOFILE_ENABLE == 0)
                 if (app_check_curr_task(APP_PC_TASK) == false) {
-                    ///检查设备升级
+                    ///Check for device upgrades
                     dev_update_check(add);
                 }
-#endif/*TCFG_DEV_UPDATE_IF_NOFILE_ENABLE*/
+#endif/*Tcfg dev update if nofile enable*/
             } else {
                 if (app_get_curr_task() != APP_MUSIC_TASK) {
                     vddiom_set_dynamic(TCFG_LOWPOWER_VDDIOM_LEVEL);

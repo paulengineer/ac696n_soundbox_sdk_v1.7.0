@@ -10,9 +10,9 @@
 
 
 /*************************************************************
-   此文件函数主要是虚拟rtc设备的实现
-  应用于不外挂晶振的场景,用户可以忽略实现,
-  最后的应用的接口与挂晶振的接口一致
+   This file function is mainly the implementation of virtual rtc device
+  Applied to scenarios without external crystal oscillator, users can ignore the implementation.
+  The interface of the final application is consistent with the interface of the crystal oscillator.
 **************************************************************/
 
 

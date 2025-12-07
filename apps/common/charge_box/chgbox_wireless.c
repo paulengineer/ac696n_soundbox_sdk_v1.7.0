@@ -23,35 +23,35 @@ extern void delay_2ms(int cnt);
 extern void wireless_port_set_wakeup_enable(u8 enable);
 
 ///////////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////无线充/////////////////////////////////////////////////
+////////////////////////////////Wireless charging////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////
 #if(defined TCFG_WIRELESS_ENABLE) && (TCFG_WIRELESS_ENABLE)
 
 _wireless_hdl wl_hdl;
 #define __this (&wl_hdl)
 
-static u16 wl_send_buff[10] __attribute__((aligned(4))); //10 * =20byte
+static u16 wl_send_buff[10] __attribute__((aligned(4))); //10 *=20byte
 static int wl_100ms_timer, wl_ad_timer, wl_ad_timeout;
 static u32 g_wireless_voltage;
 static u8  wl_send_over_msg, wl_init_ok;
 
-//控制充电口电压范围
+//Control charging port voltage range
 #define VOLTAGE_MIN     6100
 #define VOLTAGE_MAX     6200
 
-//取中间 (AD_OK_COUNTS-AD_CUT_COUNTS*2)计算均值（去掉头部与尾部）
+//Take the middle (AD_OK_COUNTS-AD_CUT_COUNTS*2) to calculate the mean (remove the head and tail)
 #define AD_OK_COUNTS    5
 #define AD_CUT_COUNTS   1
 
-//无线充上线检测
-#define WL_ONLINE_VOLT     3500  ///电压大于3.5才认为是有充电器放上来
+//Wireless charging online detection
+#define WL_ONLINE_VOLT     3500  ///If the voltage is greater than 3.5, it is considered that a charger is installed.
 #define WL_ONLINE_TIMES    3
 #define WL_OFFLINE_TIMES   5
 
 static u16  power_table[AD_OK_COUNTS];
 static u16  power_table_tmp[AD_OK_COUNTS];
 
-//无线充电通信的时候不能进入低功耗
+//Cannot enter low power consumption during wireless charging and communication
 static volatile u8 is_wl_comm_active = 0;
 static u8 wl_comm_idle_query(void)
 {
@@ -63,10 +63,10 @@ REGISTER_LP_TARGET(wl_comm_lp_target) = {
 };
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    timer2中断回调
-   @param    无
-   @return   无
-   @note     注意调用的所有代码需放在ram里
+/**@brief timer2 interrupt callback
+   @param None
+   @return None
+   @note Note that all the code called must be placed in ram
 */
 /*------------------------------------------------------------------------------------*/
 SEC(.chargebox_code)
@@ -97,11 +97,11 @@ static const u32 timer_div[] = {
 };
 #define MAX_TIME_CNT            0x7fff
 #define MIN_TIME_CNT            0x100
-#define WL_TIMER_UNIT_US        250  //单位us
+#define WL_TIMER_UNIT_US        250  //Unit us
 /*------------------------------------------------------------------------------------*/
-/**@brief    开启timer2模块
-   @param    无
-   @return   无
+/**@brief Enable timer2 module
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -114,7 +114,7 @@ static void wl_timer2_open(void)
 #else
     timer_clk = clk_get("timer");
 #endif
-    JL_TIMER2->CON = BIT(14);//清pending
+    JL_TIMER2->CON = BIT(14);//clear pending
     for (index = 0; index < (sizeof(timer_div) / sizeof(timer_div[0])); index++) {
         prd_cnt = WL_TIMER_UNIT_US * (timer_clk / 1000000) / timer_div[index];
         if (prd_cnt > MIN_TIME_CNT && prd_cnt < MAX_TIME_CNT) {
@@ -133,9 +133,9 @@ static void wl_timer2_open(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    关闭timer2模块
-   @param    无
-   @return   无
+/**@brief Close timer2 module
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -145,7 +145,7 @@ static void wl_timer2_close(void)
     is_wl_comm_active = 0;
 }
 
-///dcdc en IO初始化
+///dcdc en IO initialization
 static void dcdc_io_init(void)
 {
 #if TCFG_DCDC_CTRL_EN
@@ -157,10 +157,10 @@ static void dcdc_io_init(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    DCDC使能
-   @param    无
-   @return   无
-   @note     使能后才能正常充电
+/**@brief DCDC enable
+   @param None
+   @return None
+   @note Normal charging can only be achieved after enabling it
 */
 /*------------------------------------------------------------------------------------*/
 static void dcdc_set_en(u8 en)
@@ -176,9 +176,9 @@ static void dcdc_set_en(u8 en)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    无线充通信口初始化
-   @param    无
-   @return   无
+/**@brief Wireless charging port initialization
+   @param None
+   @return None
 */
 /*------------------------------------------------------------------------------------*/
 static void wpc_io_init(void)
@@ -190,9 +190,9 @@ static void wpc_io_init(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    无线充AD检测上下线IO初始化
-   @param    无
-   @return   无
+/**@brief Wireless charging AD detection online and offline IO initialization
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -229,24 +229,24 @@ static u32 wl_read_ad_io_status(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    获取无线充输入电压
-   @param    无
-   @return   无
+/**@brief Get wireless charging input voltage
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
 static u16 get_wireless_voltage(void)
 {
     u16 volt;
-    //注意分压,上下拉及外部路相关， 默认开下拉四分一
+    //Note that the voltage divider, pull-down and external circuit are related. The pull-down is turned on by default.
     volt = adc_get_voltage(TCFG_WL_AD_DET_CH) * 4;
     return volt;
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    无线充100ms调用
-   @param    无
-   @return   无
+/**@brief Wireless charging 100ms call
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -259,16 +259,16 @@ static void wireless_100ms_run_app(void *priv)
         }
         return;
     }
-    //查看是否有数据需要发送
+    //Check if there is data to send
     wireless_100ms_run();
     if (__this->info.busy) {
         wl_timer2_open();
     }
 }
 /*------------------------------------------------------------------------------------*/
-/**@brief    通过电压数组计算均值
-   @param    无
-   @return   无
+/**@brief Calculate the mean through the voltage array
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -329,9 +329,9 @@ static void wireless_ad_detect_init(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    获取无线充当前提供的电压
-   @param    无
-   @return   无
+/**@brief Get the voltage provided by the wireless terminal
+   @param None
+   @return None
    @note
 */
 /*------------------------------------------------------------------------------------*/
@@ -341,10 +341,10 @@ u16 get_wireless_power(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    无线充通信io设置
-   @param    无
-   @return   无
-   @note     供库调用，注意代码要放ram
+/**@brief wireless charging io settings
+   @param None
+   @return None
+   @note For library calls, please note that the code must be placed in RAM
 */
 /*------------------------------------------------------------------------------------*/
 SEC(.chargebox_code)
@@ -357,7 +357,7 @@ void wpc_io_set(u8 mode)
         break;
     case IO_LOW:
         gpio_direction_output(TCFG_WPC_COMM_IO, 0);
-        wl_timer2_close(); //最后一个动作后关闭
+        wl_timer2_close(); //Close after last action
         if (wl_send_over_msg) {
             app_chargebox_event_to_user(CHGBOX_EVENT_WL_DATA_OVER);
         }
@@ -368,7 +368,7 @@ void wpc_io_set(u8 mode)
         gpio_set_pull_up(TCFG_WPC_COMM_IO, 0);
         gpio_direction_output(TCFG_WPC_COMM_IO, 0);
         break;
-    case IO_OVERTURN://翻转
+    case IO_OVERTURN://flip
         io_num = TCFG_WPC_COMM_IO % IO_GROUP_NUM;
 #if(TCFG_WPC_COMM_IO <= IO_PORTA_15)
         JL_PORTA->OUT ^= BIT(io_num);
@@ -380,17 +380,17 @@ void wpc_io_set(u8 mode)
         JL_PORTD->OUT ^= BIT(io_num);
 #endif
         break;
-    case IO_DIR_IN: //高阻
+    case IO_DIR_IN: //High resistance
         gpio_direction_input(TCFG_WPC_COMM_IO);
         break;
     }
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    无线充发送一个数据包封装
-   @param    无
-   @return   无
-   @note     仅在握手阶段调用!!!
+/**@brief Wireless charging sends a data packet encapsulation
+   @param None
+   @return None
+   @note Called only during handshake phase!!!
 */
 /*------------------------------------------------------------------------------------*/
 static bool wireless_send_pack_deal(void)
@@ -420,10 +420,10 @@ static bool wireless_send_pack_deal(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    打开无线充模块
-   @param    无
-   @return   无
-   @note     检测到无线充上线时调用，发送相关的初始化指令
+/**@brief Open the wireless charging module
+   @param None
+   @return None
+   @note Called when it detects that the wireless charger is online and sends relevant initialization instructions.
 */
 /*------------------------------------------------------------------------------------*/
 void wireless_api_open(void)
@@ -436,27 +436,27 @@ void wireless_api_open(void)
 
     wireless_open(VOLTAGE_MIN, VOLTAGE_MAX);
 
-    //发送信号强度包
+    //Send signal strength packet
     get_signal_value();
     if (wireless_send_pack_deal() == false) {
         goto __err_exit;
     }
 
-    //发送身份包
+    //Send identity packet
     delay_2ms(3);
     get_identification();
     if (wireless_send_pack_deal() == false) {
         goto __err_exit;
     }
 
-    //发送配置包
+    //Send configuration package
     delay_2ms(3);
     get_configuration();
     if (wireless_send_pack_deal() == false) {
         goto __err_exit;
     }
 
-    wl_ad_det_init(0);//初始化成模拟口
+    wl_ad_det_init(0);//Initialize to analog port
     app_chargebox_event_to_user(CHGBOX_EVENT_WL_DATA_OVER);
     wl_100ms_timer = sys_timer_add(NULL, wireless_100ms_run_app, 100);
     wl_send_over_msg = 1;
@@ -468,10 +468,10 @@ __err_exit:
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    关闭无线充模块
-   @param    无
-   @return   无
-   @note     无线充下线时调用
+/**@brief Turn off the wireless charging module
+   @param None
+   @return None
+   @note Called when the wireless charger is offline
 */
 /*------------------------------------------------------------------------------------*/
 void wireless_api_close(void)
@@ -487,10 +487,10 @@ void wireless_api_close(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    无线充上线检测
-   @param    无
-   @return   无
-   @note     利用AD值检测无线充的上线
+/**@brief Wireless charging online detection
+   @param None
+   @return None
+   @note Use AD value to detect wireless charging online
 */
 /*------------------------------------------------------------------------------------*/
 static int wireless_on_det_timer;
@@ -523,7 +523,7 @@ static void wireless_online_det(void *priv)
     }
     return;
 __online_det_exit:
-    wl_ad_det_init(1);//初始化成数字口
+    wl_ad_det_init(1);//Initialize to digital port
     usr_timer_del(wireless_on_det_timer);
     wireless_on_det_timer = 0;
 }
@@ -534,7 +534,7 @@ void wireless_io_wakeup_deal(void)
         return;
     }
     if ((sys_info.status[WIRELESS_DET] == STATUS_OFFLINE) && (wireless_on_det_timer == 0)) {
-        wl_ad_det_init(0);//初始化成AD口
+        wl_ad_det_init(0);//Initialize to ad port
         wireless_on_det_timer = usr_timer_add(NULL, wireless_online_det, 5, 1);//6ms
     }
 }
@@ -548,17 +548,17 @@ void wireless_data_over_run(void)
 }
 
 /*------------------------------------------------------------------------------------*/
-/**@brief    无线充模块初始化
-   @param    无
-   @return   无
-   @note     初始化控制结构体、ad、对应的io，注册相关接口
+/**@brief Wireless charging module initialization
+   @param None
+   @return None
+   @note Initialize the control structure, ad, corresponding io, and register related interfaces
 */
 /*------------------------------------------------------------------------------------*/
 void wireless_init_api(void)
 {
-    ///注意顺序不能改变
+    ///Note that the order cannot be changed
     memset(__this, 0x0, sizeof(_wireless_hdl));
-    //AD采集初始化
+    //Ad collection initialization
     wl_ad_det_init(1);
     dcdc_io_init();
     wpc_io_init();

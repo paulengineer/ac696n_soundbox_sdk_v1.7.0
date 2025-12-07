@@ -89,12 +89,12 @@ s16 dac_buff[4 * 1024] SEC(.dac_buff);
 
 /*
 *********************************************************************
-*                  Set Dac Channel Delay Time
-* Description: 设置DAC 通道的启动延时
-* Arguments  : dac_delay_ms			启动延时(单位：ms,传0代表使用默认配置)
-*			   save_last_config_en	是否保存上一次DAC的延时配置(1:保存，0：不保存)
-* Return	 : NULL
-* Note(s)    : 该接口用于设置DAC通道启动的延时
+*Set Dac Channel Delay Time
+*Description: Set the startup delay of the DAC channel
+*Arguments: dac_delay_ms startup delay (unit: ms, passing 0 means using the default configuration)
+*save_last_config_en Whether to save the last DAC delay configuration (1: Save, 0: Do not save)
+*Return: NULL
+*Note(s): This interface is used to set the delay for starting the DAC channel
 *********************************************************************
 */
 void set_dac_start_delay_time(u16 dac_delay_ms, u8 save_last_config_en)
@@ -118,7 +118,7 @@ void set_dac_start_delay_time(u16 dac_delay_ms, u8 save_last_config_en)
     }
 }
 
-/*从audio中申请一块空间给use使用*/
+/*Apply for a space from audio for use*/
 void *app_audio_alloc_use_buff(int use_len)
 {
     void *buf = NULL;
@@ -135,7 +135,7 @@ void *app_audio_alloc_use_buff(int use_len)
     return buf;
 }
 
-/*释放从audio中申请的空间*/
+/*Release the space requested from audio*/
 void app_audio_release_use_buff(void *buf)
 {
 #if AUDIO_OUTPUT_INCLUDE_DAC
@@ -146,7 +146,7 @@ void app_audio_release_use_buff(void *buf)
 #endif
 }
 
-/*关闭audio相关模块使能*/
+/*Turn off audio related module enablement*/
 void audio_disable_all(void)
 {
     //DAC:DACEN
@@ -156,7 +156,7 @@ void audio_disable_all(void)
     //EQ:
     JL_EQ->CON0 &= ~BIT(0);
     //FFT:
-    JL_FFT->CON = BIT(1);//置1强制关闭模块，不管是否已经运算完成
+    JL_FFT->CON = BIT(1);//Set to 1 to force the module to close, regardless of whether the operation has been completed.
 }
 
 REGISTER_UPDATE_TARGET(audio_update_target) = {
@@ -181,7 +181,7 @@ static void app_audio_volume_save_do(void *priv)
         __this->save_vol_cnt = 0;
         local_irq_enable();
         log_info("VOL_SAVE\n");
-        syscfg_write(CFG_MUSIC_VOL, &app_var.music_volume, 1);//中断里不能操作vm 关中断不能操作vm
+        syscfg_write(CFG_MUSIC_VOL, &app_var.music_volume, 1);//The VM cannot be operated during interrupts. The VM cannot be operated when interrupts are turned off.
         return;
     }
     local_irq_enable();
@@ -192,7 +192,7 @@ static void app_audio_volume_change(void)
     local_irq_disable();
     __this->save_vol_cnt = 0;
     if (__this->save_vol_timer == 0) {
-        __this->save_vol_timer = sys_timer_add(NULL, app_audio_volume_save_do, 1000);//中断里不能操作vm 关中断不能操作vm
+        __this->save_vol_timer = sys_timer_add(NULL, app_audio_volume_save_do, 1000);//The VM cannot be operated during interrupts. The VM cannot be operated when interrupts are turned off.
     }
     local_irq_enable();
 }
@@ -451,13 +451,13 @@ void app_audio_set_volume(u8 state, s8 volume, u8 fade)
         }
 #if (SYS_VOL_TYPE == VOL_TYPE_ANALOG)
         /*
-         *SYS_VOL_TYPE == VOL_TYPE_ANALOG的时候，
-         *将通话音量最大值按照手机通话的音量等级进行等分
-         *由于等级不匹配，会出现对应有些等级没有一一对应
-         *的情况，如果在意，建议使用以下其中一种：
-         *#define TCFG_CALL_USE_DIGITAL_VOLUME	1
-         *#define SYS_VOL_TYPE 	VOL_TYPE_AD
-         *#define SYS_VOL_TYPE 	VOL_TYPE_DIGITAL
+         *SYS_VOL_TYPE == VOL_TYPE_ANALOG,
+         *Divide the maximum call volume into equal parts according to the volume level of mobile phone calls
+         *Due to level mismatch, there will be no one-to-one correspondence for some levels.
+         *, if you care, it is recommended to use one of the following:
+         *#define TCFG_CALL_USE_DIGITAL_VOLUME 1
+         *#define SYS_VOL_TYPE VOL_TYPE_AD
+         *#define SYS_VOL_TYPE VOL_TYPE_DIGITAL
          */
         volume = app_var.aec_dac_gain * app_var.call_volume / 15;
 #endif/*SYS_VOL_TYPE == VOL_TYPE_ANALOG*/
@@ -869,13 +869,13 @@ void app_audio_state_switch(u8 state, s16 max_volume)
     __this->state = state;
 #if TCFG_CALL_USE_DIGITAL_VOLUME
     if (__this->state == APP_AUDIO_STATE_CALL) {
-        /*调数字音量的时候，模拟音量定最大*/
+        /*When adjusting the digital volume, the analog volume is set to the maximum*/
         audio_dac_vol_set(TYPE_DAC_AGAIN, BIT(0) | BIT(1), max_volume, 1);
         audio_dac_vol_set(TYPE_DAC_DGAIN, BIT(0) | BIT(1), 0, 1);
     }
 #endif
 
-    /*限制最大音量*/
+    /*Limit maximum volume*/
     __this->digital_volume = DEFAULT_DIGTAL_VOLUME;
     __this->max_volume[state] = max_volume;
 
@@ -969,7 +969,7 @@ void dac_power_off(void)
     audio_dac_close(&dac_hdl);
 }
 /*
- *自定义dac上电延时时间，具体延时多久应通过示波器测量
+ *Customize the DAC power-on delay time. The specific delay should be measured with an oscilloscope.
  */
 #if 1
 void dac_power_on_delay()
@@ -987,8 +987,8 @@ void dac_power_on_delay()
 //#define LADC_CAPLESS_INFO_DEBUG
 #ifdef LADC_CAPLESS_INFO_DEBUG
 /*
- * adcdso:正负1000之内
- * dacr32(正常范围:稳定在正负28000之内)
+ *adcdso: within plus or minus 1,000
+ *dacr32 (normal range: stable within plus or minus 28,000)
  */
 void ladc_capless_info(s16 adcdso, s32 dacr32, s32 pout, s32 tmps8)
 {
@@ -1007,7 +1007,7 @@ static void mic_capless_feedback_toggle(u8 toggle);
 
 #define MIC_CAPLESS_ADJUST_BUD_DEFAULT	0
 #define MIC_CAPLESS_ADJUST_BUD			100
-/*不支持自动校准，使用快速收敛*/
+/*Automatic calibration is not supported, use fast convergence*/
 #if TCFG_MC_BIAS_AUTO_ADJUST
 u8	mic_capless_adjust_bud = MIC_CAPLESS_ADJUST_BUD_DEFAULT;
 #else
@@ -1019,16 +1019,16 @@ s16 read_capless_DTB(void)
     s16 dacr32 = 32767;
     int ret = syscfg_read(CFG_DAC_DTB, &dacr32, 2);
     printf("cfg DAC_DTB:%d,ret = %d\n", dacr32, ret);
-    /*没有记忆值,使用默认值*/
+    /*No memory value, use default value*/
     if (ret != 2) {
-        /*没有收敛值的时候，使用快速收敛*/
+        /*When there is no convergence value, use fast convergence*/
         //printf("DAC_DTB NULL,use fast feedback");
         mic_capless_adjust_bud = MIC_CAPLESS_ADJUST_BUD;
         /*
-         *未初始化状态，返回默认收敛值。可以通过修改默认收敛值，使其
-         *接近最终收敛值，来加快预收敛时间。比如最终收敛值是-2500，则
-         *可以把默认收敛值设置成-2000左右，因为不同的样机稍微有点小差
-         *异，所以这个值不用那么精确，只要差不多就行了。
+         *Uninitialized state, returns the default convergence value. You can modify the default convergence value to make it
+         *Close to the final convergence value to speed up the pre-convergence time. For example, if the final convergence value is -2500, then
+         *You can set the default convergence value to about -2000, because different prototypes have slight differences.
+         *are different, so this value does not need to be so precise, as long as it is almost the same.
          */
         return 32767;
     }
@@ -1048,13 +1048,13 @@ s16 read_vm_capless_DTB(void)
 
 s16 save_dacr32 = DACR32_DEFAULT;
 static u8 adjust_complete = 0;
-static u16 dtb_step_limit = 0; /*dtb收敛步进限制*/
+static u16 dtb_step_limit = 0; /*Dtb convergence step limit*/
 void save_capless_DTB()
 {
     s16 diff;
     //printf("save_capless_DTB\n");
     if ((save_dacr32 != DACR32_DEFAULT) && adjust_complete) {
-        /*比较是否需要更新配置*/
+        /*Compare whether configuration needs to be updated*/
         s16 cfg_dacr32 = read_vm_capless_DTB();
         adjust_complete = 0;
         diff = save_dacr32 - cfg_dacr32;
@@ -1102,7 +1102,7 @@ void ladc_capless_adjust_post(s32 dacr32, u8 begin)
             if (adjust_complete == 0) {
                 save_dacr32 = dacr32;
             }
-            /*调整稳定*/
+            /*Adjust stable*/
             if ((dacr32_diff > -DIFF_RANGE) && (dacr32_diff < DIFF_RANGE)) {
                 log_info("adjust_OK:%d\n", dacr32);
                 adjust_complete = 1;
@@ -1116,7 +1116,7 @@ void ladc_capless_adjust_post(s32 dacr32, u8 begin)
 #endif
 
 /*
- *dac快速校准
+ *DAC quick calibration
  */
 //#define DAC_TRIM_FAST_EN
 #ifdef DAC_TRIM_FAST_EN
@@ -1128,7 +1128,7 @@ u8 dac_trim_fast_en()
 
 
 /*
- *capless模式一开始不要的数据包数量
+ *The number of packets that are not required at the beginning in capless mode
  */
 u16 get_ladc_capless_dump_num(void)
 {
@@ -1136,7 +1136,7 @@ u16 get_ladc_capless_dump_num(void)
 }
 
 /*
- *mic省电容模式自动收敛
+ *mic capacitor saving mode automatically converges
  */
 u8 mic_capless_feedback_sw = 0;
 static u8 audio_mc_idle_query(void)
@@ -1148,7 +1148,7 @@ REGISTER_LP_TARGET(audio_mc_device_lp_target) = {
     .is_idle = audio_mc_idle_query,
 };
 
-/*快调慢调边界*/
+/*Fast and slow border*/
 u16 get_ladc_capless_bud(void)
 {
     //printf("mc_bud:%d",mic_capless_adjust_bud);
@@ -1169,7 +1169,7 @@ int audio_mic_capless_feedback_control(u8 en, u16 sr)
 }
 
 OS_SEM mc_sem;
-/*收敛的前提是偏置电压合法*/
+/*The prerequisite for convergence is that the bias voltage is legal*/
 static void mic_capless_feedback_toggle(u8 toggle)
 {
     int ret = 0;
@@ -1215,9 +1215,9 @@ void mic_capless_auto_adjust_exit()
     mic_analog_close(&adc_data);
 }
 
-/*AC696x系列只支持高压模式*/
-#define MIC_BIAS_HIGH_UPPER_LIMIT	200	/*高压上限：2.00v*/
-#define MIC_BIAS_HIGH_LOWER_LIMIT	135	/*高压下限：1.35v*/
+/*A c696x series only supports high voltage mode*/
+#define MIC_BIAS_HIGH_UPPER_LIMIT	200	/*High voltage upper limit: 2.00v*/
+#define MIC_BIAS_HIGH_LOWER_LIMIT	135	/*High voltage lower limit: 1.35v*/
 
 #define ADC_MIC_IO			IO_PORTA_01
 #define ADC_MIC_CH			AD_CH_PA1
@@ -1226,11 +1226,11 @@ void mic_capless_auto_adjust_exit()
 
 
 /*
- *return -1:非省电容模式
- *return -2:校准失败
- *return -3:麦掉线（坏了或者没焊接）
- *return  0:默认值合法，不用校准
- *return  1:默认值非法，启动校准
+ *return -1: non-capacitor saving mode
+ *return -2: Calibration failed
+ *return -3: The microphone is offline (broken or not soldered)
+ *return 0: The default value is legal, no calibration is required
+ *return 1: The default value is illegal, start calibration
  */
 #define MC_ERR_MODE			-1
 #define MC_ERR_TRIM_FAIL	-2
@@ -1256,7 +1256,7 @@ s8 mic_capless_auto_adjust(void)
 
     log_info("mic_bias idx:%d,rsel:%d\n", mic_bias_idx, mic_bias_tab[mic_bias_idx]);
 
-    /*采样MIC_port(PA1)的偏置电压值*/
+    /*Sampling the bias voltage value of mic port (p a1)*/
     JL_PORTA->DIE &= ~BIT(1);
     JL_PORTA->DIR |=  BIT(1);
     JL_PORTA->PU  &= ~BIT(1);
@@ -1265,14 +1265,14 @@ s8 mic_capless_auto_adjust(void)
 
 #if 0
     /*
-     *调试使用
-     *如果mic的偏置电压mic_bias_val稳定，则表示延时足够，否则加大延时知道电压值稳定
+     *Debug use
+     *If the bias voltage mic_bias_val of the mic is stable, it means that the delay is sufficient. Otherwise, increase the delay until the voltage value is stable.
      */
     while (1) {
         wdt_clear();
         MIC_BIAS_RSEL(mic_bias_tab[mic_bias_idx]);
-        delay_2ms(50);//延时等待偏置电压稳定
-        mic_bias_val = adc_get_voltage(ADC_MIC_CH) / 10;
+        delay_2ms(50);//Delay to wait for the bias voltage to stabilize
+        mic_bias_val = adc_get_voltage(ADC_MIC_CH) /10;
         log_info("mic_bias_val:%d,idx:%d,rsel:%d\n", mic_bias_val, mic_bias_idx, mic_bias_tab[mic_bias_idx]);
     }
 #endif
@@ -1281,13 +1281,13 @@ s8 mic_capless_auto_adjust(void)
 #if TCFG_MC_MIC_ONLINE_CHECK_EN
     u8 tmp_rsel_idx = 1;
     MIC_BIAS_RSEL(mic_bias_tab[tmp_rsel_idx]);
-    delay_2ms(25);//延时等待偏置电压稳定
+    delay_2ms(25);//Delay waiting for the bias voltage to stabilize
     u16 mic_bias_val_0 = adc_get_voltage(ADC_MIC_CH);
     log_info("mic_bias_val:%d,idx:%d,rsel:%d\n", mic_bias_val_0, tmp_rsel_idx, mic_bias_tab[mic_bias_idx]);
 
     tmp_rsel_idx = 16;
     MIC_BIAS_RSEL(mic_bias_tab[tmp_rsel_idx]);
-    delay_2ms(25);//延时等待偏置电压稳定
+    delay_2ms(25);//Delay waiting for the bias voltage to stabilize
     u16 mic_bias_val_1 = adc_get_voltage(ADC_MIC_CH);
     log_info("mic_bias_val:%d,idx:%d,rsel:%d\n", mic_bias_val_1, tmp_rsel_idx, mic_bias_tab[mic_bias_idx]);
     u16 mic_bias_val_diff = __builtin_abs(mic_bias_val_0 - mic_bias_val_1);
@@ -1308,40 +1308,40 @@ s8 mic_capless_auto_adjust(void)
         log_info("mic_bias_val:%d,idx:%d,rsel:%d\n", mic_bias_val, mic_bias_idx, mic_bias_tab[mic_bias_idx]);
 
         if (mic_bias_val < bias_lower_limit) {
-            /*电压偏小，调小内部上拉偏置*/
+            /*The voltage is too low, adjust the internal pull-up bias.*/
             mic_bias_compare |= BIT(0);
             mic_bias_idx++;
             if (mic_bias_idx >= sizeof(mic_bias_tab)) {
                 log_error("mic_bias_auto_adjust faild 0\n");
-                /*校准失败，使用快速收敛*/
+                /*Calibration failed, use fast convergence*/
                 //mic_capless_adjust_bud = MIC_CAPLESS_ADJUST_BUD;
                 ret = -2;
                 //break;
             }
         } else if (mic_bias_val > bias_upper_limit) {
-            /*电压偏大，调大内部上拉偏置*/
+            /*The voltage is too high, increase the internal pull-up bias.*/
             mic_bias_compare |= BIT(1);
             if (mic_bias_idx) {
                 mic_bias_idx--;
             } else {
                 log_error("mic_bias_auto_adjust faild 1\n");
-                /*校准失败，使用快速收敛*/
+                /*Calibration failed, use fast convergence*/
                 //mic_capless_adjust_bud = MIC_CAPLESS_ADJUST_BUD;
                 ret = -2;
                 //break;
             }
         } else {
             if (mic_bias_compare) {
-                /*超出范围，调整过的值,保存*/
+                /*Out of range, adjusted value, save*/
                 adc_data.mic_bias_res = mic_bias_idx;
                 log_info("mic_bias_adjust ok,idx:%d,rsel:%d\n", mic_bias_idx, mic_bias_tab[mic_bias_idx]);
-                /*记住校准过的值*/
+                /*Remember calibrated values*/
                 ret = syscfg_write(CFG_MC_BIAS, &adc_data.mic_bias_res, 1);
                 log_info("mic_bias_adjust save ret = %d\n", ret);
                 ret = 1;
             }
 
-            /*原本的MICLDO档位不合适，保存新的MICLDO档位*/
+            /*The original micldo file is not suitable, save the new micldo file.*/
             if (err_cnt) {
                 adc_data.mic_ldo_vsel = mic_ldo_idx;
                 log_info("mic_ldo_vsel fix:%d\n", adc_data.mic_ldo_vsel);
@@ -1355,24 +1355,24 @@ s8 mic_capless_auto_adjust(void)
         }
 
         /*
-         *当前MICLDO分不出合适的偏置电压
-         * 选择1、修改MICLDO档位，重新校准
-         * 选择2、直接退出，跳出自动校准
+         *Currently MICLDO cannot distinguish the appropriate bias voltage
+         *Select 1, modify the MICLDO gear and recalibrate
+         *Select 2, exit directly and jump out of automatic calibration
          */
         if ((mic_bias_compare == (BIT(0) | BIT(1))) || (ret == -2)) {
             log_info("mic_bias_trim err,adjust micldo vsel\n");
             ret = 0;
-#if 1	/*选择1*/
-            /*从0开始遍历查询*/
+#if 1	/*Choose 1*/
+            /*Traverse the query starting from 0*/
             if (err_cnt) {
                 mic_ldo_idx++;
             }
             err_cnt++;
-            /*跳过默认的ldo电压档*/
+            /*Skip the default ldo voltage level*/
             if (mic_ldo_idx == adc_data.mic_ldo_vsel) {
                 mic_ldo_idx++;
             }
-            /*遍历结束，没有合适的MICLDO电压档*/
+            /*The traversal ends, there is no suitable micldo voltage file*/
             if (mic_ldo_idx > 3) {
                 log_info("mic_bias_adjust tomeout\n");
                 mic_capless_adjust_bud = MIC_CAPLESS_ADJUST_BUD;
@@ -1381,13 +1381,13 @@ s8 mic_capless_auto_adjust(void)
             }
             log_info("mic_ldo_idx:%d", mic_ldo_idx);
             MIC_LDO_SEL(mic_ldo_idx);
-            /*修改MICLDO电压档，等待电压稳定*/
+            /*Modify the micldo voltage profile and wait for the voltage to stabilize*/
             os_time_dly(20);
-            /*复位偏置电阻档位*/
+            /*Reset bias resistor position*/
             mic_bias_idx = adc_data.mic_bias_res;
-            /*复位校准标志位*/
+            /*Reset calibration flag*/
             mic_bias_compare = 0;
-#else	/*选择2*/
+#else	/*Choice 2*/
             log_info("mic_bias_trim err,break loop\n");
             mic_capless_adjust_bud = MIC_CAPLESS_ADJUST_BUD;
             ret = -3;
@@ -1401,10 +1401,10 @@ s8 mic_capless_auto_adjust(void)
 #endif
 
 /*
- *检查mic偏置是否需要校准,以下情况需要重新校准：
- *1、power on reset
- *2、vm被擦除
- *3、每次开机都校准
+ *Check whether the mic offset needs to be calibrated. Recalibration is required in the following situations:
+ *1.power on reset
+ *2. VM is erased
+ *3. Calibrate every time you turn on the computer
  */
 extern u8 power_reset_src;
 u8 mc_bias_adjust_check()
@@ -1437,7 +1437,7 @@ u8 mc_bias_adjust_check()
 }
 
 #if TCFG_MC_DTB_STEP_LIMIT
-/*获取省电容mic收敛信息配置*/
+/*Obtain the capacitor-saving mic convergence information configuration*/
 int get_mc_dtb_step_limit(void)
 {
     return dtb_step_limit;
@@ -1445,11 +1445,11 @@ int get_mc_dtb_step_limit(void)
 #endif /*TCFG_MC_DTB_STEP_LIMIT*/
 
 /*
- *pos = 1:dac trim begin
+ *pos = 1: dac trim begin
  *pos = 2:dac trim end
- *pos = 3:dac已经trim过(开机)
- *pos = 4:dac已经读取过变量(过程)
- *pos = 5:dac已经trim过(开机,dac模块初始化)
+ *pos = 3: dac has been trimmed (power on)
+ *pos = 4: dac has read the variable (process)
+ *pos = 5: dac has been trimmed (power on, dac module initialized)
  */
 extern void audio_dac2micbias_en(struct audio_dac_hdl *dac, u8 en);
 void _audio_dac_trim_hook(u8 pos)
@@ -1466,7 +1466,7 @@ void _audio_dac_trim_hook(u8 pos)
         if (ret >= 0) {
             mic_capless_feedback_toggle(1);
         } else {
-            /*校准出错的时候不做预收敛*/
+            /*No pre-convergence is performed when calibration error occurs*/
             log_info("auto_adjust err:%d\n", ret);
         }
         return;
@@ -1494,9 +1494,9 @@ void _audio_dac_trim_hook(u8 pos)
                 return;
             }
             /*
-             *预收敛条件：
-             *1、开机检查发现mic的偏置非法，则校准回来，同时重新收敛,比如中途更换mic头的情况
-             *2、收敛值丢失（vm被擦除），重新收敛一次(前提是校准成功)
+             *Pre-convergence conditions:
+             *1. If the power-on check finds that the mic offset is illegal, calibrate it back and re-converge at the same time, such as when the mic head is replaced midway.
+             *2. The convergence value is lost (vm is erased), converge again (provided the calibration is successful)
              */
             if ((ret == 1) || ((ret == 0) && (read_vm_capless_DTB() == DACR32_DEFAULT))) {
                 audio_dac2micbias_en(&dac_hdl, 1);
@@ -1545,9 +1545,9 @@ void _audio_adc_irq_hook(void)
 
 
 /*******************************************************
-* Function name	: app_audio_output_init
-* Description	: 音频输出设备初始化
-* Return        : None
+*Function name: app_audio_output_init
+*Description: Audio output device initialization
+*Return: None
 ********************* -HB ******************************/
 void app_audio_output_init(void)
 {
@@ -1556,7 +1556,7 @@ void app_audio_output_init(void)
 #endif
 #if AUDIO_OUTPUT_INCLUDE_DAC
 #if TCFG_MIC_CAPLESS_ENABLE
-    /*初始化DAC_DTB*/
+    /*Initialize dac dtb*/
     s16 dacr32 = read_capless_DTB();
     audio_dac_set_capless_DTB(&dac_hdl, dacr32);
 #endif/*TCFG_MIC_CAPLESS_ENABLE*/
@@ -1580,29 +1580,29 @@ void app_audio_output_init(void)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_sync_buff_init
-* Description	: 设置音频输出设备同步功能 buf
-* Parameter		:
-*   @sync_buff		buf 起始地址
-*   @len       		buf 长度
-* Return        : None
+*Function name: app_audio_output_sync_buff_init
+*Description: Set the audio output device synchronization function buf
+*Parameter:
+*@sync_buff buf starting address
+*@len buf length
+*Return: None
 ********************* -HB ******************************/
 void app_audio_output_sync_buff_init(void *sync_buff, int len)
 {
 #if AUDIO_OUTPUT_INCLUDE_DAC
-    /*音频同步DA端buffer设置*/
+    /*Audio synchronization DA side buffer setting*/
     /*audio_output_dac_sync_buff_init(sync_buff, len);*/
 #endif
 }
 
 
 /*******************************************************
-* Function name	: app_audio_output_samplerate_select
-* Description	: 将输入采样率与输出采样率进行匹配对比
-* Parameter		:
-*   @sample_rate    输入采样率
-*   @high:          0 - 低一级采样率，1 - 高一级采样率
-* Return        : 匹配后的采样率
+*Function name: app_audio_output_samplerate_select
+*Description: Match and compare the input sampling rate with the output sampling rate
+*Parameter:
+*@sample_rate input sampling rate
+*   @high: 0 -lower sampling rate, 1 -higher sampling rate
+*Return: sampling rate after matching
 ********************* -HB ******************************/
 int app_audio_output_samplerate_select(u32 sample_rate, u8 high)
 {
@@ -1610,11 +1610,11 @@ int app_audio_output_samplerate_select(u32 sample_rate, u8 high)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_samplerate_set
-* Description	: 设置音频输出设备的采样率
-* Parameter		:
-*   @sample_rate	采样率
-* Return        : 0 success, other fail
+*Function name: app_audio_output_samplerate_set
+*Description: Set the sampling rate of the audio output device
+*Parameter:
+*@sample_rate sampling rate
+*Return: 0 success, other fail
 ********************* -HB ******************************/
 int app_audio_output_samplerate_set(int sample_rate)
 {
@@ -1625,9 +1625,9 @@ int app_audio_output_samplerate_set(int sample_rate)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_samplerate_get
-* Description	: 获取音频输出设备的采样率
-* Return        : 音频输出设备的采样率
+*Function name: app_audio_output_samplerate_get
+*Description: Get the sampling rate of the audio output device
+*Return: The sampling rate of the audio output device
 ********************* -HB ******************************/
 int app_audio_output_samplerate_get(void)
 {
@@ -1638,9 +1638,9 @@ int app_audio_output_samplerate_get(void)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_mode_get
-* Description	: 获取当前硬件输出模式
-* Return        : 输出模式
+*Function name: app_audio_output_mode_get
+*Description: Get the current hardware output mode
+*Return: output mode
 ********************* -HB ******************************/
 int app_audio_output_mode_get(void)
 {
@@ -1651,9 +1651,9 @@ int app_audio_output_mode_get(void)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_mode_set
-* Description	: 设置当前硬件输出模式
-* Return        : 0 success, other fail
+*Function name: app_audio_output_mode_set
+*Description: Set the current hardware output mode
+*Return: 0 success, other fail
 ********************* -HB ******************************/
 int app_audio_output_mode_set(u8 output)
 {
@@ -1664,9 +1664,9 @@ int app_audio_output_mode_set(u8 output)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_channel_get
-* Description	: 获取音频输出设备输出通道数
-* Return        : 通道数
+*Function name: app_audio_output_channel_get
+*Description: Get the number of output channels of the audio output device
+*Return: Number of channels
 ********************* -HB ******************************/
 int app_audio_output_channel_get(void)
 {
@@ -1679,11 +1679,11 @@ int app_audio_output_channel_get(void)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_channel_set
-* Description	: 设置音频输出设备输出通道数
-* Parameter		:
-*   @channel       	通道数
-* Return        : 0 success, other fail
+*Function name: app_audio_output_channel_set
+*Description: Set the number of output channels of the audio output device
+*Parameter:
+*@channel number of channels
+*Return: 0 success, other fail
 ********************* -HB ******************************/
 int app_audio_output_channel_set(u8 channel)
 {
@@ -1694,12 +1694,12 @@ int app_audio_output_channel_set(u8 channel)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_write
-* Description	: 向音频输出设备写入需要输出的音频数据
-* Parameter		:
-*   @buf			写入音频数据的起始地址
-*   @len			写入音频数据的长度
-* Return        : 成功写入的长度
+*Function name: app_audio_output_write
+*Description: Write the audio data that needs to be output to the audio output device
+*Parameter:
+*@buf The starting address of writing audio data
+*@len length of written audio data
+*Return: the length of successful writing
 ********************* -HB ******************************/
 int app_audio_output_write(void *buf, int len)
 {
@@ -1713,9 +1713,9 @@ int app_audio_output_write(void *buf, int len)
 
 
 /*******************************************************
-* Function name	: app_audio_output_start
-* Description	: 音频输出设备输出打开
-* Return        : 0 success, other fail
+*Function name: app_audio_output_start
+*Description: Audio output device output is turned on
+*Return: 0 success, other fail
 ********************* -HB ******************************/
 int app_audio_output_start(void)
 {
@@ -1726,9 +1726,9 @@ int app_audio_output_start(void)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_stop
-* Description	: 音频输出设备输出停止
-* Return        : 0 success, other fail
+*Function name: app_audio_output_stop
+*Description: Audio output device output stops
+*Return: 0 success, other fail
 ********************* -HB ******************************/
 int app_audio_output_stop(void)
 {
@@ -1739,11 +1739,11 @@ int app_audio_output_stop(void)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_reset
-* Description	: 音频输出设备重启
-* Parameter		:
-*   @msecs       	重启时间 ms
-* Return        : 0 success, other fail
+*Function name: app_audio_output_reset
+*Description: Audio output device restarts
+*Parameter:
+*@msecs Restart time ms
+*Return: 0 success, other fail
 ********************* -HB ******************************/
 int app_audio_output_reset(u32 msecs)
 {
@@ -1754,10 +1754,10 @@ int app_audio_output_reset(u32 msecs)
 }
 
 /*******************************************************
-* Function name	: app_audio_output_get_cur_buf_points
-* Description	: 获取当前音频输出buf还可以输出的点数
-* Parameter		:
-* Return        : 还可以输出的点数
+*Function name: app_audio_output_get_cur_buf_points
+*Description: Get the number of points that the current audio output buf can also output.
+*Parameter:
+*Return: The number of points that can still be output
 ********************* -HB ******************************/
 int app_audio_output_get_cur_buf_points(void)
 {

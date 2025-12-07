@@ -7,59 +7,59 @@
 #include "equalloudness/loudness_api.h"
 
 typedef struct _equalloudness_open_parm {
-    u16 sr;               //采样率
-    u8 channel;           //通道数
-    u8 threadhold_vol;    //触发等响度软件数字音量阈值
+    u16 sr;               //Sampling rate
+    u8 channel;           //Number of channels
+    u8 threadhold_vol;    //Trigger equal loudness software digital volume threshold
 
-    int (*alpha_cb)(float *alpha, u8 *volume, u8 threadhold_vol);//该函数根据，系统软件的数字音量,参数返回 alpha值
+    int (*alpha_cb)(float *alpha, u8 *volume, u8 threadhold_vol);//This function returns the alpha value based on the digital volume of the system software.
 } equalloudness_open_parm;
 
 typedef struct _equalloudness_update_parm {
-    u8 threadhold_vol;    //触发等响度软件数字音量阈值
+    u8 threadhold_vol;    //Trigger equal loudness software digital volume threshold
 } equalloudness_update_parm;
 
 
 typedef struct _equalloudness_hdl {
-    void *work_buf;       //软件等响度 运行句柄及buf
-    OS_MUTEX mutex;       //互斥锁
+    void *work_buf;       //Software equal loudness running handle and buf
+    OS_MUTEX mutex;       //mutex lock
 
-    /*输出的偏移*/
-    u32 out_buf_size;     //输出buf大小
-    s16 *out_buf;         //输出buf地址
-    u32 out_points;       //当前已输出的点数
-    u32 out_total;        //输出buf总点数
+    /*output offset*/
+    u32 out_buf_size;     //Output buf size
+    s16 *out_buf;         //Output buf address
+    u32 out_points;       //The number of points currently output
+    u32 out_total;        //Output the total points of buf
 
-    void *buf;            //输入buf
-    cbuffer_t cbuf;       //软件等响度，每次处理固定长度的数据，此处使用cbuf管理输入
-    u8 init_ok: 1;        //是否初始化完成
-    u8 prev_vol;          //记录当前数据流入的数字音量
+    void *buf;            //Enter buf
+    cbuffer_t cbuf;       //The software equals loudness and processes fixed-length data each time. Here, cbuf is used to manage the input.
+    u8 init_ok: 1;        //Is initialization completed?
+    u8 prev_vol;          //Record the digital volume of the current data flowing in
 
-    equalloudness_open_parm o_parm;   //打开时，传入参数
+    equalloudness_open_parm o_parm;   //When opening, pass in parameters
 
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
 } equal_loudness_hdl;
 
 /*----------------------------------------------------------------------------*/
-/**@brief    audio_equal_loudness_open, 等响度 打开
-   @param    *_parm: 等响度初始化参数，详见结构体equalloudness_open_parm
-   @return   等响度句柄
+/**@brief audio_equal_loudness_open, equal loudness open
+   @param *_parm: equal loudness initialization parameters, see the structure equalloudness_open_parm for details
+   @return equal loudness handle
    @note
 */
 /*----------------------------------------------------------------------------*/
 equal_loudness_hdl *audio_equal_loudness_open(equalloudness_open_parm *_parm);
 /*----------------------------------------------------------------------------*/
-/**@brief   audio_equal_loudness_parm_update 等响度 参数更新
-   @param    cmd:命令
-   @param    *_parm:参数指针
-   @return   0：成功  -1: 失败
+/**@brief audio_equal_loudness_parm_update equal loudness parameter update
+   @param cmd: command
+   @param *_parm: parameter pointer
+   @return 0: success -1: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
 int audio_equal_loudness_parm_update(equal_loudness_hdl *_hdl, u32 cmd, equalloudness_update_parm *_parm);
 /*----------------------------------------------------------------------------*/
-/**@brief   audio_equal_loudness_close 等响度关闭处理
-   @param    _hdl:句柄
-   @return  0:成功  -1：失败
+/**@brief audio_equal_loudness_close equal loudness close processing
+   @param _hdl: handle
+   @return 0: success -1: failure
    @note
 */
 /*----------------------------------------------------------------------------*/

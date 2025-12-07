@@ -39,26 +39,26 @@ static struct rtc_ui_opr *__this = NULL;
 /* static int test_timer =0; */
 
 /************************************************************
-                         电池控件事件
+                         Battery control events
  ************************************************************/
 
 static void battery_timer(void *priv)
 {
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
     int id = (int)(priv);
     static u8 percent = 0;
     static u8 percent_last = 0;
-    if (1 || get_charge_online_flag()) { //充电时候图标动态效果
+    if (1 || get_charge_online_flag()) { //Dynamic effect of icon during charging
         if (percent > get_vbat_percent()) {
             percent = 0;
         }
-        ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标
+        ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons
         percent += 20;
     } else {
 
         percent = get_vbat_percent();
         if (percent != percent_last) {
-            ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标,需要工具设置
+            ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons, tool settings are required
             percent_last = percent;
         }
 
@@ -69,13 +69,13 @@ static int battery_onchange(void *ctr, enum element_change_event e, void *arg)
 {
     struct ui_battery *battery = (struct ui_battery *)ctr;
     static u32 timer = 0;
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
 
     switch (e) {
     case ON_CHANGE_INIT:
         ui_battery_set_level(battery, get_vbat_percent(), incharge);
         if (!timer) {
-            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //传入的id就是BT_BAT
+            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //The incoming id is bt bat
         }
         break;
     case ON_CHANGE_FIRST_SHOW:
@@ -124,7 +124,7 @@ static void timer_add_update(void *p)
 
 
 /************************************************************
-                         时钟主页窗口控件
+                         Clock Home Window Control
  ************************************************************/
 static int clock_mode_onchange(void *ctr, enum element_change_event e, void *arg)
 {
@@ -151,7 +151,7 @@ static int clock_mode_onchange(void *ctr, enum element_change_event e, void *arg
 
 
         /*
-         * 注册APP消息响应
+         *Register APP message response
          */
         break;
     case ON_CHANGE_RELEASE:
@@ -192,7 +192,7 @@ REGISTER_UI_EVENT_HANDLER(ID_WINDOW_CLOCK)
 
 
 /************************************************************
-                         时钟显示界面的布局控件
+                         Layout controls of the clock display interface
  ************************************************************/
 
 
@@ -254,7 +254,7 @@ REGISTER_UI_EVENT_HANDLER(CLOCK_LAYOUT)
 
 
 /************************************************************
-                         时钟显示菜单的列表控件
+                         List control for clock display menu
  ************************************************************/
 static int clock_menu_list_onkey(void *ctr, struct element_key_event *e)
 {
@@ -293,7 +293,7 @@ REGISTER_UI_EVENT_HANDLER(CLOCK_MENU_LIST)
 
 
 /************************************************************
-                         时钟音量设置布局控件
+                         Clock volume setting layout control
  ************************************************************/
 static u16 vol_timer = 0;
 static void clock_vol_lay_timeout(void *p)
@@ -396,7 +396,7 @@ REGISTER_UI_EVENT_HANDLER(CLOCK_VOL_LAYOUT)
   .ontouch = NULL,
 };
 
-/***************************** 时间显示控件初始化 ************************************/
+/***************************** Time display control initialization ************************************/
 static int clock_timer_show_onchange(void *ctr, enum element_change_event e, void *arg)
 {
     struct ui_time *time = (struct ui_time *)ctr;
@@ -432,7 +432,7 @@ REGISTER_UI_EVENT_HANDLER(CLOCK_TIME_HMS)
 
 
 
-/***************************** 日期时间设置 ************************************/
+/***************************** Date and time settings ************************************/
 struct time_setting {
     const char *mark;
     u32 time_id;
@@ -446,12 +446,12 @@ static  struct time_setting time_set_table[] = {
     {"min",   CLOCK_TIMER_MINUTE, 0},
     {"sec",   CLOCK_TIMER_SECOND, 0},
 };
-enum sw_dir { /* 切换方向 */
+enum sw_dir { /* Switch direction */
     DIR_NEXT = 1,
     DIR_PREV,
     DIR_SET,
 };
-enum set_mod { /* 加减时间方向 */
+enum set_mod { /* Addition and subtraction time direction */
     MOD_ADD = 1,
     MOD_DEC,
     MOD_SET,
@@ -468,7 +468,7 @@ static void get_sys_time(struct sys_time *time)
     /* printf("get_sys_time : %d-%d-%d,%d:%d:%d\n", time->year, time->month, time->day, time->hour, time->min, time->sec); */
     dev_close(fd);
 }
-static u16 time_set_p = 0xff; /* time_set_table的当前设置指针 */
+static u16 time_set_p = 0xff; /* Current setting pointer of Time set table */
 static u8 __time_search_by_mark(const char *mark)
 {
     u16 p = 0;
@@ -532,7 +532,7 @@ static u8 __time_set_reset(void)
 
     time_set_p = 0xff;
     /*
-     * 此处应该读取系统RTC时间
+     *The system RTC time should be read here
      */
     get_sys_time(&time);
 
@@ -550,7 +550,7 @@ static u8 __is_leap_year(u16 year)
 {
     return (((year % 4) == 0 && (year % 100) != 0) || ((year % 400) == 0));
 }
-static u8 __time_update_show(u8 pos) /* 更新单个时间控件的时间 */
+static u8 __time_update_show(u8 pos) /* Update the time of a single time control */
 {
     struct utime t;
     t.year  = time_set_table[0].time_value;
@@ -723,18 +723,18 @@ static u8 __time_set_value(enum set_mod mod, u16 value)
                     day = 28;
                 }
                 time_set_table[2].time_value = day;
-                __time_update_show(2); /* 调整day数值显示 */
+                __time_update_show(2); /* Adjust day value display */
             }
 
         } else {
             if (day > leap_month_table[month - 1]) {
                 day = leap_month_table[month - 1];
                 time_set_table[2].time_value = day;
-                __time_update_show(2); /* 调整day数值显示 */
+                __time_update_show(2); /* Adjust day value display */
             }
         }
     }
-    __time_update_show(time_set_p); /* 更新当前位数值显示 */
+    __time_update_show(time_set_p); /* Update the current digit value display */
 
     return 0;
 }
@@ -764,12 +764,12 @@ static int menu_sys_time_set()
 
 
 /************************************************************
-                         时钟置布局控件
+                         Clock layout control
  ************************************************************/
-//是时钟初始化消息入口
+//Is the clock initialization message entry
 static void __time_set_switch_init(int id)
 {
-    __time_set_switch(DIR_SET, "year");//设置默认高亮的选项,可以是year day
+    __time_set_switch(DIR_SET, "year");//Set the default highlighted option, which can be year day
     /* __time_set_switch(DIR_SET, NULL); */
 }
 
@@ -780,12 +780,12 @@ static int time_layout_onchange(void *ctr, enum element_change_event e, void *ar
     switch (e) {
     case ON_CHANGE_INIT:
         puts("time_layout_onchange onfocus.\n");
-        layout_on_focus(layout);//设置焦点在本布局(如果布局下还有列表，焦点会最后显示出的列表这里，防止焦点不在，可以把焦点控制在本布局)
-        __time_set_reset();//初始化一些信息
+        layout_on_focus(layout);//Set the focus to this layout (if there is a list under the layout, the focus will be the last list displayed, to prevent the focus from being lost, you can control the focus to this layout)
+        __time_set_reset();//Initialize some information
         break;
     case ON_CHANGE_RELEASE:
         puts("time_layout_onchange losefocus.\n");
-        layout_lose_focus(layout);//失去本焦点
+        layout_lose_focus(layout);//lose focus
         break;
     case ON_CHANGE_FIRST_SHOW:
         puts("time_layout_onchange ON_CHANGE_FIRST_SHOW.\n");
@@ -798,14 +798,14 @@ static int time_layout_onchange(void *ctr, enum element_change_event e, void *ar
     return FALSE;
 }
 
-//是时钟消息入口,控制设置显示的选项和加减
+//It is the clock message entrance, which controls the settings and display options and addition and subtraction.
 static int time_layout_onkey(void *ctr, struct element_key_event *e)
 {
 
     switch (e->value) {
     case KEY_OK:
         puts("time_layout_onkey KEY_OK.\n");
-        __time_set_switch(DIR_NEXT, NULL);//切换选项
+        __time_set_switch(DIR_NEXT, NULL);//Toggle options
 
         break;
     case KEY_VOLUME_DEC:
@@ -820,8 +820,8 @@ static int time_layout_onkey(void *ctr, struct element_key_event *e)
         break;
     case KEY_MODE:
     case KEY_MENU:
-        menu_sys_time_set();//保存设置
-        ui_hide(CLOCK_TIME_SET_LAYOUT);//退出当前布局
+        menu_sys_time_set();//Save settings
+        ui_hide(CLOCK_TIME_SET_LAYOUT);//Exit current layout
         break;
     default:
         return false;
@@ -839,8 +839,8 @@ REGISTER_UI_EVENT_HANDLER(CLOCK_TIME_SET_LAYOUT)
 
 
 
-//如果不对控件进行初始化，默认显示0的，因此需要对控件进行初始先
-/***************************** 系统时间各个数字动作 ************************************/
+//If the control is not initialized, 0 is displayed by default, so the control needs to be initialized first.
+/***************************** Each digital action of the system time ************************************/
 static int clock_timer_sys_onchange(void *ctr, enum element_change_event e, void *arg)
 {
     struct ui_time *time = (struct ui_time *)ctr;
@@ -907,7 +907,7 @@ REGISTER_UI_EVENT_HANDLER(CLOCK_TIMER_SECOND)
 
 
 
-/***************************** 闹钟日期时间设置 ************************************/
+/***************************** Alarm clock date and time settings **************************************/
 
 static const int alm_rep_list[] = {
     ALM_SUN,
@@ -935,15 +935,15 @@ static struct time_setting alm_set_table[] = {
 
 struct alm_data_rep alm_rep[] = {
     {E_ALARM_MODE_ONCE,  0},
-    //只响应一次
+    //Respond only once
     {E_ALARM_MODE_EVERY_DAY,  0xff},
-    //每天
+    //every day
     {
         E_ALARM_MODE_EVERY_MONDAY | E_ALARM_MODE_EVERY_TUESDAY | \
         E_ALARM_MODE_EVERY_WEDNESDAY | E_ALARM_MODE_EVERY_THURSDAY | \
         E_ALARM_MODE_EVERY_FRIDAY,  BIT(1) | BIT(2) | BIT(3) | BIT(4) | BIT(5)
     },
-    //工作日
+    //working day
 
     {E_ALARM_MODE_EVERY_SUNDAY,  BIT(0)},
     {E_ALARM_MODE_EVERY_MONDAY,  BIT(1)},
@@ -952,12 +952,12 @@ struct alm_data_rep alm_rep[] = {
     {E_ALARM_MODE_EVERY_THURSDAY,  BIT(4)},
     {E_ALARM_MODE_EVERY_FRIDAY,  BIT(5)},
     {E_ALARM_MODE_EVERY_SATURDAY,  BIT(6)},
-    //独立日
+    //independence Day
 };
 
 
 
-static u16 alm_set_p = 0xff; /* time_set_table的当前设置指针 */
+static u16 alm_set_p = 0xff; /* Current setting pointer of Time set table */
 
 static u8 __alm_search_by_mark(const char *mark)
 {
@@ -1040,7 +1040,7 @@ static u8 __alm_set_reset(void)
     return 0;
 }
 
-static u8 __alm_update_show(u8 pos) /* 更新单个时间控件的时间 */
+static u8 __alm_update_show(u8 pos) /* Update the time of a single time control */
 {
     struct utime t;
     t.hour  = alm_set_table[0].time_value;
@@ -1059,7 +1059,7 @@ static u8 __alm_update_show(u8 pos) /* 更新单个时间控件的时间 */
         return 0;
     }
 
-    if (pos == 3) { //开关
+    if (pos == 3) { //switch
         if (sw) {
             ui_text_show_index_by_id(alm_set_table[pos].time_id, 1);
         } else {
@@ -1161,7 +1161,7 @@ static u8 __alm_set_value(enum set_mod mod, u16 value)
 
     alm_set_table[alm_set_p].time_value = value;
 
-    __alm_update_show(alm_set_p); /* 更新当前位数值显示 */
+    __alm_update_show(alm_set_p); /* Update the current digit value display */
 
     return 0;
 }
@@ -1247,7 +1247,7 @@ REGISTER_UI_EVENT_HANDLER(CLOCK_ALM_SET_LAYOUT)
 
 
 
-/***************************** 闹钟各个数字动作 ************************************/
+/***************************** Each digital action of the alarm clock ************************************/
 static int alm_timer_sys_onchange(void *ctr, enum element_change_event e, void *arg)
 {
     struct ui_time *time = (struct ui_time *)ctr;

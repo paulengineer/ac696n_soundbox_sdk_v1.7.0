@@ -20,7 +20,7 @@
 #endif
 
 //*********************************************************************************//
-//                                 GMA认证信息                                      //
+//                                 GMA certification information //
 //*********************************************************************************//
 
 #define GMA_GMA_FROM_FLASH      0
@@ -87,12 +87,12 @@ static int gma_license_set(ali_para_s *ali_para)
     memcpy((u8 *) & (ali_para->pid), gma_ptr, sizeof(ali_para->pid));
     gma_ptr += sizeof(ali_para->pid);
     APP_GMA_LOG("gma pid:%d \n", ali_para->pid);
-    //secret
+    //Secret
     memcpy((u8 *)(ali_para->secret), gma_ptr, sizeof(ali_para->secret));
     gma_ptr += sizeof(ali_para->secret);
     APP_GMA_LOG("gma secret:");
     APP_GMA_DUMP(ali_para->secret, sizeof(ali_para->secret));
-    //mac
+    //Mac
     memcpy((u8 *)(ali_para->mac), gma_ptr, sizeof(ali_para->mac));
     gma_ptr += sizeof(ali_para->mac);
     {
@@ -117,7 +117,7 @@ static int gma_license_set(ali_para_s *ali_para)
 static const char *ali_para_string[] = {
     "jl_auif",
     //Product ID,Device Secret,Mac,Md5
-    //此处可以用户自行填写从阿里申请的三元组信息
+    //Here users can fill in the triplet information they applied for from Alibaba.
     " ",
 };
 
@@ -281,10 +281,10 @@ static int gma_license2flash(const ali_para_s *ali_para)
 
 #if TCFG_USER_TWS_ENABLE
 #include "bt_tws.h"
-static ali_para_s ali_para_remote; //对耳的三元组
+static ali_para_s ali_para_remote; //triad of pairs of ears
 
-//VM_GMA_MAC    对耳的地址
-//VM_GMA_ALI_PARA   对耳的三元组
+//VM_GMA_MAC peer address
+//VM_GMA_ALI_PARA Triplet of pairs of ears
 
 static int gma_strcmp(const u8 *ptr1, const u8 *ptr2, u8 len)
 {
@@ -301,9 +301,9 @@ static int gma_strcmp(const u8 *ptr1, const u8 *ptr2, u8 len)
 }
 
 ///mac reverse
-u8 *gma_sibling_mac_get() //获取地址较小的那个
+u8 *gma_sibling_mac_get() //Get the one with the smaller address
 {
-    ali_para_s *sibling_ali_para = NULL;//&ali_para;
+    ali_para_s *sibling_ali_para = NULL;//&ali for;
     if (active_ali_para == &ali_para) {
         printf("ali_para active \n");
         sibling_ali_para = &ali_para_remote;
@@ -368,13 +368,13 @@ void gma_slave_sync_remote_addr(u8 *buf)
     syscfg_write(VM_GMA_ALI_PARA, (u8 *)&ali_para_remote, sizeof(ali_para_remote));
 
     tws_api_get_local_addr(common_addr);
-    if (memcmp(active_ali_para->mac, common_addr, 6)) { //common地址发生变化
+    if (memcmp(active_ali_para->mac, common_addr, 6)) { //Common address changes
         APP_GMA_LOG("gma addr change");
         ///used slave address
         active_ali_para = &ali_para_remote;
         app_protocol_set_tws_sibling_mac(ali_para.mac);
-        app_protocol_set_info_group(GMA_HANDLER_ID, active_ali_para); //设置三元组
-        //断开APP接口
+        app_protocol_set_info_group(GMA_HANDLER_ID, active_ali_para); //set triplet
+        //Disconnect APP interface
         if (is_tws_master_role()) {
             APP_GMA_LOG("gma need reconn app");
             app_protocol_disconnect(NULL);
@@ -425,7 +425,7 @@ void gma_tws_remove_paired(void)
 
     active_ali_para = &ali_para;
     app_protocol_set_tws_sibling_mac(ali_para_temp.mac);
-    app_protocol_set_info_group(GMA_HANDLER_ID, active_ali_para); //设置三元组
+    app_protocol_set_info_group(GMA_HANDLER_ID, active_ali_para); //set triplet
 
     app_protocol_disconnect(NULL);
     app_protocol_ble_adv_switch(0);
@@ -467,11 +467,11 @@ int gma_prev_init(void)
             app_protocol_set_tws_sibling_mac(gma_sibling_mac_get());
         }
 #endif
-        app_protocol_set_info_group(GMA_HANDLER_ID, active_ali_para); //设置三元组
+        app_protocol_set_info_group(GMA_HANDLER_ID, active_ali_para); //set triplet
         bt_update_mac_addr(active_ali_para->mac);
         lmp_hci_write_local_address(active_ali_para->mac);
         app_protocol_ble_adv_switch(0);
-        le_controller_set_mac(active_ali_para->mac); //修改BLE地址
+        le_controller_set_mac(active_ali_para->mac); //Modify ble address
         bt_update_testbox_addr(ali_para.mac);
     }
     return err;
@@ -479,14 +479,14 @@ int gma_prev_init(void)
 
 
 //*********************************************************************************//
-//                                 GMA 提示音                                     //
+//                                 GMA prompt //
 //*********************************************************************************//
 const char *gma_tone_tab[APP_RROTOCOL_TONE_MAX] = {
     [APP_RROTOCOL_TONE_SPEECH_KEY_START]	    	= TONE_NORMAL,
 };
 
 //*********************************************************************************//
-//                                 DMA私有消息处理                                 //
+//                                 DMA private message processing //
 //*********************************************************************************//
 #if TCFG_USER_TWS_ENABLE
 void gma_rx_tws_data_deal(u16 opcode, u8 *data, u16 len)

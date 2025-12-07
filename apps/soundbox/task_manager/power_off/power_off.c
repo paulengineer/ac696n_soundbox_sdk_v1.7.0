@@ -1,11 +1,11 @@
 
 /*************************************************************
-   此文件函数主 poweroff 关机流程
+   This file functions the main poweroff shutdown process
 
-   如果蓝牙模式有开启，就会等待蓝牙流程关闭完成才会进入软关机
+   If the Bluetooth mode is turned on, it will wait for the Bluetooth process to be closed before entering soft shutdown.
 
 	power_set_soft_poweroff();
-	软关机
+	Soft shutdown
 
 
 **************************************************************/
@@ -46,10 +46,10 @@ u8 goto_poweroff_first_flag = 0;
 static u8 goto_poweroff_flag = 0;
 static u8 power_off_tone_play_flag = 0;
 
-//*----------------------------------------------------------------------------*/
-/**@brief   poweroff 长按等待 关闭蓝牙
-  @param    无
-  @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief poweroff Long press and wait to turn off Bluetooth
+  @param None
+  @return None
   @note
  */
 /*----------------------------------------------------------------------------*/
@@ -133,7 +133,7 @@ void power_off_deal(struct sys_event *event, u8 step)
                 app_task_switch_to(APP_POWEROFF_TASK);
 #endif
             }
-#endif //CONFIG_TWS_POWEROFF_SAME_TIME
+#endif //Config tws poweroff same time
 
         }
         break;
@@ -141,11 +141,11 @@ void power_off_deal(struct sys_event *event, u8 step)
 }
 
 
-//*----------------------------------------------------------------------------*/
-/**@brief   poweroff 流程消息事件处理
-  @param    无
-  @return   无
-  @note     只处理提示音消息
+//*------------------------------------------------------------------------------------------*/
+/**@brief poweroff process message event processing
+  @param None
+  @return None
+  @note only handles prompt messages
  */
 /*----------------------------------------------------------------------------*/
 static int poweroff_sys_event_handler(struct sys_event *event)
@@ -162,11 +162,11 @@ static int poweroff_sys_event_handler(struct sys_event *event)
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief   poweroff 等待关机显示完毕
-  @param    无
-  @return   无
-  @note      */
+//*------------------------------------------------------------------------------------------*/
+/**@brief poweroff Wait for the shutdown display to complete
+  @param None
+  @return None
+  @note */
 /*----------------------------------------------------------------------------*/
 static inline void poweroff_wait_ui()
 {
@@ -174,7 +174,7 @@ static inline void poweroff_wait_ui()
     u8 count = 0;
 __retry:
     if (UI_GET_WINDOW_ID() != ID_WINDOW_POWER_OFF) {
-        os_time_dly(10);//增加延时防止没有关显示
+        os_time_dly(10);//Add a delay to prevent the display from turning off
         if (count < 3) {
             goto __retry;
         }
@@ -190,7 +190,7 @@ __retry:
 
 static void poweroff_done(void)
 {
-    poweroff_wait_ui();//等待关机显示完毕
+    poweroff_wait_ui();//Wait for shutdown to complete
     while (get_ui_busy_status()) {
     }
 #if (TCFG_CHARGE_ENABLE && TCFG_CHARGE_POWERON_ENABLE)
@@ -215,10 +215,10 @@ void poweroff_tone_end(void *priv, int flag)
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief   poweroff 流程启动
-  @param    无
-  @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief poweroff process startup
+  @param None
+  @return None
   @note
  */
 /*----------------------------------------------------------------------------*/
@@ -232,10 +232,10 @@ static void poweroff_app_start()
 
 #if (CONFIG_TWS_POWEROFF_SAME_TIME)
         if (power_off_tone_play_flag == 0) {
-            //不在这里播放提示音
+            //Don't play tones here
             poweroff_done();
         } else
-#endif/*CONFIG_TWS_POWEROFF_SAME_TIME*/
+#endif/*Config tws poweroff same time*/
         {
             ret = tone_play_with_callback_by_name(tone_table[IDEX_TONE_POWER_OFF], 1,
                                                   poweroff_tone_end, (void *)IDEX_TONE_POWER_OFF);
@@ -247,10 +247,10 @@ static void poweroff_app_start()
     }
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief   poweroff 主任务
-  @param    无
-  @return   无
+//*------------------------------------------------------------------------------------------*/
+/**@brief poweroff main task
+  @param None
+  @return None
   @note
  */
 /*----------------------------------------------------------------------------*/
@@ -265,7 +265,7 @@ void app_poweroff_task()
         switch (msg[0]) {
         case APP_MSG_SYS_EVENT:
             if (poweroff_sys_event_handler((struct sys_event *)(&msg[1])) == false) {
-                app_default_event_deal((struct sys_event *)(&msg[1]));    //由common统一处理
+                app_default_event_deal((struct sys_event *)(&msg[1]));    //Processed uniformly by common
             }
             break;
         default:

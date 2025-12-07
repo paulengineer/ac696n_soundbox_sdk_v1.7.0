@@ -17,7 +17,7 @@
 #include "config/config_transport.h"
 #include "config/config_target.h"
 
-//配置工具 0:旧工具 1:新工具
+//Configuration tool 0: old tool 1: new tool
 #define NEW_CONFIG_TOOL     1       //
 
 void config_layer_init(const ci_transport_t *transport, void *config);

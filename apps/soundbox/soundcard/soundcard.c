@@ -63,7 +63,7 @@ enum {
     APP_PITCH_GIRL,
     APP_PITCH_KIDS,
     APP_PITCH_MAGIC,
-    /* 电音 */
+    /* electronic music */
     APP_SOUNDCARD_MODE_ELECTRIC_A_MAJOR,
     APP_SOUNDCARD_MODE_ELECTRIC_Ashop_MAJOR,
     APP_SOUNDCARD_MODE_ELECTRIC_B_MAJOR,
@@ -77,9 +77,9 @@ enum {
     APP_SOUNDCARD_MODE_ELECTRIC_G_MAJOR,
     APP_SOUNDCARD_MODE_ELECTRIC_Gshop_MAJOR,
 
-    APP_SOUNDCARD_MODE_BOOM, // 爆音
-    APP_SOUNDCARD_MODE_SHOUTING_WHEAT, // 喊麦
-    APP_SOUNDCARD_MODE_DODGE, // 闪避
+    APP_SOUNDCARD_MODE_BOOM, // Explosive sound
+    APP_SOUNDCARD_MODE_SHOUTING_WHEAT, // Shout out to Mai
+    APP_SOUNDCARD_MODE_DODGE, // dodge
 };
 
 static const u16 pitch_tab[] = {
@@ -112,24 +112,24 @@ extern u8 pc_rrrl_output_enable_status(void);
 static void soundcard_mic_status_update(void)
 {
     if (__this->mic_status == 0) {
-        //没有mic在线
-        //关闭ear mic
+        //No mic online
+        //Close ear mic
         soundcard_ear_mic_mute(1);
-        //关闭混响
+        //Turn off reverb
         mic_effect_pause(1);
         return ;
     }
 
     if (__this->mic_status & BIT(MIC_TYPE_NORMAL)) {
-        //普通mic在线
+        //Ordinary mic online
         //mute ear mic
         soundcard_ear_mic_mute(1);
     } else if (__this->mic_status & BIT(MIC_TYPE_EAR)) {
-        //ear mic在线
+        //ear mic online
         //unmute ear mic
         soundcard_ear_mic_mute(0);
     }
-    //释放暂停状态
+    //Release paused state
     mic_effect_pause(0);
 }
 
@@ -225,14 +225,14 @@ static void soundcard_app_set_pitch_mode(u8 mode)
         soundcard_led_mode(SOUNDCARD_MODE_ELECTRIC, 1);
         //play notice
         soundcard_make_notice_electric(__this->electric);
-        //切换模式为电音模式,设置完需要手动配置电音的pitch参数，工具不可配
+        //Switch the mode to electronic music mode. After setting, you need to manually configure the pitch parameters of electronic music. The tool cannot be configured.
         soundcard_change_mic_effect_mode(EFFECT_REVERB_MODE_ELECTRIC);
         PITCH_PARM_SET2 electric_parm = {0};
-        //设置电音的大调级数
+        //Set the major scale of electronic music
         electric_parm.formant_shift = electric_tab[__this->electric];
-        //电音该参数固定为100
+        //This parameter for electronic music is fixed at 100
         electric_parm.pitch = 100;
-        //因为电音参数是固定的不是通过工具
+        //Because the electronic music parameters are fixed and not through tools
         mic_effect_pitch_parm_fill(&electric_parm, 1, 0);
     }
 }
@@ -344,7 +344,7 @@ void soundcard_event_deal(struct sys_event *event)
     }
 
     switch (key_event) {
-    //按键模式操作
+    //Button mode operation
     case KEY_SOUNDCARD_MODE_ELECTRIC:
         log_i("KEY_SOUNDCARD_MODE_ELECTRIC\n");
         if (__this->mode != SOUNDCARD_MODE_ELECTRIC) {
@@ -363,14 +363,14 @@ void soundcard_event_deal(struct sys_event *event)
         soundcard_led_mode(SOUNDCARD_MODE_ELECTRIC, 1);
         //play notice
         soundcard_make_notice_electric(__this->electric);
-        //切换模式为电音模式,设置完需要手动配置电音的pitch参数，工具不可配
+        //Switch the mode to electronic music mode. After setting, you need to manually configure the pitch parameters of electronic music. The tool cannot be configured.
         soundcard_change_mic_effect_mode(EFFECT_REVERB_MODE_ELECTRIC);
         PITCH_PARM_SET2 electric_parm = {0};
-        //设置电音的大调级数
+        //Set the major scale of electronic music
         electric_parm.formant_shift = electric_tab[__this->electric];
-        //电音该参数固定为100
+        //This parameter for electronic music is fixed at 100
         electric_parm.pitch = 100;
-        //因为电音参数是固定的不是通过工具
+        //Because the electronic music parameters are fixed and not through tools
         mic_effect_pitch_parm_fill(&electric_parm, 1, 0);
         break;
     case KEY_SOUNDCARD_MODE_ELECTRIC_CANCEL:
@@ -465,7 +465,7 @@ void soundcard_event_deal(struct sys_event *event)
     case KEY_SOUNDCARD_USB_MIC_MUTE_SWICH:
         log_i("KEY_SOUNDCARD_USB_MIC_MUTE_SWICH\n");
         mem_stats();
-        /* break; */
+        /* Break; */
 #if (TCFG_PC_ENABLE)
         if (pc_rrrl_output_enable_status()) {
             printf("pc_rrrl_output_enable\n");
@@ -482,7 +482,7 @@ void soundcard_event_deal(struct sys_event *event)
         /* } */
         break;
 
-    //按键提示音响应处理
+    //Key tone response processing
     case KEY_SOUNDCARD_MAKE_NOISE0:
     case KEY_SOUNDCARD_MAKE_NOISE1:
     case KEY_SOUNDCARD_MAKE_NOISE2:
@@ -506,7 +506,7 @@ void soundcard_event_deal(struct sys_event *event)
     case KEY_SOUNDCARD_SLIDE_WET_GAIN:
         log_i("slide WET:%d\n", key_value);
         __this->reverb_wet_vol = key_value;
-        key_value = key_value * 10; //key_value*300/30;
+        key_value = key_value * 10; //Key value*300/30;
         mic_effect_set_reverb_wet(key_value);
         break;
     case KEY_SOUNDCARD_SLIDE_HIGH_SOUND:
@@ -522,13 +522,13 @@ void soundcard_event_deal(struct sys_event *event)
     case KEY_SOUNDCARD_SLIDE_RECORD_VOL:
         log_i("slide RECORD:%d\n", key_value);
         __this->rec_vol = key_value;
-        //设置dac rr rl硬件数字音量
+        //Set dac rr rl hardware digital volume
         audio_dac_vol_set(TYPE_DAC_DGAIN, BIT(2) | BIT(3), (u32)__this->rec_vol * (u32)16384 / (u32)30, 1);
         break;
     case KEY_SOUNDCARD_SLIDE_EARPHONE_VOL:
         log_i("slide EARPHONE:%d\n", key_value);
         __this->earphone_vol =  key_value;
-        //设置dac fr fl硬件数字音量
+        //Set dac fr fl hardware digital volume
         audio_dac_vol_set(TYPE_DAC_DGAIN, BIT(0) | BIT(1), (u32)__this->earphone_vol * (u32)16384 / (u32)30, 1);
         break;
     case KEY_SOUNDCARD_SLIDE_MUSIC_VOL:
@@ -660,7 +660,7 @@ void soundcard_start(void)
 {
     mic_effect_start();
     audio_mic_0dB_en(1);
-    audio_dac_vol_set(TYPE_DAC_AGAIN, BIT(0) | BIT(1) | BIT(2) | BIT(3), 0, 1);//模拟音量范围0~30
+    audio_dac_vol_set(TYPE_DAC_AGAIN, BIT(0) | BIT(1) | BIT(2) | BIT(3), 0, 1);//Analog volume range 0~30
     __this->status = 1;
 }
 
@@ -670,6 +670,6 @@ void soundcard_close(void)
     mic_effect_stop();
 }
 
-#endif/*SOUNDCARD_ENABLE*/
+#endif/*Soundcard enable*/
 
 

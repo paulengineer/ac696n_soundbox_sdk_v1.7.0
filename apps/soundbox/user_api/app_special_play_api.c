@@ -18,15 +18,15 @@
 #include "audio_effect/audio_eff_default_parm.h"
 
 /*----------------------------------------------------------------------------*/
-/**@brief   叠加播放需要添加的函数
+/**@brief   Functions that need to be added for overlay playback
    @param
    @return
    @return
    @note
 */
 /*----------------------------------------------------------------------------*/
-#define OVERLAY_PLAY     0  //叠加播放
-#define INTERRUPT_PLAY   1  //打断之前所有提示音再进行播放
+#define OVERLAY_PLAY     0  //Overlay playback
+#define INTERRUPT_PLAY   1  //Interrupt all previous prompts and play again
 
 struct tone_dec_handle *tone_dec_lev1 = NULL;
 struct tone_dec_handle *tone_dec_lev2 = NULL;
@@ -38,18 +38,18 @@ ECHO_API_STRUCT 		*record_play_echo_hdl_lev2 = NULL;
 voice_changer_hdl			*record_play_pitch_hdl_lev1 = NULL;
 voice_changer_hdl			*record_play_pitch_hdl_lev2 = NULL;
 
-//变声模式切换
+//Voice changing mode switch
 extern void audio_voice_changer_mode_switch(u32 voice_changer_name, VOICE_CHANGER_MODE voice_changer_mode);
 
 
 const ECHO_PARM_SET record_echo_parm = {
-    .delay = 200,				//回声的延时时间 0-300ms
+    .delay = 200,				//Echo delay time 0-300ms
     .decayval = 50,				// 0-70%
-    .filt_enable = 1,			//发散滤波器使能
+    .filt_enable = 1,			//Divergence filter enabled
 };
 const EF_REVERB_FIX_PARM record_echo_fix_parm_default = {
-    .sr = 16000,		////采样率
-    .max_ms = 200,				////所需要的最大延时，影响 need_buf 大小
+    .sr = 16000,		////Sampling rate
+    .max_ms = 200,				////The maximum delay required, affecting the size of need_buf
 
 };
 static void record_play_stream_resume(void *p)
@@ -67,15 +67,15 @@ void record_play_stream_handler_lev1(void *priv, int event, struct audio_dec_app
         entries[entry_cnt++] = &app_dec->decoder.entry;
         {
             clock_add_set(REVERB_CLK);
-            //打开pitch和添加处理入口
+            //Open pitch and add processing entry
             //record_play_pitch_hdl_lev1 = audio_voice_changer_open_demo(AEID_MIC_VOICE_CHANGER, 16000);
             //entries[entry_cnt++] = &record_play_pitch_hdl_lev1->entry;
 
-            //打开echo和添加处理入口
+            //Open echo and add processing entry
             //record_play_echo_hdl_lev1 = open_echo((ECHO_PARM_SET *)&record_echo_parm, &record_echo_fix_parm_default);
             //entries[entry_cnt++] = &record_play_echo_hdl_lev1->entry;
 
-            //打开EQ和添加处理入口
+            //Open EQ and add processing entry
             //record_eq_lev1 = music_eq_open(16000, 1);
             //entries[entry_cnt++] = &record_eq_lev1->entry;
         }
@@ -85,19 +85,19 @@ void record_play_stream_handler_lev1(void *priv, int event, struct audio_dec_app
         break;
     }
     case AUDIO_DEC_APP_EVENT_DEC_CLOSE:
-        //如果打开了pitch则删除pitch处理入口和关闭pitch
+        //If pitch is turned on, delete the pitch processing entry and close the pitch.
 #if defined(TCFG_MIC_VOICE_CHANGER_ENABLE) && TCFG_MIC_VOICE_CHANGER_ENABLE
         if (record_play_pitch_hdl_lev1) {
             audio_voice_changer_close_demo(record_play_pitch_hdl_lev1);
             record_play_pitch_hdl_lev1 = NULL;
         }
 #endif
-        //如果打开了echo则删除echo处理入口和关闭echo
+        //If echo is turned on, delete the echo processing entry and close echo.
         if (record_play_echo_hdl_lev1) {
             close_echo(record_play_echo_hdl_lev1);
             record_play_echo_hdl_lev1 = NULL;
         }
-        //如果打开了EQ则删除EQ处理入口和关闭EQ
+        //If eq is turned on, delete the eq processing entry and close eq
         if (record_eq_lev1) {
             music_eq_close(record_eq_lev1);
             record_eq_lev1 = NULL;
@@ -116,11 +116,11 @@ void record_play_stream_handler_lev2(void *priv, int event, struct audio_dec_app
         entries[entry_cnt++] = &app_dec->decoder.entry;
         {
             clock_add_set(REVERB_CLK);
-            //打开pitch和添加处理入口
+            //Open pitch and add processing entry
             //record_play_pitch_hdl_lev2 = audio_voice_changer_open_demo(AEID_MIC_VOICE_CHANGER, 16000);
             //entries[entry_cnt++] = &record_play_pitch_hdl_lev2->entry;
 
-            //打开echo和添加处理入口
+            //Open echo and add processing entry
             //record_play_echo_hdl_lev2 = open_echo((ECHO_PARM_SET *)&record_echo_parm, &record_echo_fix_parm_default);
             //entries[entry_cnt++] = &record_play_echo_hdl_lev2->entry;
 
@@ -130,19 +130,19 @@ void record_play_stream_handler_lev2(void *priv, int event, struct audio_dec_app
         audio_stream_add_list(app_dec->stream, entries, entry_cnt);
         break;
     case AUDIO_DEC_APP_EVENT_DEC_CLOSE:
-        //如果打开了pitch则删除pitch处理入口和关闭pitch
+        //If pitch is turned on, delete the pitch processing entry and close the pitch.
 #if defined(TCFG_MIC_VOICE_CHANGER_ENABLE) && TCFG_MIC_VOICE_CHANGER_ENABLE
         if (record_play_pitch_hdl_lev2) {
             audio_voice_changer_close_demo(record_play_pitch_hdl_lev2);
             record_play_pitch_hdl_lev2 = NULL;
         }
 #endif
-        //如果打开了echo则删除echo处理入口和关闭echo
+        //If echo is turned on, delete the echo processing entry and close echo.
         if (record_play_echo_hdl_lev2) {
             close_echo(record_play_echo_hdl_lev2);
             record_play_echo_hdl_lev2 = NULL;
         }
-        //如果打开了EQ则删除EQ处理入口和关闭EQ
+        //If eq is turned on, delete the eq processing entry and close eq
         if (record_eq_lev2) {
             music_eq_close(record_eq_lev2);
             record_eq_lev2 = NULL;

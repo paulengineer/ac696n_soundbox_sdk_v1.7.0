@@ -53,7 +53,7 @@ typedef unsigned long long      u64;
 
 extern void clr_wdt();
 
-///屏蔽的优先级
+///Block priority
 #define IRQ_IPMASK   6
 
 

@@ -50,7 +50,7 @@ static void smartbox_common_event_deal(int msg, int argc, int *argv)
         put_buf(smart->emitter_con_addr, 6);
         user_send_cmd_prepare(USER_CTRL_START_CONNEC_VIA_ADDR, 6, smart->emitter_con_addr);
         break;
-#endif//TCFG_USER_EMITTER_ENABLE
+#endif//Tcfg user emitter enable
 
     case USER_MSG_SMARTBOX_SET_VOL:
         printf("USER_MSG_SMARTBOX_SET_VOL\n");
@@ -89,7 +89,7 @@ static void smartbox_common_event_deal(int msg, int argc, int *argv)
             }
         }
         break;
-#endif//TCFG_USER_EMITTER_ENABLE
+#endif//Tcfg user emitter enable
 
 #if (RCSP_FILE_OPT && TCFG_APP_MUSIC_EN)
     case USER_MSG_SMARTBOX_BS_END:
@@ -104,11 +104,11 @@ static void smartbox_common_event_deal(int msg, int argc, int *argv)
             u8 app = app_get_curr_task();
             if (app == APP_MUSIC_TASK) {
                 printf("is music mode \n");
-                if ((music_player_get_file_sclust() == sclust) //簇号相同
-                    && (cur_dev_logo && (strcmp(cur_dev_logo, dev_logo) == 0)) //设备相同
-                    && (music_player_get_play_status() == FILE_DEC_STATUS_PLAY) //正在播放
+                if ((music_player_get_file_sclust() == sclust) //The cluster numbers are the same
+                    && (cur_dev_logo && (strcmp(cur_dev_logo, dev_logo) == 0)) //Same device
+                    && (music_player_get_play_status() == FILE_DEC_STATUS_PLAY) //Now playing
                    ) {
-                    //同一个设备的同一首歌曲，在播放的情况，浏览选中不重新播放
+                    //When the same song on the same device is being played, it will not be played again after browsing and selecting it.
                     printf("the same music file!!\n");
                 } else {
                     dev_manager_set_active_by_logo(dev_logo);
@@ -116,11 +116,11 @@ static void smartbox_common_event_deal(int msg, int argc, int *argv)
                 }
             } else {
                 printf("is not music mode\n");
-                ///设定音乐模式初次播放参数为按照簇号播放
+                ///Set the initial playback parameters of the music mode to play according to the cluster number
                 music_task_set_parm(MUSIC_TASK_START_BY_SCLUST, sclust);
-                ///将选定的设备设置为活动设备
+                ///Set selected device as active device
                 dev_manager_set_active_by_logo(dev_logo);
-                ///切换模式
+                ///Switch mode
                 app_task_switch_to(APP_MUSIC_TASK);
             }
         }

@@ -13,10 +13,10 @@
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    QN8027 写寄存器函数
-   @param    addr：寄存器地址   data：写入数据
-   @return   无
-   @note     void qn8027_write(u8 iic_addr,u8 iic_data)
+/**@brief QN8027 write register function
+   @param addr: register address data: write data
+   @return None
+   @note void qn8027_write(u8 iic_addr,u8 iic_data)
 */
 /*----------------------------------------------------------------------------*/
 void qn8027_write(u8 reg_addr, u8 reg_data)
@@ -25,22 +25,22 @@ void qn8027_write(u8 reg_addr, u8 reg_data)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    QN8027 读寄存器函数
-   @param    addr：要读寄存器地址
-   @return   读取到的寄存器的值
-   @note     u8 qn8027_read(u8 iic_addr)
+/**@brief QN8027 read register function
+   @param addr: To read the register address
+   @return the value of the register read
+   @note u8 qn8027_read(u8 iic_addr)
 */
 /*----------------------------------------------------------------------------*/
 u8 qn8027_read(u8 reg_addr)
 {
     u8 Byte_RecivData;
-    iic_start();                    //I2C启动
-    iic_sendbyte(QN8027_ADDR_WRITE);             //写命令
-    iic_sendbyte(reg_addr);             //写地址
-    iic_start();                    //写转为读命令，需要再次启动I2C
-    iic_sendbyte(QN8027_ADDR_READ);            //读命令
+    iic_start();                    //I2c start
+    iic_sendbyte(QN8027_ADDR_WRITE);             //write command
+    iic_sendbyte(reg_addr);             //write address
+    iic_start();                    //Write to read command, you need to start i2 c again
+    iic_sendbyte(QN8027_ADDR_READ);            //read command
     Byte_RecivData = iic_revbyte(1);
-    iic_stop();                     //I2C停止
+    iic_stop();                     //I2 c stop
     return Byte_RecivData;
 }
 
@@ -55,10 +55,10 @@ void qn8027_write_Bit(u8 reg, u8 start, u8 len, u8 data)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    QN8027 初始化函数
-   @param    fre：初始化时设置的频点
-   @return   无
-   @note     void qn8027_init(u16 fre)
+/**@brief QN8027 initialization function
+   @param fre: frequency set during initialization
+   @return None
+   @note void qn8027_init(u16 fre)
 */
 /*----------------------------------------------------------------------------*/
 
@@ -73,9 +73,9 @@ void qn8027_init(u16 fre)
     delay_n10ms(2);
 
 #if (FMTX_CHIP_CLK_SOURCE == CLK_BY_EXTERN_OSC)
-    qn8027_write(QN8027_REG_XTL, 0x3f);		//外挂晶振
+    qn8027_write(QN8027_REG_XTL, 0x3f);		//External crystal oscillator
 #else
-    qn8027_write(QN8027_REG_XTL, 0xff);		//外部时钟输入
+    qn8027_write(QN8027_REG_XTL, 0xff);		//External clock input
 #endif
 
 #if (FMTX_CHIP_OSC_SELECT == OSC_24M)
@@ -88,17 +88,17 @@ void qn8027_init(u16 fre)
     delay_n10ms(2);
 
     qn8027_write(0x18, 0xe4);           //SNR improve xx1x x1xx
-    qn8027_write(0x1b, 0xf0);			//最大发射功率
-    qn8027_write(QN8027_CH1, 0x7e);		//设置发射频率
+    qn8027_write(0x1b, 0xf0);			//Maximum transmit power
+    qn8027_write(QN8027_CH1, 0x7e);		//Set transmit frequency
 
 #if PA_OFF_WHEN_NO_AUDIO
-    qn8027_write(QN8027_GPLT, 0xA9);    //当没有音频信号输入时,一分钟后关闭发射
+    qn8027_write(QN8027_GPLT, 0xA9);    //When there is no audio signal input, the transmitter will be turned off after one minute.
 #else
-    qn8027_write(QN8027_GPLT, 0xB9);    //放弃QN8027 PA关闭功能当没有音频信号输入时
+    qn8027_write(QN8027_GPLT, 0xB9);    //Give up the QN8027 PA shutdown function when there is no audio signal input
 #endif
     qn8027_write(QN8027_FDEV, 64);
 
-    qn8027_write(QN8027_SYSTEM, 0x22);			//发射
+    qn8027_write(QN8027_SYSTEM, 0x22);			//emission
 
     delay_n10ms(10);
     qn8027_set_freq(fre);
@@ -106,14 +106,14 @@ void qn8027_init(u16 fre)
 }
 /*
 void qn8027_set_freq(u16 fre)
-fre 是频率值
-例子：90MHZ应该传入900
+fre is the frequency value
+Example: 90MHZ should be passed in 900
 */
 /*----------------------------------------------------------------------------*/
-/**@brief    QN8027 频点设置函数
-   @param    fre：设置频点
-   @return   无
-   @note     void qn8027_set_freq(u16 fre)
+/**@brief QN8027 frequency setting function
+   @param fre: set frequency point
+   @return None
+   @note void qn8027_set_freq(u16 fre)
 */
 /*----------------------------------------------------------------------------*/
 void qn8027_set_freq(u16 fre)

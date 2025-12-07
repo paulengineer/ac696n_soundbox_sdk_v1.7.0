@@ -52,7 +52,7 @@ static void led7_fm_ir_set_freq(void *hd, u16 freq)
 {
 
     LCD_API *dis = (LCD_API *)hd;
-    u8 bcd_number[5] = {0};	  ///<换算结果显示缓存
+    u8 bcd_number[5] = {0};	  ///<Conversion result display cache
     dis->lock(1);
     dis->clear();
     dis->setXY(0, 0);
@@ -64,9 +64,9 @@ static void led7_fm_ir_set_freq(void *hd, u16 freq)
         dis->show_string(bcd_number);
         /* os_time_dly(100); */
         fm_emitter_manage_set_fre(freq);
-        UI_REFLASH_WINDOW(TRUE);//设置回主页
+        UI_REFLASH_WINDOW(TRUE);//Set back to home page
     } else {
-        dis->FlashChar(BIT(0) | BIT(1) | BIT(2) | BIT(3)); //设置闪烁
+        dis->FlashChar(BIT(0) | BIT(1) | BIT(2) | BIT(3)); //Set flash
         dis->show_string(bcd_number);
     }
     dis->lock(0);
@@ -84,7 +84,7 @@ static void led7_fm_set_freq(void *hd, u32 arg)
     dis->lock(1);
     dis->clear();
     dis->setXY(0, 0);
-    dis->FlashChar(BIT(0) | BIT(1) | BIT(2) | BIT(3)); //设置闪烁
+    dis->FlashChar(BIT(0) | BIT(1) | BIT(2) | BIT(3)); //Set flash
     itoa4(freq, (u8 *)bcd_number);
     if (freq > 999 && freq <= 1999) {
         bcd_number[0] = '1';
@@ -98,7 +98,7 @@ static void led7_fm_set_freq(void *hd, u32 arg)
 
 
 
-void ui_common(void *hd, void *private, u8 menu, u32 arg)//公共显示
+void ui_common(void *hd, void *private, u8 menu, u32 arg)//public display
 {
 
     u16 fre = 0;

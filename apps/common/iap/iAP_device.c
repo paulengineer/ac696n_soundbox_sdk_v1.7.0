@@ -1,9 +1,9 @@
 /*************************************************************/
-/** @file:		iAP.c
-    @brief:		苹果iAP 协议
+/** @file:iAP.c
+    @brief: Apple iAP protocol
     @details:
-    @author:	Bingquan Cai
-    @date: 		2013-10-11,09:34
+    @author: Bingquan Cai
+    @date: 2013-10-11,09:34
     @note:
 */
 /*************************************************************/
@@ -140,5 +140,5 @@ static int apple_dock_init(void)
 }
 early_initcall(apple_dock_init);
 
-#endif /* TCFG_USB_APPLE_DOCK_EN */
+#endif /* Tcfg usb apple dock en */
 

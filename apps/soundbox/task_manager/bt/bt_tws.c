@@ -1,27 +1,27 @@
 
 /*************************************************************
 
-             此文件函数主要是蓝牙tws 功能处理
+             This file function is mainly for Bluetooth tws function processing
 
 
-tws已有配对，启动链接,对方要在被链接状态
+Tws has been paired. Start the link. The other party must be in the linked state.
 int bt_open_tws_conn(u16 timeout)
 
-tws已经连接上，只断开tws链接
+tws is already connected, only disconnect the tws link
 void bt_disconnect_tws_conn()
 
-tws链接上，取消tws配对信息，并且断开链接
-void  bt_tws_remove_tws_pair()
+On the tws link, cancel the tws pairing information and disconnect the link
+void bt_tws_remove_tws_pair()
 
-tws发起搜索链接，对方要在被链接状态
+When tws initiates a search link, the other party must be in the linked state.
 int bt_tws_start_search_and_pair()
 
-tws 回链手机、tws被搜索链接、被手机搜索链接、tws链接等状态切换
-客户可以在这个函数里面根据自己链接需求修改
+Tws links back to mobile phone, tws searched link, mobile phone searched link, tws link and other status switches
+Customers can modify this function according to their own link requirements.
 static void connect_and_connectable_switch(void *_sw)
 
-客户的链接需求可以根据各种情况来处理
-根据 gtws.state 状态来判断需要做那种操作
+Customer's link needs can be handled according to various situations
+Determine what kind of operation needs to be done based on the gtws.state status
 
 
 **************************************************************/
@@ -101,11 +101,11 @@ static void connect_and_connectable_switch(void *_sw)
 struct tws_user_var {
     u8 addr[6];
     u16 state;
-    s16 auto_pair_timeout;   //tws 自动连接时间
-    int pair_timer;     //tws 链接时间
-    u32 connect_time;  // 回链手机时间计时
-    u8  device_role;  //tws 记录那个是active device 活动设备，音源控制端
-    u8 bt_task;   ///标志对箱在bt task情况，BIT(0):local  BIT(1):remote
+    s16 auto_pair_timeout;   //tws automatic connection time
+    int pair_timer;     //tws link time
+    u32 connect_time;  // Link back to mobile phone time
+    u8  device_role;  //tws records which is the active device, the audio source control terminal
+    u8 bt_task;   ///Flag pair box in bt task situation, BIT(0):local BIT(1):remote
     u8 tws_switch_state;
 };
 
@@ -136,7 +136,7 @@ u8 tws_detach_by_remove_key = 0;
 #endif
 
 
-///记录tws是否在蓝牙模式
+///Record whether tws is in Bluetooth mode
 #define    TWS_LOCAL_IN_BT()      (gtws.bt_task |=BIT(0))
 #define    TWS_LOCAL_OUT_BT()   (gtws.bt_task &=~BIT(0))
 #define    TWS_REMOTE_IN_BT()      (gtws.bt_task |=BIT(1))
@@ -155,9 +155,9 @@ u8 is_tws_going_poweroff()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 判断tws是否都在蓝牙模式
-   @param    无
-   @return   1:在蓝牙模式    0:不在蓝牙模式
+/**@brief Bluetooth tws determines whether tws are in Bluetooth mode
+   @param None
+   @return 1: In Bluetooth mode 0: Not in Bluetooth mode
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -176,15 +176,15 @@ u8 is_tws_all_in_bt()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 判断tws是否为活动端
-   @param    无
-   @return   1:活动端    0:非活动端
-   @note     音源输入端为活动端
+/**@brief Bluetooth tws determines whether tws is the active end
+   @param None
+   @return 1: active end 0: inactive end
+   @note The audio source input end is the active end.
 */
 /*----------------------------------------------------------------------------*/
 u8 is_tws_active_device(void)
 {
-    /* log_info("\n    ------  tws device ------   %x \n",gtws.device_role); */
+    /* log_info("\n    ------ tws device ------  %x \n",gtws.device_role); */
     int state = tws_api_get_tws_state();
     if (state & TWS_STA_SIBLING_CONNECTED) {
         if (gtws.device_role == TWS_ACTIVE_DEIVCE) {
@@ -237,9 +237,9 @@ enum {
 };
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 同时关机
-   @param    无
-   @return   无
+/**@brief Bluetooth tws shut down at the same time
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -270,9 +270,9 @@ static void poweroff_sametime_timer_init(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 同步执行发送命令函数
-   @param    cmd:命令
-   @return   无
+/**@brief Bluetooth tws executes the send command function synchronously
+   @param cmd: command
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -296,9 +296,9 @@ TWS_SYNC_CALL_REGISTER(tws_tone_sync) = {
 };
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 同步执行发送命令函数,可区分发起段
-   @param    cmd:命令
-   @return   无
+/**@brief Bluetooth tws executes the sending command function synchronously and can distinguish the initiated segment
+   @param cmd: command
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -360,9 +360,9 @@ int tws_host_channel_match(char remote_channel)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 获取本地左右声道值
-   @param    无
-   @return   channel
+/**@brief Bluetooth tws obtains local left and right channel values
+   @param None
+   @return channel
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -395,9 +395,9 @@ char tws_host_get_local_channel()
 u8 auto_pair_code[6] = {0x34, 0x66, 0x33, 0x87, 0x09, 0x42};
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 设置自动回连的识别码 6个byte
-   @param    无
-   @return   配对码
+/**@brief Bluetooth tws sets the identification code for automatic reconnection 6 bytes
+   @param None
+   @return pairing code
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -416,9 +416,9 @@ u8 tws_auto_pair_enable = 0;
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 读取vm记忆里面的远端设备
-   @param    无
-   @return   0:没有找到    -ENOENT:读取成功
+/**@brief Bluetooth tws reads the remote device in the vm memory
+   @param None
+   @return 0: not found -ENOENT: read successfully
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -436,10 +436,10 @@ static u8 tws_get_sibling_addr(u8 *addr)
 void lmp_hci_write_local_address(const u8 *addr);
 
 /*
- * 获取左右耳信息
- * 'L': 左耳
- * 'R': 右耳
- * 'U': 未知
+ *Get left and right ear information
+ *'L': left ear
+ *'R': right ear
+ *'U': unknown
  */
 char bt_tws_get_local_channel()
 {
@@ -462,9 +462,9 @@ int get_bt_tws_connect_status()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 来电同步播放铃声
-   @param    无
-   @return   无
+/**@brief Bluetooth tws plays ringtones simultaneously for incoming calls
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -477,11 +477,11 @@ void tws_sync_phone_num_play_wait(void *priv)
     if (bt_user_priv_var.phone_num_flag) {
         if (tws_api_get_role() == TWS_ROLE_SLAVE) {
             tws_api_sync_call_by_uuid('T', SYNC_CMD_PHONE_NUM_TONE, TWS_SYNC_TIME_DO * 2);
-        } else { //从机超时还没获取到
+        } else { //The slave timeout has not been obtained yet
             phone_ring_play_start();
         }
     } else {
-        /*电话号码还没有获取到，定时查询*/
+        /*The phone number has not been obtained yet, please check regularly.*/
         if (bt_user_priv_var.get_phone_num_timecnt > 300) {
             bt_user_priv_var.get_phone_num_timecnt = 0;
             tws_api_sync_call_by_uuid('T', SYNC_CMD_PHONE_SYNC_NUM_RING_TONE, TWS_SYNC_TIME_DO);
@@ -494,9 +494,9 @@ void tws_sync_phone_num_play_wait(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 来电同步报号
-   @param    无
-   @return   无
+/**@brief Bluetooth tws synchronized reporting of incoming calls
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -507,7 +507,7 @@ int bt_tws_sync_phone_num(void *priv)
         log_debug("bt_tws_sync_phone_num\n");
 #if BT_PHONE_NUMBER
         bt_user_priv_var.get_phone_num_timecnt = 0;
-        if (tws_api_get_role() == TWS_ROLE_SLAVE && bt_user_priv_var.phone_con_sync_num_ring) { //从机同步播来电ring,不在发起sync_play
+        if (tws_api_get_role() == TWS_ROLE_SLAVE && bt_user_priv_var.phone_con_sync_num_ring) { //The slave machine broadcasts the incoming call ring synchronously and no longer initiates sync_play.
             /* log_debug("phone_con_sync_num_ring_ing return\n"); */
             return 1;
         }
@@ -516,13 +516,13 @@ int bt_tws_sync_phone_num(void *priv)
 
             if (!(state & TWS_STA_MONITOR_START)) {
                 /* log_debug(" not monitor ring_tone\n"); */
-                /* tws_api_sync_call_by_uuid('T', SYNC_CMD_PHONE_RING_TONE, TWS_SYNC_TIME_DO * 5); */
+                /* tws_api_sync_call_by_uuid('T', SYNC_CMD_PHONE_RING_TONE, TWS_SYNC_TIME_DO *5); */
                 bt_user_priv_var.phone_timer_id = sys_timeout_add(NULL, (void (*)(void *priv))bt_tws_sync_phone_num, 10);
                 return 1;
             }
 #if BT_PHONE_NUMBER
             if (bt_user_priv_var.phone_con_sync_num_ring) {
-                /* log_debug("<<<<<<<<<<<send_SYNC_CMD_PHONE_SYNC_NUM_RING_TONE\n"); */
+                /* Log debug("<<<<<<<<<<<send sync cmd phone sync num ring tone\n"); */
                 tws_api_sync_call_by_uuid('T', SYNC_CMD_PHONE_SYNC_NUM_RING_TONE, TWS_SYNC_TIME_DO / 2);
 
             } else {
@@ -533,8 +533,8 @@ int bt_tws_sync_phone_num(void *priv)
 #endif
         } else {
 #if BT_PHONE_NUMBER
-            if (!bt_user_priv_var.phone_timer_id) { //从机超时还没获取到
-                /* bt_user_priv_var.phone_timer_id = sys_timeout_add(NULL, tws_sync_phone_num_play_wait, TWS_SYNC_TIME_DO * 2); */
+            if (!bt_user_priv_var.phone_timer_id) { //The slave timeout has not been obtained yet
+                /* bt_user_priv_var.phone_timer_id = sys_timeout_add(NULL, tws_sync_phone_num_play_wait, TWS_SYNC_TIME_DO *2); */
             }
 #endif
         }
@@ -556,15 +556,15 @@ static void bt_tws_delete_pair_timer()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 开启tws的主机搜索链接
-   @param    无
-   @return   无
-   @note     tws 在  BT_TWS_UNPAIRED 状态开启搜索到tws即可链接
+/**@brief Bluetooth tws Turn on the host search link of tws
+   @param None
+   @return None
+   @note tws is in BT_TWS_UNPAIRED status. Search for tws and you can link.
 
- 			根据配对码搜索TWS设备
- 			搜索超时会收到事件: TWS_EVENT_SEARCH_TIMEOUT
- 			搜索到连接超时会收到事件: TWS_EVENT_CONNECTION_TIMEOUT
- 			搜索到并连接成功会收到事件: TWS_EVENT_CONNECTED
+ 			Search TWS devices based on pairing code
+ 			The search timeout will receive the event: TWS_EVENT_SEARCH_TIMEOUT
+ 			When the connection timeout is found, the event will be received: TWS_EVENT_CONNECTION_TIMEOUT
+ 			If the search is successful and the connection is successful, the event will be received: TWS_EVENT_CONNECTED
 */
 /*----------------------------------------------------------------------------*/
 static void bt_tws_search_and_pair()
@@ -605,10 +605,10 @@ void bt_tws_close_search_and_pair()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 开启 tws间从机被搜索链接
-  @param    无
-   @return   无
-   @note     tws 在  所有状态开启
+/**@brief Bluetooth tws is turned on and the slave machine is searched for links between tws
+  @param None
+   @return None
+   @note tws is on in all states
 */
 /*----------------------------------------------------------------------------*/
 void bt_open_tws_wait_pair_all_way()
@@ -620,10 +620,10 @@ void bt_open_tws_wait_pair_all_way()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 开启 tws间从机被搜索链接
-  @param    无
-   @return   无
-   @note     tws 在  BT_TWS_UNPAIRED 状态开启
+/**@brief Bluetooth tws is turned on and the slave machine is searched for links between tws
+  @param None
+   @return None
+   @note tws is enabled in BT_TWS_UNPAIRED state
 */
 /*----------------------------------------------------------------------------*/
 void bt_open_tws_wait_pair()
@@ -636,16 +636,16 @@ void bt_open_tws_wait_pair()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 开启 tws间  从机等待链接
-   @param    无
-   @return   无
-   @note     tws必须在已经配对过才可以调用这个函数
+/**@brief Bluetooth tws is turned on and the slave is waiting for link between tws
+   @param None
+   @return None
+   @note tws must be paired before you can call this function
 */
 /*----------------------------------------------------------------------------*/
 void bt_open_tws_wait_conn(u16 timeout)
 {
     if (gtws.state & BT_TWS_PAIRED) {
-        if (!(gtws.state & BT_TWS_SIBLING_CONNECTED)) { // tws 没有连接上
+        if (!(gtws.state & BT_TWS_SIBLING_CONNECTED)) { // tws is not connected
             bt_tws_delete_pair_timer();
             tws_open_tws_wait_conn(timeout);
         }
@@ -653,9 +653,9 @@ void bt_open_tws_wait_conn(u16 timeout)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 关闭tws等待链接状态
-   @param    无
-   @return   无
+/**@brief Bluetooth tws closes tws and waits for link status
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -666,17 +666,17 @@ void bt_close_tws_wait_pair()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 开启 tws间  主机链接
-   @param    无
-   @return   无
-   @note     tws必须在已经配对过才可以调用这个函数
+/**@brief Bluetooth tws open host link between tws
+   @param None
+   @return None
+   @note tws must be paired before you can call this function
 */
 /*----------------------------------------------------------------------------*/
 int bt_open_tws_conn(u16 timeout)
 {
     int err = -EFAULT;
     if (gtws.state & BT_TWS_PAIRED) {
-        if (!(gtws.state & BT_TWS_SIBLING_CONNECTED)) { // tws 没有连接上
+        if (!(gtws.state & BT_TWS_SIBLING_CONNECTED)) { // tws is not connected
             if (get_esco_coder_busy_flag()) {
                 err = tws_api_connect_in_esco();
                 return err;
@@ -689,9 +689,9 @@ int bt_open_tws_conn(u16 timeout)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 关闭tws 发起链接状态
-   @param    无
-   @return   无
+/**@brief Bluetooth tws close tws initiate link status
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -702,24 +702,24 @@ void bt_close_tws_conn()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 断开tws之间的链接
-   @param    无
-   @return   无
-   @note     tws必须在已经配对过才可以调用这个函数
+/**@brief Bluetooth tws disconnects the link between tws
+   @param None
+   @return None
+   @note tws must be paired before you can call this function
 */
 /*----------------------------------------------------------------------------*/
 void bt_disconnect_tws_conn()
 {
-    if (gtws.state & BT_TWS_SIBLING_CONNECTED) { // tws 没有连接上
+    if (gtws.state & BT_TWS_SIBLING_CONNECTED) { // tws is not connected
         tws_disconnect();
     }
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 清除tws配对信息
-   @param    无
-   @return   无
-   @note     tws有配对过才运行
+/**@brief Bluetooth tws clear tws pairing information
+   @param None
+   @return None
+   @note tws must be paired before running
 */
 /*----------------------------------------------------------------------------*/
 void bt_remove_tws_pair()
@@ -730,15 +730,15 @@ void bt_remove_tws_pair()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 开启 被手机搜索被链接
-   @param    无
-   @return   无
-   @note     tws 在  没有连接手机 状态开启
+/**@brief Bluetooth tws is turned on and is searched and linked by the mobile phone.
+   @param None
+   @return None
+   @note tws is on when not connected to a mobile phone
 */
 /*----------------------------------------------------------------------------*/
 void bt_open_phone_wait_pair(void)
 {
-    /* if (!(gtws.state & BT_TWS_PHONE_CONNECTED)) { //没连接手机 */
+    /* if (!(gtws.state & BT_TWS_PHONE_CONNECTED)) { //No mobile phone connected */
     if (!(tws_api_get_tws_state() & TWS_STA_PHONE_CONNECTED)) {
         tws_open_phone_wait_pair(bt_get_tws_device_indicate(NULL), bt_get_local_name());
     }
@@ -746,9 +746,9 @@ void bt_open_phone_wait_pair(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 关闭 被手机搜索被链接
-   @param    无
-   @return   无
+/**@brief Bluetooth tws is closed, searched and linked by mobile phone
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -759,9 +759,9 @@ void bt_close_phone_wait_pair()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 关闭所有tws 链接状态
-   @param    无
-   @return   无
+/**@brief Bluetooth tws closes all tws link status
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -781,9 +781,9 @@ void tws_cancle_all_noconn()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 启动tws 主机搜索链接
-   @param    无
-   @return   无
+/**@brief Bluetooth tws start tws host search link
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -795,7 +795,7 @@ int bt_tws_start_search_and_pair()
         (get_call_status() == BT_CALL_OUTGOING) ||
         (get_call_status() == BT_CALL_ALERT) ||
         (get_call_status() == BT_CALL_INCOMING)) {
-        return 0;//通话过程不允许
+        return 0;//Not allowed during the call
     }
 
     if (check_tws_le_aa()) {
@@ -837,9 +837,9 @@ int bt_tws_start_search_and_pair()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 取消tws配对
-   @param    无
-   @return   无
+/**@brief Bluetooth tws cancel tws pairing
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -851,7 +851,7 @@ u8  bt_tws_remove_tws_pair()
         (get_call_status() == BT_CALL_OUTGOING) ||
         (get_call_status() == BT_CALL_ALERT) ||
         (get_call_status() == BT_CALL_INCOMING)) {
-        return 0;//通话过程不允许
+        return 0;//Not allowed during the call
     }
 
 #if CONFIG_TWS_USE_COMMMON_ADDR
@@ -869,9 +869,9 @@ u8  bt_tws_remove_tws_pair()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 取消tws配对发起tws 链接
-   @param    无
-   @return   无
+/**@brief Bluetooth tws cancels tws pairing and initiates tws link
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -886,13 +886,13 @@ void  bt_tws_search_or_remove_pair()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 链接状态调度
-   @param    无
-   @return   无
-   @note     0:回链手机
-   			 1：开启被手机搜索\tws间被搜索链接
-		     2:开启链接tws
-		     3:开启tws 自动连接
+/**@brief Bluetooth tws link status scheduling
+   @param None
+   @return None
+   @note 0:Return to mobile phone
+   			 1: Turn on the searched link between mobile phone search and tws
+		     2: Open the link tws
+		     3: Turn on tws automatic connection
 */
 /*----------------------------------------------------------------------------*/
 void bt_tws_connect_and_connectable_switch()
@@ -918,9 +918,9 @@ void bt_long_time_tws_connect_and_connectable_switch(u8 type)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 先开链接tws,开启不了就开启 tws链接状态机
-   @param    无
-   @return   无
+/**@brief Bluetooth tws, first open the link tws, if it cannot be opened, open the tws link state machine
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -938,9 +938,9 @@ static void bt_tws_connect_sibling(int timeout)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 打开可发现, 可连接，可被手机和tws搜索到
-   @param    无
-   @return   无
+/**@brief Bluetooth tws can be discovered when turned on, can be connected, and can be searched by mobile phones and tws
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -954,25 +954,25 @@ static void bt_tws_wait_pair_and_phone_connect()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 打开可以被tws链接状态
-   @param    无
-   @return   无
-   @note     这个是要在tws 已经连接上过才起作用
+/**@brief Bluetooth tws is open and can be linked by tws
+   @param None
+   @return None
+   @note This only works after tws has been connected.
 */
 /*----------------------------------------------------------------------------*/
 static void bt_tws_wait_sibling_connect(int timeout)
 {
     bt_tws_delete_pair_timer();
     bt_open_tws_wait_conn(timeout);
-    /* tws_api_wait_connection(timeout); */
+    /* Tws api wait connection(timeout); */
 }
 
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 回链手机
-   @param    无
-   @return   无
+/**@brief Bluetooth tws link back to mobile phone
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -996,9 +996,9 @@ static int bt_tws_connect_phone()
 #else
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 回链手机和可被发先被链接状态,tws被链接状态
-   @param    无
-   @return   无
+/**@brief Bluetooth tws links back to the mobile phone and can be sent to the linked state first, tws linked state
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1026,7 +1026,7 @@ __again:
 
         if (gtws.state & BT_TWS_POWER_ON) {
             /*
-             * 开机回连,获取下一个设备地址
+             *Turn on the computer and connect back to get the next device address
              */
             if (get_current_poweron_memory_search_index(NULL)) {
                 bt_init_ok_search_index();
@@ -1040,9 +1040,9 @@ __again:
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 开启tws被发现链接的状态
-   @param    无
-   @return   无
+/**@brief Bluetooth tws turns on the status of tws discovered link
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1075,9 +1075,9 @@ static u32 tws_wait_pair_and_wait_conn(u8 sw)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 开启tws 链接
-   @param    无
-   @return   无
+/**@brief Bluetooth tws opens the tws link
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1095,9 +1095,9 @@ static u32 tws_creat_connection()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 自动连接
-   @param    无
-   @return   无
+/**@brief Bluetooth tws automatic connection
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1114,9 +1114,9 @@ static u32 tws_pari_by_auto()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 被手机发现链接、tws被搜索链接、tws已配对链接状态切换
-   @param    无
-   @return   无
+/**@brief Bluetooth tws discovered link by mobile phone, tws searched link, tws paired link status switching
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1155,9 +1155,9 @@ static void connect_and_connectable_switch(void *_sw)
     } */
 
 
-    if (sw == 0) {   //判断是否需要回链手机
+    if (sw == 0) {   //Determine whether it is necessary to link back to the mobile phone
         timeout = tws_page_phone();
-        if (!timeout) { /// 不需要回链手机
+        if (!timeout) { /// No need to link back to mobile phone
             sw = 1;
         }
     }
@@ -1170,7 +1170,7 @@ static void connect_and_connectable_switch(void *_sw)
         timeout = tws_pari_by_auto();
     }
 
-    /// 如果tws 没有配对信息
+    /// If tws has no pairing information
     int end_sw = 3;
     if (gtws.state & BT_TWS_UNPAIRED) {
         end_sw = 1;
@@ -1178,10 +1178,10 @@ static void connect_and_connectable_switch(void *_sw)
         end_sw = 3;
 #endif
     } else if (gtws.state & BT_TWS_PAIRED) {
-        /* //// 如果通过按键断开tws后不需要tws马上回链， */
+        /* //// If you don’t need tws to reconnect immediately after disconnecting tws by pressing the button, */
         /* end_sw = 1; */
 
-        // 如果通过tws断开后需要tws马上回链，
+        // If you need tws to connect back immediately after disconnecting through tws,
         end_sw = 2;
 #ifdef CONFIG_TWS_AUTO_PAIR_WITHOUT_UNPAIR
         end_sw = 3;
@@ -1290,7 +1290,7 @@ static void connect_and_connectable_switch_by_noreconn(void *_sw)
         timeout = 2000 + ((rand32() % 10) * 200);
     } else if (sw == 1) {
 
-        //bt_open_phone_wait_pair();
+        //Bt open phone wait pair();
         user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_ENABLE, 0, NULL);
         user_send_cmd_prepare(USER_CTRL_WRITE_CONN_ENABLE, 0, NULL);
 
@@ -1335,7 +1335,7 @@ __again:
 
         if (gtws.state & BT_TWS_POWER_ON) {
             /*
-             * 开机回连,获取下一个设备地址
+             *Turn on the computer and connect back to get the next device address
              */
             if (get_current_poweron_memory_search_index(NULL)) {
                 bt_init_ok_search_index();
@@ -1401,9 +1401,9 @@ static void search_and_connectable_switch(void *_sw)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws  自动配对状态定时切换函数
-   @param    无
-   @return   无
+/**@brief Bluetooth tws automatic pairing status timing switching function
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1440,9 +1440,9 @@ static void __bt_tws_auto_pair_switch(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws  自动配对状态定时切换函数
-   @param    无
-   @return   无
+/**@brief Bluetooth tws automatic pairing status timing switching function
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1458,9 +1458,9 @@ void __set_sbc_cap_bitpool(u8 sbc_cap_bitpoola);
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws tws链接配对码
-   @param    无
-   @return   无
+/**@brief Bluetooth tws tws link pairing code
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1516,9 +1516,9 @@ static u8 set_channel_by_code_or_res(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws tws初始化
-   @param    无
-   @return   无
+/**@brief Bluetooth tws tws initialization
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1556,7 +1556,7 @@ int bt_tws_poweron()
     tws_api_pair_all_way(1);
 #endif
 
-    /* __set_sbc_cap_bitpool(38); */
+    /* Set sbc cap bitpool(38); */
 
 
 #if (TCFG_BLE_DEMO_SELECT == DEF_BLE_DEMO_ADV)
@@ -1572,7 +1572,7 @@ int bt_tws_poweron()
     err = tws_get_sibling_addr(addr);
     if (err == 0) {
         /*
-         * 获取到对方地址, 开始连接
+         *Obtain the other party's address and start the connection
          */
         log_info("\n ---------have tws info----------\n");
         gtws.state |= BT_TWS_PAIRED;
@@ -1596,7 +1596,7 @@ int bt_tws_poweron()
             }
             tws_api_set_quick_connect_addr(addr);
 #endif
-            ////<有tws配对信息，开启tws链接
+            ////<If you have tws pairing information, open the tws link
             bt_tws_connect_sibling(CONFIG_TWS_CONNECT_SIBLING_TIMEOUT);
         }
 
@@ -1618,7 +1618,7 @@ int bt_tws_poweron()
 
 #if CONFIG_TWS_PAIR_MODE == CONFIG_TWS_PAIR_BY_AUTO
             /*
-             * 未配对, 开始自动配对
+             *Not paired, start automatic pairing
              */
 #ifdef CONFIG_NEW_BREDR_ENABLE
             tws_api_set_quick_connect_addr(tws_set_auto_pair_code());
@@ -1630,7 +1630,7 @@ int bt_tws_poweron()
 
 #else
             /*
-             * 未配对, 等待发起配对
+             *Not paired, waiting for pairing to be initiated
              */
             bt_tws_connect_and_connectable_switch();
 #endif
@@ -1645,9 +1645,9 @@ int bt_tws_poweron()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 手机开始连接
-   @param    无
-   @return   无
+/**@brief Bluetooth tws mobile phone starts to connect
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1668,9 +1668,9 @@ void bt_tws_hci_event_connect()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 手机链接上
-   @param    无
-   @return   无
+/**@brief Bluetooth tws mobile phone link
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1688,14 +1688,14 @@ int bt_tws_phone_connected()
 
     gtws.state |= BT_TWS_PHONE_CONNECTED;
 
-    //// tws 没有配对过
+    //// tws has not been paired yet
     if (gtws.state & BT_TWS_UNPAIRED) {
 #if (CONFIG_TWS_PAIR_ALL_WAY == 1)
 
 #if CONFIG_TWS_USE_COMMMON_ADDR
 
 #else
-        if (get_call_status() == BT_CALL_HANGUP) {  ///不在通话状态，开启tws 被搜索链接状态
+        if (get_call_status() == BT_CALL_HANGUP) {  ///Not in call status, turn on tws to be searched for link status
             bt_open_tws_wait_pair();
         }
 #endif
@@ -1703,19 +1703,19 @@ int bt_tws_phone_connected()
         return 0;
     }
 
-    if (!(gtws.state & BT_TWS_SIBLING_CONNECTED)) { ///tws 已经配对，但是没哟链接，开启被链接
+    if (!(gtws.state & BT_TWS_SIBLING_CONNECTED)) { ///tws has been paired, but there is no link. Turn on being linked.
         bt_tws_wait_sibling_connect(0);
         return 0;
     }
 
     /*
-     * 获取tws状态，如果正在播歌或打电话则返回1,不播连接成功提示音
+     *Get the tws status. If you are playing a song or making a phone call, it will return 1, and the connection success prompt will not be played.
      */
 
     if (tws_api_get_role() == TWS_ROLE_MASTER) {
-        bt_tws_api_push_cmd(SYNC_CMD_LED_PHONE_CONN_STATUS, TWS_SYNC_TIME_DO - 500);   //此时手机已经连接上，同步PHONE_CONN状态
+        bt_tws_api_push_cmd(SYNC_CMD_LED_PHONE_CONN_STATUS, TWS_SYNC_TIME_DO - 500);   //At this time, the mobile phone has been connected and the phone conn status is synchronized.
 
-        /* bt_tws_sync_volume(); */
+        /* Bt tws sync volume(); */
         state = tws_api_get_tws_state();
         if (state & (TWS_STA_SBC_OPEN | TWS_STA_ESCO_OPEN) ||
             (get_call_status() != BT_CALL_HANGUP)) {
@@ -1730,9 +1730,9 @@ int bt_tws_phone_connected()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 手机断开链接
-   @param    无
-   @return   无
+/**@brief Bluetooth tws mobile phone disconnects
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1780,9 +1780,9 @@ void bt_and_tws_phone_disconnected()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 回链手机超时
-   @param    无
-   @return   无
+/**@brief Bluetooth tws link back to mobile phone timeout
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1795,9 +1795,9 @@ void bt_tws_phone_page_timeout()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 链接手机超时
-   @param    无
-   @return   无
+/**@brief Bluetooth tws link to mobile phone times out
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1808,7 +1808,7 @@ void bt_tws_phone_connect_timeout()
     gtws.state &= ~BT_TWS_PHONE_CONNECTED;
 
     /*
-     * 跟手机超时断开,如果对耳未连接则优先连接对耳
+     *Disconnect from the phone after timeout. If the other earphone is not connected, the other earphone will be connected first.
      */
     if (gtws.state & (BT_TWS_UNPAIRED | BT_TWS_SIBLING_CONNECTED)) {
         bt_tws_connect_and_connectable_switch();
@@ -1852,9 +1852,9 @@ void bt_page_scan_for_test()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 关机
-   @param    无
-   @return   无
+/**@brief Bluetooth tws shut down
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1882,16 +1882,16 @@ int bt_tws_poweroff()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 通话过程中tws开启被链接 或者链接
-   @param     esco_flag  1:开始通话   0:结束通话
-   @return   无
-   @note     开始通话的时候要把tws等待链接的状态关闭，通话结束后在开启
+/**@brief Bluetooth tws. During the call, tws is turned on and is linked or connected.
+   @param esco_flag 1: Start call 0: End call
+   @return None
+   @note When starting a call, turn off the tws waiting link state and turn it on after the call ends.
 */
 /*----------------------------------------------------------------------------*/
 extern int tws_api_cancle_wait_pair_internal();
 void tws_page_scan_deal_by_esco(u8 esco_flag)
 {
-    if (gtws.state & BT_TWS_UNPAIRED) {   ///tws 没配对
+    if (gtws.state & BT_TWS_UNPAIRED) {   ///tws not paired
 #if (CONFIG_TWS_PAIR_ALL_WAY == 1)
         if (esco_flag) {
             bt_tws_delete_pair_timer();
@@ -1921,9 +1921,9 @@ void tws_page_scan_deal_by_esco(u8 esco_flag)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 解除配对，清掉对方地址信息和本地声道信息
-   @param    无
-   @return   无
+/**@brief Bluetooth tws unpairs and clears the other party’s address information and local channel information
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -1965,7 +1965,7 @@ void bt_tws_remove_pairs()
 #endif
 
     tws_api_clear_connect_aa();
-    ////取消配对后开启tws被搜索链接和被手机搜索链接
+    ////After unpairing, open the tws searched link and the mobile phone searched link.
     bt_tws_wait_pair_and_phone_connect();
 }
 
@@ -1983,9 +1983,9 @@ void tws_sync_uart_command(u8 type, u8 cmd)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws tws音量同步
-   @param    无
-   @return   无
+/**@brief Bluetooth tws tws volume synchronization
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2047,9 +2047,9 @@ REGISTER_TWS_FUNC_STUB(reverb_sync_stub) = {
 };
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws tws同步同步开启混响
-   @param    无
-   @return   无
+/**@brief Bluetooth tws tws synchronizes the reverberation
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2114,15 +2114,15 @@ void tws_user_sync_box(u8 cmd, u8 value)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 手机链接上 local tws设置
-   @param    无
-   @return   无
+/**@brief Bluetooth tws mobile phone link local tws settings
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
 static void tws_local_connected(u8 state, u8 role)
 {
-    //state&TWS_STA_LOCAL_TWS_OPEN 对方是否开启local_tws
+    //state&TWS_STA_LOCAL_TWS_OPEN Whether the other party opens local_tws
     log_info("tws_conn_state=0x%x\n", state);
 
     u8 cur_task = app_check_curr_task(APP_BT_TASK);
@@ -2185,13 +2185,13 @@ static void tws_connect_ble_adv(u8 phone_link_connection)
 #if (TCFG_CHARGESTORE_ENABLE && !CONFIG_NO_DISPLAY_BUTTON_ICON)
             bt_ble_icon_open(ICON_TYPE_RECONNECT);
 #else
-            if (ble_icon_contrl.poweron_flag) { //上电标记
+            if (ble_icon_contrl.poweron_flag) { //Power on mark
                 if (bt_user_priv_var.auto_connection_counter > 0) {
-                    //有回连手机动作
+                    //There is a callback to the mobile phone action
                     /* g_printf("ICON_TYPE_RECONNECT"); */
-                    /* bt_ble_icon_open(ICON_TYPE_RECONNECT); //没按键配对的话，等回连成功的时候才显示电量。如果在这里显示，手机取消配对后耳机开机，会显示出按键的界面*/
+                    /* bt_ble_icon_open(ICON_TYPE_RECONNECT); //If there is no button pairing, the battery level will not be displayed until the connection is successful. If it is displayed here, after the phone is unpaired and the headset is turned on, the button interface will be displayed.*/
                 } else {
-                    //没有回连，设可连接
+                    //No return connection, please connect
                     /* g_printf("ICON_TYPE_INQUIRY"); */
                     bt_ble_icon_open(ICON_TYPE_INQUIRY);
                 }
@@ -2208,9 +2208,9 @@ static void tws_connect_ble_adv(u8 phone_link_connection)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws tws链接上
-   @param    无
-   @return   无
+/**@brief Bluetooth tws tws link
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2248,7 +2248,7 @@ void tws_event_connected(struct bt_event *evt)
     tws_api_get_local_addr(addr[3]);
 
     /*
-     * 记录对方地址
+     *Record the other party's address
      */
     if (memcmp(addr[0], addr[2], 6)) {
         syscfg_write(CFG_TWS_REMOTE_ADDR, addr[2], 6);
@@ -2276,7 +2276,7 @@ void tws_event_connected(struct bt_event *evt)
     }
 
     /*
-     * 记录左右声道
+     *Record left and right channels
      */
     channel = tws_api_get_local_channel();
     if (channel != bt_tws_get_local_channel()) {
@@ -2313,7 +2313,7 @@ void tws_event_connected(struct bt_event *evt)
         pwm_led_clk_set(PWM_LED_CLK_BTOSC_24M);
     }
     /*
-     * TWS连接成功, 主机尝试回连手机
+     *TWS connection is successful, the host tries to connect back to the mobile phone
      */
     if (gtws.connect_time) {
         if (role == TWS_ROLE_MASTER) {
@@ -2327,13 +2327,13 @@ void tws_event_connected(struct bt_event *evt)
 
     state = evt->args[2];
     if (role == TWS_ROLE_MASTER) {
-        if (!phone_link_connection) { //!(gtws.state & TWS_STA_PHONE_CONNECTED)) {    //还没连上手机
+        if (!phone_link_connection) { //!(gtws.state & TWS_STA_PHONE_CONNECTED)) { //Not connected to the phone yet
             log_info("[SYNC] LED SYNC");
             bt_tws_api_push_cmd(SYNC_CMD_LED_TWS_CONN_STATUS, TWS_SYNC_TIME_DO - 500);
         } else {
             bt_tws_api_push_cmd(SYNC_CMD_LED_PHONE_CONN_STATUS, TWS_SYNC_TIME_DO - 500);
         }
-        if (bt_get_exit_flag() || ((get_call_status() == BT_CALL_HANGUP) && !(state & TWS_STA_SBC_OPEN))) {  //通话状态不播提示音
+        if (bt_get_exit_flag() || ((get_call_status() == BT_CALL_HANGUP) && !(state & TWS_STA_SBC_OPEN))) {  //Do not play prompt tone during call status
             log_info("[SYNC] TONE SYNC");
             bt_tws_api_push_cmd(SYNC_CMD_TWS_CONN_TONE, TWS_SYNC_TIME_DO / 2);
         }
@@ -2341,9 +2341,9 @@ void tws_event_connected(struct bt_event *evt)
         if (get_call_status() == BT_CALL_INCOMING) {
             if (bt_user_priv_var.phone_ring_flag && !bt_user_priv_var.inband_ringtone) {
                 log_debug("<<<<<<<<<phone_con_sync_num_ring \n");
-                bt_user_priv_var.phone_con_sync_ring = 1;//主机来电过程，从机连接加入
+                bt_user_priv_var.phone_con_sync_ring = 1;//During the host's incoming call process, the slave connects and joins.
 #if BT_PHONE_NUMBER
-                bt_user_priv_var.phone_con_sync_num_ring = 1;//主机来电过程，从机连接加入
+                bt_user_priv_var.phone_con_sync_num_ring = 1;//During the host's incoming call process, the slave connects and joins.
                 /* tone_file_list_stop(); */
                 bt_tws_sync_phone_num(NULL);
 #endif
@@ -2353,20 +2353,20 @@ void tws_event_connected(struct bt_event *evt)
         bt_tws_sync_volume();
     }
 #if TCFG_CHARGESTORE_ENABLE
-    chargestore_sync_chg_level();//同步充电舱电量
+    chargestore_sync_chg_level();//Synchronize charging cabin power
 #endif
-    tws_sync_bat_level(); //同步电量到对耳
+    tws_sync_bat_level(); //Sync power to the opposite ear
     bt_tws_delete_pair_timer();
 
 #if (TCFG_DEC2TWS_ENABLE)
     tws_local_connected(state, role);
 #endif
 
-    if (phone_link_connection == 0) {   ///没有连接手机
+    if (phone_link_connection == 0) {   ///Not connected to mobile phone
 
         if (role == TWS_ROLE_MASTER) {
             bt_tws_connect_and_connectable_switch();
-        } else {   //从机关闭各种搜索链接
+        } else {   //Close various search links from the machine
             bt_close_tws_wait_pair();
             bt_close_phone_wait_pair();
         }
@@ -2381,9 +2381,9 @@ void tws_event_connected(struct bt_event *evt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 发起配对超时, 等待手机连接
-   @param    无
-   @return   无
+/**@brief Bluetooth tws initiates pairing timeout, waiting for mobile phone connection
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2408,9 +2408,9 @@ void tws_event_search_timeout(struct bt_event *evt)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws TWS连接超时
-   @param    无
-   @return   无
+/**@brief Bluetooth tws TWS connection timeout
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2433,7 +2433,7 @@ void tws_event_connection_timeout(struct bt_event *evt)
 
     if (gtws.state & BT_TWS_UNPAIRED) {
         /*
-         * 配对超时
+         *Pairing timeout
          */
 #if CONFIG_TWS_PAIR_BY_BOTH_SIDES
         bt_set_pair_code_en(0);
@@ -2447,7 +2447,7 @@ void tws_event_connection_timeout(struct bt_event *evt)
 #endif
         bt_tws_connect_and_connectable_switch();
     } else {
-        if (phone_link_connection) {   ///如果手机连接上，就开启等待链接
+        if (phone_link_connection) {   ///If the phone is connected, turn on the waiting link
             bt_tws_wait_sibling_connect(0);
         } else {
             if (gtws.state & BT_TWS_TIMEOUT) {
@@ -2468,9 +2468,9 @@ void tws_event_connection_timeout(struct bt_event *evt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 断开链接
-   @param    无
-   @return   无
+/**@brief Bluetooth tws disconnect
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2485,7 +2485,7 @@ void tws_event_connection_detach(struct bt_event *evt)
 
 #if (TCFG_DEC2TWS_ENABLE)
     if (app_check_curr_task(APP_BT_TASK)) {
-        //tws断开时清除local_tws标志，防止tws重新配对后状态错误
+        //Clear the local tws flag when Tws is disconnected to prevent status errors after re-pairing of Tws
         user_set_tws_box_mode(0);
         // close localtws dec
         localtws_dec_close(0);
@@ -2499,9 +2499,9 @@ void tws_event_connection_detach(struct bt_event *evt)
     chargestore_set_sibling_chg_lev(0xff);
 #endif
 
-    if ((!a2dp_get_status()) && (get_call_status() == BT_CALL_HANGUP)) {  //如果当前正在播歌，切回RC会导致下次从机开机回连后灯状态不同步
+    if ((!a2dp_get_status()) && (get_call_status() == BT_CALL_HANGUP)) {  //If a song is currently playing, switching back to rc will cause the light status to be out of sync the next time the slave is turned on and connected again.
         pwm_led_clk_set((!TCFG_LOWPOWER_BTOSC_DISABLE) ? PWM_LED_CLK_RC32K : PWM_LED_CLK_BTOSC_24M);
-        //pwm_led_clk_set(PWM_LED_CLK_RC32K);
+        //Pwm led clk set(pwm led clk r c32 k);
     }
 
 #if TCFG_TEST_BOX_ENABLE
@@ -2514,7 +2514,7 @@ void tws_event_connection_detach(struct bt_event *evt)
         ui_update_status(STATUS_BT_CONN);
         extern void power_event_to_user(u8 event);
         power_event_to_user(POWER_EVENT_POWER_CHANGE);
-        user_send_cmd_prepare(USER_CTRL_HFP_CMD_UPDATE_BATTARY, 0, NULL);           //对耳断开后如果手机还连着，主动推一次电量给手机
+        user_send_cmd_prepare(USER_CTRL_HFP_CMD_UPDATE_BATTARY, 0, NULL);           //If the phone is still connected after the earphones are disconnected, take the initiative to push the battery to the phone.
     } else {
         ui_update_status(STATUS_BT_TWS_DISCONN);
     }
@@ -2522,7 +2522,7 @@ void tws_event_connection_detach(struct bt_event *evt)
     if ((gtws.state & BT_TWS_SIBLING_CONNECTED) && (!app_var.goto_poweroff_flag)) {
 #if CONFIG_TWS_POWEROFF_SAME_TIME
         extern u8 poweroff_sametime_flag;
-        if (!app_var.goto_poweroff_flag && !poweroff_sametime_flag && !phone_link_connection && (reason != TWS_DETACH_BY_REMOVE_PAIRS)) { /*关机不播断开提示音*/
+        if (!app_var.goto_poweroff_flag && !poweroff_sametime_flag && !phone_link_connection && (reason != TWS_DETACH_BY_REMOVE_PAIRS)) { /*Shut down without playing disconnect sound*/
             tone_play_by_path(tone_table[IDEX_TONE_TWS_DISCONN], 1);
         }
 #else
@@ -2558,7 +2558,7 @@ void tws_event_connection_detach(struct bt_event *evt)
         return;
     }
 
-    //非测试盒在仓测试，直连蓝牙
+    //Non-test box tested in warehouse, directly connected to Bluetooth
     if (reason == TWS_DETACH_BY_TESTBOX_CON) {
         log_debug(">>>>>>>>>>>>>>>>TWS_DETACH_BY_TESTBOX_CON<<<<<<<<<<<<<<<<<<<\n");
         gtws.state &= ~BT_TWS_PAIRED;
@@ -2609,9 +2609,9 @@ void tws_event_connection_detach(struct bt_event *evt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 手机断开链接
-   @param    无
-   @return   无
+/**@brief Bluetooth tws mobile phone disconnects
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2651,9 +2651,9 @@ void tws_event_phone_link_detach(struct bt_event *evt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws tws 清除配对信息
-   @param    无
-   @return   无
+/**@brief Bluetooth tws tws clear pairing information
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2669,9 +2669,9 @@ void tws_event_remove_pairs(struct bt_event *evt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 拨号
-   @param    无
-   @return   无
+/**@brief Bluetooth tws dialing
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2693,9 +2693,9 @@ static void tws_event_cmd_phone_num_tone()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 铃声
-   @param    无
-   @return   无
+/**@brief Bluetooth tws ringtone
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2706,8 +2706,8 @@ static void tws_event_cmd_phone_ring_tone()
             if (phone_ring_play_start()) {
                 bt_user_priv_var.phone_con_sync_ring = 0;
                 if (tws_api_get_role() == TWS_ROLE_MASTER) {
-                    //播完一声来电铃声之后,关闭aec、msbc_dec之后再次同步播来电铃声
-                    /* bt_tws_api_push_cmd(SYNC_CMD_PHONE_RING_TONE, TWS_SYNC_TIME_DO * 2 + 400); */
+                    //After playing an incoming call ringtone, turn off aec and msbc_dec and then play the incoming call ringtone simultaneously again.
+                    /* bt_tws_api_push_cmd(SYNC_CMD_PHONE_RING_TONE, TWS_SYNC_TIME_DO *2 + 400); */
                 }
             }
         } else {
@@ -2722,9 +2722,9 @@ static void tws_event_cmd_sync_num_ring_tone()
     if (bt_user_priv_var.phone_ring_flag) {
         if (phone_ring_play_start()) {
             if (tws_api_get_role() == TWS_ROLE_MASTER) {
-                //播完一声来电铃声之后,关闭aec、msbc_dec之后再次同步播来电铃声
+                //After playing an incoming call ringtone, turn off aec and msbc dec and then play the incoming call ringtone simultaneously again.
                 bt_user_priv_var.phone_con_sync_ring = 0;
-                /* bt_tws_api_push_cmd(SYNC_CMD_PHONE_RING_TONE, TWS_SYNC_TIME_DO * 2 + 400); */
+                /* bt_tws_api_push_cmd(SYNC_CMD_PHONE_RING_TONE, TWS_SYNC_TIME_DO *2 + 400); */
             }
             bt_user_priv_var.phone_con_sync_num_ring = 1;
 
@@ -2747,7 +2747,7 @@ static void tws_event_cmd_led_phone_conn_status()
 static void tws_event_cmd_led_phone_disconn_status()
 {
     ui_update_status(STATUS_BT_TWS_CONN);
-    if (!app_var.goto_poweroff_flag) { /*关机不播断开提示音*/
+    if (!app_var.goto_poweroff_flag) { /*Shut down without playing disconnect sound*/
         /* tone_play(TONE_DISCONN); */
         if (is_tws_all_in_bt()) {
             tone_play_by_path(tone_table[IDEX_TONE_BT_DISCONN], 1);
@@ -2783,7 +2783,7 @@ static void tws_event_cmd_irsensor_event_near()
 static void tws_event_cmd_irsensor_event_far()
 {
     if (a2dp_get_status() == BT_MUSIC_STATUS_STARTING) {
-        /* r_printf("STOP...\n"); */
+        /* R printf("stop...\n"); */
         user_send_cmd_prepare(USER_CTRL_AVCTP_OPID_PAUSE, 0, NULL);
     }
 }
@@ -2794,7 +2794,7 @@ void tws_event_cmd_mode_change(void)
     if (get_bt_init_status() && (bt_get_task_state() == 0)) {
 #if TWFG_APP_POWERON_IGNORE_DEV
         if ((timer_get_ms() - app_var.start_time) > TWFG_APP_POWERON_IGNORE_DEV)
-#endif//TWFG_APP_POWERON_IGNORE_DEV
+#endif//Twfg app poweron ignore dev
 
         {
             printf("KEY_CHANGE_MODE\n");
@@ -2806,11 +2806,11 @@ void tws_event_cmd_mode_change(void)
 extern void sys_enter_soft_poweroff(void *priv);
 static void tws_poweroff_same_time_tone_end(void *priv, int flag)
 {
-    //提示音结束， 才进入关机流程
+    //The prompt tone ends before entering the shutdown process.
     u32 index = (u32)priv;
     switch (index) {
     case IDEX_TONE_POWER_OFF:
-        ///提示音播放结束， 启动播放器播放
+        ///When the prompt tone ends, start the player to play.
         sys_enter_soft_poweroff(NULL);
         break;
     default:
@@ -2821,7 +2821,7 @@ static void tws_poweroff_same_time_tone_end(void *priv, int flag)
 
 static void tws_poweroff_same_time_deal(void)
 {
-    ///先播放提示音， 保证同时播放
+    ///Play the prompt tone first and ensure it is played at the same time
 
     tws_going_poweroff  = 1;
 
@@ -2833,9 +2833,9 @@ static void tws_poweroff_same_time_deal(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws 主从同步调用函数处理
-   @param    无
-   @return   无
+/**@brief Bluetooth tws master-slave synchronous call function processing
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2870,7 +2870,7 @@ static void tws_event_sync_fun_cmd(struct bt_event *evt)
         break;
 
     case  SYNC_CMD_POWER_OFF_TOGETHER:
-        //sys_enter_soft_poweroff(NULL);
+        //Sys enter soft poweroff(null);
         tws_poweroff_same_time_deal();
         break;
     case   SYNC_CMD_MAX_VOL:
@@ -2886,7 +2886,7 @@ static void tws_event_sync_fun_cmd(struct bt_event *evt)
     case SYNC_CMD_MODE_RTC:
     case SYNC_CMD_MODE_SPDIF:
 #if (TCFG_TONE2TWS_ENABLE)
-        /* app_mode_tone_play_by_tws(reason); */
+        /* App mode tone play by tws(reason); */
 #endif
         break;
 
@@ -2916,9 +2916,9 @@ static void tws_event_sync_fun_cmd(struct bt_event *evt)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws tws本地解码状态设置
-   @param    无
-   @return   无
+/**@brief Bluetooth tws tws local decoding status setting
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2955,9 +2955,9 @@ static void tws_event_sync_fun_tranid(struct bt_event *evt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws tws本地解码启动
-   @param    无
-   @return   无
+/**@brief Bluetooth tws tws local decoding starts
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -2968,7 +2968,7 @@ static void tws_event_local_media_start(struct bt_event *evt)
         return;
     }
     if (a2dp_dec_close()) {
-        /* tws_api_local_media_trans_clear(); */
+        /* Tws api local media trans clear(); */
     }
     localtws_dec_open(evt->value);
 }
@@ -2996,9 +2996,9 @@ static void tws_event_role_switch(struct bt_event *evt)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws tws通话音量同步
-   @param    无
-   @return   无
+/**@brief Bluetooth tws tws call volume synchronization
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -3048,9 +3048,9 @@ void tws_host_get_common_addr(u8 *local_addr, u8 *remote_addr, u8 *common_addr, 
 #endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief    蓝牙tws tws事件状态处理函数
-   @param    无
-   @return   无
+/**@brief Bluetooth tws tws event status processing function
+   @param None
+   @return None
    @note
 */
 /*----------------------------------------------------------------------------*/

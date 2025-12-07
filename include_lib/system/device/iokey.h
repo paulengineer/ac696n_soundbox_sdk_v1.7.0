@@ -6,15 +6,15 @@
 
 
 // enum key_connect_way {
-// ONE_PORT_TO_LOW, 		//按键一个端口接低电平, 另一个端口接IO
-// ONE_PORT_TO_HIGH,		//按键一个端口接高电平, 另一个端口接IO
-// DOUBLE_PORT_TO_IO,		//按键两个端口接IO
+// ONE_PORT_TO_LOW, //One port of the button is connected to low level, and the other port is connected to IO
+// ONE_PORT_TO_HIGH, //One port of the button is connected to high level, and the other port is connected to IO
+// DOUBLE_PORT_TO_IO, //The two ports of the button are connected to IO
 // };
 
 
-#define ONE_PORT_TO_LOW 		0 		//按键一个端口接低电平, 另一个端口接IO
-#define ONE_PORT_TO_HIGH		1 		//按键一个端口接高电平, 另一个端口接IO
-#define DOUBLE_PORT_TO_IO		2		//按键两个端口接IO
+#define ONE_PORT_TO_LOW 		0 		//One port of the button is connected to low level, and the other port is connected to IO
+#define ONE_PORT_TO_HIGH		1 		//One port of the button is connected to high level, and the other port is connected to IO
+#define DOUBLE_PORT_TO_IO		2		//The two ports of the button are connected to io
 #define CUST_DOUBLE_PORT_TO_IO	3
 
 

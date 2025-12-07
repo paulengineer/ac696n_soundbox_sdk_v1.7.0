@@ -47,12 +47,12 @@ u8 SC7A20_Config(void)
     u8 write_num = 0, i = 0;
 
     u8  ODR = 0x7f;                      //400HZ/6f 200HZ
-    u8  HP  = 0x0c;                      //开启高通滤波
-    u8  click_int = 0x82;                //将Click中断映射到INT1 OVERRUN
-    u8  range     = 0x90;                //4g量程
-    u8  fifo_en   = 0x40;                //使能fifo
-    u8  fifo_mode = 0x9d;                //Stream模式，0-29(WTM30个)
-    u8  click_mode = 0x15;               //单击3轴触发
+    u8  HP  = 0x0c;                      //Turn on high-pass filtering
+    u8  click_int = 0x82;                //Map Click interrupt to INT1 OVERRUN
+    u8  range     = 0x90;                //4g range
+    u8  fifo_en   = 0x40;                //enable fifo
+    u8  fifo_mode = 0x9d;                //Stream mode, 0 29 (wt m30)
+    u8  click_mode = 0x15;               //Click on 3 axis to trigger
 
     Check_Flag = SC7A20_Check();
     if (Check_Flag == 1) {
@@ -62,7 +62,7 @@ u8 SC7A20_Config(void)
         SL_MEMS_i2cWrite(SC7A20_W_ADDR, SC7A20_CTRL_REG4, range);
         SL_MEMS_i2cWrite(SC7A20_W_ADDR, SC7A20_CTRL_REG5, fifo_en);
         SL_MEMS_i2cWrite(SC7A20_W_ADDR, SC7A20_FIFO_CTRL_REG, fifo_mode);
-        SL_MEMS_i2cWrite(SC7A20_W_ADDR, SC7A20_CLICK_CFG, click_mode);//单Z轴
+        SL_MEMS_i2cWrite(SC7A20_W_ADDR, SC7A20_CLICK_CFG, click_mode);//Single z-axis
         SL_MEMS_i2cWrite(SC7A20_W_ADDR, SC7A20_CLICK_THS, SC7A20_CLICK_TH);//62.6mg(4g)*10
         SL_MEMS_i2cWrite(SC7A20_W_ADDR, SC7A20_TIME_LIMIT, SC7A20_CLICK_WINDOWS);
         SL_MEMS_i2cWrite(SC7A20_W_ADDR, SC7A20_TIME_LATENCY, SC7A20_CLICK_LATENCY);

@@ -11,29 +11,29 @@
 #else
 #define mode_add 1
 #endif
-//music_mode[]选相应buf
+//Music mode[] select the corresponding buf
 #define nor_label  0
 #define aux_label    1
 
-//选相应的list
+//Select the appropriate list
 #define nor_list_label 0
 #define aux_list_label 1
 
-//phone_mode[]选相应buf
+//Phone mode[] select the corresponding buf
 #define dl_wideband_label    0
 #define dl_narrowband_label  1
 #define ul_wideband_label    2
 #define ul_narrowband_label  3
 
-#define HIGH_GRADE_LOW_PASS_FILTER_EN  0//高阶低通滤波器
+#define HIGH_GRADE_LOW_PASS_FILTER_EN  0//High order low pass filter
 
-#define MUSIC_NOISE_GATE_EN    0//虚拟低音前的noisegate
+#define MUSIC_NOISE_GATE_EN    0//noisegate before virtual bass
 
-#define PARM_DEBUG  0//调试参数debug
+#define PARM_DEBUG  0//debug parameter debug
 
-#define CH_SWAP_OLD  0//旧的通道互换
+#define CH_SWAP_OLD  0//old channel swap
 
-#define AUDIO_VOICE_CHANGER_ENABLE 0//变声模块
+#define AUDIO_VOICE_CHANGER_ENABLE 0//Voice changing module
 
 #if(TCFG_MIC_EFFECT_SEL != MIC_EFFECT_MEGAPHONE)
 enum {
@@ -65,27 +65,27 @@ struct phone_parm_tool_set {
 };
 
 
-extern struct phone_parm_tool_set phone_mode[4];//通话上下行模式 0:下行宽 1：下行窄  2：上行宽  3:上行窄
-extern struct eff_parm  eff_mode[EFFECT_REVERB_PARM_MAX];//混响的8个模式
-extern struct music_parm_tool_set music_mode[mode_add];//音乐模式
+extern struct phone_parm_tool_set phone_mode[4];//Call uplink and downlink mode 0: Downlink wide 1: Downlink narrow 2: Uplink wide 3: Uplink narrow
+extern struct eff_parm  eff_mode[EFFECT_REVERB_PARM_MAX];//8 modes of reverb
+extern struct music_parm_tool_set music_mode[mode_add];//music mode
 extern struct music_eq2_tool music_eq2_parm[mode_add];
-extern DynamicEQParam_TOOL_SET  dynamic_eq[mode_add];//动态eq
-extern Gain_Process_TOOL_SET gain_parm[mode_add];//音乐模式尾部的增益调节
-extern LowPassParam_TOOL_SET  low_pass_parm[mode_add];//rl rr通道低通滤波器
-extern struct music_eq_tool rl_eq_parm[mode_add];//rl通道eq
-extern struct nband_drc rl_drc_parm[mode_add];//rl通道drc
-extern Gain_Process_TOOL_SET rl_gain_parm[mode_add];//rl通道gain parm
+extern DynamicEQParam_TOOL_SET  dynamic_eq[mode_add];//Dynamic eq
+extern Gain_Process_TOOL_SET gain_parm[mode_add];//Gain adjustment at the end of music mode
+extern LowPassParam_TOOL_SET  low_pass_parm[mode_add];//rl rr channel low pass filter
+extern struct music_eq_tool rl_eq_parm[mode_add];//Rl channel eq
+extern struct nband_drc rl_drc_parm[mode_add];//Rl channel drc
+extern Gain_Process_TOOL_SET rl_gain_parm[mode_add];//rl channel gain parm
 extern Gain_Process_TOOL_SET vbass_prev_gain_parm[mode_add];
-extern VirtualBass_TOOL_SET vbass_parm[mode_add];//虚拟低音
+extern VirtualBass_TOOL_SET vbass_parm[mode_add];//virtual bass
 extern struct music_eq_tool high_bass_eq_parm[mode_add];
 extern wdrc_struct_TOOL_SET high_bass_drc_parm[mode_add];
 extern NoiseGateParam_TOOL_SET music_noisegate_parm[mode_add];
-extern struct music_eq_tool fr_eq_parm[mode_add];//fr通道eq
-extern struct music_eq_tool rr_eq_parm[mode_add];//rr通道eq
+extern struct music_eq_tool fr_eq_parm[mode_add];//Fr channel eq
+extern struct music_eq_tool rr_eq_parm[mode_add];//Rr channel eq
 extern SurroundEffect_TOOL_SET sur_parm[mode_add];
-extern struct eq_tool muisc_ext_eq[mode_add];//drc之后额外添加的eq
-extern Mix_TOOL_SET multi_mix_gain;//混响内多路mix的增益
-extern ChannelSwap_TOOL_SET music_ch_swap[mode_add];//声道互换
+extern struct eq_tool muisc_ext_eq[mode_add];//Additional eq added after Drc
+extern Mix_TOOL_SET multi_mix_gain;//The gain of the multi-channel mix within the reverb
+extern ChannelSwap_TOOL_SET music_ch_swap[mode_add];//channel swap
 
 
 extern float powf(float x, float y);

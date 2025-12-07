@@ -25,7 +25,7 @@ static u32 ld_dword(u8 *p)
     return (u32)p[3] << 24 | p[2] << 16 | p[1] << 8 | p[0];
 }
 
-//fat 备份4Kfat_table和4K目录项，保留扇区扩大8K ,8M
+//fat backs up 4Kfat_table and 4K directory entries, and reserves sectors to expand to 8K, 8M
 #if FLASH_8M_BELOW
 static const unsigned char bpb_data[512] = {
     0xEB, 0x3C, 0x90, 0x4D, 0x53, 0x44, 0x4F, 0x53, 0x35, 0x2E, 0x30, 0x00, 0x02, 0x08, 0x18, 0x00,
@@ -62,7 +62,7 @@ static const unsigned char bpb_data[512] = {
     0x72, 0x74, 0x0D, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xAC, 0xCB, 0xD8, 0x55, 0xAA
 };
 #else
-//fat 备份12Kfat_table和8K目录项，保留扇区扩大20K ,32M
+//fat backs up 12Kfat_table and 8K directory entries, and reserves sectors to expand by 20K, 32M
 static const unsigned char bpb_data[512] = {
     0xEB, 0x3C, 0x90, 0x4D, 0x53, 0x44, 0x4F, 0x53, 0x35, 0x2E, 0x30, 0x00, 0x02, 0x08, 0x30, 0x00,
     0x01, 0x00, 0x01, 0x00, 0x00, 0xF8, 0x18, 0x00, 0x3F, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -126,15 +126,15 @@ static bool virfat_flash_mount(virfat_flash_t *disk_handler, u8 *buf)
     u32 sects_fat;
     u32 n_rootdir;
 
-    /*计算FAT表大小*/
+    /*Calculate fat table size*/
     fatsize = ld_word(&buf[BPB_FATSz16]);										/* Number of sectors per FAT */
     if (!fatsize) {
         fatsize = ld_dword(&buf[BPB_FATSz32]);
     }
 
-    disk_handler->fatsize = fatsize * 512; //fat表大小 byte.
+    disk_handler->fatsize = fatsize * 512; //fat table size byte.
     disk_handler->fatbase		=	ld_word(&buf[BPB_RsvdSecCnt]);							/* FAT start sector (lba) */
-    /* disk_handler->fatbase2      = disk_handler->fatbase + fatsize; */
+    /* disk_handler->fatbase2 = disk_handler->fatbase + fatsize; */
 
     fatsize *= buf[BPB_NumFATs];
 
@@ -145,7 +145,7 @@ static bool virfat_flash_mount(virfat_flash_t *disk_handler, u8 *buf)
     disk_handler->database		=	(disk_handler->fatbase + fatsize + n_rootdir / 16);	/* Data start sector (lba) */
 
 
-    /*计算总容量*/
+    /*Calculate total capacity*/
     disk_handler->capacity = ld_word(&buf[BPB_TotSec16]);														/* Number of sectors on the file system */
     if (!disk_handler->capacity) {
         disk_handler->capacity = ld_dword(&buf[BPB_TotSec32]);
@@ -224,7 +224,7 @@ static u32 virfat_flash_read(void *buf, u32 addr_sec, u32 len)
     }
     /* r_printf(">>>[test]:real-add= %d\n",real_addrsec); */
 
-    /* rlen = dev_bulk_read(fd, buf, real_addrsec * 512, len); */
+    /* rlen = dev_bulk_read(fd, buf, real_addrsec *512, len); */
     rlen =  _norflash_read_watch(buf, real_addrsec * 512, len, 1);
     /* if (rlen != len) { */
     /*     log_e("read error!!!!!!!!!!!!!"); */
@@ -245,10 +245,10 @@ static u32 virfat_flash_write(void *buf, u32 addr_sec, u32 len)
     } else if (addr_sec < 4096 / 512) {
         return len;
     } else if (addr_sec < virfat_flash.fatbase) {
-        real_addrsec = addr_sec - 4096 / 512 + 0; // 0为flash里面保留区域（备份fat表和目录项）实际位置。
+        real_addrsec = addr_sec - 4096 / 512 + 0; // 0 is the actual location of the reserved area (backup fat table and directory entries) in flash.
     } else if (addr_sec < virfat_flash.dirbase) {
         real_addrsec = addr_sec - 4096 / 512;
-        /* real_addrsec = addr_sec - virfat_flash.fatbase + 8 * 1024 * UNIT / 512; // 8KxUNIT为flash里面fat表实际位置。 */
+        /* real_addrsec = addr_sec -virfat_flash.fatbase + 8 *1024 *UNIT /512; //8KxUNIT is the actual location of the fat table in flash. */
         int real_fatbase = virfat_flash.fatbase * 512 - 4096;
         dev_bulk_read(fd, buf_temp, real_fatbase, 4096);
         dev_ioctl(fd, IOCTL_ERASE_SECTOR, real_fatbase);
@@ -258,7 +258,7 @@ static u32 virfat_flash_write(void *buf, u32 addr_sec, u32 len)
     } else if (addr_sec < virfat_flash.database) {
         real_addrsec = addr_sec - 4096 / 512;
         int real_dirbase = virfat_flash.dirbase * 512 - 4096;
-        /* real_addrsec = addr_sec - virfat_flash.dirbase + 12 * 1024 * UNIT / 512; // 12KxUNIT为flash里面目录项实际位置。 */
+        /* real_addrsec = addr_sec -virfat_flash.dirbase + 12 *1024 *UNIT /512; //12KxUNIT is the actual location of the directory entry in flash. */
         dev_bulk_read(fd, buf_temp, real_dirbase, 4096);
         dev_ioctl(fd, IOCTL_ERASE_SECTOR, real_dirbase);
         memcpy(buf_temp + (addr_sec - virfat_flash.dirbase) * 512, buf, len);
@@ -266,8 +266,8 @@ static u32 virfat_flash_write(void *buf, u32 addr_sec, u32 len)
         len = 4096;
     } else {
         real_addrsec = addr_sec - 4096 / 512;
-        /* real_addrsec = addr_sec - virfat_flash.database + 16 * 1024 * UNIT / 512; // 16KxUNIT为flash里面数据区实际位置。 */
-        /* wlen = virfat_write(buf, real_addrsec * 512, len); */
+        /* real_addrsec = addr_sec -virfat_flash.database + 16 *1024 *UNIT /512; //16KxUNIT is the actual location of the data area in flash. */
+        /* wlen = virfat_write(buf, real_addrsec *512, len); */
         wlen = dev_bulk_write(fd, buf, real_addrsec * 512, len);
     }
     free(buf_temp);
@@ -342,12 +342,12 @@ u32 virfat_flash_erase(int cmd, u32 arg)
     return dev_ioctl(fd, cmd, arg);
 }
 
-u32 virfat_flash_capacity() //fat上容量
+u32 virfat_flash_capacity() //Fat capacity
 {
     return virfat_flash.capacity * 512;
 }
 
-u32 virfat_flash_get_real_capacity() //获取实际flash容量
+u32 virfat_flash_get_real_capacity() //Get actual flash capacity
 {
     u32 capacity;
     dev_ioctl(fd, IOCTL_GET_CAPACITY, (u32)&capacity);
@@ -430,7 +430,7 @@ static int flash_virfat_open(const char *name, struct device **device, void *arg
 AT_VOLATILE_RAM_CODE
 int flash_virfat_read(struct device *device, void *buf, u32 len, u32 addr)
 {
-    /* y_printf(">>>[test]:r；addr = %d ,len = %d\n", addr, len); */
+    /*y_printf(">>>[test]:r；addr = %d ,len = %d\n", addr, len); */
     virfat_flash_read_watch(buf, addr, len);
     return len;
 }

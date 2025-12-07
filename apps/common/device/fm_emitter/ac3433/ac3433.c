@@ -92,7 +92,7 @@ s32 ac3433_uart_init(u32 baud)
     JL_IOMAP->CON3 &= ~BIT(3);
     JL_IOMAP->CON1 &= ~(BIT(8) | BIT(9) | BIT(10) | BIT(11));	//output channel0 ->UT0_TX
 
-    //任意IO口输出,所选则的IO口需要设置为输出, 且开上下拉.
+    //Any IO port output, the selected IO port needs to be set as output, and the pull-down should be enabled.
     AC3433_UART_DATA_PORT->DIR &= ~AC3433_UART_DATA_BIT;
     AC3433_UART_DATA_PORT->DIE &= ~AC3433_UART_DATA_BIT;
     AC3433_UART_DATA_PORT->OUT &= ~AC3433_UART_DATA_BIT;
@@ -122,16 +122,16 @@ void ac3433_write_data(u8 chip_id, u8 iic_addr, u8 iic_dat)
 {
     g_iic_busy  = 1;
     ac3433_mult_detect();
-    iic_start();                //I2C启动
-    iic_sendbyte(chip_id);         //写命令
+    iic_start();                //I2c start
+    iic_sendbyte(chip_id);         //write command
 
     if (0xff != iic_addr) {
-        iic_sendbyte(iic_addr);   //写地址
+        iic_sendbyte(iic_addr);   //write address
     }
 
-    iic_sendbyte(iic_dat);      //写数据
+    iic_sendbyte(iic_dat);      //write data
 
-    iic_stop();                 //I2C停止时序
+    iic_stop();                 //I2 c stop timing
 
     if (iic_dat == FT33_ADDR_READ) {
         iic_start();
@@ -148,16 +148,16 @@ void ac3433_write(u8 chip_id, u8 iic_addr, u8 *iic_dat, u8 n)
 {
     g_iic_busy  = 1;
     ac3433_mult_detect();
-    iic_start();                //I2C启动
-    iic_sendbyte(chip_id);         //写命令
+    iic_start();                //I2c start
+    iic_sendbyte(chip_id);         //write command
 
     if (0xff != iic_addr) {
-        iic_sendbyte(iic_addr);   //写地址
+        iic_sendbyte(iic_addr);   //write address
     }
     for (; n > 0; n--) {
-        iic_sendbyte(*iic_dat++);      //写数据
+        iic_sendbyte(*iic_dat++);      //write data
     }
-    iic_stop();                 //I2C停止时序
+    iic_stop();                 //I2 c stop timing
     ac3433_mult_release();
     g_iic_busy = 0;
 }
@@ -166,10 +166,10 @@ void ac3433_read(u8 chip_id, u8 iic_addr, u8 *iic_dat)
 {
     g_iic_busy = 1;
     ac3433_mult_detect();
-    iic_start();                //I2C启动
-    iic_sendbyte(chip_id);         //写命令
+    iic_start();                //I2c start
+    iic_sendbyte(chip_id);         //write command
     if (0xff != iic_addr) {
-        iic_sendbyte(iic_addr);   //写地址
+        iic_sendbyte(iic_addr);   //write address
     }
     *iic_dat = iic_revbyte(1);
     if (*iic_dat == FT33_ADDR_READ) {
@@ -188,16 +188,16 @@ void ac3433_readn(u8 chip_id, u8 iic_addr, u8 *iic_dat, u8 n)
 {
     g_iic_busy = 1;
     ac3433_mult_detect();
-    iic_start();                //I2C启动
-    iic_sendbyte(chip_id);         //写命令
+    iic_start();                //I2c start
+    iic_sendbyte(chip_id);         //write command
     if (0xff != iic_addr) {
-        iic_sendbyte(iic_addr);   //写地址
+        iic_sendbyte(iic_addr);   //write address
     }
     for (; n > 1; n--) {
-        *iic_dat++ = iic_revbyte(0);      //读数据
+        *iic_dat++ = iic_revbyte(0);      //Read data
     }
     *iic_dat++ = iic_revbyte(1);
-    iic_stop();                 //I2C停止时序
+    iic_stop();                 //I2 c stop timing
     ac3433_mult_release();
     g_iic_busy = 0;
 }
@@ -231,10 +231,10 @@ void ac3433_interface_register(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    AC3433 初始化函数
-   @param    fre：初始化时设置的频点
-   @return   无
-   @note     void ac3433_init(u16 fre)
+/**@brief AC3433 initialization function
+   @param fre: frequency set during initialization
+   @return None
+   @note void ac3433_init(u16 fre)
 */
 /*----------------------------------------------------------------------------*/
 
@@ -262,14 +262,14 @@ void ac3433_init(u16 fre)
 
 /*
 void ac3433_set_freq(u16 fre)
-fre 是频率值
-例子：90MHZ应该传入900
+fre is the frequency value
+Example: 90MHZ should be passed in 900
 */
 /*----------------------------------------------------------------------------*/
-/**@brief    AC3433 频点设置函数
-   @param    fre：设置频点
-   @return   无
-   @note     void ac3433_set_freq(u16 fre)
+/**@brief AC3433 frequency setting function
+   @param fre: set frequency point
+   @return None
+   @note void ac3433_set_freq(u16 fre)
 */
 /*----------------------------------------------------------------------------*/
 void irq_enable(u32 idx);

@@ -12,7 +12,7 @@
 #include "typedef.h"
 
 
-#define FREQ_STEP           (100)//100 步进
+#define FREQ_STEP           (100)//100 steps
 
 #define REAL_FREQ_MIN  		(8750)
 #define REAL_FREQ_MAX  		(10800)
@@ -45,13 +45,13 @@ typedef struct {
 
 struct _fm_dev_info {
     u8 iic_hdl;
-    u8 iic_delay;          //这个延时并非影响iic的时钟频率，而是2Byte数据之间的延时
+    u8 iic_delay;          //This delay does not affect the clock frequency of the iic, but the delay between 2 byte data
     u8 logo[20];
 };
 
 struct _fm_dev_platform_data {
     u8 iic_hdl;
-    u8 iic_delay;          //这个延时并非影响iic的时钟频率，而是2Byte数据之间的延时
+    u8 iic_delay;          //This delay does not affect the clock frequency of the iic, but the delay between 2 byte data
 };
 
 
@@ -90,7 +90,7 @@ void fm_mutex_stop(void *priv);
 
 extern void fm_inside_trim(u32 freq);
 extern void save_scan_freq_org(u32 freq);
-//内部收音优化使用
+//Optimized use of internal radio
 
 
 

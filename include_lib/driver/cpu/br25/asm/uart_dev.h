@@ -119,26 +119,26 @@ static inline void ut_sleep()
 
 typedef void (*ut_isr_cbfun)(void *ut_bus, u32 status);
 struct uart_platform_data_t {
-    u8 tx_pin;                                          ///< 作为发送引脚的引脚号，可从参考gpio.h枚举中选，当引脚为空时，则填 -1
-    u8 rx_pin;                                          ///< 作为接收引脚的引脚号，可从参考gpio.h枚举中选，当引脚为空时，则填 -1
-    void *rx_cbuf;                                      ///< 如果使用中断DMA接收，则写入循环buf的首地址，ut中断使能；如果不使用，则写入NULL，无中断
-    u32 rx_cbuf_size;                                   ///< 循环buf的大小,必须为2的多少几次幂，如果不用循环buf，该值无效，可写NULL
-    u32 frame_length;                                   ///< 产生RT中断的字节数，如无中断，该值无效
-    u32 rx_timeout;                                     ///< 产生OT中断的时间值，单位ms，如无中断，该值无效
-    ut_isr_cbfun isr_cbfun; 			                ///< ut中断的回调函数句柄，不用回调函数则写入NULL，如无中断，句柄无效
-    void *argv;                                         ///< ut中断的回调函数的一个扩展形参，可供用户设定，如无回调函数，此参数无效
-    u32 is_9bit: 1;                                     ///< ut九位模式使能位，0：关闭；1：使能
-    u32 baud: 24;                                       ///< ut的波特率
+    u8 tx_pin;                                          ///< As the pin number of the sending pin, it can be selected from the reference gpio.h enumeration. When the pin is empty, fill in -1
+    u8 rx_pin;                                          ///< As the pin number of the receiving pin, it can be selected from the reference gpio.h enumeration. When the pin is empty, fill in -1
+    void *rx_cbuf;                                      ///< If interrupt DMA reception is used, write the first address of the loop buf, ut interrupt is enabled; if not used, write NULL, no interrupt
+    u32 rx_cbuf_size;                                   ///< The size of the loop buf must be several powers of 2. If the loop buf is not used, the value is invalid and can be written as NULL.
+    u32 frame_length;                                   ///<The number of bytes that generate RT interrupt. If there is no interrupt, this value is invalid.
+    u32 rx_timeout;                                     ///< Time value when OT interrupt is generated, unit ms. If there is no interrupt, this value is invalid.
+    ut_isr_cbfun isr_cbfun; 			                ///< The callback function handle of ut interruption. If no callback function is used, NULL is written. If there is no interruption, the handle is invalid.
+    void *argv;                                         ///< An extended formal parameter of the callback function of ut interrupt, which can be set by the user. If there is no callback function, this parameter is invalid.
+    u32 is_9bit: 1;                                     ///< ut nine-bit mode enable bit, 0: off; 1: enabled
+    u32 baud: 24;                                       ///< baud rate of ut
 };
 
 /**
- * @brief 循环buf结构体类型定义
+ * @brief loop buf structure type definition
  */
 typedef struct {
-    u8 *buffer;                                         ///<循环buf的首地址
-    u32 buf_size;                                       ///<循环buf的大小
-    u32 buf_in;                                         ///<循环buf的写偏移量
-    u32 buf_out;                                        ///<循环buf的读偏移量
+    u8 *buffer;                                         ///<The first address of loop buf
+    u32 buf_size;                                       ///<size of loop buf
+    u32 buf_in;                                         ///<write offset of loop buf
+    u32 buf_out;                                        ///<Read offset of loop buf
 } KFIFO;
 
 enum {
@@ -148,19 +148,19 @@ enum {
 };
 
 /**
- * @brief ut初始化函数的返回结构体，含各函数指针，供外部使用
+ * @brief The return structure of the ut initialization function, including each function pointer, is for external use
  */
 typedef struct {
-    ut_isr_cbfun isr_cbfun;                             ///< ut中断的回调函数句柄，不用回调函数则写入NULL，如无中断，句柄无效
-    void *argv;                                         ///< ut中断的回调函数的一个扩展形参,在此返回
-    void (*putbyte)(char a);                            ///< ut发送一个byte
-    u8(*getbyte)(u8 *buf, u32 timeout);                 ///< ut接收一个byte，buf：字节存放地址；timeout：超时时间，单位ms；返回0：失败；返回1：成功
-    u32(*read)(u8 *inbuf, u32 len, u32 timeout);        ///< ut接收一个字符串，inbuf：字符串存放首地址；len：预接收长度；timeout：超时时间，单位ms；返回实际接收的长度
-    void (*write)(const u8 *outbuf, u32 len);           ///< ut发送一个字符串，outbuf：字符串首地址；len：发送的字符串长度；
-    void (*set_baud)(u32 baud);                         ///< ut设置波特率，baud：波特率值
+    ut_isr_cbfun isr_cbfun;                             ///< The callback function handle of ut interruption. If no callback function is used, NULL is written. If there is no interruption, the handle is invalid.
+    void *argv;                                         ///< An extended formal parameter of the callback function of ut interrupt, returned here
+    void (*putbyte)(char a);                            ///< ut sends a byte
+    u8(*getbyte)(u8 *buf, u32 timeout);                 ///< ut receives a byte, buf: byte storage address; timeout: timeout time, unit ms; return 0: failure; return 1: success
+    u32(*read)(u8 *inbuf, u32 len, u32 timeout);        ///< ut receives a string, inbuf: the first address where the string is stored; len: pre-reception length; timeout: timeout, unit ms; returns the actual received length
+    void (*write)(const u8 *outbuf, u32 len);           ///< ut sends a string, outbuf: the first address of the string; len: the length of the string sent;
+    void (*set_baud)(u32 baud);                         ///< ut sets the baud rate, baud: baud rate value
     u32 frame_length;
     u32 rx_timeout;
-    KFIFO kfifo;                                        ///< ut用的循环buf结构体的指针
+    KFIFO kfifo;                                        ///< Pointer to the loop buf structure used by ut
     UT_Semaphore  sem_rx;
     UT_Semaphore  sem_tx;
 } uart_bus_t;

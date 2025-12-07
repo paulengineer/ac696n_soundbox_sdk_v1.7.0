@@ -1,15 +1,15 @@
 /*********************************************************************************************
-    *   Filename        : btcontroller_modules.h
+    *  Filename        : btcontroller_modules.h
 
-    *   Description     : Lto 优化Macro 定义
+    *  Description     : Lto optimization Macro definition
 
-    *   Author          : Bingquan
+    *  Author          : Bingquan
 
-    *   Email           : bingquan_cai@zh-jieli.com
+    *  Email           : bingquan_cai@zh-jieli.com
 
-    *   Last modifiled  : 2018-12-19 16:38
+    *  Last modifiled  : 2018-12-19 16:38
 
-    *   Copyright:(c)JIELI  2011-2017  @ , All Rights Reserved.
+    *  Copyright:(c)JIELI  2011-2017  @ , All Rights Reserved.
 *********************************************************************************************/
 #ifndef _BTCONTROLLER_H_
 #define _BTCONTROLLER_H_
@@ -22,8 +22,8 @@
 #include "classic/hci_lmp.h"
 
 
-/* app 层修改蓝牙版本，可在BT_STATUS_INIT_OK case
-  调用 set_bt_version 函数更改蓝牙版本号
+/* Modify the Bluetooth version at the app layer, which can be done in BT_STATUS_INIT_OK case
+  Call the set_bt_version function to change the Bluetooth version number
 */
 #define BLUETOOTH_CORE_SPEC_42  0x08
 #define BLUETOOTH_CORE_SPEC_50  0x09
@@ -33,8 +33,8 @@ extern void set_bt_version(u8 version);
 
 
 /*
- *-------------------Module SUPPORT
- *  brief : 运行时优化（LTO）下，代码空间优化；
+ *------------------Module SUPPORT
+ *brief: code space optimization under runtime optimization (LTO);
  */
 #define BT_MODULE_CLASSIC                   BIT(0)
 #define BT_MODULE_LE                        BIT(1)
@@ -46,8 +46,8 @@ extern const int config_stack_modules;
 #define STACK_MODULES_IS_SUPPORT(x)         (config_stack_modules & (x))
 
 /*
- *-------------------Mode SELECT
- *  brief : 运行时优化（LTO）下，代码空间优化；
+ *------------------Mode SELECT
+ *brief: code space optimization under runtime optimization (LTO);
  */
 extern const int config_btctler_mode;
 #define BT_MODE_IS(x)            (config_btctler_mode & (x))
@@ -93,7 +93,7 @@ extern const int CONFIG_WIFI_DETECT_ENABLE;
 /**
  * @brief rf_set_24g_hackable_coded
  *
- * @param coded                 2.4G 配对码
+ * @param coded 2.4G pairing code
  */
 /* ----------------------------------------------------------------------------*/
 void rf_set_24g_hackable_coded(int coded);
@@ -149,7 +149,7 @@ void bt_set_rxtx_status_enable(u8 en);
  *
  * @param offset
  *
- * 更新并且保存频偏
+ *Update and save frequency offset
  */
 /* ----------------------------------------------------------------------------*/
 void bt_osc_offset_ext_save(s32 offset);
@@ -160,7 +160,7 @@ void bt_osc_offset_ext_save(s32 offset);
  *
  * @param offset
  *
- * 更新频偏
+ *Update frequency offset
  */
 /* ----------------------------------------------------------------------------*/
 void bt_osc_offset_ext_updata(s32 offset);
@@ -180,7 +180,7 @@ void bt_set_ldos(u8 mode);
  * @brief ble_set_fix_pwr
  *
  * @param fix (0~max)
- * 动态调整BLE的发射功率
+ *Dynamically adjust BLE transmit power
  */
 /* ----------------------------------------------------------------------------*/
 void ble_set_fix_pwr(u8 fix);
@@ -191,7 +191,7 @@ void ble_set_fix_pwr(u8 fix);
  * @brief bredr_set_fix_pwr
  *
  * @param fix (0~max)
- * 动态调整EDR的发射功率
+ *Dynamically adjust the transmit power of EDR
  */
 /* ----------------------------------------------------------------------------*/
 void bredr_set_fix_pwr(u8 fix);
@@ -201,8 +201,8 @@ void bredr_set_fix_pwr(u8 fix);
  * @brief ble_rf_vendor_fixed_channel
  *
  * @param channel_index: range 0~39 fixed freq, or 0xff --close fixed
- * @param pktcnt:        range 1~3
- * 配置ble 的 adv、scan、init 状态定频
+ * @param pktcnt: range 1~3
+ *Placement ble adv, scan, init status fixed
  */
 /* ----------------------------------------------------------------------------*/
 bool ble_rf_vendor_fixed_channel(u8 channel_index, u8 pktcnt);
@@ -210,10 +210,10 @@ bool ble_rf_vendor_fixed_channel(u8 channel_index, u8 pktcnt);
 /* --------------------------------------------------------------------------*/
 /**
  * @brief bredr_get_rssi_for_address
- * 获取已连接设备的rssi
+ *Get the rssi of the connected device
  *
- * @param address 对方mac地址
- * @return rssi 值，range(-127 ~ +127)
+ * @param address the other party’s mac address
+ * @return rssi value, range(-127 ~ +127)
  */
 /* ----------------------------------------------------------------------------*/
 s8 bredr_get_rssi_for_address(u8 *address);

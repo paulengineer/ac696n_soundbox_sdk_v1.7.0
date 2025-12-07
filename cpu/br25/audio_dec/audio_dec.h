@@ -25,9 +25,9 @@
 #endif
 
 #if (RECORDER_MIX_EN)
-#define MAX_SRC_NUMBER      		4 // 最大支持src个数
+#define MAX_SRC_NUMBER      		4 // Maximum number of supported src
 #else
-#define MAX_SRC_NUMBER      		3 // 最大支持src个数
+#define MAX_SRC_NUMBER      		3 // Maximum number of supported src
 #endif/*RECORDER_MIX_EN*/
 
 #define AUDIO_DEC_MIXER_EN		config_mixer_en
@@ -42,26 +42,26 @@ extern u8 audio_dec_inited;
 
 void set_fixed_dac_output_rate16K(u8 mark);
 u8 get_t_fixed_dac_output_rate16k(void);
-// 获取输出采样率
+// Get output sample rate
 u32 audio_output_rate(int input_rate);
-// 获取输出通道数
+// Get the number of output channels
 u32 audio_output_channel_num(void);
-// 获取输出通道类型
+// Get output channel type
 u32 audio_output_channel_type(void);
-// 设置输出音量状态
+// Set output volume status
 int audio_output_set_start_volume(u8 state);
-// 开始音频输出
+// Start audio output
 int audio_output_start(u32 sample_rate, u8 reset_rate);
-// 关闭音频输出
+// Turn off audio output
 void audio_output_stop(void);
 
-// 打开一个变采样通道
+// Open a variable sampling channel
 struct audio_src_handle *audio_hw_resample_open(void *priv, int (*output_handler)(void *, void *, int),
         u8 channel, u16 input_sample_rate, u16 output_sample_rate);
-// 关闭变采样
+// Turn off variable sampling
 void audio_hw_resample_close(struct audio_src_handle *hdl);
 
-// 激活所有解码
+// Activate all decoding
 void audio_resume_all_decoder(void);
 
 u32 audio_output_nor_rate(void);
@@ -79,13 +79,13 @@ enum {
 };
 
 enum {
-    KARAOKE_SPK_OST,//原声
-    KARAOKE_SPK_DBB,//重低音
-    KARAOKE_SPK_SURROUND,//全景环绕
-    KARAOKE_SPK_3D,//3d环绕
-    KARAOKE_SPK_FLOW_VOICE,//流动人声
-    KARAOKE_SPK_KING,//王者荣耀
-    KARAOKE_SPK_WAR,//刺激战场
+    KARAOKE_SPK_OST,//original sound
+    KARAOKE_SPK_DBB,//heavy bass
+    KARAOKE_SPK_SURROUND,//Panoramic surround
+    KARAOKE_SPK_3D,//3d surround
+    KARAOKE_SPK_FLOW_VOICE,//Flowing vocals
+    KARAOKE_SPK_KING,//King of Glory
+    KARAOKE_SPK_WAR,//Stimulate the battlefield
     KARAOKE_SPK_MAX,
 };
 
@@ -93,13 +93,13 @@ void audio_mode_main_dec_open(u32 state);
 
 //////////////////////////////////////////////////////////////////////////////
 
-// 音频解码初始化
+// Audio decoding initialization
 int audio_dec_init();
 
-// mix out后 做高低音
+// After mixing out, make high and low sounds
 void mix_out_high_bass(u32 cmd, struct high_bass *hb);
-// mix out后 是否做高低音处理
-// 切换频响计算
+// After mix out, whether to perform high and low bass processing?
+// Toggle frequency response calculation
 void spectrum_switch_demo(u8 en);
 
 //////////////////////////////////////////////////////////////////////////////

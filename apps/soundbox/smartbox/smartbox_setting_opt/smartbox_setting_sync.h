@@ -17,7 +17,7 @@
 			    'O' + 'P' + 'T', \
 				'T' + 'S' + 'S', \
 				'E' + 'V' + 'E' + 'N' + 'T')
-// ----属于弹窗----
+// Belongs to a pop-up window
 #define TWS_FUNC_ID_TIME_STAMP_SYNC \
 	TWS_FUNC_ID('R' + 'C' + 'S' + 'P', \
 			    'A' + 'D' + 'V', \

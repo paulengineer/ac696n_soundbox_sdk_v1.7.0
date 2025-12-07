@@ -3,7 +3,7 @@
 
 #include "device/wireless_charge.h"
 
-//api函数声明
+//API function declaration
 u16 get_wireless_power(void);
 void wireless_api_close(void);
 void wireless_api_open(void);

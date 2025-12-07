@@ -29,6 +29,6 @@ void set_ble_connect_type(u8 type);
 void mic_set_data_source(u8 data_type);
 u8 mic_get_data_source(void);
 
-int tws_data_to_sibling_send(u8 opcode, u8 *data, u8 len); //发送数据给对耳
+int tws_data_to_sibling_send(u8 opcode, u8 *data, u8 len); //Send data to counterparty
 
 #endif

@@ -13,10 +13,10 @@
 
 #if (TCFG_UI_ENABLE&&(CONFIG_UI_STYLE == STYLE_UI_SIMPLE))
 
-////FM任务下菜单////
-MENULIST  FM_Main;             //FM任务主菜单
+////Menu under Fm task////
+MENULIST  FM_Main;             //Fm task main menu
 MENULIST  FM_Seek;
-////FM任务下菜单ID////
+////Menu id////under Fm task
 const u16 FM_Main_ItemString[8] =
 {fmenu16, sreplay1, fmenu1, fmenu15, fmenu2, fmenu3, fm_vol, mstop5};
 
@@ -26,17 +26,17 @@ const u16 FM_Seek_ItemString[3] =
 static void DEMO_MenuInit(void)
 {
     FM_Main.ItemSum = 8;
-    FM_Main.ActiveItemNum = 1;    				//菜单选中时的图标ID
-    FM_Main.IconID[0] = ACTIVE;   				//菜单选中时的图标ID
-    FM_Main.IconID[1] = UNACTIVE; 				//菜单未选中时的图标ID
-    FM_Main.TitleID = 0;//vstopm1;  		 	//菜单的标题字符串ID号,0代表无标题
+    FM_Main.ActiveItemNum = 1;    				//The icon id when the menu is selected
+    FM_Main.IconID[0] = ACTIVE;   				//The icon id when the menu is selected
+    FM_Main.IconID[1] = UNACTIVE; 				//The icon id when the menu is not selected
+    FM_Main.TitleID = 0;//vstopm1; //The title string ID number of the menu, 0 means no title
     FM_Main.ItemString = FM_Main_ItemString;
 
     FM_Seek.ItemSum = 3;
-    FM_Seek.ActiveItemNum = 1;    				//菜单选中时的图标ID
-    FM_Seek.IconID[0] = ACTIVE;   				//菜单选中时的图标ID
-    FM_Seek.IconID[1] = UNACTIVE; 				//菜单未选中时的图标ID
-    FM_Seek.TitleID = 0;//vstopm1;  		 	//菜单的标题字符串ID号,0代表无标题
+    FM_Seek.ActiveItemNum = 1;    				//The icon id when the menu is selected
+    FM_Seek.IconID[0] = ACTIVE;   				//The icon id when the menu is selected
+    FM_Seek.IconID[1] = UNACTIVE; 				//The icon id when the menu is not selected
+    FM_Seek.TitleID = 0;//vstopm1; //The title string ID number of the menu, 0 means no title
     FM_Seek.ItemString = FM_Seek_ItemString;
 }
 
@@ -77,7 +77,7 @@ static void UpdateMenu(MENULIST *Mlist)
             ResShowPic(Mlist->IconID[1], 0, i * MENUITEMHEIGHT);
             ResShowMultiString(MENUICONWIDTH, i * MENUITEMHEIGHT, Mlist->ItemString[(i - itembegin) + (CurrentScreenNum * (MENUITEMSUMPERSCR - itembegin))]);
         }
-    } else { //到达最后一屏，只显示剩下的菜单项目
+    } else { //Reach the last screen and only display the remaining menu items
         for (i = itembegin; i < LaseScreenRemainMenuItem + itembegin; i++) {
             ResShowPic(Mlist->IconID[1], 0, i * MENUITEMHEIGHT);
             ResShowMultiString(MENUICONWIDTH, i * MENUITEMHEIGHT, Mlist->ItemString[(i - itembegin) + (CurrentScreenNum * (MENUITEMSUMPERSCR - itembegin))]);
@@ -100,7 +100,7 @@ static u8 SetFMArrow(uint8 Start_x, uint8 Start_y)
     return true;
 }
 
-//菜单//
+//menu//
 static u8 DEMO_UI_MenuList(MENULIST *Mlist)
 {
     uint8 autoruntime = MENUWAITTIME;
@@ -111,7 +111,7 @@ static u8 DEMO_UI_MenuList(MENULIST *Mlist)
 
     memset(&LCDBuff[0][0], 0x00, (SCR_HEIGHT / 8)*SCR_WIDTH);
 
-    if (Mlist->TitleID > 0) { //有菜单标题 菜单项目数为3
+    if (Mlist->TitleID > 0) { //There is a menu title and the number of menu items is 3
         minusbase = (Mlist->ActiveItemNum + (MENUITEMSUMPERSCR - 1) - 1) / (MENUITEMSUMPERSCR - 1) - 1;
         MenuItemSelectOnNum = Mlist->ActiveItemNum - minusbase * (MENUITEMSUMPERSCR - 1);
         NeedScreenSumViaItem = (Mlist->ItemSum + (MENUITEMSUMPERSCR - 1) - 1) / (MENUITEMSUMPERSCR - 1);
@@ -120,12 +120,12 @@ static u8 DEMO_UI_MenuList(MENULIST *Mlist)
             LaseScreenRemainMenuItem = (MENUITEMSUMPERSCR - 1);
         }
         CurrentScreenNum = (Mlist->ActiveItemNum - 1) / (MENUITEMSUMPERSCR - 1);
-        ResShowMultiString(0, 0, Mlist->TitleID);	 //显示菜单图标
+        ResShowMultiString(0, 0, Mlist->TitleID);	 //Show menu icon
 
         UpdateMenu(Mlist);
-    } else { //没有菜单标题 菜单项目数为4
-        MenuItemSelectOnNum = (Mlist->ActiveItemNum - 1) % (MENUITEMSUMPERSCR); //当前屏的活动菜单
-        NeedScreenSumViaItem = (Mlist->ItemSum + MENUITEMSUMPERSCR - 1) / MENUITEMSUMPERSCR; //需要分几屏显示
+    } else { //There is no menu title and the number of menu items is 4
+        MenuItemSelectOnNum = (Mlist->ActiveItemNum - 1) % (MENUITEMSUMPERSCR); //The active menu of the current screen
+        NeedScreenSumViaItem = (Mlist->ItemSum + MENUITEMSUMPERSCR - 1) / MENUITEMSUMPERSCR; //Need to be displayed on several screens
         LaseScreenRemainMenuItem = Mlist->ItemSum % MENUITEMSUMPERSCR;
 
         if (LaseScreenRemainMenuItem == 0) {
@@ -226,16 +226,16 @@ static u8 DEMO_UI_MenuList(MENULIST *Mlist)
         if (redraw) {
             redraw = false;
             memset(&LCDBuff[0][0], 0x00, (SCR_HEIGHT / 8)*SCR_WIDTH);
-            if (Mlist->TitleID > 0) { //有菜单标题 菜单项目数为3
+            if (Mlist->TitleID > 0) { //There is a menu title and the number of menu items is 3
                 ResShowMultiString(0, 0, Mlist->TitleID);
                 UpdateMenu(Mlist);
-            } else { //没有菜单标题 菜单项目数为4
+            } else { //There is no menu title and the number of menu items is 4
                 UpdateMenu(Mlist);
             }
             UI_MenuSelectOn(MenuItemSelectOnNum);
 
-            SetScrollBar(SCR_WIDTH - SCROLLBARWIDTH); //滚动条
-            //滑动块设置
+            SetScrollBar(SCR_WIDTH - SCROLLBARWIDTH); //scroll bar
+            //Slider settings
             if (Mlist->ItemSum == 8) {
                 SetSlideBlock(SCR_WIDTH - SCROLLBARWIDTH + 1, Mlist->ActiveItemNum - 1);
             } else if (Mlist->ItemSum < 8) {

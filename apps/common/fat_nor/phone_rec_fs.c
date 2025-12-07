@@ -16,7 +16,7 @@
 #include "boot.h"
 
 
-//文件头
+//File header
 /* typedef struct __PHONE_RECFILEHEAD { */
 /*     u16 crc; */
 /*     u8 head_len; */
@@ -105,8 +105,8 @@ static void doe_in_phonefs(u16 k, void *pBuf, u32 lenIn, u32 addr)
 
 
 u8 phonefs_mutex_dis = 0;
-OS_MUTEX phonefs_mutex;             ///<互斥信号量
-void phonefs_mutex_init(void)       ///<信号量初始化
+OS_MUTEX phonefs_mutex;             ///<mutually exclusive semaphore
+void phonefs_mutex_init(void)       ///<Semaphore initialization
 {
     if (phonefs_mutex_dis) {
         return;
@@ -118,7 +118,7 @@ void phonefs_mutex_init(void)       ///<信号量初始化
     init = 1;
     os_mutex_create(&phonefs_mutex);
 }
-void phonefs_mutex_enter(void)      ///<申请信号量
+void phonefs_mutex_enter(void)      ///<Apply for semaphore
 {
     if (phonefs_mutex_dis) {
         return;
@@ -126,7 +126,7 @@ void phonefs_mutex_enter(void)      ///<申请信号量
     phonefs_mutex_init();
     os_mutex_pend(&phonefs_mutex, 0);
 }
-void phonefs_mutex_exit(void)       ///<释放信号量
+void phonefs_mutex_exit(void)       ///< Release the semaphore
 {
     if (phonefs_mutex_dis) {
         return;
@@ -136,13 +136,13 @@ void phonefs_mutex_exit(void)       ///<释放信号量
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   提供给录音文件系统的物理读函数
-   @param   addr:读取的地址，字节单位。
-   @param   len:读取的长度，字节单位。
-   @param   buf:读取的目标BUFF。
-   @return  u16:读取的长度
-   @author  liujie
-   @note    u8 phone_recfs_read(u32 addr,u8 *buf,u16 len)
+/**@brief The physical reading function provided for the recording file system
+   @param addr: The address to be read, in bytes.
+   @param len: The length of reading, in bytes.
+   @param buf: The target BUFF to read.
+   @return u16: read length
+   @author liujie
+   @note u8 phone_recfs_read(u32 addr,u8 *buf,u16 len)
 */
 /*----------------------------------------------------------------------------*/
 u16 phone_recfs_read(RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
@@ -155,13 +155,13 @@ u16 phone_recfs_read(RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   提供给录音文件系统的物理写函数
-   @param   addr:要写入设备的地址，字节单位。
-   @param   len:需要写入的长度，字节单位。
-   @param   buf:数据来源BUFF。
-   @return  u16:写入的长度
-   @author  liujie
-   @note    u16 phone_recfs_wirte(u32 addr,u8 *buf,u16 len)
+/**@brief The physical writing function provided for the recording file system
+   @param addr: The address of the device to be written, in bytes.
+   @param len: The length to be written, in bytes.
+   @param buf: data source BUFF.
+   @return u16: written length
+   @author liujie
+   @note u16 phone_recfs_wirte(u32 addr,u8 *buf,u16 len)
 */
 /*----------------------------------------------------------------------------*/
 u16 phone_recfs_wirte(RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
@@ -175,14 +175,14 @@ u16 phone_recfs_wirte(RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   提供给录音文件系统的物理写函数(对齐)
-   @param   pfs:文件系统句柄
-   @param   addr:要写入设备的地址，字节单位。
-   @param   len:需要写入的长度，字节单位。
-   @param   buf:数据来源BUFF。
-   @return  u16:写入的长度
-   @author  liujie
-   @note    u16 phone_recfs_wirte_align(RECFILESYSTEM *pfs, u32 addr,u8 *buf,u16 len)
+/**@brief Physical write function (alignment) provided to the recording file system
+   @param pfs: file system handle
+   @param addr: The address of the device to be written, in bytes.
+   @param len: The length to be written, in bytes.
+   @param buf: data source BUFF.
+   @return u16: written length
+   @author liujie
+   @note u16 phone_recfs_wirte_align(RECFILESYSTEM *pfs, u32 addr,u8 *buf,u16 len)
 */
 /*----------------------------------------------------------------------------*/
 u16 phone_recfs_wirte_align(RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
@@ -236,13 +236,13 @@ u16 phone_recfs_wirte_align(RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   提供给录音文件系统的物理擦除函数
-   @param   pfs:要写入设备的地址，字节单位。
-   @param   start_sector:需要擦除的第一个扇区。
-   @param   end_sector:需要擦除的最后一个扇区。
-   @return  u16:擦除的扇区数目
-   @author  liujie
-   @note    u16 phone_rec_erase_sector(RECFILESYSTEM *pfs,u16 start_sector,u16 end_sector)
+/**@brief The physical erasure function provided for the recording file system
+   @param pfs: The address of the device to be written, in bytes.
+   @param start_sector: The first sector that needs to be erased.
+   @param end_sector: The last sector that needs to be erased.
+   @return u16: Number of sectors erased
+   @author liujie
+   @note u16 phone_rec_erase_sector(RECFILESYSTEM *pfs,u16 start_sector,u16 end_sector)
 */
 /*----------------------------------------------------------------------------*/
 u16 phone_rec_erase_sector(RECFILESYSTEM *pfs, u16 start_sector, u16 end_sector)
@@ -271,19 +271,19 @@ u16 phone_rec_erase_sector(RECFILESYSTEM *pfs, u16 start_sector, u16 end_sector)
             start_sector = pfs->first_sector;
         }
     }
-    //return len;//返回擦除的sector数目
+    //return len;//returns the number of erased sectors
     return sector_cnt;
 }
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   录音文件seek函数
-   @param   pfile:文件句柄
-   @param   type:seek的格式
-   @param   offsize:seek的偏移量。
-   @return  u8:返回值
-   @author  liujie
-   @note    u8 phone_recf_seek (REC_FILE *pfile, u8 type, u32 offsize)
+/**@brief recording file seek function
+   @param pfile: file handle
+   @param type:seek format
+   @param offsize: offset of seek.
+   @return u8: return value
+   @author liujie
+   @note u8 phone_recf_seek (REC_FILE *pfile, u8 type, u32 offsize)
 */
 /*----------------------------------------------------------------------------*/
 u8 phone_recf_seek(REC_FILE *pfile, u8 type, int offsize)
@@ -310,13 +310,13 @@ u8 phone_recf_seek(REC_FILE *pfile, u8 type, int offsize)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   录音文件读函数
-   @param   pfile:文件句柄
-   @param   buff:数据BUFF
-   @param   btr:需要读取的数据长度，字节单位
-   @return  u16:读取回来的长度
-   @author  liujie
-   @note    u16 phone_recf_read(REC_FILE _xdata *pfile ,u8 _xdata *buff , u16 btr)
+/**@brief recording file reading function
+   @param pfile: file handle
+   @param buff:data BUFF
+   @param btr: length of data to be read, in bytes
+   @return u16: The length read back
+   @author liujie
+   @note u16 phone_recf_read(REC_FILE _xdata *pfile ,u8 _xdata *buff , u16 btr)
 */
 /*----------------------------------------------------------------------------*/
 u16 phone_recf_read(REC_FILE  *pfile, u8 *buff, u16 btr)
@@ -365,13 +365,13 @@ u16 phone_recf_read(REC_FILE  *pfile, u8 *buff, u16 btr)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   录音文件写函数
-   @param   pfile:文件句柄
-   @param   buff:数据BUFF
-   @param   btr:需要写入的数据长度，字节单位
-   @return  u16:写入的长度
-   @author  liujie
-   @note    u16 phone_recf_write(REC_FILE *pfile,u8 *buff,u16 btw)
+/**@brief recording file writing function
+   @param pfile: file handle
+   @param buff:data BUFF
+   @param btr: length of data to be written, in bytes
+   @return u16: written length
+   @author liujie
+   @note u16 phone_recf_write(REC_FILE *pfile,u8 *buff,u16 btw)
 */
 /*----------------------------------------------------------------------------*/
 u16 phone_recf_write(REC_FILE *pfile, u8 *buff, u16 btw)
@@ -389,7 +389,7 @@ u16 phone_recf_write(REC_FILE *pfile, u8 *buff, u16 btw)
     //pfile->len
     while (1) {
         if ((pfile->rw_p + btw) > pfile->len) {
-            //获取更多的空间；
+            //Get more space;
             sector = (pfile->len + (1L << pfile->pfs->sector_size) - 1) >> pfile->pfs->sector_size;
             sector += pfile->index.sector;
             if (sector > pfile->pfs->last_sector) {
@@ -445,11 +445,11 @@ u16 phone_recf_write(REC_FILE *pfile, u8 *buff, u16 btw)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   清除索引
-   @param   pfs:文件系统句柄
-   @return  void
-   @author  liujie
-   @note    void phone_recfs_idx_clear(RECFILESYSTEM *pfs)
+/**@brief clear index
+   @param pfs: file system handle
+   @return void
+   @author liujie
+   @note void phone_recfs_idx_clear(RECFILESYSTEM *pfs)
 */
 /*----------------------------------------------------------------------------*/
 void phone_recfs_idx_clear(RECFILESYSTEM *pfs)
@@ -471,10 +471,10 @@ void phone_recfs_idx_clear(RECFILESYSTEM *pfs)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   delete a rec_file
-   @param   pfs:文件系统句柄
-   @return  void
-   @author  phew
+/**@brief delete a rec_file
+   @param pfs: file system handle
+   @return void
+   @author phew
 */
 /*----------------------------------------------------------------------------*/
 void phone_recfs_clear_file(REC_FILE *pfile)
@@ -492,14 +492,14 @@ void phone_recfs_clear_file(REC_FILE *pfile)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   扫描文件系统
-   @param   pfs:文件系统句柄
-   @return  u32：总文件数
-   @author  liujie
-   @note    u32 phone_recfs_scan(RECFILESYSTEM *pfs)
+/**@brief scan file system
+   @param pfs: file system handle
+   @return u32: total number of files
+   @author liujie
+   @note u32 phone_recfs_scan(RECFILESYSTEM *pfs)
 */
 /*----------------------------------------------------------------------------*/
-/*扫描出最少的文件*/
+/*Scan out minimal files*/
 u32 phone_recfs_scan(RECFILESYSTEM *pfs)
 {
     PHONE_RECFILEHEAD file_h __attribute__((aligned(4)));
@@ -556,7 +556,7 @@ u32 phone_recfs_scan(RECFILESYSTEM *pfs)
     }
 
     if (max_index.index < 0) {
-        //清空整个MEM()
+        //Clear the entire mem()
         y_printf(">>>[test]:goto clear  index.sector\n");
         phone_recfs_idx_clear(pfs);
         pfs->total_file = 0;
@@ -573,13 +573,13 @@ u32 phone_recfs_scan(RECFILESYSTEM *pfs)
     return file_cnt;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief   检查指定扇区是否存爱文件
-   @param   pfs:文件系统的句柄
-   @param   pfile_h:文件头指针
-   @param   sector:需要分析的扇区
-   @return  u16:下一个有效扇区
-   @author  liujie
-   @note    u16 phone_check_head(RECFILESYSTEM *pfs,PHONE_RECFILEHEAD *pfile_h,u16 sector)
+/**@brief Check whether the specified sector contains files
+   @param pfs: handle of the file system
+   @param pfile_h: file header pointer
+   @param sector: sector to be analyzed
+   @return u16: next valid sector
+   @author liujie
+   @note u16 phone_check_head(RECFILESYSTEM *pfs,PHONE_RECFILEHEAD *pfile_h,u16 sector)
 */
 /*----------------------------------------------------------------------------*/
 u16 phone_check_head(RECFILESYSTEM *pfs, PHONE_RECFILEHEAD *pfile_h, u16 sector)
@@ -619,12 +619,12 @@ u16 phone_check_head(RECFILESYSTEM *pfs, PHONE_RECFILEHEAD *pfile_h, u16 sector)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   建立一个文件
-   @param   pfs:文件系统的句柄
-   @param   pfile:文件的句柄
-   @return  u32:建立文件索引
-   @author  liujie
-   @note    u32 phone_create_recfile(RECFILESYSTEM *pfs,REC_FILE *pfile)
+/**@brief Create a file
+   @param pfs: handle of the file system
+   @param pfile: handle of the file
+   @return u32: Create file index
+   @author liujie
+   @note u32 phone_create_recfile(RECFILESYSTEM *pfs,REC_FILE *pfile)
 */
 /*----------------------------------------------------------------------------*/
 u32 phone_create_recfile(RECFILESYSTEM *pfs, REC_FILE *pfile)
@@ -658,11 +658,11 @@ u32 phone_create_recfile(RECFILESYSTEM *pfs, REC_FILE *pfile)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   关闭一个文件
-   @param   pfile:文件的句柄
-   @return  u32:建立文件索引
-   @author  liujie
-   @note    u32 phone_close_recfile(REC_FILE *pfile)
+/**@brief Close a file
+   @param pfile: handle of the file
+   @return u32: Create file index
+   @author liujie
+   @note u32 phone_close_recfile(REC_FILE *pfile)
 */
 /*----------------------------------------------------------------------------*/
 u32 phone_close_recfile(REC_FILE *pfile)
@@ -707,12 +707,12 @@ void phone_recf_save_sr(REC_FILE *pfile, u16 sr)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   按照索引号，搜索一个文件
-   @param   index:索引号
-   @param   pfile:文件的句柄
-   @return  u32:找到文件的索引
-   @author  liujie
-   @note    u32 phone_revf_index_scan(u32 index,REC_FILE *pfile)
+/**@brief Search a file according to the index number
+   @param index:index number
+   @param pfile: handle of the file
+   @return u32: The index of the found file
+   @author liujie
+   @note u32 phone_revf_index_scan(u32 index,REC_FILE *pfile)
 */
 /*----------------------------------------------------------------------------*/
 u32 phone_revf_index_scan(u32 index, REC_FILE *pfile)
@@ -746,7 +746,7 @@ u32 phone_revf_index_scan(u32 index, REC_FILE *pfile)
                 pfile->w_len = file_h.len;
                 pfile->rw_p = sizeof(PHONE_RECFILEHEAD);
                 pfile->addr = file_h.addr;
-                /* pfile->sr = (u16)(((u16)file_h.reserv[1] << 8) | file_h.reserv[0]);//利用了保留区 */
+                /* pfile->sr = (u16)(((u16)file_h.reserv[1] << 8) | file_h.reserv[0]);//Using the reserved area */
                 memcpy(pfile->priv_data, file_h.name, NORFS_DATA_LEN);
                 return index;
             } else {
@@ -775,13 +775,13 @@ u32 phone_revf_index_scan(u32 index, REC_FILE *pfile)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief   按照索引号打开一个文件
-   @param   index:索引号
-   @param   pfs:文件系统的句柄
-   @param   pfile:文件的句柄
-   @return  u32:找到文件的索引
-   @author  liujie
-   @note    u32 phone_open_recfile(u32 index,RECFILESYSTEM *pfs,REC_FILE *pfile)
+/**@brief Open a file according to the index number
+   @param index:index number
+   @param pfs: handle of the file system
+   @param pfile: handle of the file
+   @return u32: The index of the found file
+   @author liujie
+   @note u32 phone_open_recfile(u32 index,RECFILESYSTEM *pfs,REC_FILE *pfile)
 */
 /*----------------------------------------------------------------------------*/
 u32 phone_open_recfile(u32 index, RECFILESYSTEM *pfs, REC_FILE *pfile)
@@ -849,14 +849,14 @@ static void head_addr_get(char *name)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief   初始化文件系统信息
-   @param   pfs:文件系统的句柄
-   @param   sector_start:起始扇区
-   @param   sector_end:结束扇区
-   @param   sector_size:扇区大小（1L<<sector_size）
-   @return  u32:找到文件的索引
-   @author  liujie
-   @note    void phone_init_nor_fs(RECFILESYSTEM *pfs,u16 sector_start,u16 sector_end,u8 sector_size)
+/**@brief initialize file system information
+   @param pfs: handle of the file system
+   @param sector_start:Start sector
+   @param sector_end: end sector
+   @param sector_size: sector size (1L<<sector_size)
+   @return u32: The index of the found file
+   @author liujie
+   @note void phone_init_nor_fs(RECFILESYSTEM *pfs,u16 sector_start,u16 sector_end,u8 sector_size)
 */
 /*----------------------------------------------------------------------------*/
 void phone_init_nor_fs(RECFILESYSTEM *pfs, u16 sector_start, u16 sector_end, u8 sector_size)
@@ -871,7 +871,7 @@ void phone_init_nor_fs(RECFILESYSTEM *pfs, u16 sector_start, u16 sector_end, u8 
 RECFILESYSTEM phone_recfs;
 REC_FILE phone_recfile;
 int phone_max_rec_capacity = 256 * 1024;
-int set_rec_capacity(int capacity) //需要先设置容量。
+int set_rec_capacity(int capacity) //The capacity needs to be set first.
 {
 
     r_printf(">>>[test]:goto set_rec_capacity\n");
@@ -1008,7 +1008,7 @@ void sdfile_rec_get_priv_info(u8 *info)
     memcpy(info, &phone_recfile.priv_data, 16);
 }
 
-void  sdfile_rec_set_priv_info(u8 *info) //用于设置数据格式和电话信息.
+void  sdfile_rec_set_priv_info(u8 *info) //Used to set data format and phone information.
 {
     memcpy(&phone_recfile.priv_data, info, 16);
 }

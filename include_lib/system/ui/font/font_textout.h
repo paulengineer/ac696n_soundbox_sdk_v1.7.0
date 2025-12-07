@@ -5,16 +5,16 @@
 #include "font/font_all.h"
 
 /**
- * @brief  打开字库
+ * @brief Open the font library
  *
- * @param info:字库信息
- * @param language:语言
+ * @param info: font information
+ * @param language: language
  *
- * @returns   TRUE:打开成功 FALSE:打开失败
+ * @returns TRUE: Open successfully FALSE: Open failed
  */
 struct font_info *font_open(struct font_info *info, u8 language);
 /**
- * @brief 获取字符宽度
+ * @brief Get character width
  *
  * @param info
  * @param str
@@ -27,7 +27,7 @@ u16 font_textw_width(struct font_info *info, u8 *str, u16 strlen);
 u16 font_textu_width(struct font_info *info, u8 *str, u16 strlen);
 
 /**
- * @brief  字库内码显示接口
+ * @brief font internal code display interface
  *
  * @param info
  * @param str
@@ -37,19 +37,19 @@ u16 font_textu_width(struct font_info *info, u8 *str, u16 strlen);
  */
 u16 font_textout(struct font_info *info, u8 *str, u16 strlen, u16 x, u16 y);
 /**
- * @brief  字库unicode显示接口
+ * @brief font unicode display interface
  *
  * @param info
  * @param str
  * @param strlen
- * @param x
+ * @paramx
  * @param y
  *
  * @returns
  */
 u16 font_textout_unicode(struct font_info *info, u8 *str, u16 strlen, u16 x, u16 y);
 /**
- * @brief  字库utf8显示接口
+ * @brief font utf8 display interface
  *
  * @param info
  * @param str
@@ -61,7 +61,7 @@ u16 font_textout_unicode(struct font_info *info, u8 *str, u16 strlen, u16 x, u16
  */
 u16 font_textout_utf8(struct font_info *info, u8 *str, u16 strlen, u16 x, u16 y);
 /**
- * @brief  utf8转内码
+ * @brief utf8 to internal code
  *
  * @param info
  * @param utf8
@@ -72,18 +72,18 @@ u16 font_textout_utf8(struct font_info *info, u8 *str, u16 strlen, u16 x, u16 y)
  */
 u16 font_utf8toansi(struct font_info *info, u8 *utf8, u16 utf8len, u8 *ansi);
 /**
- * @brief utf16转内码
+ * @brief utf16 to internal code
  *
  * @param info
  * @param utf
- * @param len
+ * @paramlen
  * @param ansi
  *
  * @returns
  */
 u16 font_utf16toansi(struct font_info *info, u8 *utf, u16 len, u8 *ansi);
 /**
- * @brief utf8转utf16
+ * @brief utf8 change utf16
  *
  * @param info
  * @param utf8
@@ -94,7 +94,7 @@ u16 font_utf16toansi(struct font_info *info, u8 *utf, u16 len, u8 *ansi);
  */
 u16 font_utf8toutf16(struct font_info *info, u8 *utf8, u16 utf8len, u16 *utf16);
 /**
- * @brief  字库关闭
+ * @brief font closed
  *
  * @param info
  */

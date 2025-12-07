@@ -23,10 +23,10 @@
 #define LOG_CLI_ENABLE
 #include "debug.h"
 
-#define USE_CONFIG_AUDIO_SETTING             0        //音频设置
-#define USE_CONFIG_MIC_TYPE_SETTING          0        //MIC类型设置
-#define USE_CONFIG_AUTO_OFF_SETTING          0        //自动关机时间设置
-#define USE_CONFIG_COMBINE_VOL_SETTING       1		  //联合音量读配置
+#define USE_CONFIG_AUDIO_SETTING             0        //Audio settings
+#define USE_CONFIG_MIC_TYPE_SETTING          0        //Mic type setting
+#define USE_CONFIG_AUTO_OFF_SETTING          0        //Automatic shutdown time setting
+#define USE_CONFIG_COMBINE_VOL_SETTING       1		  //Joint volume read configuration
 
 void lp_winsize_init(struct lp_ws_t *lp);
 void bt_max_pwr_set(u8 pwr, u8 pg_pwr, u8 iq_pwr, u8 ble_pwr);
@@ -51,25 +51,25 @@ AUDIO_CONFIG audio_cfg = {
     .tone_vol       = SYS_DEFAULT_TONE_VOL,
 };
 
-//======================================================================================//
-//                                 		BTIF配置项表                               		//
-//	参数1: 配置项名字                                			   						//
-//	参数2: 配置项需要多少个byte存储														//
-//	说明: 配置项ID注册到该表后该配置项将读写于BTIF区域, 其它没有注册到该表       		//
-//		  的配置项则默认读写于VM区域.													//
-//======================================================================================//
+//========================================================================================//
+//                                 		BTIF configuration item table //
+//	Parameter 1: Configuration item name //
+//	Parameter 2: How many bytes are needed to store the configuration item //
+//	Note: After the configuration item ID is registered in the table, the configuration item will be read and written in the BTIF area. Others are not registered in the table //
+//		  The configuration items are read and written in the VM area by default. //
+//========================================================================================//
 const struct btif_item btif_table[] = {
 // 	 	item id 		   	   len   	//
     {CFG_BT_MAC_ADDR, 			6 },
-    {CFG_BT_FRE_OFFSET,   		6 },   //测试盒矫正频偏值
-    //{CFG_DAC_DTB,   			2 },
-    //{CFG_MC_BIAS,   			1 },
+    {CFG_BT_FRE_OFFSET,   		6 },   //Test box corrected frequency offset value
+    //{CFG_DAC_DTB, 2},
+    //{CFG_MC_BIAS, 1},
     {0, 						0 },   //reserved cfg
 };
 
-//============================= VM 区域空间最大值 ======================================//
-const int vm_max_size_config = VM_MAX_SIZE_CONFIG; //该宏在app_cfg中配置
-//======================================================================================//
+//============================= Maximum VM area space ========================================//
+const int vm_max_size_config = VM_MAX_SIZE_CONFIG; //This macro is configured in app_cfg
+//========================================================================================//
 
 struct lp_ws_t lp_winsize = {
     .lrc_ws_inc = 480,      //260
@@ -115,7 +115,7 @@ static u8 bt_mac_addr_for_testbox[6] = {0};
 void bt_get_vm_mac_addr(u8 *addr)
 {
 #if 0
-    //中断不能调用syscfg_read;
+    //Interrupts cannot call syscfg_read;
     int ret = 0;
 
     ret = syscfg_read(CFG_BT_MAC_ADDR, addr, 6);
@@ -211,12 +211,12 @@ void cfg_file_parse(u8 idx)
     /*                      CFG READ IN cfg_tools.bin                        */
     /*************************************************************************/
 
-    //-----------------------------CFG_COMBINE_VOL----------------------------------//
+    //Cfg combine vol //
 #if (SYS_VOL_TYPE == VOL_TYPE_AD)
     audio_combined_vol_init(USE_CONFIG_COMBINE_VOL_SETTING);
-#endif/*SYS_VOL_TYPE*/
+#endif/*Sys vol type*/
 
-    //-----------------------------CFG_BT_NAME--------------------------------------//
+    //Cfg bt name //
     ret = syscfg_read(CFG_BT_NAME, tmp, 32);
     if (ret < 0) {
         log_info("read bt name err\n");
@@ -233,7 +233,7 @@ void cfg_file_parse(u8 idx)
     /* g_printf("bt name config:%s\n", bt_cfg.edr_name); */
     log_info("bt name config:%s\n", bt_cfg.edr_name);
 
-//-----------------------------CFG_BLE_NAME--------------------------------------//
+//Cfg ble name //
     ret = syscfg_read(CFG_BLE_NAME, tmp, 32);
     if (ret < 0) {
         log_info("read ble name err\n");
@@ -250,7 +250,7 @@ void cfg_file_parse(u8 idx)
     /* g_printf("bt name config:%s\n", bt_cfg.edr_name); */
     log_info("ble name config:%s\n", bt_cfg.ble_name);
 
-    //-----------------------------CFG_TWS_PAIR_CODE_ID----------------------------//
+    //Cfg tws pair code id //
     ret = syscfg_read(CFG_TWS_PAIR_CODE_ID, &bt_cfg.tws_device_indicate, 2);
     log_info("new cfg tws pair code config:\n");
     log_info_hexdump(&bt_cfg.tws_device_indicate, 2);
@@ -262,7 +262,7 @@ void cfg_file_parse(u8 idx)
     log_info("tws pair code config:\n");
     log_info_hexdump(&bt_cfg.tws_device_indicate, 2);
 
-    //-----------------------------CFG_BT_RF_POWER_ID----------------------------//
+    //Cfg bt rf power id //
     ret = syscfg_read(CFG_BT_RF_POWER_ID, &app_var.rf_power, 1);
     log_info("read new cfg rf config:%d\n", app_var.rf_power);
     if (ret < 0) {
@@ -272,7 +272,7 @@ void cfg_file_parse(u8 idx)
     /* g_printf("rf config:%d\n", app_var.rf_power); */
     log_info("rf config:%d\n", app_var.rf_power);
 
-    //-----------------------------CFG_BLE_RF_POWER_ID----------------------------//
+    //Cfg ble rf power id //
     ret = syscfg_read(CFG_BLE_RF_POWER_ID, &app_var.ble_rf_power, 1);
     log_info("read new cfg ble rf config:%d\n", app_var.rf_power);
     if (ret < 0) {
@@ -318,8 +318,8 @@ void cfg_file_parse(u8 idx)
 #if AEC_READ_CONFIG
 #ifdef CONFIG_MEDIA_ORIGIN_ENABLE
         aec_cfg_fill(&aec);
-#endif/*CONFIG_MEDIA_ORIGIN_ENABLE*/
-#endif/*AEC_READ_CONFIG*/
+#endif/*Config media origin enable*/
+#endif/*Aec read config*/
     } else {
         log_debug("read aec err\n");
         app_var.aec_mic_gain = 3;
@@ -346,9 +346,9 @@ void cfg_file_parse(u8 idx)
     }
     log_info("aec_cfg mic_gain:%d dac_gain:%d", app_var.aec_mic_gain, app_var.aec_dac_gain);
 
-    //-----------------------------CFG_MIC_TYPE_ID------------------------------------//
+    //Cfg mic type id //
 #if USE_CONFIG_MIC_TYPE_SETTING
-    /* g_printf("mic_type_config:\n"); */
+    /* G printf("mic type config:\n"); */
     log_info("mic_type_config:\n");
     MIC_TYPE_CONFIG mic_type;
     ret = syscfg_read(CFG_MIC_TYPE_ID, &mic_type, sizeof(MIC_TYPE_CONFIG));
@@ -356,7 +356,7 @@ void cfg_file_parse(u8 idx)
         log_info_hexdump(&mic_type, sizeof(MIC_TYPE_CONFIG));
         adc_data.mic_capless = mic_type.type;
 #if ((TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_FRONT_LR_REAR_LR) || (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_DUAL_LR_DIFF))
-        if (adc_data.mic_capless == 1) { //四声道与双声道差分 使用不省电容接法mic_capless = 0
+        if (adc_data.mic_capless == 1) { //Four-channel and two-channel differential use capacitor-free connection mic_capless = 0
             log_error("adc_data.mic_capless err, CHECK !!!\n");
             ASSERT(0);
         }
@@ -387,7 +387,7 @@ void cfg_file_parse(u8 idx)
 #endif
 
 #if 0
-    /* g_printf("status_config:\n"); */
+    /*g_printf("status_config:\n"); */
     log_info("status_config:\n");
     STATUS_CONFIG *status = (STATUS_CONFIG *)tmp;
     ret = syscfg_read(CFG_UI_TONE_STATUS_ID, status, sizeof(STATUS_CONFIG));

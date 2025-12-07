@@ -7,68 +7,68 @@
 #define TCFG_GPS_DEV_ENABLE  1
 #if defined(TCFG_GPS_DEV_ENABLE) && TCFG_GPS_DEV_ENABLE
 
-#define GPS_SET_BAUD         6     //设置GPS模块波特率0~8 (目前0,1,5无法初始化)
-#define GPS_SET_FREP         5     //设置GPS模块更新速率（1,2,4,5,8,10,20hz）
-#define GPS_SET_PPS_WIDTH    100000   //设置GPS模块PPS脉冲宽度1~100000(us)
+#define GPS_SET_BAUD         6     //Set the GPS module baud rate to 0~8 (currently 0, 1, and 5 cannot be initialized)
+#define GPS_SET_FREP         5     //Set gps module update rate (1,2,4,5,8,10,20hz)
+#define GPS_SET_PPS_WIDTH    100000   //Set gps module pps pulse width 1~100000 (us)
 
 #define _PACKED __attribute__((packed))
-//GPS 北斗 NMEA-0183协议
-//卫星信息
+//GPS Beidou NMEA-0183 protocol
+//satellite information
 typedef struct {
-    u8 num;		//卫星编号
-    u8 eledeg;	//卫星仰角
-    u16 azideg;	//卫星方位角
-    u8 sn;		//信噪比
+    u8 num;		//Satellite number
+    u8 eledeg;	//Satellite elevation angle
+    u16 azideg;	//satellite azimuth
+    u8 sn;		//signal-to-noise ratio
 } _PACKED nmea_slmsg_t;
-//UTC时间信息
+//Utc time information
 typedef struct {
-    u16 year;	//年份
-    u8 month;	//月份
-    u8 date;	//日期
-    u8 hour; 	//小时
-    u8 min; 	//分钟
-    u8 sec; 	//秒钟
+    u16 year;	//years
+    u8 month;	//month
+    u8 date;	//date
+    u8 hour; 	//Hour
+    u8 min; 	//minute
+    u8 sec; 	//seconds
 } _PACKED nmea_utc_time_t;
-//NMEA 0183 协议解析后数据存放结构体
+//NMEA 0183 data storage structure after protocol parsing
 typedef struct {
-    u8 svnum;					//可见GPS卫星数
-    u8 beidou_svnum;					//可见GPS卫星数
-    nmea_slmsg_t slmsg[12];		//最多12颗GPS卫星
-    nmea_slmsg_t beidou_slmsg[12];		//最多12颗北斗卫星
-    nmea_utc_time_t utc;			//UTC时间
-    u32 latitude;				//纬度 分扩大100000倍,实际要除以100000
-    u8 nshemi;					//北纬/南纬,N:北纬;S:南纬
-    u32 longitude;			    //经度 分扩大100000倍,实际要除以100000
-    u8 ewhemi;					//东经/西经,E:东经;W:西经
-    u8 gpssta;					//GPS状态:0,未定位;1,非差分定位;2,差分定位;6,正在估算.
-    u8 posslnum;				//用于定位的GPS卫星数,0~12.
-    u8 possl[12];				//用于定位的卫星编号
-    u8 fixmode;					//定位类型:1,没有定位;2,2D定位;3,3D定位
-    u16 pdop;					//位置精度因子 0~500,对应实际值0~50.0
-    u16 hdop;					//水平精度因子 0~500,对应实际值0~50.0
-    u16 vdop;					//垂直精度因子 0~500,对应实际值0~50.0
+    u8 svnum;					//Number of visible gps satellites
+    u8 beidou_svnum;					//Number of visible gps satellites
+    nmea_slmsg_t slmsg[12];		//Up to 12 gps satellites
+    nmea_slmsg_t beidou_slmsg[12];		//Up to 12 Beidou satellites
+    nmea_utc_time_t utc;			//Utc time
+    u32 latitude;				//The latitude minute is expanded by 100,000 times, which actually needs to be divided by 100,000
+    u8 nshemi;					//North latitude/south latitude, n: north latitude; s: south latitude
+    u32 longitude;			    //Longitude minutes are expanded by 100,000 times, and actually divided by 100,000
+    u8 ewhemi;					//East longitude/West longitude, e: east longitude; w: west longitude
+    u8 gpssta;					//Gps status: 0, not positioned; 1, non-differential positioning; 2, differential positioning; 6, estimating.
+    u8 posslnum;				//Number of gps satellites used for positioning, 0~12.
+    u8 possl[12];				//Satellite number used for positioning
+    u8 fixmode;					//Positioning type: 1, no positioning; 2, 2 d positioning; 3, 3 d positioning
+    u16 pdop;					//Position accuracy factor 0~500, corresponding to actual value 0~50.0
+    u16 hdop;					//Horizontal accuracy factor 0~500, corresponding to actual value 0~50.0
+    u16 vdop;					//Vertical accuracy factor 0~500, corresponding to actual value 0~50.0
 
-    int altitude;			 	//海拔高度,放大了10倍,实际除以10.单位:0.1m
-    u32 speed;					//地面速率,放大了1000倍,实际除以10.单位:0.001公里/小时
+    int altitude;			 	//Altitude, magnified 10 times, actually divided by 10. Unit: 0.1m
+    u32 speed;					//Ground speed, magnified 1000 times, actually divided by 10. Unit: 0.001 km/h
 } _PACKED nmea_msg_t;
 
-//SkyTra S1216F8 配置波特率结构体
+//SkyTra S1216F8 configuration baud rate structure
 typedef struct {
-    u16 sos;            //启动序列，固定为0XA0A1
-    u16 pl;             //有效数据长度0X0004；
-    u8 id;             //ID，固定为0X05
-    u8 com_port;       //COM口，固定为0X00，即COM1
-    u8 baud_id;       //波特率（0~8,4800,9600,19200,38400,57600,115200,230400,460800,921600）
-    u8 attributes;     //配置数据保存位置 ,0保存到SRAM，1保存到SRAM&FLASH
-    u8 cs;             //校验值
-    u16 end;            //结束符:0X0D0A
+    u16 sos;            //Startup sequence, fixed at 0 x a0 a1
+    u16 pl;             //Valid data length 0x0004;
+    u8 id;             //Id, fixed to 0x05
+    u8 com_port;       //Com port, fixed to 0x00, which is co m1
+    u8 baud_id;       //Baud rate (0~8,4800,9600,19200,38400,57600,115200,230400,460800,921600)
+    u8 attributes;     //Configuration data storage location, 0 is saved to SRAM, 1 is saved to SRAM&FLASH
+    u8 cs;             //Check value
+    u16 end;            //Terminator: 0 x0 d0 a
 } _PACKED skytra_baudrate_t;
 
-//SkyTra S1216F8 配置输出信息结构体
+//SkyTra S1216F8 configuration output information structure
 typedef struct {
-    u16 sos;            //启动序列，固定为0XA0A1
-    u16 pl;             //有效数据长度0X0009；
-    u8 id;             //ID，固定为0X08
+    u16 sos;            //Startup sequence, fixed at 0 x a0 a1
+    u16 pl;             //Valid data length 0x0009;
+    u8 id;             //Id, fixed to 0x08
     u8 gga;            //1~255（s）,0:disable
     u8 gsa;            //1~255（s）,0:disable
     u8 gsv;            //1~255（s）,0:disable
@@ -76,115 +76,115 @@ typedef struct {
     u8 rmc;            //1~255（s）,0:disable
     u8 vtg;            //1~255（s）,0:disable
     u8 zda;            //1~255（s）,0:disable
-    u8 attributes;     //配置数据保存位置 ,0保存到SRAM，1保存到SRAM&FLASH
-    u8 cs;             //校验值
-    u16 end;            //结束符:0X0D0A
+    u8 attributes;     //Configuration data storage location, 0 is saved to SRAM, 1 is saved to SRAM&FLASH
+    u8 cs;             //Check value
+    u16 end;            //Terminator: 0 x0 d0 a
 } _PACKED skytra_outmsg_t;
 
-//SkyTra S1216F8 配置位置更新率结构体
+//SkyTra S1216F8 configuration position update rate structure
 typedef struct {
-    u16 sos;            //启动序列，固定为0XA0A1
-    u16 pl;             //有效数据长度0X0003；
-    u8 id;             //ID，固定为0X0E
-    u8 rate;           //取值范围:1, 2, 4, 5, 8, 10, 20, 25, 40, 50
-    u8 attributes;     //配置数据保存位置 ,0保存到SRAM，1保存到SRAM&FLASH
-    u8 cs;             //校验值
-    u16 end;            //结束符:0X0D0A
+    u16 sos;            //Startup sequence, fixed at 0 x a0 a1
+    u16 pl;             //Valid data length 0x0003;
+    u8 id;             //Id, fixed to 0x0e
+    u8 rate;           //Value range: 1, 2, 4, 5, 8, 10, 20, 25, 40, 50
+    u8 attributes;     //Configuration data storage location, 0 is saved to SRAM, 1 is saved to SRAM&FLASH
+    u8 cs;             //Check value
+    u16 end;            //Terminator: 0 x0 d0 a
 } _PACKED skytra_posrate_t;
 
-//SkyTra S1216F8 配置输出脉冲(PPS)宽度结构体
+//SkyTra S1216F8 configures the output pulse (PPS) width structure
 typedef struct {
-    u16 sos;            //启动序列，固定为0XA0A1
-    u16 pl;             //有效数据长度0X0007；
-    u8 id;             //ID，固定为0X65
-    u8 sub_id;         //0X01
+    u16 sos;            //Startup sequence, fixed at 0 x a0 a1
+    u16 pl;             //Valid data length 0x0007;
+    u8 id;             //Id, fixed to 0x65
+    u8 sub_id;         //0 x01
     u32 width;        //1~100000(us)
-    u8 attributes;     //配置数据保存位置 ,0保存到SRAM，1保存到SRAM&FLASH
-    u8 cs;             //校验值
-    u16 end;            //结束符:0X0D0A
+    u8 attributes;     //Configuration data storage location, 0 is saved to SRAM, 1 is saved to SRAM&FLASH
+    u8 cs;             //Check value
+    u16 end;            //Terminator: 0 x0 d0 a
 } _PACKED skytra_pps_width_t;
 
-//SkyTra S1216F8 ACK结构体
+//SkyTra S1216F8 ACK structure
 typedef struct {
-    u16 sos;            //启动序列，固定为0XA0A1
-    u16 pl;             //有效数据长度0X0002；
-    u8 id;             //ID，固定为0X83
+    u16 sos;            //Startup sequence, fixed at 0 x a0 a1
+    u16 pl;             //Valid data length 0x0002;
+    u8 id;             //Id, fixed to 0x83
     u8 ack_id;         //ACK ID may further consist of message ID and message sub-ID which will become 3 bytes of ACK message
-    u8 cs;             //校验值
-    u16 end;            //结束符
+    u8 cs;             //Check value
+    u16 end;            //terminator
 } _PACKED skytra_ack_t;
 
-//SkyTra S1216F8 NACK结构体
+//SkyTra S1216F8 NACK structure
 typedef struct {
-    u16 sos;            //启动序列，固定为0XA0A1
-    u16 pl;             //有效数据长度0X0002；
-    u8 id;             //ID，固定为0X84
+    u16 sos;            //Startup sequence, fixed at 0 x a0 a1
+    u16 pl;             //Valid data length 0x0002;
+    u8 id;             //Id, fixed to 0x84
     u8 nack_id;         //ACK ID may further consist of message ID and message sub-ID which will become 3 bytes of ACK message
-    u8 cs;             //校验值
-    u16 end;            //结束符
+    u8 cs;             //Check value
+    u16 end;            //terminator
 } _PACKED skytra_nack_t;
 
-//SkyTra S1216F8 restart结构体
+//SkyTra S1216F8 restart structure
 typedef struct {
-    u16 sos;            //启动序列，固定为0XA0A1
-    u16 pl;             //有效数据长度0X000F；
-    u8 id;             //ID，固定为0X01
+    u16 sos;            //Startup sequence, fixed at 0 x a0 a1
+    u16 pl;             //Valid data length 0x000f;
+    u8 id;             //Id, fixed to 0x01
     u8 start_mode;             //0~4.  0:no change 1:hot start 2:warm start 3:cold start 4:test mode
-    u16 utc_year;             //年，需大于1980
-    u8 utc_month;             //月，1~12
-    u8 utc_day;             //日，1~31
-    u8 utc_hour;             //时，0~23
-    u8 utc_minu;             //分，0~59
-    u8 utc_sec;             //秒，0~59
-    u16 gps_latitude;             //维度：-9000~9000    >0: North Hemisphere; <0: South Hemisphere
-    u16 gps_longitude;             //经度：-18000~18000 >0: East Hemisphere; <0: West Hemisphere
-    u16 gps_altitude;             //高度：-1000~18300
-    u8 cs;             //校验值
-    u16 end;            //结束符:0X0D0A
+    u16 utc_year;             //Year, needs to be greater than 1980
+    u8 utc_month;             //Month, 1~12
+    u8 utc_day;             //Sun, 1~31
+    u8 utc_hour;             //time, 0~23
+    u8 utc_minu;             //Points, 0~59
+    u8 utc_sec;             //Seconds, 0~59
+    u16 gps_latitude;             //Dimensions: -9000~9000 >0: North Hemisphere; <0: South Hemisphere
+    u16 gps_longitude;             //Longitude: -18000~18000 >0: East Hemisphere; <0: West Hemisphere
+    u16 gps_altitude;             //Height: 1000~18300
+    u8 cs;             //Check value
+    u16 end;            //Terminator: 0 x0 d0 a
 } _PACKED skytra_restart_t;
 
-//SkyTra S1216F8 配置NMEA消息输出间隔结构体 (600us ack)
+//SkyTra S1216F8 configures the NMEA message output interval structure (600us ack)
 typedef struct {
-    u16 sos;            //启动序列，固定为0XA0A1
-    u16 pl;             //有效数据长度0X000F；
-    u8 id;              //ID，固定为0X64
-    u8 sub_id;          //ID，固定为0X02
-    u8 gga_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 gsa_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 gsv_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 gll_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 rmc_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 vtg_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 zda_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 gns_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 gbs_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 grs_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 dtm_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 gst_interval;    //0~255.  0:disable 1~255:输出间隔(单位：s)
-    u8 attributes;     //配置数据保存位置 ,0保存到SRAM，1保存到SRAM&FLASH
-    u8 cs;             //校验值
-    u16 end;            //结束符:0X0D0A
+    u16 sos;            //Startup sequence, fixed at 0 x a0 a1
+    u16 pl;             //Valid data length 0x000f;
+    u8 id;              //Id, fixed to 0x64
+    u8 sub_id;          //Id, fixed to 0x02
+    u8 gga_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 gsa_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 gsv_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 gll_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 rmc_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 vtg_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 zda_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 gns_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 gbs_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 grs_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 dtm_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 gst_interval;    //0~255. 0:disable 1~255:Output interval (unit: s)
+    u8 attributes;     //Configuration data storage location, 0 is saved to SRAM, 1 is saved to SRAM&FLASH
+    u8 cs;             //Check value
+    u16 end;            //Terminator: 0 x0 d0 a
 } _PACKED skytra_message_interval_t;
 
-//SkyTra S1216F8 查询NMEA消息输出间隔结构体 (400us ack)
+//SkyTra S1216F8 Query NMEA message output interval structure (400us ack)
 typedef struct {
-    u16 sos;            //启动序列，固定为0XA0A1
-    u16 pl;             //有效数据长度0X0002
-    u8 id;              //ID，固定为0X64
-    u8 sub_id;          //ID，固定为0X03
-    u8 cs;             //校验值
-    u16 end;            //结束符:0X0D0A
+    u16 sos;            //Startup sequence, fixed at 0 x a0 a1
+    u16 pl;             //Valid data length 0x0002
+    u8 id;              //Id, fixed to 0x64
+    u8 sub_id;          //Id, fixed to 0x03
+    u8 cs;             //Check value
+    u16 end;            //Terminator: 0 x0 d0 a
 } _PACKED skytra_get_message_interval_t;
 
-//SkyTra S1216F8 配置消息类型结构体 (65ms ack)
+//SkyTra S1216F8 configuration message type structure (65ms ack)
 typedef struct {
-    u16 sos;            //启动序列，固定为0XA0A1
-    u16 pl;             //有效数据长度0X0003
-    u8 id;              //ID，固定为0X09
+    u16 sos;            //Startup sequence, fixed at 0 x a0 a1
+    u16 pl;             //Valid data length 0x0003
+    u8 id;              //Id, fixed to 0x09
     u8 type;          //00:no output; 01:NMEA message; 02:binary message
-    u8 attributes;     //配置数据保存位置 ,0保存到SRAM，1保存到SRAM&FLASH
-    u8 cs;             //校验值
-    u16 end;            //结束符:0X0D0A
+    u8 attributes;     //Configuration data storage location, 0 is saved to SRAM, 1 is saved to SRAM&FLASH
+    u8 cs;             //Check value
+    u16 end;            //Terminator: 0 x0 d0 a
 } _PACKED skytra_message_type_t;
 
 
@@ -192,8 +192,8 @@ typedef struct {
 
 
 
-u8 skytra_cfg_message_interval();//配置NMEA消息输出间隔
-u8 skytra_cfg_message_type(u8 type);//配置输出消息类型
+u8 skytra_cfg_message_interval();//Configure nmea message output interval
+u8 skytra_cfg_message_type(u8 type);//Configure output message type
 
 void uart_gps_init();
 void get_gps_message();

@@ -41,10 +41,10 @@ typedef struct _RECORD_UI_OPR {
 } RECORD_UI_OPR;
 
 static RECORD_UI_OPR *__this = NULL;
-char path[64] = {0};//用于获取录音文件的路径
+char path[64] = {0};//Path used to obtain the recording file
 
 /************************************************************
-                        获取录音文件的名字
+                        Get the name of the recording file
 ************************************************************/
 char *rec_get_filename()
 {
@@ -71,7 +71,7 @@ char *rec_get_filename()
     return name;
 }
 /************************************************************
-                      录音模式UI消息处理函数
+                      Recording mode UI message processing function
 ************************************************************/
 static int record_start(const char *type, u32 arg)
 {
@@ -97,9 +97,9 @@ static int record_start(const char *type, u32 arg)
 
     if (type && !strcmp(type, "dev")) {
         if (arg && (!strncmp((char *)arg, "udisk", 5))) {
-            ui_pic_show_image_by_id(REC_DEV, 0); //显示udik
+            ui_pic_show_image_by_id(REC_DEV, 0); //show udik
         } else {
-            ui_pic_show_image_by_id(REC_DEV, 1); //显示sd
+            ui_pic_show_image_by_id(REC_DEV, 1); //show sd
         }
         return 0;
     }
@@ -109,12 +109,12 @@ static int record_start(const char *type, u32 arg)
 
 static const struct uimsg_handl ui_msg_handler[] = {
     { "record_start", record_start }, /* */
-    { NULL, NULL},      /* 必须以此结尾！ */
+    { NULL, NULL},      /* It must end with this! */
 };
 
 static void record_check_add(void *ptr);
 /************************************************************
-                        录音模式主页窗口控件
+                        Recording Mode Home Window Control
 ************************************************************/
 static int record_mode_onchange(void *ctr, enum element_change_event e, void *arg)
 {
@@ -128,7 +128,7 @@ static int record_mode_onchange(void *ctr, enum element_change_event e, void *ar
         }
         ui_register_msg_handler(ID_WINDOW_REC, ui_msg_handler);
         /*
-         * 注册APP消息响应
+         *Register APP message response
          */
 
         break;
@@ -158,7 +158,7 @@ REGISTER_UI_EVENT_HANDLER(ID_WINDOW_REC)
 
 /* extern void test_browser(); */
 /************************************************************
-                         录音模式布局控件按键事件
+                         Recording mode layout control key event
  ************************************************************/
 static void record_layout_init(int id)
 {
@@ -170,7 +170,7 @@ static int record_layout_onchange(void *ctr, enum element_change_event e, void *
     struct ui_text *text = (struct ui_text *)ctr;
     switch (e) {
     case ON_CHANGE_INIT:
-        UI_MSG_POST("record_start:first_show=%4", 1); //录音模式上电显示空白路径
+        UI_MSG_POST("record_start:first_show=%4", 1); //A blank path is displayed when powering on in recording mode.
         if (!__this->timer) {
             __this->timer = sys_timer_add(NULL, record_check_add, 500);
         }
@@ -229,12 +229,12 @@ REGISTER_UI_EVENT_HANDLER(REC_LAYOUT)
 
 
 /************************************************************
-                         录音模式的定时器
+                         Recording mode timer
  ************************************************************/
 static void record_check_add(void *ptr)
 {
     struct utime time_r;
-    char *logo = dev_manager_get_phy_logo(dev_manager_find_active(0));//最后活动设备
+    char *logo = dev_manager_get_phy_logo(dev_manager_find_active(0));//Last active device
 
     if (!__this) {
         return;
@@ -247,8 +247,8 @@ static void record_check_add(void *ptr)
     }
 #endif
 
-    if (true == recorder_is_encoding()) { //正在录音
-        if (!__this->start) { //刚开始进行录音或者总系统设置出来后显示录音盘符,名字,正在录音文本以及播放标志
+    if (true == recorder_is_encoding()) { //Recording
+        if (!__this->start) { //When recording is just started or after the overall system is set up, the recording drive letter, name, recording text and playback logo are displayed.
             ui_highlight_element_by_id(REC_START);
             ui_text_show_index_by_id(REC_TEXT, 1);
             UI_MSG_POST("record_start:show_filename=%4:dev=%4", 1, logo);
@@ -256,15 +256,15 @@ static void record_check_add(void *ptr)
             __this->second = 0;
         }
 
-        if (__this->start == 1) { //显示录音时间
+        if (__this->start == 1) { //Show recording time
             __this->second = recorder_get_encoding_time();
         }
         time_r.hour = __this->second / 60 / 60;
         time_r.min = __this->second / 60 % 60;
         time_r.sec = __this->second % 60;
         ui_time_update_by_id(REC_TIME, &time_r);
-    } else {//录音回放,回放结束以及还没开始录音处理
-        if (__this->start == 1 || (file_dec_is_play() && !__this->rec_play)) { //回放时显示录音盘符,名字,正在录音文本以及播放标志,从系统设置菜单返回也跑这里
+    } else {//Recording playback, playback end and recording processing not yet started
+        if (__this->start == 1 || (file_dec_is_play() && !__this->rec_play)) { //During playback, the recording drive letter, name, recording text and playback logo are displayed. You can also run here when returning from the system settings menu.
             ui_highlight_element_by_id(REC_START);
             ui_text_show_index_by_id(REC_TEXT, 1);
             UI_MSG_POST("record_start:show_filename=%4:dev=%4", 1, logo);
@@ -273,9 +273,9 @@ static void record_check_add(void *ptr)
             __this->rec_play = 1;
             ui_text_show_index_by_id(REC_TEXT, 2);
         }
-        if (__this->rec_play == 1) { //正在回放
+        if (__this->rec_play == 1) { //Playing back
             __this->second = file_dec_get_cur_time();
-            if (file_dec_is_stop()) { //回放结束
+            if (file_dec_is_stop()) { //Playback ends
                 __this->rec_play = 0;
                 __this->second = 0;
             }
@@ -283,7 +283,7 @@ static void record_check_add(void *ptr)
             time_r.min = __this->second / 60 % 60;
             time_r.sec = __this->second % 60;
             ui_time_update_by_id(REC_TIME, &time_r);
-        } else { //回放结束或者还没开始录音处理
+        } else { //Playback is over or recording processing has not started yet
             ui_text_show_index_by_id(REC_TEXT, 0);
             ui_no_highlight_element_by_id(REC_START);
         }
@@ -291,7 +291,7 @@ static void record_check_add(void *ptr)
 }
 
 /************************************************************
-                         录音模式的一些控件初始化事件
+                         Some control initialization events in recording mode
  ************************************************************/
 
 static int record_timer_onchange(void *ctr, enum element_change_event e, void *arg)
@@ -317,7 +317,7 @@ REGISTER_UI_EVENT_HANDLER(REC_TIME)
 };
 
 /************************************************************
-                         录音模式主菜单列表按键事件
+                         Recording mode main menu list key event
  ************************************************************/
 static int record_enter_callback(void *ctr, struct element_key_event *e)
 {
@@ -351,7 +351,7 @@ REGISTER_UI_EVENT_HANDLER(REC_MENU_LIST)
 };
 
 /************************************************************
-                         录音模式eq菜单列表按键事件
+                         Recording mode eq menu list key event
  ************************************************************/
 
 static const int eq_mode_pic[] = {
@@ -452,7 +452,7 @@ REGISTER_UI_EVENT_HANDLER(REC_EQ_MENU_LIST)
 
 
 /************************************************************
-                         音量设置布局控件
+                         Volume setting layout control
  ************************************************************/
 static u16 vol_timer = 0;
 static void record_vol_lay_timeout(void *p)
@@ -553,26 +553,26 @@ REGISTER_UI_EVENT_HANDLER(REC_VOL_LAYOUT)
 };
 
 /************************************************************
-                         电池控件事件
+                         Battery control events
  ************************************************************/
 
 static void battery_timer(void *priv)
 {
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
     int id = (int)(priv);
     static u8 percent = 0;
     static u8 percent_last = 0;
-    if (1 || get_charge_online_flag()) { //充电时候图标动态效果 get_charge_online_flag()在内置充电的时候获取是否正在充电,外置充电根据电路来编写接口
+    if (1 || get_charge_online_flag()) { //Dynamic effect of the icon during charging. get_charge_online_flag() obtains whether charging is occurring during built-in charging. The interface for external charging is written based on the circuit.
         if (percent > get_vbat_percent()) {
             percent = 0;
         }
-        ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标
+        ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons
         percent += 20;
     } else {
 
         percent = get_vbat_percent();
         if (percent != percent_last) {
-            ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标,需要工具设置
+            ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons, tool settings are required
             percent_last = percent;
         }
 
@@ -583,13 +583,13 @@ static int battery_onchange(void *ctr, enum element_change_event e, void *arg)
 {
     struct ui_battery *battery = (struct ui_battery *)ctr;
     static u32 timer = 0;
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
 
     switch (e) {
     case ON_CHANGE_INIT:
         ui_battery_set_level(battery, get_vbat_percent(), incharge);
         if (!timer) {
-            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //传入的id就是BT_BAT
+            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //The incoming id is bt bat
         }
         break;
     case ON_CHANGE_FIRST_SHOW:

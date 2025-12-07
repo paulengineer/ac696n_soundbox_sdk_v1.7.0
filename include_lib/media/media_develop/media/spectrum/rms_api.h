@@ -8,54 +8,54 @@ int rms(void *ptr, short *in_buf, int len);
 
 typedef struct __spectrum_rms {
     int switch_1;
-    float attackFactor;//平滑因子
+    float attackFactor;//smoothing factor
     float releaseFactor;
-    float alpha;//最值的平滑因子
+    float alpha;//The most valuable smoothing factor
     int section;
     int fs;
-    short *index;//索引
-    short *cache;//缓存地址
-    float *DB;//记录增益
-    int time;//缓存时间，ms为单位
-    int T_num;//缓存时间内的点数
-    int  D_time;//跟新db的时间
-    int counter;//计数器
-    int *max;//记录最大值
-    int T;//缓存长度
-    long long *add;//求和累加
+    short *index;//index
+    short *cache;//Cache address
+    float *DB;//record gain
+    int time;//Cache time, unit is ms
+    int T_num;//Points within cache time
+    int  D_time;//Update time of db
+    int counter;//counter
+    int *max;//record maximum value
+    int T;//cache length
+    long long *add;//Sum and Accumulate
     int _T;
     int pool[0];
 } spec_rms;
 
 #if 0
-rms.a库说明：
-该库计算的是经过滤波后的信号的db值，其中包括打开rms计算db和关闭rms计算db两种模式；
+rms.a library description:
+This library calculates the db value of the filtered signal, including two modes: turning on rms to calculate db and turning off rms to calculate db;
 
-调用说明：
-buf_size = get_rms_buf(section, time, fs, switch_1); //获取buf大小：
+Call instructions:
+buf_size = get_rms_buf(section, time, fs, switch_1); //Get buf size:
 section:
-段数（可配置），
-time： 缓存时间(单位毫秒，整形输入)，
+number of segments (configurable),
+time: cache time (unit: milliseconds, integer input),
 fs:
-采样频率，
-switch_1：模式开关（1打开rms，0关闭rms），
+sampling frequency,
+switch_1: mode switch (1 turns on rms, 0 turns off rms),
 
 
-work_buf = malloc(buf_size); //申请内存
+work_buf = malloc(buf_size); //Apply for memory
 
 
 rms_init(work_buf, channel, section, fs, time, switch_1, attackFactor, releaseFactor);
-初始化：
-channel：声道数，
-attackFactor, releaseFactor：下降因子和上升因子（范围0 - 1，建议attackFactor取较大值）
-attackFactor 1 releaseFactor 1不能设置成1, 设置成1永远都是0
-attackFactor取大，db值降的慢，releaseFactor取大，db值升的慢
+Initialization:
+channel: number of channels,
+attackFactor, releaseFactor: falling factor and rising factor (range 0 -1, it is recommended that attackFactor take a larger value)
+attackFactor 1 releaseFactor 1 cannot be set to 1. If set to 1, it will always be 0.
+If the attackFactor is larger, the db value will decrease slowly. If the releaseFactor is larger, the db value will increase slowly.
 
-rms(work_buf, in_buf, out_buf, len);//运行
-in_buf 输入数据，16bit
-out_buf 输出数据，16bit
-len 数据长度(其中一段滤波器的点数)
-数据输出为单通道并行输出
+rms(work_buf, in_buf, out_buf, len);//Run
+in_buf input data, 16bit
+out_buf output data, 16bit
+len data length (the number of points in one section of the filter)
+Data output is single channel parallel output
 #endif
 
 

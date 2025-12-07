@@ -63,7 +63,7 @@ static u8 disconnect_flag = 0;
 
 static void smartbox_update_prepare(void)
 {
-    ///升级前可以选择关闭需要关闭的模块
+    ///You can choose to close the modules that need to be closed before upgrading.
     extern void smartbox_function_setting_stop(void);
     smartbox_function_setting_stop();
 
@@ -121,7 +121,7 @@ typedef struct _update_mode_t {
 } update_mode_t;
 
 static update_mode_t update_record_info;
-u8 tws_need_update = 0;             //标志耳机是否需要强制升级
+u8 tws_need_update = 0;             //Mark whether the headset needs to be forced to upgrade
 
 static void JL_controller_save_curr_cmd_para(u8 OpCode, u8 OpCode_SN)
 {
@@ -496,7 +496,7 @@ int JL_rcsp_update_msg_deal(void *hdl, u8 event, u8 *msg)
 #else
 #if (TCFG_USER_TWS_ENABLE && OTA_TWS_SAME_TIME_ENABLE)
         int get_bt_tws_connect_status();
-        if (get_bt_tws_connect_status() || (!support_dual_bank_update_en)) {    //单备份返回成功
+        if (get_bt_tws_connect_status() || (!support_dual_bank_update_en)) {    //Single backup returns successfully
             can_update_flag = UPDATE_FLAG_OK;
         } else {
             can_update_flag = UPDATE_FLAG_TWS_DISCONNECT;
@@ -520,9 +520,9 @@ int JL_rcsp_update_msg_deal(void *hdl, u8 event, u8 *msg)
 #endif
                 JL_rcsp_event_to_user(DEVICE_EVENT_FROM_RCSP, MSG_JL_LOADER_DOWNLOAD_START, NULL, 0);
             } else {
-                tws_need_update = 1;                //置上该标志位APP重新连接的时候强制进入升级
+                tws_need_update = 1;                //Set this flag to force the app to upgrade when it reconnects.
             }
-            //bt_tws_poweroff();          //单备份升级断开tws
+            //bt_tws_poweroff(); //Single backup upgrade disconnects tws
             //bt_adv_seq_change();
         }
 
@@ -592,7 +592,7 @@ u8 get_rcsp_db_update_status()
     return rcsp_update_flag;
 }
 
-void rcsp_before_enter_db_update_mode() //进入双备份升级前
+void rcsp_before_enter_db_update_mode() //Before entering dual backup upgrade
 {
     r_printf("%s", __func__);
     rcsp_update_flag = 1;
@@ -606,7 +606,7 @@ void rcsp_before_enter_db_update_mode() //进入双备份升级前
         return;
     }
 #endif
-    if (get_total_connect_dev()) { //断开蓝牙连接，断开之后不能让他重新开
+    if (get_total_connect_dev()) { //Disconnect the Bluetooth connection and do not allow it to be turned back on again after disconnection.
         /* user_send_cmd_prepare(USER_CTRL_DISCONNECTION_HCI, 0, NULL); */
     }
 #if TCFG_USER_TWS_ENABLE
@@ -619,7 +619,7 @@ void rcsp_before_enter_db_update_mode() //进入双备份升级前
 }
 
 extern void sys_auto_shut_down_enable(void);
-void rcsp_db_update_fail_deal() //双备份升级失败处理
+void rcsp_db_update_fail_deal() //Dual backup upgrade failure handling
 {
     r_printf("%s", __func__);
     if (rcsp_update_flag) {
@@ -628,7 +628,7 @@ void rcsp_db_update_fail_deal() //双备份升级失败处理
             sys_auto_shut_down_enable();
         }
     }
-    /* cpu_reset(); //升级失败直接复位 */
+    /* cpu_reset(); //Reset directly if upgrade fails */
 }
 
 #endif

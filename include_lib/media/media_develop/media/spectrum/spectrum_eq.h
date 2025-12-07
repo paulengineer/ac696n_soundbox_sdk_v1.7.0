@@ -28,37 +28,37 @@ typedef struct _spectrum_open_parm {
 
 
 typedef struct _spectrum_hdl {
-    void *rms_hdl;//算db值
-    int *coeff;   //存放系数的地址
+    void *rms_hdl;//Calculate db value
+    int *coeff;   //The address where the coefficient is stored
     struct audio_eq *eq[10];
     u32 data_len;
-    s16 *data;//输出数据地址
+    s16 *data;//Output data address
 
     spectrum_open_parm parm;
-    struct audio_stream_entry entry;	// 音频流入口
+    struct audio_stream_entry entry;	// Audio streaming port
 } spectrum_hdl;
 
 
 spectrum_hdl *audio_spectrum_open(spectrum_open_parm *parm);
 int audio_spectrum_close(spectrum_hdl *hdl);
 #if 0
-//例子
+//Example
 
 
-/*----------------------------------------------------------------------------*/
-/**@brief   频响输出回调
-   @param   data:db值存放的首地址，连续存放 len 个 float型的db值
-   @return  len
+/*------------------------------------------------------------------------------------------*/
+/**@brief frequency response output callback
+   @param data: The first address where the db value is stored, continuously storing len float type db values
+   @return len
    @note
 */
-/*----------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------------------*/
 int spectrum_output(void *priv, float *data, u32 len)
 {
     u8 db_num = len;
     float *tar_data = data;
     for (int i = 0; i < db_num; i++) {
-        //输出10个 浮点db值
-        /* printf("tar_data db 0x%x\n", *(int *)&tar_data[i]); */
+        //Output 10 floating point db values
+        /*printf("tar_data db 0x%x\n", *(int *)&tar_data[i]); */
         //printf("tar_data db %d.%d\n", (int )tar_data[i],(int)((int)(tar_data[i]*100)%100));
     }
     return len;
@@ -66,19 +66,19 @@ int spectrum_output(void *priv, float *data, u32 len)
 
 static u32 freq[] = {31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000};
 static u32 quality[] = {
-    (int)(0.7f * (1 << 24)), (int)(0.7f * (1 << 24)),
-    (int)(0.7f * (1 << 24)), (int)(0.7f * (1 << 24)),
-    (int)(0.7f * (1 << 24)), (int)(0.7f * (1 << 24)),
-    (int)(0.7f * (1 << 24)), (int)(0.7f * (1 << 24)),
-    (int)(0.7f * (1 << 24)), (int)(0.7f * (1 << 24))
+    (int)(0.7f *(1 << 24)), (int)(0.7f *(1 << 24)),
+    (int)(0.7f *(1 << 24)), (int)(0.7f *(1 << 24)),
+    (int)(0.7f *(1 << 24)), (int)(0.7f *(1 << 24)),
+    (int)(0.7f *(1 << 24)), (int)(0.7f *(1 << 24)),
+    (int)(0.7f *(1 << 24)), (int)(0.7f *(1 << 24))
 };
-/*----------------------------------------------------------------------------*/
-/**@brief   打开频响统计
-   @param   sr:采样率
-   @return  hdl:句柄
+/*------------------------------------------------------------------------------------------*/
+/**@brief Open frequency response statistics
+   @param sr: sampling rate
+   @return hdl:handle
    @note
 */
-/*----------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------------------*/
 spectrum_hdl *spectrum_open_demo(u32 sr)
 {
 #if TCFG_EQ_ENABLE
@@ -86,7 +86,7 @@ spectrum_hdl *spectrum_open_demo(u32 sr)
     spectrum_open_parm parm = {0};
     parm.sr = sr;
     parm.channel = 1;
-    parm.section =  EQ_SECTION_MAX;
+    parm.section = EQ_SECTION_MAX;
     parm.rms_en = 1;
     parm.time_ms = 5;
     parm.attackFactor = 0.9;

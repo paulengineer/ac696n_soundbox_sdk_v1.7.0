@@ -19,7 +19,7 @@ enum mute_value {
 };
 
 struct pcm_energy {
-    u32 points;        //计算多少个点
+    u32 points;        //How many points to count
     u32 point_count;
     s32 total_value;
     /*void *priv;*/

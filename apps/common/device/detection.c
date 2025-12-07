@@ -48,12 +48,12 @@ VDET_STATUS vdet_check(u8 cnt)
         g_VDET_VAR.status_cnt++;
     }
     if (g_VDET_VAR.status_cnt < cnt) {
-        ///检测到插入//消抖
+        ///Insertion detected//Debounce
         return NULL_VDET;
     }
     g_VDET_VAR.status_cnt = 0;
 
-    ///检测到插入
+    ///insertion detected
     if ((VDET_ON == g_VDET_VAR.cur_status) && (!g_VDET_VAR.original_status)) {
         return VDET_ON;
     } else if ((VDET_OFF == g_VDET_VAR.cur_status) && g_VDET_VAR.original_status) {

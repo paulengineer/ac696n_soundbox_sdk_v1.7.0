@@ -11,97 +11,97 @@
 #include "application/audio_dec_app.h"
 #include "tone_player.h"
 
-// 提示音解码结束缘由
-#define TONE_DEC_STOP_NOR				0 // 正常播放关闭
-#define TONE_DEC_STOP_BY_OTHER_PLAY		1 // 被其他播放打断关闭
+// Reason for end of prompt tone decoding
+#define TONE_DEC_STOP_NOR				0 // normal playback off
+#define TONE_DEC_STOP_BY_OTHER_PLAY		1 // Closed when interrupted by other playback
 
 /*
- * 用于保护file_list播放
- * 原理是在当前播放结束后先启动一个空的解码占住res，
- * 避免播放file_list下一个时插入了其他解码
+ *Used to protect file_list playback
+ *The principle is to start an empty decoding to occupy res after the current playback ends.
+ *Avoid inserting other decoding when playing the next file_list
  */
 #define TONE_DEC_PROTECT_LIST_PLAY		1
 
-#define AUDUO_DEC_TONE_HIGH_BASS_ENABLE  0//提示音高低音处理0：关闭 1：使能
+#define AUDUO_DEC_TONE_HIGH_BASS_ENABLE  0//Prompt pitch and bass processing 0: Disable 1: Enable
 
 /*
- * 提示音file_list解码结构体
- * 依次播放"char **file_list"变量中定义的文件，直到file_list[n]为NULL
- * 如 file_list[0]=123.*; file_list[1]=456.*; file_list[2]=NULL;
- * 支持文件名解码、正弦波数组参数解码（需要实现get_sine()接口获取参数）
- * 正弦波数组播放格式示例：file_list[n]=DEFAULT_SINE_TONE(SINE_WTONE_NORAML);
- * 支持循环播放，循环播放需要指定播放起始（参数是代表循环次数）和结束，
- * 如：file_list[n]=TONE_REPEAT_BEGIN(-1); file_list[n+1]=456.*; file_list[n+2]=TONE_REPEAT_END();
- * 当需要使用外部自定义数据流时，可以通过实现*stream_handler接口来处理
+ *Prompt file_list decoding structure
+ *Play the files defined in the "char **file_list" variable in sequence until file_list[n] is NULL
+ *Such as file_list[0]=123.*; file_list[1]=456.*; file_list[2]=NULL;
+ *Supports file name decoding and sine wave array parameter decoding (need to implement the get_sine() interface to obtain parameters)
+ *Sine wave array playback format example: file_list[n]=DEFAULT_SINE_TONE(SINE_WTONE_NORAML);
+ *Supports loop playback. Loop playback requires specifying the start and end of playback (the parameter represents the number of loops).
+ *For example: file_list[n]=TONE_REPEAT_BEGIN(-1); file_list[n+1]=456.*; file_list[n+2]=TONE_REPEAT_END();
+ *When you need to use an external custom data stream, you can handle it by implementing the *stream_handler interface
  */
 struct tone_dec_list_handle {
-    struct list_head list_entry;	// 链表
-    u8 preemption : 1;		// 打断
-    u8 idx;					// 循环播放序号
-    u8 repeat_begin;		// 循环播放起始序号
-    u8 dec_ok_cnt;			// 正常播放计数
-    u16 loop;				// 循环播放次数
+    struct list_head list_entry;	// linked list
+    u8 preemption : 1;		// interrupt
+    u8 idx;					// Loop play sequence number
+    u8 repeat_begin;		// Loop play starting sequence number
+    u8 dec_ok_cnt;			// Normal play count
+    u16 loop;				// Number of loops
     int sync_confirm_time;
-    char **file_list;		// 文件名
-    const char *evt_owner;				// 事件接受任务
-    void (*evt_handler)(void *priv, int flag);	// 事件回调
-    void *evt_priv;						// 事件回调私有句柄
-    void (*stream_handler)(void *priv, int event, struct audio_dec_app_hdl *);	// 数据流设置回调
-    void *stream_priv;						// 数据流设置回调私有句柄
+    char **file_list;		// file name
+    const char *evt_owner;				// event accept task
+    void (*evt_handler)(void *priv, int flag);	// event callback
+    void *evt_priv;						// Event callback private handle
+    void (*stream_handler)(void *priv, int event, struct audio_dec_app_hdl *);	// Data flow setting callback
+    void *stream_priv;						// Data flow settings callback private handle
 #if TONE_DEC_PROTECT_LIST_PLAY
     void *list_protect;
 #endif
 };
 
 /*
- * 提示音解码结构体
- * 可以实现多个tone_dec_list_handle播放，通过结构体中的链表连接
- * 当解码中有正弦波数组播放时，必须要实现*get_sine接口
+ *Prompt sound decoding structure
+ *Multiple tone_dec_list_handle playback can be realized and connected through the linked list in the structure
+ *When there is a sine wave array being played during decoding, the *get_sine interface must be implemented
  */
 struct tone_dec_handle {
-    struct list_head head;	// 链表头
-    struct audio_dec_sine_app_hdl *dec_sin;		// 文件播放句柄
-    struct audio_dec_file_app_hdl *dec_file;	// sine播放句柄
-    struct tone_dec_list_handle *cur_list;		// 当前播放list
-    struct sin_param *(*get_sine)(u8 id, u8 *num);	// 按序列号获取sine数组
-    OS_MUTEX mutex;		// 互斥
+    struct list_head head;	// Linked list header
+    struct audio_dec_sine_app_hdl *dec_sin;		// File playback handle
+    struct audio_dec_file_app_hdl *dec_file;	// Sine play handle
+    struct tone_dec_list_handle *cur_list;		// Current playlist
+    struct sin_param *(*get_sine)(u8 id, u8 *num);	// Get sine array by serial number
+    OS_MUTEX mutex;		// mutually exclusive
 #if AUDUO_DEC_TONE_HIGH_BASS_ENABLE
     struct audio_eq  *high_bass;
-    struct audio_drc *hb_drc;//高低音后的drc
+    struct audio_drc *hb_drc;//drc after treble and bass
     struct convert_data *hb_convert;
 #endif
 
 };
 
 /*----------------------------------------------------------------------------*/
-/**@brief    创建提示音播放句柄
+/**@brief Create a prompt playback handle
    @param
-   @return   提示音句柄
+   @return prompt handle
    @note
 */
 /*----------------------------------------------------------------------------*/
 struct tone_dec_handle *tone_dec_create(void);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置sine数组获取回调
-   @param    *dec: 提示音句柄
-   @param    *get_sine: sine数组获取
+/**@brief Set the sine array to get the callback
+   @param *dec: prompt tone handle
+   @param *get_sine: sine array acquisition
    @return
-   @note     当解码中有正弦波数组播放时，必须设置该接口
+   @note When there is a sine wave array being played during decoding, this interface must be set.
 */
 /*----------------------------------------------------------------------------*/
 void tone_dec_set_sin_get_hdl(struct tone_dec_handle *dec, struct sin_param * (*get_sine)(u8 id, u8 *num));
 
 /*----------------------------------------------------------------------------*/
-/**@brief    创建提示音播放list句柄
-   @param    *dec: 提示音句柄
-   @param    **file_list: 文件名
-   @param    preemption: 打断标记
-   @param    *evt_handler: 事件回调接口
-   @param    *evt_priv: 事件回调私有句柄
-   @param    *stream_handler: tone数据流设置回调
-   @param    *stream_priv: tone数据流设置回调私有句柄
-   @return   list句柄
+/**@brief Create prompt sound playback list handle
+   @param *dec: prompt tone handle
+   @param **file_list: file name
+   @param preemption: break mark
+   @param *evt_handler: event callback interface
+   @param *evt_priv: event callback private handle
+   @param *stream_handler: tone data stream setting callback
+   @param *stream_priv: tone data stream setting callback private handle
+   @return list handle
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -114,21 +114,21 @@ struct tone_dec_list_handle *tone_dec_list_create(struct tone_dec_handle *dec,
         void *stream_priv);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音list开始播放
-   @param    *dec: 提示音句柄
-   @param    *dec_list: list句柄
-   @return   true: 成功
-   @return   false: 成功
-   @note     当前没有播放，马上开始播放。当前有播放，挂载到链表后面等待播放
+/**@brief The prompt list starts to play
+   @param *dec: prompt tone handle
+   @param *dec_list: list handle
+   @return true: success
+   @return false: success
+   @note There is no playback at the moment. It will start playing now. Currently playing, mount it to the back of the linked list and wait for playback.
 */
 /*----------------------------------------------------------------------------*/
 int tone_dec_list_add_play(struct tone_dec_handle *dec, struct tone_dec_list_handle *dec_list);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    提示音播放停止
-   @param    **ppdec: 提示音句柄
-   @param    push_event: 普通提示音是否推送消息
-   @param    end_flag: 结束类型
+/**@brief Prompt tone playback stops
+   @param **ppdec: prompt tone handle
+   @param push_event: Whether to push messages with normal prompt sound
+   @param end_flag: end type
    @return
    @note
 */
@@ -138,12 +138,12 @@ void tone_dec_stop(struct tone_dec_handle **ppdec,
                    u8 end_flag);
 
 /*----------------------------------------------------------------------------*/
-/**@brief    指定提示音播放停止
-   @param    **ppdec: 提示音句柄
-   @param    push_event: 普通提示音是否推送消息
-   @param    end_flag: 结束类型
+/**@brief Specifies that the prompt sound playback stops
+   @param **ppdec: prompt tone handle
+   @param push_event: Whether to push messages with normal prompt sound
+   @param end_flag: end type
    @return
-   @note     如果该提示音正在播，停止播放并且播放下一个。如果不在播放，只从链表中删除
+   @note If the prompt is playing, stop playing and play the next one. If it is not playing, just delete it from the linked list
 */
 /*----------------------------------------------------------------------------*/
 void tone_dec_stop_spec_file(struct tone_dec_handle **ppdec,

@@ -1,9 +1,9 @@
 /*--------------------------------------------------------------------------*/
-/**@file     rda5807.c
-   @brief    RDA5807收音底层驱动
+/**@file rda5807.c
+   @brief RDA5807 radio bottom driver
    @details
    @author
-   @date   2011-11-24
+   @date 2011-11-24
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -130,10 +130,10 @@ static const u8 rda5807hp[] = { //HP
     0x81, 0x6A,
     0x46, 0x08,
     0x00, 0x86, //1FH
-    0x06, 0x61, //20H  // if 0x1661, 设置0xc05调整灵敏度  if 0x0661,设置0x23调整信噪比阀值
+    0x06, 0x61, //20H //if 0x1661, set 0xc05 to adjust the sensitivity if 0x0661, set 0x23 to adjust the signal-to-noise ratio threshold
     0x00, 0x00,
     0x10, 0x9E,
-    0x24, 0xC9, //   0x23		 //0x25,0x4A   //0x23,0xC7 		 //值大台少
+    0x24, 0xC9, //   0x23 //0x25,0x4A //0x23,0xC7 //High value and low value
     0x04, 0x08, //0830
     0x0d, 0x18, //0x06,
     0xE1, 0x05,
@@ -205,7 +205,7 @@ static const u8 rda5807mp[] = {
     0xB0,//0x80; 20110804
     0x42,//0x53;
     0x2a,//0x22; 20110804
-    0x11,//加大音量0x31		wengyidong
+    0x11,//Increase volume 0x31 wengyidong
     0xb8,//0xf8;		 20110804
     0x31,//0x30;  //0x15h
     0xc0,
@@ -336,10 +336,10 @@ __gdend:
 #define app_IIC_readn rda5807_iic_readn
 
 /*----------------------------------------------------------------------------*/
-/**@brief    RDA5807写寄存器函数
-   @param    num 需要的数目
-   @return   无
-   @note     void rda5807_write(u8 num)
+/**@brief RDA5807 write register function
+   @param num required number
+   @return None
+   @note void rda5807_write(u8 num)
 */
 /*----------------------------------------------------------------------------*/
 void rda5807_write(u8 num)
@@ -347,10 +347,10 @@ void rda5807_write(u8 num)
     app_IIC_write(RDA5807_WR_ADDRESS, 0xff, (u8 *)rda5807_dat, num);
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    RDA5807读寄存器函数
-   @param    需要读取的数目
-   @return   无
-   @note     void rda5807_read(u8 num)
+/**@brief RDA5807 read register function
+   @param The number to be read
+   @return None
+   @note void rda5807_read(u8 num)
 */
 /*----------------------------------------------------------------------------*/
 void rda5807_read(u8 num)
@@ -359,10 +359,10 @@ void rda5807_read(u8 num)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    RDA5807HP 初始化
-   @param    无
-   @return   无
-   @note     void rda5807hp_init(void)
+/**@brief RDA5807HP initialization
+   @param None
+   @return None
+   @note void rda5807hp_init(void)
 */
 /*----------------------------------------------------------------------------*/
 void rda5807hp_init(void)
@@ -371,10 +371,10 @@ void rda5807hp_init(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    RDA5807写SP 初始化
-   @param    num 需要的数目
-   @return   无
-   @note     void rda5807sp_init(void)
+/**@brief RDA5807 writes SP initialization
+   @param num required number
+   @return None
+   @note void rda5807sp_init(void)
 */
 /*----------------------------------------------------------------------------*/
 void rda5807sp_init(void)
@@ -383,10 +383,10 @@ void rda5807sp_init(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    RDA5807MP 初始化
-   @param    无
-   @return   无
-   @note     void rda5807mp_init(void)
+/**@brief RDA5807MP initialization
+   @param None
+   @return None
+   @note void rda5807mp_init(void)
 */
 /*----------------------------------------------------------------------------*/
 void rda5807mp_init(void)
@@ -396,10 +396,10 @@ void rda5807mp_init(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    RDA5807 初始化
-   @param    无
-   @return   无
-   @note     void init_RDA5807(void)
+/**@brief RDA5807 initialization
+   @param None
+   @return None
+   @note void init_RDA5807(void)
 */
 /*----------------------------------------------------------------------------*/
 u8 rda5807_init(void *priv)
@@ -462,10 +462,10 @@ u8 rda5807_init(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    设置一个频点RDA5807
-   @param    fre 频点  875~1080
-   @return   1：当前频点有台，0：当前频点无台
-   @note     bool set_fre_RDA5807(u16 fre)
+/**@brief Set a frequency point RDA5807
+   @param fre frequency 875~1080
+   @return 1: There is a station at the current frequency, 0: There is no station at the current frequency
+   @note bool set_fre_RDA5807(u16 fre)
 */
 /*----------------------------------------------------------------------------*/
 u8 rda5807_set_fre(void *priv, u16 fre)
@@ -502,10 +502,10 @@ u8 rda5807_set_fre(void *priv, u16 fre)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭RDA5807的电源
-   @param    无
-   @return   无
-   @note     void RDA5807_PowerDown(void)
+/**@brief Turn off the power of RDA5807
+   @param None
+   @return None
+   @note void RDA5807_PowerDown(void)
 */
 /*----------------------------------------------------------------------------*/
 u8 rda5807_powerdown(void *priv)
@@ -520,10 +520,10 @@ u8 rda5807_powerdown(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    FM 模块静音控制
-   @param    dir：1-mute 0-unmute
-   @return   无
-   @note     void RDA5807_mute(dir)
+/**@brief FM module mute control
+   @param dir：1-mute 0-unmute
+   @return None
+   @note void RDA5807_mute(dir)
 */
 /*----------------------------------------------------------------------------*/
 u8 rda5807_mute(void *priv, u8 dir)
@@ -537,10 +537,10 @@ u8 rda5807_mute(void *priv, u8 dir)
     return 0;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief   FM模块检测，获取RDA5807 模块ID
-   @param   无
-   @return  检测到RDA5807模块返回1，否则返回0
-   @note    bool RDA5807_Read_ID(void)
+/**@brief FM module detection, obtain RDA5807 module ID
+   @param None
+   @return Returns 1 if RDA5807 module is detected, otherwise returns 0
+   @note bool RDA5807_Read_ID(void)
 */
 /*----------------------------------------------------------------------------*/
 u8 rda5807_read_id(void *priv)

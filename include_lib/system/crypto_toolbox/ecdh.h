@@ -29,7 +29,7 @@ void ecdh_Generate_PublicKey(ECDH_CTX *ecdh_ctx, const unsigned char *PriKey, un
 //Out:DHKey 24byte
 void ecdh_Compute_DHKey(ECDH_CTX *ecdh_ctx, unsigned char *PublicKeyBx, unsigned char *PublicKeyBy, unsigned char *DHKey);
 
-///由于计算和用于发送的buffer存在大小端相反问题，所以再封装一层函数
+///Since the calculation and the buffer used for sending have the opposite endianness problem, another layer of functions is encapsulated.
 void ecdh_PublicKey(ECDH_CTX *ecdh_ctx, const unsigned char *PriKey, unsigned char *PubKeyx, unsigned char *PubKeyy);
 void ecdh_DHKey(ECDH_CTX *ecdh_ctx, unsigned char *PublicKeyBx, unsigned char *PublicKeyBy, unsigned char *DHKey);
 

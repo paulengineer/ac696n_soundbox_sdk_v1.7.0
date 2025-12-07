@@ -32,42 +32,42 @@
 #if TCFG_APP_PC_EN
 
 //////////////////////////////////////////////////////////////////////////////
-#define VOL_INDEPENDENT_EN       0  //左右声道的音量是否要单独设置,置1则单独设置
+#define VOL_INDEPENDENT_EN       0  //Whether the volume of the left and right channels should be set separately. Set it to 1 to set it separately.
 
 struct uac_dec_hdl {
-    struct audio_stream *stream;	// 音频流
-    struct pcm_decoder pcm_dec;		// pcm解码句柄
-    struct audio_res_wait wait;		// 资源等待句柄
-    struct audio_mixer_ch mix_ch;	// 叠加句柄
+    struct audio_stream *stream;	// audio stream
+    struct pcm_decoder pcm_dec;		// Pcm decoding handle
+    struct audio_res_wait wait;		// resource wait handle
+    struct audio_mixer_ch mix_ch;	// overlay handle
 
 #if AUDIO_SURROUND_CONFIG
-    surround_hdl *surround;         //环绕音效句柄
+    surround_hdl *surround;         //surround sound handler
 #endif
 
 #if AUDIO_VBASS_CONFIG
     struct aud_gain_process *vbass_prev_gain;
     NOISEGATE_API_STRUCT *ns_gate;
-    vbass_hdl *vbass;               //虚拟低音句柄
+    vbass_hdl *vbass;               //virtual bass handle
 #endif
 
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
     struct audio_eq  *high_bass;
-    struct audio_drc *hb_drc;//高低音后的drc
+    struct audio_drc *hb_drc;//drc after treble and bass
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     struct convert_data *hb_convert;
 #endif
 #endif
 
-    struct audio_eq *eq;    //eq drc句柄
-    struct audio_drc *drc;    // drc句柄
+    struct audio_eq *eq;    //eq drc handle
+    struct audio_drc *drc;    // Drc handle
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     struct convert_data *convert;
 #endif
 #if defined(MUSIC_EXT_EQ_AFTER_DRC) && MUSIC_EXT_EQ_AFTER_DRC
-    struct audio_eq *ext_eq;    //eq drc句柄 扩展eq
+    struct audio_eq *ext_eq;    //eq drc handle extended eq
 #endif
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
-    struct audio_eq *eq2;    //eq drc句柄
+    struct audio_eq *eq2;    //eq drc handle
     struct dynamic_eq_hdl *dy_eq;
     struct convert_data *convert2;
 #endif
@@ -75,9 +75,9 @@ struct uac_dec_hdl {
     struct aud_gain_process *gain;
 #endif
 
-    u32 id;				// 唯一标识符，随机值
-    u32 start : 1;		// 正在解码
-    u32 source : 8;		// 音频源
+    u32 id;				// Unique identifier, random value
+    u32 start : 1;		// Decoding
+    u32 source : 8;		// audio source
 
     u32 cnt: 8;
     u32 state: 1;
@@ -87,7 +87,7 @@ struct uac_dec_hdl {
 
 //////////////////////////////////////////////////////////////////////////////
 
-static struct uac_dec_hdl *uac_dec = NULL;	// pc解码句柄
+static struct uac_dec_hdl *uac_dec = NULL;	// PC decoding handle
 
 static u16 sys_event_id = 0;
 
@@ -105,9 +105,9 @@ extern void usb_audio_mic_set_gain(int gain);
 //////////////////////////////////////////////////////////////////////////////
 
 /*----------------------------------------------------------------------------*/
-/**@brief    pc音量值转换
-   @param    vol: pc音量
-   @return   转换后的系统音量
+/**@brief pc volume value conversion
+   @param vol: pc volume
+   @return converted system volume
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -122,7 +122,7 @@ int uac_vol_switch(int vol)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    uac解码释放
+/**@brief uac decoding release
    @param
    @return
    @note
@@ -145,8 +145,8 @@ void uac_dec_relaese()
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    uac解码数据流激活
-   @param    *p: 私有句柄
+/**@brief uac decoding data stream activation
+   @param *p: private handle
    @return
    @note
 */
@@ -158,7 +158,7 @@ static void uac_dec_out_stream_resume(void *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    uac解码激活
+/**@brief uac decoding activation
    @param
    @return
    @note
@@ -172,9 +172,9 @@ static void uac_dec_resume(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    uac获取buf总长度
-   @param    *priv: 私有参数
-   @return   总长度
+/**@brief uac gets the total length of buf
+   @param *priv: private parameters
+   @return total length
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -184,9 +184,9 @@ static int uac_dec_get_total(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    uac获取数据长度
-   @param    *priv: 私有参数
-   @return   数据长度
+/**@brief uac gets the data length
+   @param *priv: private parameters
+   @return data length
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -196,9 +196,9 @@ static int uac_dec_get_size(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    pc解码关闭
+/**@brief pc decoding is turned off
    @param
-   @return   0：成功
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -271,7 +271,7 @@ static int uac_audio_close(void)
 #endif // SYS_DIGVOL_GROUP_EN
 
 
-    // 先关闭各个节点，最后才close数据流
+    // Close each node first, and finally close the data stream.
     if (uac_dec->stream) {
         audio_stream_close(uac_dec->stream);
         uac_dec->stream = NULL;
@@ -284,10 +284,10 @@ static int uac_audio_close(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    uac解码事件处理
-   @param    *decoder: 解码器句柄
-   @param    argc: 参数个数
-   @param    *argv: 参数
+/**@brief uac decoding event handling
+   @param *decoder: decoder handle
+   @param argc: number of parameters
+   @param *argv: parameter
    @return
    @note
 */
@@ -312,8 +312,8 @@ static void uac_dec_event_handler(struct audio_decoder *decoder, int argc, int *
     }
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    检测uac是否收到数据，没数据时暂停mix_ch
-   @param    *priv: 私有参数
+/**@brief detects whether uac receives data and pauses mix_ch when there is no data
+   @param *priv: private parameters
    @return
    @note
 */
@@ -384,9 +384,9 @@ static void audio_pc_check_timer(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    计算pc输入采样率
+/**@brief Calculate pc input sampling rate
    @param
-   @return   采样率
+   @return sampling rate
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -397,7 +397,7 @@ static int audio_pc_input_sample_rate(void *priv)
     int buf_size = uac_speaker_stream_size();
 #if TCFG_PCM_ENC2TWS_ENABLE
     if (dec->pcm_dec.dec_no_out_sound) {
-        /*TWS的上限在uac输入buffer，下限在tws push buffer*/
+        /*The upper limit of TWS is in uac input buffer, and the lower limit is in tws push buffer.*/
         if (buf_size >= uac_speaker_stream_length() / 2) {
             sample_rate += (sample_rate * 5 / 10000);
         } else if (tws_api_local_media_trans_check_ready_total() < 1024) {
@@ -416,10 +416,10 @@ static int audio_pc_input_sample_rate(void *priv)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    uac解码开始
+/**@brief uac decoding starts
    @param
-   @return   0：成功
-   @return   非0：失败
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -433,7 +433,7 @@ static int uac_audio_start(void)
         return -EINVAL;
     }
 
-    // 打开pcm解码器
+    // Open pcm decoder
     err = pcm_decoder_open(&dec->pcm_dec, &decode_task);
     if (err) {
         goto __err1;
@@ -445,19 +445,19 @@ static int uac_audio_start(void)
 
 #if TCFG_PCM_ENC2TWS_ENABLE
     {
-        // localtws使用sbc等编码转发
+        // Localtws uses sbc and other encodings to forward
         struct audio_fmt enc_f;
         memcpy(&enc_f, &dec->pcm_dec.decoder.fmt, sizeof(struct audio_fmt));
         enc_f.coding_type = AUDIO_CODING_SBC;
-        if (dec->pcm_dec.ch_num == 2) { // 如果是双声道数据，localtws在解码时才变成对应声道
+        if (dec->pcm_dec.ch_num == 2) { // If it is two-channel data, localtws becomes the corresponding channel when decoding.
             enc_f.channel = 2;
         }
         int ret = localtws_enc_api_open(&enc_f, LOCALTWS_ENC_FLAG_STREAM);
         if (ret == true) {
             dec->pcm_dec.dec_no_out_sound = 1;
-            // 重定向mixer
+            // Redirect mixer
             p_mixer = &g_localtws.mixer;
-            // 关闭资源等待。最终会在localtws解码处等待
+            // Close the resource and wait. Will eventually wait at localtws decoding
             audio_decoder_task_del_wait(&decode_task, &dec->wait);
             if (dec->pcm_dec.output_ch_num != enc_f.channel) {
                 dec->pcm_dec.output_ch_num = dec->pcm_dec.decoder.fmt.channel = enc_f.channel;
@@ -475,12 +475,12 @@ static int uac_audio_start(void)
         audio_mode_main_dec_open(AUDIO_MODE_MAIN_STATE_DEC_PC);
     }
 
-    // 设置叠加功能
+    // Set up overlay functionality
     audio_mixer_ch_open_head(&dec->mix_ch, p_mixer);
     audio_mixer_ch_follow_resample_enable(&dec->mix_ch, dec, audio_pc_input_sample_rate);
 
 #if AUDIO_SURROUND_CONFIG
-    //环绕音效
+    //surround sound
     dec->surround = surround_open_demo(AEID_MUSIC_SURROUND, dec->pcm_dec.output_ch_type);
 #endif
 
@@ -488,7 +488,7 @@ static int uac_audio_start(void)
 #if AUDIO_VBASS_CONFIG
     dec->vbass_prev_gain = audio_gain_open_demo(AEID_MUSIC_VBASS_PREV_GAIN, dec->pcm_dec.output_ch_num);
     dec->ns_gate = audio_noisegate_open_demo(AEID_MUSIC_NS_GATE, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);
-    //虚拟低音
+    //virtual bass
     dec->vbass = audio_vbass_open_demo(AEID_MUSIC_VBASS, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);
 #endif
 
@@ -517,7 +517,7 @@ static int uac_audio_start(void)
 #endif
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
     dec->eq2 = music_eq2_open(dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);// eq
-    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);//动态eq
+    dec->dy_eq = audio_dynamic_eq_ctrl_open(AEID_MUSIC_DYNAMIC_EQ, dec->pcm_dec.sample_rate, dec->pcm_dec.output_ch_num);//Dynamic eq
     dec->convert2 = convet_data_open(0, 512);
 #endif/*TCFG_DYNAMIC_EQ_ENABLE*/
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
@@ -552,10 +552,10 @@ static int uac_audio_start(void)
 #endif
 
 #if TCFG_EQ_ENABLE && TCFG_AUDIO_OUT_EQ_ENABLE
-    if (dec->high_bass) { //高低音
+    if (dec->high_bass) { //high bass
         entries[entry_cnt++] = &dec->high_bass->entry;
     }
-    if (dec->hb_drc) { //高低音后drc
+    if (dec->hb_drc) { //high bass post drc
         entries[entry_cnt++] = &dec->hb_drc->entry;
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
         if (dec->hb_convert) {
@@ -565,7 +565,7 @@ static int uac_audio_start(void)
     }
 #endif
 
-    rl_rr_entry_start = entry_cnt - 1;//记录eq的上一个节点
+    rl_rr_entry_start = entry_cnt - 1;//Record the previous node of eq
 #if defined(TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE) && TCFG_PHASER_GAIN_AND_CH_SWAP_ENABLE
     if (dec->gain) {
         entries[entry_cnt++] = &dec->gain->entry;
@@ -611,12 +611,12 @@ static int uac_audio_start(void)
 
 
     entries[entry_cnt++] = &dec->mix_ch.entry;
-    // 创建数据流，把所有节点连接起来
+    // Create a data flow and connect all nodes
     dec->stream = audio_stream_open(dec, uac_dec_out_stream_resume);
     audio_stream_add_list(dec->stream, entries, entry_cnt);
 
 
-    // 设置音量
+    // Set volume
     audio_output_set_start_volume(APP_AUDIO_STATE_MUSIC);
     u16 l_volume, r_volume;
     uac_get_cur_vol(0, &l_volume, &r_volume);
@@ -633,7 +633,7 @@ static int uac_audio_start(void)
     bt_tws_sync_volume();
 #endif
 
-    // 开始解码
+    // Start decoding
     dec->start = 1;
     err = audio_decoder_start(&dec->pcm_dec.decoder);
     if (err) {
@@ -719,11 +719,11 @@ __err1:
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    uac解码资源等待
-   @param    *wait: 句柄
-   @param    event: 事件
-   @return   0：成功
-   @note     用于多解码打断处理
+/**@brief uac decoding resource waiting
+   @param *wait: handle
+   @param event: event
+   @return 0: success
+   @note is used for multi-decoding interrupt processing
 */
 /*----------------------------------------------------------------------------*/
 static int uac_wait_res_handler(struct audio_res_wait *wait, int event)
@@ -731,10 +731,10 @@ static int uac_wait_res_handler(struct audio_res_wait *wait, int event)
     int err = 0;
 
     if (event == AUDIO_RES_GET) {
-        // 启动解码
+        // Start decoding
         err = uac_audio_start();
     } else if (event == AUDIO_RES_PUT) {
-        // 被打断
+        // interrupted
         uac_audio_close();
     }
 
@@ -742,10 +742,10 @@ static int uac_wait_res_handler(struct audio_res_wait *wait, int event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    uac收到数据处理
-   @param    event: 事件
-   @param    *data: 数据
-   @param    len: 数据长度
+/**@brief uac receives data processing
+   @param event: event
+   @param *data: data
+   @param len: data length
    @return
    @note
 */
@@ -757,9 +757,9 @@ static void uac_speaker_stream_rx_handler(int event, void *data, int len)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开pc解码
-   @param    *_info: pc信息
-   @return   0：成功
+/**@brief open pc decoding
+   @param *_info: pc information
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -779,7 +779,7 @@ static int usb_audio_play_open(void *_info)
     uac_dec = dec;
 
 #if TCFG_DEC2TWS_ENABLE
-    // 设置localtws重播接口
+    // Set localtws replay interface
     localtws_globle_set_dec_restart(uac_dec_push_restart);
 #endif
 
@@ -802,9 +802,9 @@ static int usb_audio_play_open(void *_info)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭pc解码
-   @param    *arg: 参数
-   @return   0：成功
+/**@brief Turn off pc decoding
+   @param *arg: parameter
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -827,10 +827,10 @@ static int usb_audio_play_close(void *arg)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    pc解码重新开始
-   @param    id: 文件解码id
-   @return   0：成功
-   @return   非0：失败
+/**@brief pc decoding restarts
+   @param id: file decoding id
+   @return 0: success
+   @return non-0: failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -846,10 +846,10 @@ int uac_dec_restart(int id)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    推送pc解码重新开始命令
+/**@brief Push pc decoding restart command
    @param
-   @return   true：成功
-   @return   false：失败
+   @return true：success
+   @return false：failure
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -868,10 +868,10 @@ int uac_dec_push_restart(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    pc事件处理
-   @param    event: 事件
-   @param    value: 参数
-   @return   0：成功
+/**@brief pc event handling
+   @param event: event
+   @param value: parameter
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -919,9 +919,9 @@ static int usb_device_event_handler(u8 event, int value)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    pc系统事件处理
-   @param    *event: 事件
-   @param    *priv: 参数
+/**@brief pc system event processing
+   @param *event: event
+   @param *priv: parameter
    @return
    @note
 */
@@ -933,7 +933,7 @@ static void usb_audio_event_handler(struct sys_event *event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    音频设备初始化
+/**@brief Audio device initialization
    @param
    @return
    @note
@@ -945,9 +945,9 @@ __attribute__((weak))int audio_dev_init()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    usb音频初始化
+/**@brief usb audio initialization
    @param
-   @return   0：成功
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -963,7 +963,7 @@ int usb_audio_demo_init(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    usb音频退出
+/**@brief usb audio exit
    @param
    @return
    @note

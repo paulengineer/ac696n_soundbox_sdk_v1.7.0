@@ -5,7 +5,7 @@
 #include "key_event_deal.h"
 #include "audio_recorder_mix.h"
 
-///模式配置表，这里可以配置切换模式的顺序，方案根据需求定义
+///Mode configuration table, where you can configure the order of switching modes, and the plan is defined according to requirements.
 static const u8 app_task_list[] = {
 #if TCFG_APP_BT_EN
     APP_BT_TASK,
@@ -40,9 +40,9 @@ u8 app_prev_task = 0;
 u8 app_curr_task = 0;
 u8 app_next_task = 0;
 
-//*----------------------------------------------------------------------------*/
-/**@brief    模式按键映射处理
-   @param    e:按键事件
+//*------------------------------------------------------------------------------------------*/
+/**@brief Mode key mapping processing
+   @param e: key event
    @return
    @note
 */
@@ -88,19 +88,19 @@ int app_key_event_remap(struct sys_event *e)
     }
 
     if (msg == KEY_NULL) {
-        e->consumed = 1;//接管按键消息,app应用不会收到消息
+        e->consumed = 1;//Take over the key press message, the app application will not receive the message
         return FALSE;
     }
 
     e->u.key.event = msg;
     e->u.key.value = 0;//
-    return TRUE;//notify数据
+    return TRUE;//Notify data
 }
 SYS_EVENT_HANDLER(SYS_KEY_EVENT,  app_key_event_remap, 3);
-//*----------------------------------------------------------------------------*/
-/**@brief    模式退出检查
-   @param    curr_task:当前模式
-   @return   TRUE可以退出， FALSE不可以退出
+//*------------------------------------------------------------------------------------------*/
+/**@brief mode exit check
+   @param curr_task: current mode
+   @return TRUE can exit, FALSE cannot exit
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -118,12 +118,12 @@ static int app_task_switch_exit_check(u8 curr_task)
     }
     return ret;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    模式进入检查
-   @param    app_task:目标模式
-   @return   TRUE可以进入， FALSE不可以进入
-   @note	 例如一些需要设备在线的任务(music/record/linein等)，
-   			 如果设备在线可以进入， 没有设备在线不进入可以在这里处理
+//*------------------------------------------------------------------------------------------*/
+/**@brief mode entry check
+   @param app_task: target mode
+   @return TRUE can enter, FALSE cannot enter
+   @note For example, some tasks that require the device to be online (music/record/linein, etc.),
+   			 If the device is online, you can enter. If there is no device online and you cannot enter, you can handle it here.
 */
 /*----------------------------------------------------------------------------*/
 static int app_task_switch_check(u8 app_task)
@@ -160,8 +160,8 @@ static int app_task_switch_check(u8 app_task)
     }
     return ret;
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    切换到上一个模式
+//*------------------------------------------------------------------------------------------*/
+/**@brief Switch to the previous mode
    @param
    @return
    @note
@@ -177,12 +177,12 @@ void app_task_switch_prev()
     }
 
     for (cur_index = 0; cur_index < ARRAY_SIZE(app_task_list); cur_index++) {
-        if (app_curr_task == app_task_list[cur_index]) {//遍历当前索引
+        if (app_curr_task == app_task_list[cur_index]) {//Traverse the current index
             break;
         }
     }
 
-    for (i = cur_index; ;) { //遍历一圈
+    for (i = cur_index; ;) { //Traverse a circle
         if (i-- == 0) {
             i = ARRAY_SIZE(app_task_list) - 1;
         }
@@ -194,8 +194,8 @@ void app_task_switch_prev()
         }
     }
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    切换到下一个模式
+//*------------------------------------------------------------------------------------------*/
+/**@brief switch to next mode
    @param
    @return
    @note
@@ -211,12 +211,12 @@ void app_task_switch_next()
     }
 
     for (cur_index = 0; cur_index < ARRAY_SIZE(app_task_list); cur_index++) {
-        if (app_curr_task == app_task_list[cur_index]) {//遍历当前索引
+        if (app_curr_task == app_task_list[cur_index]) {//Traverse the current index
             break;
         }
     }
 
-    for (i = cur_index ;;) { //遍历一圈
+    for (i = cur_index ;;) { //Traverse a circle
         if (++i >= ARRAY_SIZE(app_task_list)) {
             i = 0;
         }
@@ -228,9 +228,9 @@ void app_task_switch_next()
         }
     }
 }
-//*----------------------------------------------------------------------------*/
-/**@brief    切换到指定模式
-   @param    app_task:指定模式
+//*------------------------------------------------------------------------------------------*/
+/**@brief Switch to the specified mode
+   @param app_task:Specify mode
    @return
    @note
 */
@@ -270,8 +270,8 @@ int app_task_switch_to(u8 app_task)
     return TRUE;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    跳回到原来的模式
+//*------------------------------------------------------------------------------------------*/
+/**@brief jump back to original mode
    @param
    @return
    @note
@@ -285,10 +285,10 @@ int app_task_switch_back()
     return app_task_switch_to(app_prev_task);
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    模式切换退出检测
+//*------------------------------------------------------------------------------------------*/
+/**@brief Mode switching exit detection
    @param
-   @return   1:响应退出模式， 0:不响应
+   @return 1: respond to exit mode, 0: do not respond
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -305,10 +305,10 @@ u8 app_task_exitting()//
     return 0;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    获取当前模式
+//*------------------------------------------------------------------------------------------*/
+/**@brief Get the current mode
    @param
-   @return   当前模式id
+   @return current mode id
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -317,10 +317,10 @@ u8 app_get_curr_task()
     return app_curr_task;
 }
 
-//*----------------------------------------------------------------------------*/
-/**@brief    通过指定id检查是否是当前模式
+//*------------------------------------------------------------------------------------------*/
+/**@brief Check whether it is the current mode by specifying the id
    @param
-   @return   true:是当前模式，false:不是当前模式
+   @return true: is the current mode, false: is not the current mode
    @note
 */
 /*----------------------------------------------------------------------------*/

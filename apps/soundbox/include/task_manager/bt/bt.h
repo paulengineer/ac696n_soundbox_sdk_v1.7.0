@@ -2,27 +2,27 @@
 #define _BT_H
 
 
-/*配置通话时前面丢掉的数据包包数*/
-#define ESCO_DUMP_PACKET_ADJUST	      1	/*配置使能*/
+/*Configure the number of previously dropped data packets during a call*/
+#define ESCO_DUMP_PACKET_ADJUST	      1	/*Configuration enable*/
 #define ESCO_DUMP_PACKET_DEFAULT	  0
-#define ESCO_DUMP_PACKET_CALL		  120 /*0~0xFF*/
+#define ESCO_DUMP_PACKET_CALL		  120 /*0~0x ff*/
 
-#if(TCFG_UI_ENABLE && TCFG_SPI_LCD_ENABLE)//点阵屏断开蓝牙连接时可选择不跳回蓝牙模式
-#define BACKGROUND_GOBACK             0   //后台链接是否跳回蓝牙 1：跳回
+#if(TCFG_UI_ENABLE && TCFG_SPI_LCD_ENABLE)//You can choose not to jump back to Bluetooth mode when the dot matrix screen disconnects the Bluetooth connection
+#define BACKGROUND_GOBACK             0   //Whether the background link jumps back to Bluetooth 1: Jumps back
 #else
 #define BACKGROUND_GOBACK   		  1
 #endif
 
-#define TIMEOUT_CONN_TIME             60 //超时断开之后回连的时间s
-#define POWERON_AUTO_CONN_TIME        12  //开机去回连的时间
+#define TIMEOUT_CONN_TIME             60 //Time s for reconnection after timeout disconnection
+#define POWERON_AUTO_CONN_TIME        12  //Time to connect after booting up
 
-#define PHONE_CALL_FORCE_POWEROFF     0   //通话时候强制关机
+#define PHONE_CALL_FORCE_POWEROFF     0   //Force shutdown during call
 
-#define SBC_FILTER_TIME_MS			  1000	//后台音频过滤时间ms
-#define SBC_ZERO_TIME_MS			  500		//静音多长时间认为已经退出
-#define NO_SBC_TIME_MS				  200		//无音频时间ms
+#define SBC_FILTER_TIME_MS			  1000	//Background audio filtering time ms
+#define SBC_ZERO_TIME_MS			  500		//How long does it take for the mute to be considered logged out?
+#define NO_SBC_TIME_MS				  200		//No audio time ms
 
-#define SNIFF_CNT_TIME                5/////<空闲5S之后进入sniff模式
+#define SNIFF_CNT_TIME                5/////<Enter sniff mode after idle for 5 s
 #define SNIFF_MAX_INTERVALSLOT        800
 #define SNIFF_MIN_INTERVALSLOT        100
 #define SNIFF_ATTEMPT_SLOT            4
@@ -31,20 +31,20 @@
 
 
 struct app_bt_opr {
-    u8 init_ok : 1;		// 1-初始化完成
-    u8 call_flag : 1;	// 1-由于蓝牙打电话命令切回蓝牙模式
-    u8 exit_flag : 1;	// 1-可以退出蓝牙标志
-    u8 exiting : 1;	// 1-正在退出蓝牙模式
-    u8 wait_exit : 1;	// 1-等退出蓝牙模式
-    u8 a2dp_decoder_type: 3;	// 从后台返回时记录解码格式用
-    u8 close_bt_hw_in_background : 2 ;	// 1-处于后台模式时关闭整个蓝牙，重新进入蓝牙再初始化
-    u8 cmd_flag : 6 ;	// 1-由于蓝牙命令切回蓝牙模式
-    u8 init_start ;	//蓝牙协议栈初始化开始 ,但未初始化不一定已经完成，要判断initok完成的标志
-    u8 ignore_discon_tone;	// 1-退出蓝牙模式， 不响应discon提示音
-    u8 sbc_packet_valid_cnt;	// 有效sbc包计数
-    u8 sbc_packet_valid_cnt_max;// 最大有效sbc包计数
-    u8 sbc_packet_lose_cnt;	// sbc丢失的包数
-    u8 sbc_packet_step;	// 0-正常；1-退出中；2-后台
+    u8 init_ok : 1;		// 1 Initialization completed
+    u8 call_flag : 1;	// 1 Switch back to Bluetooth mode due to Bluetooth call command
+    u8 exit_flag : 1;	// 1 Can exit the Bluetooth logo
+    u8 exiting : 1;	// 1 Exiting Bluetooth mode
+    u8 wait_exit : 1;	// 1 Wait to exit Bluetooth mode
+    u8 a2dp_decoder_type: 3;	// When returning from the background, record the decoding format used
+    u8 close_bt_hw_in_background : 2 ;	// 1. Turn off the entire Bluetooth when in background mode, re-enter Bluetooth and then initialize it.
+    u8 cmd_flag : 6 ;	// 1 Switch back to Bluetooth mode due to Bluetooth command
+    u8 init_start ;	//The Bluetooth protocol stack initialization has started, but it may not have been completed before initialization. You need to judge the completion mark of initok.
+    u8 ignore_discon_tone;	// 1-Exit Bluetooth mode and do not respond to discon prompts
+    u8 sbc_packet_valid_cnt;	// Valid sbc packet count
+    u8 sbc_packet_valid_cnt_max;// Maximum valid sbc packet count
+    u8 sbc_packet_lose_cnt;	// Number of packets lost by Sbc
+    u8 sbc_packet_step;	// 0 normal; 1 exiting; 2 background
     u32 tws_local_back_role : 4;
     u32 tws_local_to_bt_mode : 1;
     u32 a2dp_start_flag : 1;
@@ -53,10 +53,10 @@ struct app_bt_opr {
     u8 esco_dump_packet;
     u8 last_connecting_addr[6];
 
-    u32 sbc_packet_filter_to;	// 过滤超时
-    u32 no_sbc_packet_to;	// 无声超时
-    u32 init_ok_time;	// 初始化完成时间
-    u32 auto_exit_limit_time;	// 自动退出时间限制
+    u32 sbc_packet_filter_to;	// filter timeout
+    u32 no_sbc_packet_to;	// Silent timeout
+    u32 init_ok_time;	// Initialization completion time
+    u32 auto_exit_limit_time;	// Automatic exit time limit
     u8 bt_direct_init;
     u8 bt_close_bredr;
     u8 hid_mode;

@@ -1,7 +1,7 @@
-/* LCD 调试等级，
- * 0只打印错误，
- * 1打印错误和警告，
- * 2全部内容都调试内容打印 */
+/* LCD debugging level,
+ *0 only prints errors,
+ *1 Print errors and warnings,
+ * 2 All contents are debugged and printed */
 #define SPI_LCD_DEBUG_ENABLE    0
 
 #include "includes.h"
@@ -19,11 +19,11 @@
 
 #include "ui/ui_sys_param.h"
 
-/* 选择SPIx模块作为推屏通道，0、1、2 */
-/* 但SPI0通常作为外部falsh使用，一般不用SPI0 */
+/* Select the SPIx module as the push screen channel, 0, 1, 2 */
+/* However, SPI0 is usually used as an external flash, and SPI0 is generally not used. */
 #define SPI_MODULE_CHOOSE   TCFG_TFT_LCD_DEV_SPI_HW_NUM
 
-/* 中断使能，一般推屏不需要 */
+/* Interrupt is enabled, generally not needed for screen push */
 
 #ifndef LCD_SPI_INTERRUPT_ENABLE
 #define LCD_SPI_INTERRUPT_ENABLE 1
@@ -51,7 +51,7 @@ void spi_dma_wait_finish();
 void wdt_clear();
 static int __lcd_backlight_ctrl(u8 on);
 
-/* 屏幕驱动的接口 */
+/* screen driven interface */
 extern struct spi_lcd_init dev_drive;
 struct lcd_spi_platform_data *spi_dat = NULL;
 static int spi_pnd = false;
@@ -62,8 +62,8 @@ static volatile u8 is_lcd_busy = 0;
 
 
 #if LCD_SPI_INTERRUPT_ENABLE
-/* SPI中断函数 */
-// 注：dma模式在发送数据时内部已经清理中断pnd
+/* SPI interrupt function */
+// Note: dma mode has internally cleared the interrupt pnd when sending data
 __attribute__((interrupt("")))
 static void spi_isr()
 {
@@ -101,13 +101,13 @@ static void spi_init(int spi_cfg)
         lcd_e("open spi falid\n");
     }
 #if LCD_SPI_INTERRUPT_ENABLE
-    // 配置中断优先级，中断函数
+    // Configure interrupt priority, interrupt function
     /* spi_set_ie(spi_cfg, 1); */
     request_irq(IRQ_SPI_IDX, 3, spi_isr, 0);
 #endif
 }
 
-// io口操作
+// Io port operation
 void lcd_reset_l()
 {
     gpio_direction_output((u32)spi_dat->pin_reset, 0);
@@ -319,12 +319,12 @@ static void lcd_dev_init(void *p)
         spi_init(spi_dat->spi_cfg);
     }
 
-    if (__this->Reset) { // 如果有硬件复位
+    if (__this->Reset) { // If there is a hardware reset
         __this->Reset();
     }
 
     if (__this->initcode && __this->initcode_cnt) {
-        spi_init_code(__this->initcode, __this->initcode_cnt);  // 初始化屏幕
+        spi_init_code(__this->initcode, __this->initcode_cnt);  // initialization screen
     } else if (__this->Init) {
         __this->Init();
     }
@@ -547,34 +547,34 @@ struct lcd_interface *lcd_get_hdl()
 }
 
 /*
- * 注意，MCPWM的输出IO可以是固定的硬件IO或者是映射到任何一个IO，但由于映射到非硬件IO需要占用一个OUTPUT_CHANNEL,
- * 因此建议设计是尽量使用带MCPWM输出的硬件IO。硬件IO一共有六组，分别是
- * (IO_PORTA_00, IO_PORTA_01)
- * (IO_PORTB_00, IO_PORTB_02)
- * (IO_PORTB_04, IO_PORTB_06)
- * (IO_PORTB_09, IO_PORTB_10)
- * (IO_PORTA_09, IO_PORTA_10)
- * (IO_PORTC_04, IO_PORTC_05)
- * 上述五组分别对应ch0、ch1、ch2、ch3、ch4、ch5。使用对应硬件IO时，pwm_p_data.pwm_ch_num和pwm_p_data.pwm_timer_num需要改成对应的值，
- * 详细请参考mcpwm.c中的mcpwm_test
+ *Note that the output IO of MCPWM can be fixed hardware IO or mapped to any IO, but because mapping to non-hardware IO requires an OUTPUT_CHANNEL,
+ *Therefore, it is recommended that the design use hardware IO with MCPWM output as much as possible. There are six groups of hardware IO, namely
+ *(IO_PORTA_00, IO_PORTA_01)
+ *(IO_PORTB_00, IO_PORTB_02)
+ *(IO_PORTB_04, IO_PORTB_06)
+ *(IO_PORTB_09, IO_PORTB_10)
+ *(IO_PORTA_09, IO_PORTA_10)
+ *(IO_PORTC_04, IO_PORTC_05)
+ *The above five groups correspond to ch0, ch1, ch2, ch3, ch4, and ch5 respectively. When using the corresponding hardware IO, pwm_p_data.pwm_ch_num and pwm_p_data.pwm_timer_num need to be changed to the corresponding values.
+ *Please refer to mcpwm_test in mcpwm.c for details.
  */
 struct pwm_platform_data lcd_pwm_p_data;
 void lcd_mcpwm_init()
 {
     extern void mcpwm_init(struct pwm_platform_data * arg);
-    lcd_pwm_p_data.pwm_aligned_mode = pwm_edge_aligned;         //边沿对齐
+    lcd_pwm_p_data.pwm_aligned_mode = pwm_edge_aligned;         //edge alignment
     lcd_pwm_p_data.frequency = 10000;                           //KHz
 
-    lcd_pwm_p_data.pwm_ch_num = pwm_ch0;                        //通道0
-    lcd_pwm_p_data.pwm_timer_num = pwm_timer0;                  //时基选择通道0
-    lcd_pwm_p_data.duty = 0;                                    //占空比50%
+    lcd_pwm_p_data.pwm_ch_num = pwm_ch0;                        //Channel 0
+    lcd_pwm_p_data.pwm_timer_num = pwm_timer0;                  //Time base selection channel 0
+    lcd_pwm_p_data.duty = 0;                                    //Duty cycle 50%
     //hw
-    lcd_pwm_p_data.h_pin = -1;//IO_PORTA_00;                    //没有则填 -1。h_pin_output_ch_num无效，可不配置
-    lcd_pwm_p_data.l_pin = lcd_bl_io();//TCFG_BACKLIGHT_PWM_IO;               //硬件引脚，l_pin_output_ch_num无效，可不配置
+    lcd_pwm_p_data.h_pin = -1;//IO_PORTA_00; //If not, fill in -1. h_pin_output_ch_num is invalid and can not be configured
+    lcd_pwm_p_data.l_pin = lcd_bl_io();//TCFG_BACKLIGHT_PWM_IO; //Hardware pin, l_pin_output_ch_num is invalid and can not be configured
     //output_channel
-    /* pwm_p_data.h_pin_output_ch_num = 0;                      //output channel0 非硬件PWM_IO时需要打开*/
-    lcd_pwm_p_data.l_pin_output_ch_num = 1;                     //output channel1 非硬件PWM_IO时需要打开
-    lcd_pwm_p_data.complementary_en = 1;                        //两个引脚的波形, 1: 互补, 0: 同步;
+    /* pwm_p_data.h_pin_output_ch_num = 0; //output channel0 needs to be turned on for non-hardware PWM_IO*/
+    lcd_pwm_p_data.l_pin_output_ch_num = 1;                     //output channel1 needs to be opened when it is non-hardware PWM_IO
+    lcd_pwm_p_data.complementary_en = 1;                        //Waveforms of two pins, 1: complementary, 0: synchronous;
 
     mcpwm_init(&lcd_pwm_p_data);
 }

@@ -42,9 +42,9 @@
 
 void board_power_init(void);
 
-/*各个状态下默认的闪灯方式和提示音设置，如果USER_CFG中设置了USE_CONFIG_STATUS_SETTING为1，则会从配置文件读取对应的配置来填充改结构体*/
+/*The default flashing mode and beep setting in each status. If use config status setting is set to 1 in user cfg, the corresponding configuration will be read from the configuration file to fill in the modified structure.*/
 STATUS_CONFIG status_config = {
-    //提示音设置
+    //Sound settings
     .tone = {
         .charge_start  = IDEX_TONE_NONE,
         .charge_full   = IDEX_TONE_NONE,
@@ -106,20 +106,20 @@ SD0_PLATFORM_DATA_BEGIN(sd0_data)
 	.detect_mode            = TCFG_SD0_DET_MODE,
 	.priority				= 3,
 #if (TCFG_SD0_DET_MODE == SD_IO_DECT)
-	.detect_io              = TCFG_SD0_DET_IO,//当检测模式为io口检测是有效
-	.detect_io_level        = TCFG_SD0_DET_IO_LEVEL,//0：低电平检测到卡。 1：高电平检测到卡
-	.detect_func            = sdmmc_0_io_detect,//库函数，需要detect_io和detect_io_level两个元素作为参数。可以自行重写一个检测函数，在线返回1，不在线返回0，即可。
-    .power                  = sd_set_power,//库函数，使用SDPG引脚。可以自行重写其他的SD卡电源控制函数，传入0：关电源。传入1，开电源。如果电源硬件已固定不可控，则该函数无效，可以填NULL
-    /* .power                  = NULL, */
+	.detect_io              = TCFG_SD0_DET_IO,//When the detection mode is io port detection is valid
+	.detect_io_level        = TCFG_SD0_DET_IO_LEVEL,//0: Card detected at low level. 1: High level card detected
+	.detect_func            = sdmmc_0_io_detect,//The library function requires two elements, detect io and detect io level, as parameters. You can rewrite a detection function yourself to return 1 when online and 0 when not online.
+    .power                  = sd_set_power,//Library function, using SDPG pins. You can rewrite other SD card power control functions by yourself, passing in 0: turn off the power. Pass in 1 to turn on the power. If the power supply hardware is fixed and uncontrollable, this function is invalid and NULL can be filled in.
+    /* .power = NULL, */
 #elif (TCFG_SD0_DET_MODE == SD_CLK_DECT)
-	.detect_io_level        = TCFG_SD0_DET_IO_LEVEL,//0：低电平检测到卡。 1：高电平检测到卡
-	.detect_func            = sdmmc_0_clk_detect,//库函数，需要detect_io_level元素作为参数。可以自行重写一个检测函数，在线返回1，不在线返回0，即可。
-    .power                  = sd_set_power,//库函数，使用SDPG引脚。可以自行重写其他的SD卡电源控制函数，传入0：关电源。传入1，开电源。如果电源硬件已固定不可控，则该函数无效，可以填NULL
-    /* .power                  = NULL, */
+	.detect_io_level        = TCFG_SD0_DET_IO_LEVEL,//0: Card detected at low level. 1: High level card detected
+	.detect_func            = sdmmc_0_clk_detect,//The library function requires the detect io level element as a parameter. You can rewrite a detection function yourself to return 1 when online and 0 when not online.
+    .power                  = sd_set_power,//Library function, using SDPG pins. You can rewrite other SD card power control functions by yourself, passing in 0: turn off the power. Pass in 1 to turn on the power. If the power supply hardware is fixed and uncontrollable, this function is invalid and NULL can be filled in.
+    /* .power = NULL, */
 #else
 	.detect_func            = sdmmc_cmd_detect,
-    .power                  = NULL,//cmd检测需要全程供电，建议用硬件固定电源。当然，可以自行写其他的SD卡电源控制函数，传入0：关电源。传入1，开电源。
-    /* .power                  = sd_set_power, */
+    .power                  = NULL,//cmd detection requires full power supply, and it is recommended to use hardware to fix the power supply. Of course, you can write other SD card power control functions by yourself, passing in 0: turn off the power. Pass in 1 to turn on the power.
+    /* .power = sd_set_power, */
 #endif
 SD0_PLATFORM_DATA_END()
 #endif
@@ -132,20 +132,20 @@ SD1_PLATFORM_DATA_BEGIN(sd1_data)
 	.detect_mode            = TCFG_SD1_DET_MODE,
 	.priority				= 3,
 #if (TCFG_SD1_DET_MODE == SD_IO_DECT)
-	.detect_io              = TCFG_SD1_DET_IO,//当检测模式为io口检测是有效
-	.detect_io_level        = TCFG_SD1_DET_IO_LEVEL,//0：低电平检测到卡。 1：高电平检测到卡
-	.detect_func            = sdmmc_0_io_detect,//库函数，需要detect_io和detect_io_level两个元素作为参数。可以自行重写一个检测函数，在线返回1，不在线返回0，即可。
-    .power                  = sd_set_power,//库函数，使用SDPG引脚。可以自行重写其他的SD卡电源控制函数，传入0：关电源。传入1，开电源。如果电源硬件已固定不可控，则该函数无效，可以填NULL
-    /* .power                  = NULL, */
+	.detect_io              = TCFG_SD1_DET_IO,//When the detection mode is io port detection is valid
+	.detect_io_level        = TCFG_SD1_DET_IO_LEVEL,//0: Card detected at low level. 1: High level card detected
+	.detect_func            = sdmmc_0_io_detect,//The library function requires two elements, detect io and detect io level, as parameters. You can rewrite a detection function yourself to return 1 when online and 0 when not online.
+    .power                  = sd_set_power,//Library function, using SDPG pins. You can rewrite other SD card power control functions by yourself, passing in 0: turn off the power. Pass in 1 to turn on the power. If the power supply hardware is fixed and uncontrollable, this function is invalid and NULL can be filled in.
+    /* .power = NULL, */
 #elif (TCFG_SD1_DET_MODE == SD_CLK_DECT)
-	.detect_io_level        = TCFG_SD1_DET_IO_LEVEL,//0：低电平检测到卡。 1：高电平检测到卡
-	.detect_func            = sdmmc_0_clk_detect,//库函数，需要detect_io_level元素作为参数。可以自行重写一个检测函数，在线返回1，不在线返回0，即可。
-    .power                  = sd_set_power,//库函数，使用SDPG引脚。可以自行重写其他的SD卡电源控制函数，传入0：关电源。传入1，开电源。如果电源硬件已固定不可控，则该函数无效，可以填NULL
-    /* .power                  = NULL, */
+	.detect_io_level        = TCFG_SD1_DET_IO_LEVEL,//0: Card detected at low level. 1: High level card detected
+	.detect_func            = sdmmc_0_clk_detect,//The library function requires the detect io level element as a parameter. You can rewrite a detection function yourself to return 1 when online and 0 when not online.
+    .power                  = sd_set_power,//Library function, using SDPG pins. You can rewrite other SD card power control functions by yourself, passing in 0: turn off the power. Pass in 1 to turn on the power. If the power supply hardware is fixed and uncontrollable, this function is invalid and NULL can be filled in.
+    /* .power = NULL, */
 #else
 	.detect_func            = sdmmc_cmd_detect,
-    .power                  = NULL,//cmd检测需要全程供电，建议用硬件固定电源。当然，可以自行写其他的SD卡电源控制函数，传入0：关电源。传入1，开电源。
-    /* .power                  = sd_set_power, */
+    .power                  = NULL,//cmd detection requires full power supply, and it is recommended to use hardware to fix the power supply. Of course, you can write other SD card power control functions by yourself, passing in 0: turn off the power. Pass in 1 to turn on the power.
+    /* .power = sd_set_power, */
 #endif
 SD1_PLATFORM_DATA_END()
 #endif
@@ -153,17 +153,17 @@ SD1_PLATFORM_DATA_END()
 /************************** CHARGE config****************************/
 #if TCFG_CHARGE_ENABLE
 CHARGE_PLATFORM_DATA_BEGIN(charge_data)
-    .charge_en              = TCFG_CHARGE_ENABLE,              //内置充电使能
-    .charge_poweron_en      = TCFG_CHARGE_POWERON_ENABLE,      //是否支持充电开机
-    .charge_full_V          = TCFG_CHARGE_FULL_V,              //充电截止电压
-    .charge_full_mA			= TCFG_CHARGE_FULL_MA,             //充电截止电流
-    .charge_mA				= TCFG_CHARGE_MA,                  //充电电流
-/*ldo5v拔出过滤值，过滤时间 = (filter*2 + 20)ms,ldoin<0.6V且时间大于过滤时间才认为拔出
- 对于充满直接从5V掉到0V的充电仓，该值必须设置成0，对于充满由5V先掉到0V之后再升压到xV的
- 充电仓，需要根据实际情况设置该值大小*/
+    .charge_en              = TCFG_CHARGE_ENABLE,              //Built-in charging enable
+    .charge_poweron_en      = TCFG_CHARGE_POWERON_ENABLE,      //Whether to support charging and booting
+    .charge_full_V          = TCFG_CHARGE_FULL_V,              //Charge cutoff voltage
+    .charge_full_mA			= TCFG_CHARGE_FULL_MA,             //Charge cut-off current
+    .charge_mA				= TCFG_CHARGE_MA,                  //Charging current
+/*ldo5v plug-in filter value, filter time = (filter*2 + 20)ms, ldoin<0.6V and the time is greater than the filter time, it is considered plugged-in
+ For a charging case that drops directly from 5V to 0V when fully charged, this value must be set to 0. For a charging case that drops from 5V to 0V when fully charged, it then boosts to xV.
+ 充电Bin, the value needs to be set according to the actual situation*/
 	.ldo5v_off_filter		= 0,
-/*ldo5v的10k下拉电阻使能,若充电舱需要更大的负载才能检测到插入时，请将该变量置1,默认值设置为1
-  对于充电舱需要按键升压,且维持电压是从充电舱经过上拉电阻到充电口的舱，请将该值改为0*/
+/*The 10k pull-down resistor of ldo5v is enabled. If the charging compartment requires a larger load to detect the insertion, please set this variable to 1. The default value is set to 1.
+  对于The charging compartment needs to press the button to boost the voltage, and the maintenance voltage is from the charging compartment to the charging port through the pull-up resistor. Please change this value to 0*/
 	.ldo5v_pulldown_en		= 0,
 CHARGE_PLATFORM_DATA_END()
 #endif//TCFG_CHARGE_ENABLE
@@ -194,9 +194,9 @@ ALINK_PARM alink_param = {
 /************************** DAC ****************************/
 #if TCFG_AUDIO_DAC_ENABLE
 struct dac_platform_data dac_data = {
-    .ldo_volt       = TCFG_AUDIO_DAC_LDO_VOLT,                   //DACVDD等级.需要根据具体硬件来设置（高低压）可选:1.2V/1.3V/2.35V/2.5V/2.65V/2.8V/2.95V/3.1V
-    .vcmo_en        = 1,                                         //是否打开VCOMO
-    .output         = TCFG_AUDIO_DAC_CONNECT_MODE,               //DAC输出配置，和具体硬件连接有关，需根据硬件来设置
+    .ldo_volt       = TCFG_AUDIO_DAC_LDO_VOLT,                   //Dacvdd level. Needs to be set according to specific hardware (high and low voltage) optional: 1.2 v/1.3 v/2.35 v/2.5 v/2.65 v/2.8 v/2.95 v/3.1 v
+    .vcmo_en        = 1,                                         //Whether to open vcomo
+    .output         = TCFG_AUDIO_DAC_CONNECT_MODE,               //Dac output configuration is related to the specific hardware connection and needs to be set according to the hardware.
     .ldo_isel       = 3,
     .ldo_fb_isel    = 3,
     .lpf_isel       = 0x8,
@@ -216,27 +216,27 @@ const struct ladc_port ladc_list[] = {
 	// total must < 4
 };
 struct adc_platform_data adc_data = {
-	.mic_channel    = TCFG_AUDIO_ADC_MIC_CHA,                   //MIC通道选择，对于693x，MIC只有一个通道，固定选择右声道
-/*MIC LDO电流档位设置：
-    0:0.625ua    1:1.25ua    2:1.875ua    3:2.5ua*/
+	.mic_channel    = TCFG_AUDIO_ADC_MIC_CHA,                   //MIC channel selection. For 693x, the MIC has only one channel. The right channel is fixedly selected.
+/*MIC LDO current gear setting:
+    0:0.625ua 1:1.25ua 2:1.875ua 3:2.5ua*/
 	.mic_ldo_isel   = TCFG_AUDIO_ADC_LDO_SEL,
-/*MIC 是否省隔直电容：
-    0: 不省电容  1: 省电容 */
+/*Whether the MIC requires a DC blocking capacitor:
+    0: Do not save capacitor 1: Save capacitor */
 	.mic_capless    = TCFG_MIC_CAPLESS_ENABLE,
-/*MIC内部上拉电阻挡位配置，影响MIC的偏置电压
-  (G版后的芯片省电容方式这个配置有效, 隔直模式配置这个参数无效，固定为3k, 使用 mic bias 供电硬件最好预留电阻位)
-    21:1.18K	20:1.42K 	19:1.55K 	18:1.99K 	17:2.2K 	16:2.4K 	15:2.6K		14:2.91K	13:3.05K 	12:3.5K 	11:3.73K
-	10:3.91K  	9:4.41K 	8:5.0K  	7:5.6K		6:6K		5:6.5K		4:7K		3:7.6K		2:8.0K		1:8.5K				*/
+/*The internal pull-up blocking bit configuration of the MIC affects the bias voltage of the MIC
+  (This configuration is valid for the capacitance-saving mode of the chip after the G version. This parameter is invalid for the DC isolation mode configuration and is fixed at 3k. It is best to reserve resistor bits when using mic bias power supply hardware)
+    21:1.18K 20:1.42K 19:1.55K 18:1.99K 17:2.2K 16:2.4K 15:2.6K 14:2.91K 13:3.05K 12:3.5K 11:3.73K
+	10:3.91K 9:4.41K 8:5.0K 7:5.6K 6:6K 5:6.5K 4:7K 3:7.6K 2:8.0K 1:8.5K */
     .mic_bias_res   = 16,
-/*MIC LDO电压档位设置,也会影响MIC的偏置电压
-    0:2.3v  1:2.5v  2:2.7v  3:3.0v */
+/*The MIC LDO voltage level setting will also affect the MIC bias voltage.
+    0:2.3v 1:2.5v 2:2.7v 3:3.0v */
 	.mic_ldo_vsel  = 2,
-/*MIC电容隔直模式使用内部mic偏置(PA2)*/
+/*Mic capacitor DC blocking mode uses internal mic bias (p a2)*/
 	.mic_bias_inside = 1,
-/*保持内部mic偏置输出*/
+/*Maintain internal mic bias output*/
 	.mic_bias_keep = 0,
 
-	// ladc 通道
+	// ladc channel
     .ladc_num = ARRAY_SIZE(ladc_list),
     .ladc = ladc_list,
 };
@@ -261,9 +261,9 @@ struct adc_platform_data adc_data = {
 #if TCFG_IOKEY_ENABLE
 const struct iokey_port iokey_list[] = {
     {
-        .connect_way = TCFG_IOKEY_POWER_CONNECT_WAY,          //IO按键的连接方式
-        .key_type.one_io.port = TCFG_IOKEY_POWER_ONE_PORT,    //IO按键对应的引脚
-        .key_value = 0,                                       //按键值
+        .connect_way = TCFG_IOKEY_POWER_CONNECT_WAY,          //How to connect the IO button
+        .key_type.one_io.port = TCFG_IOKEY_POWER_ONE_PORT,    //The pin corresponding to the Io button
+        .key_value = 0,                                       //Key value
     },
 
     {
@@ -279,16 +279,16 @@ const struct iokey_port iokey_list[] = {
     },
 };
 const struct iokey_platform_data iokey_data = {
-    .enable = TCFG_IOKEY_ENABLE,                              //是否使能IO按键
-    .num = ARRAY_SIZE(iokey_list),                            //IO按键的个数
-    .port = iokey_list,                                       //IO按键参数表
+    .enable = TCFG_IOKEY_ENABLE,                              //Whether to enable io button
+    .num = ARRAY_SIZE(iokey_list),                            //Number of Io buttons
+    .port = iokey_list,                                       //Io button parameter table
 };
 
 #if MULT_KEY_ENABLE
-//组合按键消息映射表
-//配置注意事项:单个按键按键值需要按照顺序编号,如power:0, prev:1, next:2
-//bit_value = BIT(0) | BIT(1) 指按键值为0和按键值为1的两个按键被同时按下,
-//remap_value = 3指当这两个按键被同时按下后重新映射的按键值;
+//Combination key message mapping table
+//Configuration notes: The key value of a single button needs to be numbered in sequence, such as power:0, prev:1, next:2
+//bit_value = BIT(0) | BIT(1) means that two keys with a key value of 0 and a key value of 1 are pressed at the same time.
+//remap_value = 3 refers to the key value that is remapped when these two keys are pressed at the same time;
 const struct key_remap iokey_remap_table[] = {
 	{.bit_value = BIT(0) | BIT(1), .remap_value = 3},
 	{.bit_value = BIT(0) | BIT(2), .remap_value = 4},
@@ -306,11 +306,11 @@ const struct key_remap_data iokey_remap_data = {
 /************************** AD KEY ****************************/
 #if TCFG_ADKEY_ENABLE
 const struct adkey_platform_data adkey_data = {
-    .enable = TCFG_ADKEY_ENABLE,                              //AD按键使能
-    .adkey_pin = TCFG_ADKEY_PORT,                             //AD按键对应引脚
-    .ad_channel = TCFG_ADKEY_AD_CHANNEL,                      //AD通道值
-    .extern_up_en = TCFG_ADKEY_EXTERN_UP_ENABLE,              //是否使用外接上拉电阻
-    .ad_value = {                                             //根据电阻算出来的电压值
+    .enable = TCFG_ADKEY_ENABLE,                              //Ad button enable
+    .adkey_pin = TCFG_ADKEY_PORT,                             //Ad button corresponding pin
+    .ad_channel = TCFG_ADKEY_AD_CHANNEL,                      //Ad channel value
+    .extern_up_en = TCFG_ADKEY_EXTERN_UP_ENABLE,              //Whether to use an external pull-up resistor
+    .ad_value = {                                             //The voltage value calculated based on the resistance
         TCFG_ADKEY_VOLTAGE0,
         TCFG_ADKEY_VOLTAGE1,
         TCFG_ADKEY_VOLTAGE2,
@@ -322,7 +322,7 @@ const struct adkey_platform_data adkey_data = {
         TCFG_ADKEY_VOLTAGE8,
         TCFG_ADKEY_VOLTAGE9,
     },
-    .key_value = {                                             //AD按键各个按键的键值
+    .key_value = {                                             //The key values ​​of each button of the Ad button
         TCFG_ADKEY_VALUE0,
         TCFG_ADKEY_VALUE1,
         TCFG_ADKEY_VALUE2,
@@ -341,8 +341,8 @@ const struct adkey_platform_data adkey_data = {
 /************************** IR KEY ****************************/
 #if TCFG_IRKEY_ENABLE
 const struct irkey_platform_data irkey_data = {
-	    .enable = TCFG_IRKEY_ENABLE,                              //IR按键使能
-	    .port = TCFG_IRKEY_PORT,                                       //IR按键口
+	    .enable = TCFG_IRKEY_ENABLE,                              //Ir button enable
+	    .port = TCFG_IRKEY_PORT,                                       //Ir key port
 };
 #endif
 
@@ -352,12 +352,12 @@ const struct irkey_platform_data irkey_data = {
 const struct touch_key_port touch_key_list[] = {
 	{
 		.port 		= TCFG_TOUCH_KEY0_PORT,
-		.key_value 	= TCFG_TOUCH_KEY0_VALUE, 	 	//该值由时钟配置和硬件结构决定, 需要调试
+		.key_value 	= TCFG_TOUCH_KEY0_VALUE, 	 	//This value is determined by the clock configuration and hardware structure and requires debugging
 	},
 
 	{
 		.port 		= TCFG_TOUCH_KEY1_PORT,
-		.key_value 	= TCFG_TOUCH_KEY1_VALUE, 	 	//该值由时钟配置和硬件结构决定, 需要调试
+		.key_value 	= TCFG_TOUCH_KEY1_VALUE, 	 	//This value is determined by the clock configuration and hardware structure and requires debugging
 	},
 };
 
@@ -434,9 +434,9 @@ const struct rdec_device rdeckey_list[] = {
 
 };
 const struct rdec_platform_data  rdec_key_data = {
-       .enable = 1, //TCFG_RDEC_KEY_ENABLE,                              //是否使能RDEC按键
-       .num = ARRAY_SIZE(rdeckey_list),                            //RDEC按键的个数
-       .rdec = rdeckey_list,                                       //RDEC按键参数表
+       .enable = 1, //TCFG_RDEC_KEY_ENABLE, //Whether to enable the RDEC button
+       .num = ARRAY_SIZE(rdeckey_list),                            //Number of Rdec buttons
+       .rdec = rdeckey_list,                                       //Rdec button parameter table
 };
 #endif
 
@@ -465,7 +465,7 @@ const struct rtc_dev_data rtc_data = {
     .port = (u8)-1,
     .edge = 0,    //0 leading edge, 1 falling edge
     .port_en = false,
-    .rtc_ldo = false,//使用内部ldo 供电
+    .rtc_ldo = false,//Powered by internal ldo
     .clk_res = RTC_CLK_RES_SEL,
 };
 #endif
@@ -473,8 +473,8 @@ const struct rtc_dev_data rtc_data = {
 /************************** PWM_LED ****************************/
 #if TCFG_PWMLED_ENABLE
 LED_PLATFORM_DATA_BEGIN(pwm_led_data)
-	.io_mode = TCFG_PWMLED_IOMODE,              //推灯模式设置:支持单个IO推两个灯和两个IO推两个灯
-	.io_cfg.one_io.pin = TCFG_PWMLED_PIN,       //单个IO推两个灯的IO口配置
+	.io_mode = TCFG_PWMLED_IOMODE,              //Push light mode setting: support single io to push two lights and two io to push two lights
+	.io_cfg.one_io.pin = TCFG_PWMLED_PIN,       //A single IO pushes the IO port configuration of two lights
 LED_PLATFORM_DATA_END()
 #endif
 
@@ -546,10 +546,10 @@ const struct ui_devices_cfg ui_cfg_data = {
 const struct soft_iic_config soft_iic_cfg[] = {
     //iic0 data
     {
-        .scl = TCFG_SW_I2C0_CLK_PORT,                   //IIC CLK脚
-        .sda = TCFG_SW_I2C0_DAT_PORT,                   //IIC DAT脚
-        .delay = TCFG_SW_I2C0_DELAY_CNT,                //软件IIC延时参数，影响通讯时钟频率
-        .io_pu = 1,                                     //是否打开上拉电阻，如果外部电路没有焊接上拉电阻需要置1
+        .scl = TCFG_SW_I2C0_CLK_PORT,                   //IIC CLK pin
+        .sda = TCFG_SW_I2C0_DAT_PORT,                   //IIC DAT pin
+        .delay = TCFG_SW_I2C0_DELAY_CNT,                //Software iic delay parameters affect communication clock frequency
+        .io_pu = 1,                                     //Whether to turn on the pull-up resistor. If the external circuit does not solder the pull-up resistor, it needs to be set to 1.
     },
 #if 0
     //iic1 data
@@ -567,18 +567,18 @@ const struct soft_iic_config soft_iic_cfg[] = {
 const struct hw_iic_config hw_iic_cfg[] = {
     //iic0 data
     {
-        /*硬件IIC端口下选择
-                     SCL         SDA
-            'A': IO_PORT_DP   IO_PORT_DM
-            'B': IO_PORTA_09  IO_PORTA_10
-            'C': IO_PORTA_07  IO_PORTA_08
-            'D': IO_PORTA_05  IO_PORTA_06
+        /*Select under hardware IIC port
+                     SCL SDA
+            'A': IO_PORT_DP IO_PORT_DM
+            'B': IO_PORTA_09 IO_PORTA_10
+            'C': IO_PORTA_07 IO_PORTA_08
+            'D': IO_PORTA_05 IO_PORTA_06
          */
         .port = TCFG_HW_I2C0_PORTS,
-        .baudrate = TCFG_HW_I2C0_CLK,      //IIC通讯波特率
-        .hdrive = 0,                       //是否打开IO口强驱
-        .io_filter = 1,                    //是否打开滤波器（去纹波）
-        .io_pu = 1,                        //是否打开上拉电阻，如果外部电路没有焊接上拉电阻需要置1
+        .baudrate = TCFG_HW_I2C0_CLK,      //Iic communication baud rate
+        .hdrive = 0,                       //Whether to open the io port forced drive
+        .io_filter = 1,                    //Whether to turn on the filter (remove ripple)
+        .io_pu = 1,                        //Whether to turn on the pull-up resistor. If the external circuit does not solder the pull-up resistor, it needs to be set to 1.
     },
 };
 #endif
@@ -746,31 +746,31 @@ REGISTER_DEVICES(device_table) = {
 
 /************************** LOW POWER config ****************************/
 const struct low_power_param power_param = {
-    .config         = TCFG_LOWPOWER_LOWPOWER_SEL,          //0：sniff时芯片不进入低功耗  1：sniff时芯片进入powerdown
-    .btosc_hz         = TCFG_CLOCK_OSC_HZ,                   //外接晶振频率
-    .delay_us       = TCFG_CLOCK_SYS_HZ / 1000000L,        //提供给低功耗模块的延时(不需要需修改)
-    .btosc_disable  = TCFG_LOWPOWER_BTOSC_DISABLE,         //进入低功耗时BTOSC是否保持
-    .vddiom_lev     = TCFG_LOWPOWER_VDDIOM_LEVEL,          //强VDDIO等级,可选：2.0V  2.2V  2.4V  2.6V  2.8V  3.0V  3.2V  3.6V
-    .vddiow_lev     = TCFG_LOWPOWER_VDDIOW_LEVEL,          //弱VDDIO等级,可选：2.1V  2.4V  2.8V  3.2V
+    .config         = TCFG_LOWPOWER_LOWPOWER_SEL,          //0: The chip does not enter low power consumption during sniff. 1: The chip enters powerdown during sniff.
+    .btosc_hz         = TCFG_CLOCK_OSC_HZ,                   //External crystal oscillator frequency
+    .delay_us       = TCFG_CLOCK_SYS_HZ / 1000000L,        //Delay provided to low-power modules (no need to modify)
+    .btosc_disable  = TCFG_LOWPOWER_BTOSC_DISABLE,         //Whether btosc is maintained when entering low power
+    .vddiom_lev     = TCFG_LOWPOWER_VDDIOM_LEVEL,          //Strong VDDIO level, optional: 2.0V 2.2V 2.4V 2.6V 2.8V 3.0V 3.2V 3.6V
+    .vddiow_lev     = TCFG_LOWPOWER_VDDIOW_LEVEL,          //Weak VDDIO level, optional: 2.1V 2.4V 2.8V 3.2V
 	.osc_type       = OSC_TYPE_BT_OSC ,
 	/* .osc_type       = OSC_TYPE_LRC , */
 #if TCFG_USE_VIRTUAL_RTC
 	.virtual_rtc    = 1,
-	.vir_rtc_trim_time  = 0,							   //单位:秒(s)
+	.vir_rtc_trim_time  = 0,							   //Unit: second (s)
 #else
     .user_nv_timer_en  = 0,
 #endif
-    .nv_timer_interval = 500,                           //ms,lp_timer中断间隔
+    .nv_timer_interval = 500,                           //Ms,lp timer interrupt interval
 };
 
 
 
 /************************** PWR config ****************************/
 struct port_wakeup port0 = {
-    .pullup_down_enable = ENABLE,                            //配置I/O 内部上下拉是否使能
-    .edge       = FALLING_EDGE,                            //唤醒方式选择,可选：上升沿\下降沿
-    .attribute  = BLUETOOTH_RESUME,                        //保留参数
-    .iomap      = IO_PORTA_06,                             //唤醒口选择
+    .pullup_down_enable = ENABLE,                            //Configure whether the I/O internal pull-down is enabled
+    .edge       = FALLING_EDGE,                            //Wake-up mode selection, optional: rising edge\falling edge
+    .attribute  = BLUETOOTH_RESUME,                        //Reserved parameters
+    .iomap      = IO_PORTA_06,                             //Wake-up port selection
 };
 
 const struct sub_wakeup sub_wkup = {
@@ -932,7 +932,7 @@ void board_init()
     	power_set_mode(TCFG_LOWPOWER_POWER_SEL);
 	}
 
-    //针对硅mic要输出1给mic供电(按实际使用情况配置)
+    //For silicon mic, output 1 to power the mic (configure according to actual usage)
     /* if(!adc_data.mic_capless){ */
         /* gpio_set_pull_up(IO_PORTA_04, 0); */
         /* gpio_set_pull_down(IO_PORTA_04, 0); */
@@ -958,7 +958,7 @@ void board_init()
 
 }
 
-/*进软关机之前默认将IO口都设置成高阻状态，需要保留原来状态的请修改该函数*/
+/*Before soft shutdown, all IO ports are set to high-impedance state by default. If you need to retain the original state, please modify this function.*/
 extern void dac_power_off(void);
 extern void dac_sniff_power_off(void);
 void board_set_soft_poweroff(void)
@@ -975,7 +975,7 @@ void board_set_soft_poweroff(void)
     gpio_die(GPIOA, 0, 16, ~porta_value, GPIO_AND);
     gpio_dieh(GPIOA, 0, 16, ~porta_value, GPIO_AND);
 
-    //保留长按Reset Pin - PB1
+    //Keep long press Reset Pin -PB1
     gpio_dir(GPIOB, 1, 15, portb_value, GPIO_OR);
     gpio_set_pu(GPIOB, 1, 15, ~portb_value, GPIO_AND);
     gpio_set_pd(GPIOB, 1, 15, ~portb_value, GPIO_AND);
@@ -1014,7 +1014,7 @@ void sleep_exit_callback(u32 usec)
 
 void sleep_enter_callback(u8  step)
 {
-    /* 此函数禁止添加打印 */
+    /* This function prohibits adding printing */
     if (step == 1) {
         /* putchar('<'); */
         APP_IO_DEBUG_0(A, 6);
@@ -1085,7 +1085,7 @@ static void board_power_wakeup_init(void)
         if (get_ldo5v_online_hw()) {
             return;
         }
-        /*LDO5V,检测上升沿，用于检测ldoin插入*/
+        /*Ld o5 v, detect rising edge, used to detect ldoin insertion*/
         LDO5V_EN(1);
         LDO5V_EDGE_SEL(0);
         LDO5V_PND_CLR();

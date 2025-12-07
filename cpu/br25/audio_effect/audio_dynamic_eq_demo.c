@@ -1,10 +1,10 @@
 #include "audio_dynamic_eq_demo.h"
 #include "audio_eff_default_parm.h"
-/* 动态eq 精度是precision的话，两段，peak 44100 是30M(不包含信号检测) */
+/* If the dynamic eq accuracy is precision, two segments, peak 44100 is 30M (not including signal detection) */
 
 #if defined(TCFG_DYNAMIC_EQ_ENABLE) && TCFG_DYNAMIC_EQ_ENABLE
 struct dynamic_eq_list {
-    struct list_head head;            //链表头
+    struct list_head head;            //Linked list header
 };
 static struct dynamic_eq_list dy_eq_hdl = {0};
 
@@ -29,8 +29,8 @@ struct dynamic_eq_hdl *get_cur_dynamic_eq_hdl_by_name(u32 dynamic_eq_name)
 
 
 
-/* 先打开audio_dynamic_eq_detection_open_demo */
-/* 再打开audio_dynamic_eq_open_demo */
+/* First open audio_dynamic_eq_detection_open_demo */
+/* Then open audio_dynamic_eq_open_demo */
 struct dynamic_eq *audio_dynamic_eq_open_demo(u32 dynamic_eq_name, u32 sample_rate, u8 channel)
 {
     DynamicEQEffectParam effectParam[2];
@@ -107,7 +107,7 @@ void audio_dynamic_eq_detection_update_parm(u32 dynamic_eq_name, void *parm, int
 }
 
 
-int dy_eq_prob_handler(struct audio_stream_entry *entry,  struct audio_data_frame *in)	// 预处理
+int dy_eq_prob_handler(struct audio_stream_entry *entry,  struct audio_data_frame *in)	// preprocessing
 {
     struct dynamic_eq *_hdl = container_of(entry, struct dynamic_eq, entry);
     if (!_hdl) {

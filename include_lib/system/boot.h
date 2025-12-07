@@ -4,10 +4,10 @@
 
 struct vm_info {
 #if (USE_SDFILE_NEW == 1)
-    u8 align;		  			//from uboot, 按 n * 256 对齐
+    u8 align;		  			//from uboot, align by n *256
 #endif
     u32 vm_saddr;				//from sdfile, flash addr
-    u32 vm_res;					//reverse_bytes
+    u32 vm_res;					//Reverse bytes
     u32 vm_size;		  		//from sdfile
 };
 
@@ -38,8 +38,8 @@ struct flash_head {
     u16 size4burner;
     u8 vid[4]; 	//u32 vm_eaddr;
     u32 FlashSize;
-    u8 FsVersion;  //flash文件结构
-    u8 align; 	//对齐 n * 256
+    u8 FsVersion;  //Flash file structure
+    u8 align; 	//align n *256
     u8 res;
     u8 SpecialOptFlag;
     u8 pid[16];

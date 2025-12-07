@@ -10,33 +10,33 @@ struct clock_type {
 
 /*****
 
-idle clk : 模式里面的空闲时钟
+idle clk: the idle clock in the mode
 
-时钟通过idle clk 加上每一种解码或者运算的时钟
-累加总和来设置需要的时钟
+The clock is added to the clock of each decoding or operation through idle clk
+Accumulate the sum to set the required clock
 
-模式空闲时钟设置
+Mode idle clock setting
 void clock_idle(u32 type)
 
 
-把时钟设置加入到ext中，但是不是立刻设置时钟
-需要最后调用clock_set_cur来最后设置时钟
-用于连续地方设置时钟
-用完后必须把时钟remove
+Add the clock settings to ext, but do not set the clock immediately
+Need to call clock_set_cur last to finally set the clock
+Used to set the clock in consecutive places
+The clock must be removed after use
 void clock_add(u32 type)
 void clock_remove(u32 type)
 void clock_set_cur(void)
 
 
-把时钟设置加入到ext中，立刻设置时钟
-需要立刻添加时钟
-用完后必须把时钟remove
+Add the clock setting to ext and set the clock immediately
+Need to add clock immediately
+The clock must be removed after use
 void clock_add_set(u32 type)
 void clock_remove_set(u32 type)
 
 *****/
 
-////  如果clock_fix 为0 就按照配置设置时钟，如果有值就固定频率
+////  If clock_fix is ​​0, set the clock according to the configuration. If there is a value, fix the frequency.
 #if (TCFG_MIC_EFFECT_ENABLE)
 #define CLOCK_FIX   192
 #else
@@ -150,7 +150,7 @@ const struct clock_type  clock_enum[] = {
 #ifndef CONFIG_SOUNDBOX_FLASH_256K
     { DEC_IIS_CLK, (64),	"DEC_IIS_CLK"   },
 
-    //midi音色文件跳转读取频繁，外挂flash baud 调到6000000L, midi_clk 80M就够
+    //Midi tone files jump and read frequently. The external flash baud is adjusted to 6000000L, and midi_clk 80M is enough.
     { DEC_MIDI_CLK, (110),	"DEC_MIDI_CLK"   },
     /* { DEC_MIDI_CLK, (80),	"DEC_MIDI_CLK"   }, */
 
@@ -161,7 +161,7 @@ const struct clock_type  clock_enum[] = {
     { DONGLE_ENC_CLK, (48), "DONGLE_ENC_CLK"  },
 #endif
 
-    { SCAN_DISK_CLK, (120),	"SCAN_DISK_CLK"   },//提高扫盘速度
+    { SCAN_DISK_CLK, (120),	"SCAN_DISK_CLK"   },//Increase scanning speed
 
 #if TCFG_DEC2TWS_ENABLE
     { LOCALTWS_CLK, (24), "LOCALTWS_CLK"  },
@@ -344,7 +344,7 @@ void clock_idle(u32 type)
     spin_unlock(&clock_lock);
 }
 
-//////把时钟设置加入到ext中，但是不是立刻设置时钟
+//////Add the clock settings to ext, but do not set the clock immediately
 void  clock_add(u32 type)
 {
     u32 cur_clk ;
@@ -379,7 +379,7 @@ void clock_set_cur(void)
     spin_unlock(&clock_lock);
 }
 
-//////把时钟设置加入到ext中，立刻设置时钟
+//////Add the clock setting to ext and set the clock immediately
 void clock_add_set(u32 type)
 {
     u32 cur_clk ;

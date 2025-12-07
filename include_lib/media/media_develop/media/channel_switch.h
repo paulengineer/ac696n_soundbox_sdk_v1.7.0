@@ -6,8 +6,8 @@
 
 struct channel_switch {
     u8 out_ch_num;
-    enum audio_channel out_ch_type;		// 声道类型
-    struct audio_stream_entry entry;	// 音频流入口
+    enum audio_channel out_ch_type;		// Channel type
+    struct audio_stream_entry entry;	// Audio streaming port
     u8  data_sync;
     u16 dat_len;
     u16 dat_total;

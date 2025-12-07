@@ -50,7 +50,7 @@ void __attribute__((weak)) board_early_init()
 
 int eSystemConfirmStopStatus(void)
 {
-    /* 系统进入在未来时间里，无任务超时唤醒，可根据用户选择系统停止，或者系统定时唤醒(100ms) */
+    /* The system will wake up in the future when there is no task timeout. The user can choose to stop the system or wake up at a scheduled time (100ms). */
     //1:Endless Sleep
     //0:100 ms wakeup
     if (get_charge_full_flag()) {
@@ -116,7 +116,7 @@ static void app_init()
         check_power_on_voltage();
 
 #if TCFG_POWER_ON_NEED_KEY
-        /*充电拔出,CPU软件复位, 不检测按键，直接开机*/
+        /*Unplug it from charging, reset the CPU software, and boot directly without detecting the buttons.*/
 #if TCFG_CHARGE_OFF_POWERON_NE
         if ((!update && cpu_reset_by_soft()) || is_ldo5v_wakeup()) {
 #else
@@ -135,8 +135,8 @@ static void app_init()
     u8 cur_por_flag = 0;
     /*
      *1.update
-     *2.power_on_reset(BIT0:上电复位)
-     *3.pin reset(BIT4:长按复位)
+     *2.power_on_reset (BIT0: power-on reset)
+     *3.pin reset(BIT4: long press to reset)
      */
     if (update || (power_reset_src & BIT(0)) || (power_reset_src & BIT(4))) {
         //log_info("reset_flag:0x%x",power_reset_src);
@@ -150,11 +150,11 @@ static void app_init()
 #endif
 
 #if (TCFG_CHARGE_ENABLE && TCFG_CHARGE_POWERON_ENABLE)
-    if (is_ldo5v_wakeup()) { //LDO5V唤醒
+    if (is_ldo5v_wakeup()) { //Ld o5 v wake up
         extern u8 get_charge_online_flag(void);
-        if (get_charge_online_flag()) { //关机时，充电插入
+        if (get_charge_online_flag()) { //When shut down, plug in the charging
 
-        } else { //关机时，充电拔出
+        } else { //When shutting down, unplug the charger
             power_set_soft_poweroff();
         }
     }

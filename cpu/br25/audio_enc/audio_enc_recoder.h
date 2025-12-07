@@ -19,11 +19,11 @@ void linein_sample_close(void *hdl);
 void *fm_sample_open(u8 source, u16 sample_rate);
 void fm_sample_close(void *hdl, u8 source);
 
-////>>>>>>>>>>>>>>record_player api录音接口<<<<<<<<<<<<<<<<<<<<<///
+////>>>>>>>>>>>>>>>record_player api recording interface<<<<<<<<<<<<<<<<<<<<<///
 void recorder_pcm2file_write_pcm_ex(s16 *data, int len);
 void recorder_encode_stop(void);
 u32 recorder_get_encoding_time();
-///检查录音是否正在进行
+///Check if recording is in progress
 int recorder_is_encoding(void);
 void recorder_device_offline_check(char *logo);
 

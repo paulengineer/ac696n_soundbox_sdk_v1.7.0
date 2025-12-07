@@ -16,18 +16,18 @@
 
 
 struct dynamic_eq_detection {
-    struct audio_stream_entry entry;	 // 音频流入口
-    void *workbuf;                       //算法运行buf
-    int *out_buf;                       //模块运行输出的buf 32bit位宽
-    int out_len;                         //输出buf的长度
-    int len;                         //输出buf的长度
-    DynamicEQDetectionParam parm[2];        //算法相关配置参数
+    struct audio_stream_entry entry;	 // Audio streaming port
+    void *workbuf;                       //Algorithm run buf
+    int *out_buf;                       //The buf outputted by the module is 32 bits wide.
+    int out_len;                         //Output the length of buf
+    int len;                         //Output the length of buf
+    DynamicEQDetectionParam parm[2];        //Algorithm related configuration parameters
     struct audio_eq *eq[2];
-    u32 sample_rate;                     //采样率
-    u8 nsection;                         //eq段数
-    u8 channel;                          //通道数
-    u8 status;                           //内部运行状态机
-    u8 update;                           //设置参数更新标志
+    u32 sample_rate;                     //Sampling rate
+    u8 nsection;                         //Eq number of segments
+    u8 channel;                          //Number of channels
+    u8 status;                           //Internal operating state machine
+    u8 update;                           //Set parameter update flag
 
     u8 in_32bit;                         //
     s16 *in_buf;
@@ -35,74 +35,74 @@ struct dynamic_eq_detection {
 };
 /*
 *********************************************************************
-*            dynamic_eq_detection_open
-* Description: 动态eq检测模块打开
-* Arguments  :*parm 检测模块相关参数(中心截止频率)、若有2段，则parm[0], parm[1],参数连续存方
-*             nesection:动态eq检测模块支持的段数
-*             channel:输入数据通道数
-*             sample_rate:输入数据采样率
-* Return	 : 模块句柄.
-* Note(s)    : None.
+*dynamic_eq_detection_open
+*Description: The dynamic eq detection module is opened
+*Arguments: *parm detection module related parameters (center cutoff frequency), if there are 2 segments, then parm[0], parm[1], the parameters are stored continuously
+*nesection: Number of segments supported by the dynamic eq detection module
+*channel: input data channel number
+*sample_rate: input data sampling rate
+*Return: module handle.
+*Note(s): None.
 *********************************************************************
 */
 struct dynamic_eq_detection *dynamic_eq_detection_open(DynamicEQDetectionParam *parm, u8 nsection, u8 channel, u32 sample_rate);
 
 /*
 *********************************************************************
-*            dynamic_eq_detection_run
-* Description: 动态eq检测模块数据处理,不改变源数据
-* Arguments  :*hdl:模块句柄
-*             data:输入数据地址，16bit位宽
-*             len:输入数据长度，byte
-* Return	 : None.
-* Note(s)    : None.
+*dynamic_eq_detection_run
+*Description: Dynamic eq detection module data processing, without changing the source data
+*Arguments:*hdl:Module handle
+*data: input data address, 16 bits wide
+*len: input data length, byte
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 int dynamic_eq_detection_run(struct dynamic_eq_detection *hdl, short *data, int len);
 /*
 *********************************************************************
-*            get_dynamic_eq_detection_parm
-* Description: 获取动态eq检测模块的结果
-* Arguments  :*hdl:模块句柄
-*             **out:检测模块的结果输出地址,32bit位宽
-*             *out_len:检测模块结果数据长度byte
-* Return	 : None.
-* Note(s)    : None.
+*get_dynamic_eq_detection_parm
+*Description: Get the results of the dynamic eq detection module
+*Arguments:*hdl:Module handle
+***out: The result output address of the detection module, 32 bits wide
+**out_len: detection module result data length byte
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 int get_dynamic_eq_detection_parm(struct dynamic_eq_detection *hdl, int **out, int *out_len);
 
 /*
 *********************************************************************
-*            dynamic_eq_detection_bypass
-* Description: 动态eq检测模块设置直通、正常处理
-* Arguments  :*hdl:模块句柄
-*             bypass:设置直通(RUN_BYPASS)、正常处理(RUN_NORMAL)
-* Return	 : None.
-* Note(s)    : None.
+*dynamic_eq_detection_bypass
+*Description: Dynamic eq detection module settings pass-through, normal processing
+*Arguments:*hdl:Module handle
+*bypass: Set passthrough (RUN_BYPASS), normal processing (RUN_NORMAL)
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void dynamic_eq_detection_bypass(struct dynamic_eq_detection *hdl, u8 bypass);
 
 /*
 *********************************************************************
-*            dynamic_eq_detection_update
-* Description: 动态eq检测模块设置直通、正常处理
-* Arguments  :*hdl:模块句柄
-*             bypass:设置直通(RUN_BYPASS)、正常处理(RUN_NORMAL)
-* Return	 : None.
-* Note(s)    : None.
+*dynamic_eq_detection_update
+*Description: Dynamic eq detection module settings pass-through, normal processing
+*Arguments:*hdl:Module handle
+*bypass: Set passthrough (RUN_BYPASS), normal processing (RUN_NORMAL)
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void dynamic_eq_detection_update(struct dynamic_eq_detection *hdl, DynamicEQDetectionParam *param);
 
 /*
 *********************************************************************
-*            dynamic_eq_detection_close
-* Description: 动态eq检测模块关闭
-* Arguments  :*hdl:模块句柄
-* Return	 : None.
-* Note(s)    : None.
+*dynamic_eq_detection_close
+*Description: The dynamic eq detection module is closed
+*Arguments:*hdl:Module handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void dynamic_eq_detection_close(struct dynamic_eq_detection *hdl);
@@ -111,31 +111,31 @@ void dynamic_eq_detection_close(struct dynamic_eq_detection *hdl);
 
 
 struct dynamic_eq {
-    struct audio_stream_entry entry;	//音频流入口
-    void *workbuf;                      //算法运行buf
+    struct audio_stream_entry entry;	//Audio streaming port
+    void *workbuf;                      //Algorithm run buf
     DynamicEQEffectParam *effectParam;
-    DynamicEQParam parm;                //算法相关配置参数
-    // u32 sample_rate;                    //采样率
-    // u8 nsection;                        //eq段数
-    // u8 channel;                         //通道数
-    u8 status;                          //内部运行状态机
-    u8 update;                          //设置参数更新标志
-    struct dynamic_eq_detection *priv;                         //私有指针
-    int (*get_detect_parm)(struct dynamic_eq_detection *priv, int **out_data, int *out_len);//该回调，由dynamic_eq_detection 模块实现
+    DynamicEQParam parm;                //Algorithm related configuration parameters
+    // u32 sample_rate; //sampling rate
+    // u8 nsection; //eq section number
+    // u8 channel; //Number of channels
+    u8 status;                          //Internal operating state machine
+    u8 update;                          //Set parameter update flag
+    struct dynamic_eq_detection *priv;                         //private pointer
+    int (*get_detect_parm)(struct dynamic_eq_detection *priv, int **out_data, int *out_len);//This callback is implemented by the dynamic_eq_detection module
 
     void *det_hdl;
 
 };
 /*
 *********************************************************************
-*            dynamic_eq_open
-* Description: 动态eq打开
-* Arguments  :*parm 检测模块相关参数、若有2段，则parm[0], parm[1],参数连续存方
-*             nesection:动态eq检测模块支持的段数
-*             channel:输入数据通道数
-*             sample_rate:输入数据采样率
-* Return	 : 模块句柄.
-* Note(s)    : None.
+*dynamic_eq_open
+*Description: Dynamic eq open
+*Arguments: *parm detects module related parameters. If there are 2 sections, then parm[0], parm[1], the parameters are stored continuously.
+*nesection: Number of segments supported by the dynamic eq detection module
+*channel: input data channel number
+*sample_rate: input data sampling rate
+*Return: module handle.
+*Note(s): None.
 *********************************************************************
 */
 // struct dynamic_eq *dynamic_eq_open(DynamicEQParam *parm, u8 nsection, u8 channel,u32 sample_rate);
@@ -143,48 +143,48 @@ struct dynamic_eq *dynamic_eq_open(DynamicEQEffectParam *effectParam, DynamicEQP
 
 /*
 *********************************************************************
-*            dynamic_eq_set_detection_callback
-* Description: 动态eq 设置检测模块的结果回调
-* Arguments  :*hdl:模块句柄
-*             priv:私有指针
-*             get_detect_parm:检测模块的输出回调
-* Return	 : 模块句柄.
-* Note(s)    : None.
+*dynamic_eq_set_detection_callback
+*Description: Dynamic eq sets the result callback of the detection module
+*Arguments:*hdl:Module handle
+*priv: private pointer
+*get_detect_parm: Output callback of the detection module
+*Return: module handle.
+*Note(s): None.
 *********************************************************************
 */
 void dynamic_eq_set_detection_callback(struct dynamic_eq *hdl, void *priv,  int (*get_detect_parm)(struct dynamic_eq_detection *priv, int **out_data, int *out_len));
 /*
 *********************************************************************
-*            dynamic_eq_run
-* Description: 动态eq模块数据处理
-* Arguments  :*hdl:模块句柄
-*             data:输入数据地址，32bit位宽
-*             len:输入数据长度，byte
-* Return	 : None.
-* Note(s)    : None.
+*dynamic_eq_run
+*Description: Dynamic eq module data processing
+*Arguments:*hdl:Module handle
+*data: input data address, 32 bits wide
+*len: input data length, byte
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 int dynamic_eq_run(struct dynamic_eq *hdl, int *data, int len);
 /*
 *********************************************************************
-*            dynamic_eq_bypass
-* Description: 动态eq模块设置直通、正常处理
-* Arguments  :*hdl:模块句柄
-*             bypass:设置直通(RUN_BYPASS)、正常处理(RUN_NORMAL)
-* Return	 : None.
-* Note(s)    : None.
+*dynamic_eq_bypass
+*Description: Dynamic eq module settings pass-through, normal processing
+*Arguments:*hdl:Module handle
+*bypass: Set passthrough (RUN_BYPASS), normal processing (RUN_NORMAL)
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void dynamic_eq_bypass(struct dynamic_eq *hdl, u8 bypass);
 
 /*
 *********************************************************************
-*            dynamic_eq_bypass
-* Description: 动态eq模块设置直通、正常处理
-* Arguments  :*hdl:模块句柄
-*             bypass:设置直通(RUN_BYPASS)、正常处理(RUN_NORMAL)
-* Return	 : None.
-* Note(s)    : None.
+*dynamic_eq_bypass
+*Description: Dynamic eq module settings pass-through, normal processing
+*Arguments:*hdl:Module handle
+*bypass: Set passthrough (RUN_BYPASS), normal processing (RUN_NORMAL)
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 // void dynamic_eq_update(struct dynamic_eq *hdl, DynamicEQParam *param);
@@ -193,11 +193,11 @@ void dynamic_eq_update(struct dynamic_eq *hdl, DynamicEQEffectParam *effectParam
 
 /*
 *********************************************************************
-*            dynamic_eq_close
-* Description: 动态eq检块关闭
-* Arguments  :*hdl:模块句柄
-* Return	 : None.
-* Note(s)    : None.
+*dynamic_eq_close
+*Description: Dynamic eq block detection is closed
+*Arguments:*hdl:Module handle
+*Return: None.
+*Note(s): None.
 *********************************************************************
 */
 void dynamic_eq_close(struct dynamic_eq *hdl);

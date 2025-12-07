@@ -27,12 +27,12 @@
 #include "system/debug.h"
 
 typedef enum __DEVICE_REFRESH_FW_STATUS {
-    DEVICE_UPDATE_STA_SUCCESS = 0,      //升级成功(default)
-    DEVICE_UPDATE_STA_VERIFY_ERR,       //升级完校验代码出错(default)
-    DEVICE_UPDATE_STA_FAIL,             //升级失败(default)
-    DEVICE_UPDATE_STA_KEY_ERR,          //加密key不匹配
-    DEVICE_UPDATE_STA_FILE_ERR,         //升级文件出错
-    DEVICE_UPDATE_STA_TYPE_ERR,         //升级类型出错,仅code_type;
+    DEVICE_UPDATE_STA_SUCCESS = 0,      //Upgrade successful (default)
+    DEVICE_UPDATE_STA_VERIFY_ERR,       //An error occurred in the verification code after the upgrade (default)
+    DEVICE_UPDATE_STA_FAIL,             //Upgrade failed (default)
+    DEVICE_UPDATE_STA_KEY_ERR,          //Encryption key does not match
+    DEVICE_UPDATE_STA_FILE_ERR,         //Error in upgrade file
+    DEVICE_UPDATE_STA_TYPE_ERR,         //Error in upgrade type, only code_type;
     //DEVICE_UPDATE_STA_MAX_ERR,
     DEVICE_UPDATE_STA_LOADER_DOWNLOAD_SUCC = 0x80,
 } DEVICE_UPDATE_STA;
@@ -67,7 +67,7 @@ static u16 g_bt_read_len = 0;
 static u32 rcsp_file_offset = 0;
 static u8 rcsp_seek_type = 0;
 
-//NOTE:测试盒的定义和本sdk文件系统的seek_type定义不一样;
+//Note: The definition of the test box is different from the seek type definition of this SDK file system;
 enum {
     BT_SEEK_SET = 0x01,
     BT_SEEK_CUR = 0x02,
@@ -89,7 +89,7 @@ int rcsp_f_seek(void *fp, u8 type, u32 offset)
     }
 
     /* lib_printf("---------UPDATA_seek type %d, offsize %d----------\n", bt_seek_type, bt_file_offset); */
-    return 0;//FR_OK;
+    return 0;//Fri ok;
 }
 
 static u16 rcsp_f_stop(u8 err);
@@ -109,7 +109,7 @@ u16 rcsp_f_read(void *fp, u8 *buff, u16 len)
 #if((OTA_TWS_SAME_TIME_ENABLE && (SMART_BOX_EN)))
     if ((tws_ota_control(OTA_TYPE_GET) == OTA_TWS) &&
         (tws_api_get_tws_state() & TWS_STA_SIBLING_DISCONNECTED)) {
-        //假如TWS一起升级，TWS断开了,返回失败
+        //If tws is upgraded together and tws is disconnected, failure will be returned.
         r_printf("tws disconn, stop update");
         rcsp_f_stop(DEVICE_UPDATE_STA_FAIL);
         return (u16) - 1;
@@ -117,7 +117,7 @@ u16 rcsp_f_read(void *fp, u8 *buff, u16 len)
 #endif
 
 __RETRY:
-    if (!get_rcsp_connect_status()) {   //如果已经断开连接直接返回-1
+    if (!get_rcsp_connect_status()) {   //If the connection has been disconnected, return 1 directly.
         return -1;
     }
     __this->data_send_hdl(fp, __this->file_offset, len);
@@ -179,7 +179,7 @@ static u8 update_result_handle(u8 err)
 
     if (err & UPDATE_RESULT_FLAG_BITMAP) {
         switch (err & 0x7f) {
-        //升级文件错误
+        //Upgrade file error
         case UPDATE_RESULT_FILE_SIZE_ERR:
         case UPDATE_RESULT_LOADER_SIZE_ERR:
         case UPDATE_RESULT_REMOTE_FILE_HEAD_ERR:
@@ -189,7 +189,7 @@ static u8 update_result_handle(u8 err)
         case UPDATE_RESULT_PRODUCT_INFO_NOT_MATCH:
             res = DEVICE_UPDATE_STA_FILE_ERR;
             break;
-        //文件内容校验失败
+        //File content verification failed
         case UPDATE_RESULT_LOADER_VERIFY_ERR:
         case UPDATE_RESULT_FLASH_DATA_VERIFY_ERR:
             res = DEVICE_UPDATE_STA_VERIFY_ERR;
@@ -274,7 +274,7 @@ static int rcsp_notify_update_content_size(void *priv, u32 size)
 
 void rcsp_update_handle(u8 state, void *buf, int len)
 {
-    /* log_info("R"); */
+    /* Log info("r"); */
     if (state != __this->state) {
         log_error(">>>rcsp state err\n");
         return;
@@ -323,7 +323,7 @@ void rcsp_ch_update_init(void (*resume_hdl)(void *priv), int (*sleep_hdl)(void *
     log_info("------------rcsp_ch_update_init\n");
 
     rcsp_update_resume_hdl_register(resume_hdl, sleep_hdl);
-    //register_receive_fw_update_block_handle(rcsp_updata_handle);
+    //Register receive fw update block handle(rcsp updata handle);
 }
 
 const update_op_api_t rcsp_update_op = {
@@ -386,7 +386,7 @@ void rcsp_update_loader_download_init(int update_type, void (*result_cbk)(void *
 {
 #if((OTA_TWS_SAME_TIME_ENABLE && (SMART_BOX_EN)))
     tws_api_auto_role_switch_disable();
-    if ((tws_api_get_tws_state() & TWS_STA_SIBLING_CONNECTED) && support_dual_bank_update_en) { //双备份才支持tws同步升级
+    if ((tws_api_get_tws_state() & TWS_STA_SIBLING_CONNECTED) && support_dual_bank_update_en) { //Dual backup only supports tws simultaneous upgrade
         extern int tws_ota_init(void);
         tws_ota_init();
         app_update_loader_downloader_init(

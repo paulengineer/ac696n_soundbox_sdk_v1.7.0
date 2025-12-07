@@ -60,11 +60,11 @@ static int music_start(const char *type, u32 arg)
 
     if (type && !strcmp(type, "show_lyric")) {
         if (arg) {
-            /* ui_hide(MUSIC_FILE);//不显示歌名 */
-            /* ui_show(MUSIC_LYRICS);//显示歌词 */
+            /* ui_hide(MUSIC_FILE);//Do not display the song title */
+            /* ui_show(MUSIC_LYRICS);//Show lyrics */
         } else {
-            /* ui_hide(MUSIC_LYRICS);//不显示歌词 */
-            /* ui_show(MUSIC_FILE);//显示歌名 */
+            /* ui_hide(MUSIC_LYRICS);//Do not display lyrics */
+            /* ui_show(MUSIC_FILE);//Display song title */
             int len = 0;
             int is_unicode = 0;
             file_name = music_file_get_cur_name(&len, &is_unicode);
@@ -87,9 +87,9 @@ static int music_start(const char *type, u32 arg)
 
     if (type && !strcmp(type, "dev")) {
         if (arg && (!strncmp((char *)arg, "udisk", 5))) {
-            ui_pic_show_image_by_id(MUSIC_DEV, 1); //显示udik
+            ui_pic_show_image_by_id(MUSIC_DEV, 1); //show udik
         } else {
-            ui_pic_show_image_by_id(MUSIC_DEV, 2); //显示sd
+            ui_pic_show_image_by_id(MUSIC_DEV, 2); //show sd
         }
         return 0;
     }
@@ -117,7 +117,7 @@ static int music_start(const char *type, u32 arg)
 
 static const struct uimsg_handl ui_msg_handler[] = {
     { "music_start",        music_start     }, /* */
-    { NULL, NULL},      /* 必须以此结尾！ */
+    { NULL, NULL},      /* It must end with this! */
 };
 
 
@@ -126,7 +126,7 @@ static const struct uimsg_handl ui_msg_handler[] = {
 static void music_check_add(void *ptr);
 
 /************************************************************
-                         音乐模式主页窗口控件
+                         Music Mode Home Window Control
  ************************************************************/
 
 
@@ -144,7 +144,7 @@ static int music_mode_onchange(void *ctr, enum element_change_event e, void *arg
         }
         ui_register_msg_handler(ID_WINDOW_MUSIC, ui_msg_handler);
         /*
-         * 注册APP消息响应
+         *Register APP message response
          */
         if (!__this->timer) {
             __this->timer = sys_timer_add(NULL, music_check_add, 500);
@@ -181,7 +181,7 @@ REGISTER_UI_EVENT_HANDLER(ID_WINDOW_MUSIC)
 
 /* extern void test_browser(); */
 /************************************************************
-                         音乐模式布局控件按键事件
+                         Music mode layout control key event
  ************************************************************/
 
 static void music_layout_init(int id)
@@ -267,7 +267,7 @@ void music_player_disp_status()
     }
 }
 /************************************************************
-                         音乐模式的定时器
+                         Music mode timer
  ************************************************************/
 static void music_check_add(void *ptr)
 {
@@ -363,7 +363,7 @@ static void music_check_add(void *ptr)
 }
 
 /************************************************************
-                         音乐模式的一些控件初始化事件
+                         Some control initialization events in music mode
  ************************************************************/
 
 static int play_timer_onchange(void *ctr, enum element_change_event e, void *arg)
@@ -412,7 +412,7 @@ REGISTER_UI_EVENT_HANDLER(MUSIC_CUR_TIME)
 
 
 /************************************************************
-                         音乐模式主菜单列表按键事件
+                         Music mode main menu list key event
  ************************************************************/
 
 static int music_enter_callback(void *ctr, struct element_key_event *e)
@@ -456,7 +456,7 @@ REGISTER_UI_EVENT_HANDLER(MUSIC_MENU_LIST)
 
 
 /************************************************************
-                         音乐模式eq菜单列表按键事件
+                         Music mode eq menu list key event
  ************************************************************/
 
 static const int eq_mode_pic[] = {
@@ -560,7 +560,7 @@ REGISTER_UI_EVENT_HANDLER(MUSIC_EQ_LIST)
 
 
 /************************************************************
-                         音乐模式循环菜单列表按键事件
+                         Music mode cycle menu list key event
  ************************************************************/
 
 static const int cycle_mode_pic[] = {
@@ -623,26 +623,26 @@ REGISTER_UI_EVENT_HANDLER(MUSIC_CYCLE_LIST)
 
 
 /************************************************************
-                         电池控件事件
+                         Battery control events
  ************************************************************/
 
 static void battery_timer(void *priv)
 {
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
     int id = (int)(priv);
     static u8 percent = 0;
     static u8 percent_last = 0;
-    if (1 || get_charge_online_flag()) { //充电时候图标动态效果
+    if (1 || get_charge_online_flag()) { //Dynamic effect of icon during charging
         if (percent > get_vbat_percent()) {
             percent = 0;
         }
-        ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标
+        ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons
         percent += 20;
     } else {
 
         percent = get_vbat_percent();
         if (percent != percent_last) {
-            ui_battery_set_level_by_id(id, percent, incharge); //充电标志,ui可以显示不一样的图标,需要工具设置
+            ui_battery_set_level_by_id(id, percent, incharge); //Charging logo, UI can display different icons, tool settings are required
             percent_last = percent;
         }
 
@@ -654,13 +654,13 @@ static int battery_onchange(void *ctr, enum element_change_event e, void *arg)
 {
     struct ui_battery *battery = (struct ui_battery *)ctr;
     static u32 timer = 0;
-    int  incharge = 0;//充电标志
+    int  incharge = 0;//charging sign
 
     switch (e) {
     case ON_CHANGE_INIT:
         ui_battery_set_level(battery, get_vbat_percent(), incharge);
         if (!timer) {
-            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //传入的id就是BT_BAT
+            timer = sys_timer_add((void *)battery->elm.id, battery_timer, 1 * 1000); //The incoming id is bt bat
         }
         break;
     case ON_CHANGE_FIRST_SHOW:
@@ -682,7 +682,7 @@ REGISTER_UI_EVENT_HANDLER(MUSIC_BAT)
 };
 
 /************************************************************
-                         音乐模式音量布局事件
+                         Music mode volume layout event
  ************************************************************/
 
 static u16 music_timer = 0;
@@ -716,11 +716,11 @@ static int music_vol_layout_onchange(void *ctr, enum element_change_event e, voi
         }
         break;
 
-    case ON_CHANGE_FIRST_SHOW://布局第一次显示，可以对布局内的一些控件进行初始化
+    case ON_CHANGE_FIRST_SHOW://When the layout is displayed for the first time, some controls within the layout can be initialized.
         ui_set_call(vol_init, 0);
         break;
     case ON_CHANGE_SHOW_POST:
-        //有显示动作
+        //Show action
         break;
 
     case ON_CHANGE_RELEASE:

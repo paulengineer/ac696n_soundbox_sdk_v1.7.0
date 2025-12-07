@@ -2,7 +2,7 @@
 #define BOARD_CONFIG_H
 
 /*
- *  板级配置选择
+ *  Board level configuration selection
  */
 
 
@@ -13,7 +13,8 @@
 
 #else
 
-#define CONFIG_BOARD_AC696X_DEMO
+#define CONFIG_BOARD_AC6965A_MH_M18
+// #define CONFIG_BOARD_AC696X_DEMO
 // #define CONFIG_BOARD_AC6969D_DEMO
 // #define CONFIG_BOARD_AC696X_LIGHTER
 // #define CONFIG_BOARD_AC696X_TWS_BOX
@@ -25,7 +26,7 @@
 // #define CONFIG_BOARD_AC636X_CHARGEBOX_OUTSIDE
 // #define CONFIG_BOARD_AC636X_CHARGEBOX_INSIDE
 // #define CONFIG_BOARD_AC6366C_CHARGEBOX_INSIDE
-//#define CONFIG_BOARD_AC696X_LCD
+// #define CONFIG_BOARD_AC696X_LCD
 // #define CONFIG_BOARD_AC696X_AUDIO_EFFECTS
 // #define CONFIG_BOARD_AC696X_MEGAPHONE
 
@@ -36,18 +37,18 @@
 #include "board_ac696x_lcd/board_ac696x_lcd_cfg.h"
 #include "board_ac6969d_demo/board_ac6969d_demo_cfg.h"
 #include "board_ac696x_lighter/board_ac696x_lighter_cfg.h"
-#include "board_ac696x_tws_box/board_ac696x_tws_box.h"   //转发对箱
-#include "board_ac696x_tws/board_ac696x_tws.h"   //纯对箱
+#include "board_ac696x_tws_box/board_ac696x_tws_box.h"   //Forward to the box
+#include "board_ac696x_tws/board_ac696x_tws.h"   //Pure pairing
 #include "board_ac696x_smartbox/board_ac696x_smartbox.h"   // AI
 #include "board_ac6082_demo/board_ac6082_demo_cfg.h"
 #include "board_ac6082_iap/board_ac6082_iap_cfg.h"
-#include "board_ac696x_btbox/board_ac696x_btbox_cfg.h" //纯蓝牙单箱
-#include "board_ac696x_btemitter/board_ac696x_btemitter_cfg.h" //蓝牙发射
-#include "board_ac636x_chargebox_outside/board_ac636x_chargebox_outside_cfg.h" //外置充电充电舱
-#include "board_ac636x_chargebox_inside/board_ac636x_chargebox_inside_cfg.h" //内置充电充电舱
-#include "board_ac6366c_chargebox_inside/board_ac6366c_chargebox_inside_cfg.h" //内置充电充电舱(支持无线充电)
-#include "board_ac696x_megaphone/board_ac696x_megaphone_cfg.h"          //扩音器开发
-#include "board_ac696x_audio_effects/board_ac696x_audio_effects_cfg.h"          //音效方案开发
+#include "board_ac696x_btbox/board_ac696x_btbox_cfg.h" //Pure Bluetooth single box
+#include "board_ac696x_btemitter/board_ac696x_btemitter_cfg.h" //bluetooth transmit
+#include "board_ac636x_chargebox_outside/board_ac636x_chargebox_outside_cfg.h" //External charging charging compartment
+#include "board_ac636x_chargebox_inside/board_ac636x_chargebox_inside_cfg.h" //Built-in charging compartment
+#include "board_ac6366c_chargebox_inside/board_ac6366c_chargebox_inside_cfg.h" //Built-in charging compartment (supports wireless charging)
+#include "board_ac696x_megaphone/board_ac696x_megaphone_cfg.h"          //Loudspeaker development
+#include "board_ac696x_audio_effects/board_ac696x_audio_effects_cfg.h"          //Sound effect solution development
 
 #define  DUT_AUDIO_DAC_LDO_VOLT   							DACVDD_LDO_2_90V
 

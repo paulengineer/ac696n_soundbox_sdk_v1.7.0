@@ -42,10 +42,10 @@ extern u8 LCDBuff[8][128];
 
 struct ui_display_env {
     u8 init;
-    OS_SEM sem;//用来做模式初始化的信号量
+    OS_SEM sem;//Semaphore used for pattern initialization
     struct lcd_interface *lcd;
-    int main_menu;//当前主页
-    int this_menu;//当前子页面
+    int main_menu;//Current homepage
+    int this_menu;//Current subpage
 };
 
 
@@ -84,8 +84,8 @@ __retry:
 }
 
 
-// @brief: 应用往ui发送key消息，由ui控件分配
-//=================================================================================//
+// @brief: The application sends a key message to the ui, which is allocated by the ui control
+//==================================================================================//
 int ui_simple_key_msg_post(int key, int value)
 {
     int msg[8];
@@ -178,12 +178,12 @@ static void test_ui()
     /* ResShowPic(2,0,16);  */
     /* ResShowMultiString(0,0,7); */
     struct font_info *info = font_open(NULL,  Chinese_Simplified);
-    info->flags = FONT_SHOW_PIXEL;//显示
+    info->flags = FONT_SHOW_PIXEL;//show
     info->text_height = 16;
-    info->text_width = 128;//设置显示窗口大小
-    font_textout_utf8(info, "杰理科技", strlen("杰理科技"), 24, 0);
-    font_textout_utf8(info, "按ok按键开始", strlen("按ok按键开始"), 0, 16);
-    font_textout_utf8(info, "测试", strlen("测试"), 24, 32);
+    info->text_width = 128;//Set display window size
+    font_textout_utf8(info, "Jerry Technology", strlen("Jerry Technology"), 24, 0);
+    font_textout_utf8(info, "Press ok button to start", strlen("Press ok button to start"), 0, 16);
+    font_textout_utf8(info, "test", strlen("test"), 24, 32);
     font_close(info);
     ResShowPic(2, 0, 48);
     ResShowPic(2, 110, 48);
@@ -197,10 +197,10 @@ static void __font_pix_copy(u8 *pix, struct rect *draw, int x, int y,
 {
 
     int i, j, h;
-    for (j = 0; j < (height + 7) / 8; j++) { /* 纵向8像素为1字节 */
+    for (j = 0; j < (height + 7) / 8; j++) { /* 8 pixels vertically equals 1 byte */
         for (i = 0; i < width; i++) {
             if (((i + x) >= draw->left)
-                && ((i + x) <= (draw->left + draw->width - 1))) { /* x在绘制区域，要绘制 */
+                && ((i + x) <= (draw->left + draw->width - 1))) { /* X is in the drawing area, to be drawn */
                 u8 pixel = pix[j * width + i];
                 int hh = height - (j * 8);
                 if (hh > 8) {
@@ -208,7 +208,7 @@ static void __font_pix_copy(u8 *pix, struct rect *draw, int x, int y,
                 }
                 for (h = 0; h < hh; h++) {
                     if (((y + j * 8 + h) >= draw->top)
-                        && ((y + j * 8 + h) <= (draw->top + draw->height - 1))) { /* y在绘制区域，要绘制 */
+                        && ((y + j * 8 + h) <= (draw->top + draw->height - 1))) { /* Y is in the drawing area, to be drawn */
                         u16 clr = pixel & BIT(h) ? color : !color;
                         if (clr) {
                             LCDBuff[j + (y + h) / 8][x + i] |= (BIT(h));
@@ -245,7 +245,7 @@ void ui_simple_putchar(struct font_info *info, u8 *pixel, u16 width, u16 height,
 static void half_second_tick()
 {
     ui_simple_key_msg_post(MSG_HALF_SECOND, 0);
-    //半秒的事件
+    //half second event
 }
 
 static void ui_task(void *p)
@@ -285,7 +285,7 @@ static void ui_task(void *p)
 #endif
     ResOpen("mnt/sdfile/res/menu.res");
     test_ui();
-    sys_timer_add(NULL, half_second_tick, 500); //制作半秒的时机
+    sys_timer_add(NULL, half_second_tick, 500); //Make half a second of timing
     while (1) {
         ui_task_loop();
     }

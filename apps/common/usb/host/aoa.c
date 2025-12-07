@@ -1,8 +1,8 @@
 /**
  * @file aoa.c
  * @brief https://source.android.com/devices/accessories/aoa
- *        http://www.hackermi.com/2015-04/aoa-analyse/
- *        Android 开放配件协议 1.0
+ *http://www.hackermi.com/2015-04/aoa-analyse/
+ *Android Open Accessories Protocol 1.0
  * @author chenrixin@zh-jieli.com
  * @version 1
  * @date 2020-03-25
@@ -33,12 +33,12 @@
 #define LOG_CLI_ENABLE
 #include "debug.h"
 
-//0x2D00 有一个接口，该接口有两个批量端点，用于输入和输出通信。
-//0x2D01 有两个接口，每个接口有两个批量端点，用于输入和输出通信。
-//第一个接口处理标准通信，
-//第二个接口则处理 ADB 通信。
-//要使用接口，请找到第一个批量输入和输出端点，
-//使用 SET_CONFIGURATION (0x09) 设备请求将设备配置的值设为 1，然后使用端点进行通信
+//0x2D00 has an interface with two bulk endpoints for input and output communication.
+//0x2D01 has two interfaces, each with two bulk endpoints for input and output communication.
+//The first interface handles standard communications,
+//The second interface handles ADB communication.
+//To use the interface, find the first bulk input and output endpoints,
+//Use the SET_CONFIGURATION (0x09) device request to set the value of the device configuration to 1 and then use the endpoint to communicate
 //
 
 

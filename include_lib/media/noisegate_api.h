@@ -13,10 +13,10 @@ typedef struct _NoiseGateParam {
 } NoiseGateParam;
 
 typedef struct _NoiseGate_update_Param {
-    int attackTime;  //启动时间
-    int releaseTime; //释放时间
-    int threshold;	  //阈值mdb  例如-65.5db 例如传下来应是-65500
-    int low_th_gain;	//低于阈值增益  放大30bit 例如(int)(0.1 * (1 << 30))
+    int attackTime;  //Start time
+    int releaseTime; //release time
+    int threshold;	  //Threshold mdb, for example -65.5db, for example, the passed value should be -65500
+    int low_th_gain;	//Below the threshold gain, amplify 30 bits, for example (int)(0.1 *(1 << 30))
 } noisegate_update_param;
 
 int noiseGate_buf();

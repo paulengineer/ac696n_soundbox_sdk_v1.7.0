@@ -35,15 +35,15 @@
 //
 
 struct localtws_dec_hdl {
-    struct audio_stream *stream;	// 音频流
-    struct localtws_decoder local_dec;	// local解码句柄
-    struct audio_res_wait wait;		// 资源等待句柄
-    struct audio_eq *eq;    //eq drc句柄
-    struct audio_drc *drc;    // drc句柄
+    struct audio_stream *stream;	// audio stream
+    struct localtws_decoder local_dec;	// Local decoding handle
+    struct audio_res_wait wait;		// resource wait handle
+    struct audio_eq *eq;    //eq drc handle
+    struct audio_drc *drc;    // Drc handle
     struct convert_data *convert;
-    struct audio_mixer_ch mix_ch;	// 叠加句柄
-    u32 id;					// 唯一标识符，随机值
-    u32 media_value;		// localtws媒体信息
+    struct audio_mixer_ch mix_ch;	// overlay handle
+    u32 id;					// Unique identifier, random value
+    u32 media_value;		// Localtws media information
     struct audio_wireless_sync *sync;
 };
 static struct localtws_dec_hdl *localtws_dec = NULL;
@@ -84,8 +84,8 @@ const struct local_dec_type local_dec_clk_tb[] = {
 
 /*----------------------------------------------------------------------------*/
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws解码时钟添加
-   @param    type: 解码类型
+/**@brief localtws decoding clock added
+   @param type: decoding type
    @return
    @note
 */
@@ -103,8 +103,8 @@ static void local_dec_clock_add(u32 type)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws解码时钟移除
-   @param    type: 解码类型
+/**@brief localtws decoding clock removal
+   @param type: decoding type
    @return
    @note
 */
@@ -122,10 +122,10 @@ static void local_dec_clock_remove(u32 type)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws激活前级解码/编码
+/**@brief localtws activates front-end decoding/encoding
    @param
    @return
-   @note     弱函数重定义
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 #if 0
@@ -139,10 +139,10 @@ void localtws_decoder_resume_pre(void)
 #endif
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws解码输出重启
-   @param    ms: 重启静音时长
+/**@brief localtws decoding output restart
+   @param ms: Restart mute duration
    @return
-   @note     弱函数重定义
+   @note Weak function redefinition
 */
 /*----------------------------------------------------------------------------*/
 void localtws_decoder_output_reset(u32 ms)
@@ -151,7 +151,7 @@ void localtws_decoder_output_reset(u32 ms)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws解码激活
+/**@brief localtws decoding activation
    @param
    @return
    @note
@@ -165,10 +165,10 @@ void localtws_dec_resume(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws已经打开
+/**@brief localtws has been opened
    @param
-   @return   true: 打开
-   @return   false: 没有打开
+   @return true: open
+   @return false: not open
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -181,17 +181,17 @@ u8 localtws_dec_is_open(void)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws抛弃数据
+/**@brief localtws discards data
    @param
-   @return   true: 抛弃数据
-   @return   false: 不抛弃
+   @return true: discard data
+   @return false: do not discard
    @note
 */
 /*----------------------------------------------------------------------------*/
 int localtws_media_dat_abandon(void)
 {
     if ((localtws_dec) && (localtws_dec->local_dec.status) && (localtws_dec->local_dec.tmp_pause)) {
-        // 从机，暂停，抛弃中间数据包
+        // Slave, pause, discard intermediate packets
         return true;
     }
     return false;
@@ -199,7 +199,7 @@ int localtws_media_dat_abandon(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws解码释放
+/**@brief localtws decoding release
    @param
    @return
    @note
@@ -219,10 +219,10 @@ static void localtws_dec_release()
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws解码事件回调
-   @param    *decoder: 解码器句柄
-   @param    argc: 参数个数
-   @param    *argv: 参数
+/**@brief localtws decoding event callback
+   @param *decoder: decoder handle
+   @param argc: number of parameters
+   @param *argv: parameter
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -238,8 +238,8 @@ static void localtws_dec_event_handler(struct audio_decoder *decoder, int argc, 
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws解码数据流激活
-   @param    *p: 私有句柄
+/**@brief localtws decoding data stream activation
+   @param *p: private handle
    @return
    @note
 */
@@ -251,9 +251,9 @@ static void localtws_dec_out_stream_resume(void *p)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws解码开始
+/**@brief localtws decoding starts
    @param
-   @return   0：成功
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -275,7 +275,7 @@ static int localtws_dec_start()
     LOCALTWS_LOG("localtws_dec_start: in, type:0x%x \n", dec->local_dec.dec_type);
     LOCALTWS_LOG("sr:%d, ch:%d, outch:%d \n", dec->local_dec.sample_rate, dec->local_dec.ch_num, dec->local_dec.output_ch_num);
 
-    // 打开file解码器
+    // Open file decoder
     err = localtws_decoder_open(&dec->local_dec, &LOCALTWS_TASK);
     if (err) {
         goto __err1;
@@ -285,10 +285,10 @@ static int localtws_dec_start()
 
     audio_mode_main_dec_open(AUDIO_MODE_MAIN_STATE_DEC_LOCALTWS);
 
-    // 设置叠加功能
-    audio_mixer_ch_open_head(&dec->mix_ch, &mixer); // 挂载到mixer最前面
+    // Set up overlay functionality
+    audio_mixer_ch_open_head(&dec->mix_ch, &mixer); // Mount to the front of mixer
     audio_mixer_ch_set_src(&dec->mix_ch, 1, 0);
-    audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 10); // 超时自动丢数
+    audio_mixer_ch_set_no_wait(&dec->mix_ch, 1, 10); // Automatically lose numbers after timeout
     audio_mixer_ch_sample_sync_enable(&dec->mix_ch, 1);
     audio_mixer_ch_set_sample_rate(&dec->mix_ch, dec->local_dec.sample_rate);
 
@@ -307,7 +307,7 @@ static int localtws_dec_start()
 #endif
     }
 
-    // 数据流串联
+    // Data stream concatenation
     struct audio_stream_entry *entries[8] = {NULL};
     u8 entry_cnt = 0;
     entries[entry_cnt++] = &dec->local_dec.decoder.entry;
@@ -408,11 +408,11 @@ static void localtws_dec_res_put(struct localtws_dec_hdl *dec)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws解码资源等待
-   @param    *wait: 句柄
-   @param    event: 事件
-   @return   0：成功
-   @note     用于多解码打断处理
+/**@brief localtws decoding resources waiting
+   @param *wait: handle
+   @param event: event
+   @return 0: success
+   @note is used for multi-decoding interrupt processing
 */
 /*----------------------------------------------------------------------------*/
 static int localtws_dec_wait_res_handler(struct audio_res_wait *wait, int event)
@@ -431,7 +431,7 @@ static int localtws_dec_wait_res_handler(struct audio_res_wait *wait, int event)
             localtws_drop_frame_stop();
             dec->local_dec.tmp_pause = 0;
 
-            /* audio_mixer_ch_open(&dec->mix_ch, &mixer); */
+            /*audio_mixer_ch_open(&dec->mix_ch, &mixer); */
 
             audio_output_set_start_volume(APP_AUDIO_STATE_MUSIC);
             /*audio_output_start(dec->src_out_sr, 1);*/
@@ -440,15 +440,15 @@ static int localtws_dec_wait_res_handler(struct audio_res_wait *wait, int event)
             }
         }
     } else if (event == AUDIO_RES_PUT) {
-        /* LOCALTWS_LOG("localtws AUDIO_RES_PUT\n"); */
+        /*LOCALTWS_LOG("localtws AUDIO_RES_PUT\n"); */
         if (dec->local_dec.status) {
             dec->local_dec.tmp_pause = 1;
             err = audio_decoder_pause(&dec->local_dec.decoder);
             os_time_dly(2);
-            // 先暂停再清数据，避免清了数据后dec还在output
+            // Pause first and then clear the data to avoid dec still being output after clearing the data.
             tws_api_local_media_trans_clear();
             localtws_drop_frame_start();
-            /* audio_mixer_ch_close(&dec->mix_ch); */
+            /*audio_mixer_ch_close(&dec->mix_ch); */
         }
     }
 #else
@@ -468,8 +468,8 @@ static int localtws_dec_wait_res_handler(struct audio_res_wait *wait, int event)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    打开localtws解码
-   @param    :
+/**@brief Open localtws decoding
+   @param :
    @return
    @note
 */
@@ -532,9 +532,9 @@ int localtws_dec_open(u32 value)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    关闭localtws解码
-   @param    drop_frame_start: 是否中止传输
-   @return   0：成功
+/**@brief Turn off localtws decoding
+   @param drop_frame_start: whether to abort the transmission
+   @return 0: success
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -548,7 +548,7 @@ int localtws_dec_close(u8 drop_frame_start)
     }
 
     if (drop_frame_start) {
-        g_localtws.drop_frame_start = 1;	// 关闭过程中可能刚好会有数据过来
+        g_localtws.drop_frame_start = 1;	// There may just be data coming during the shutdown process.
     }
 
     if (localtws_dec->local_dec.status) {
@@ -597,8 +597,8 @@ int localtws_dec_close(u8 drop_frame_start)
 }
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws暂停
-   @param    :
+/**@brief localtws suspended
+   @param :
    @return
    @note
 */
@@ -613,10 +613,10 @@ void localtws_dec_pause(void)
     g_localtws.tws_send_pause = 2;
 }
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws已经开始解码
+/**@brief localtws has started decoding
    @param
-   @return   true: 已经开始解码
-   @return   false: 没有开始解码
+   @return true: Decoding has started
+   @return false: decoding not started
    @note
 */
 /*----------------------------------------------------------------------------*/
@@ -633,10 +633,10 @@ int localtws_dec_out_is_start(void)
 
 
 /*----------------------------------------------------------------------------*/
-/**@brief    localtws解码idle判断
+/**@brief localtws decoding idle judgment
    @param
-   @return   1: idle
-   @return   0: busy
+   @return 1: idle
+   @return 0: busy
    @note
 */
 /*----------------------------------------------------------------------------*/

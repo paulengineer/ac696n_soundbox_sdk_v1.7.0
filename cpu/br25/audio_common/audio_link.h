@@ -22,7 +22,7 @@ typedef enum {
 
 typedef enum {
     ALINK_LEN_16BIT = 0u,
-    ALINK_LEN_24BIT		, //ALINK_FRAME_MODE需要选择: ALINK_FRAME_64SCLK
+    ALINK_LEN_24BIT		, //ALINK_FRAME_MODE needs to select: ALINK_FRAME_64SCLK
 } ALINK_DATA_WIDTH;
 
 //ch_mode
@@ -37,13 +37,13 @@ typedef enum {
 
 //ch_mode
 typedef enum {
-    ALINK_ROLE_MASTER, //主机
-    ALINK_ROLE_SLAVE,  //从机
+    ALINK_ROLE_MASTER, //Host
+    ALINK_ROLE_SLAVE,  //Slave machine
 } ALINK_ROLE;
 
 typedef enum {
-    ALINK_CLK_FALL_UPDATE_RAISE_SAMPLE, //下降沿更新数据, 上升沿采样数据
-    ALINK_CLK_RAISE_UPDATE_FALL_SAMPLE, //上降沿更新数据, 下升沿采样数据
+    ALINK_CLK_FALL_UPDATE_RAISE_SAMPLE, //Data is updated on the falling edge and sampled on the rising edge.
+    ALINK_CLK_RAISE_UPDATE_FALL_SAMPLE, //Data is updated on the rising and falling edges, and data is sampled on the rising and falling edges.
 } ALINK_CLK_MODE;
 
 typedef enum {
@@ -65,34 +65,34 @@ typedef enum {
 
 struct alnk_ch_cfg {
     u8 enable;
-    ALINK_DIR dir; 				//通道传输数据方向: Tx, Rx
-    void *buf;					//dma buf地址
+    ALINK_DIR dir; 				//Channel transmission data direction: Tx, Rx
+    void *buf;					//dma buf address
     void (*isr_cb)(u8 ch, s16 *buf, u32 len);
 };
 
 //===================================//
-//多个通道使用需要注意:
-//1.数据位宽需要保持一致
-//2.buf长度相同
+//Things to note when using multiple channels:
+//1. The data bit width needs to be consistent
+//2.buf lengths are the same
 //===================================//
 typedef struct _ALINK_PARM {
     u8 port_select;
-    struct alnk_ch_cfg ch_cfg[4];		//通道内部配置
+    struct alnk_ch_cfg ch_cfg[4];		//Channel internal configuration
     ALINK_MODE mode; 					//IIS, left, right, dsp0, dsp1
-    ALINK_ROLE role; 			//主机/从机
-    ALINK_CLK_MODE clk_mode; 			//更新和采样边沿
-    ALINK_DATA_WIDTH  bitwide;   //数据位宽16/32bit
+    ALINK_ROLE role; 			//master/slave
+    ALINK_CLK_MODE clk_mode; 			//Update and sample edges
+    ALINK_DATA_WIDTH  bitwide;   //Data bit width 16/32bit
     ALINK_FRAME_MODE sclk_per_frame;  	//32/64 sclk/frame
-    u16 dma_len; 						//buf长度: byte
-    ALINK_SR sample_rate;					//采样率
+    u16 dma_len; 						//buf length: byte
+    ALINK_SR sample_rate;					//Sampling rate
 } ALINK_PARM;
 
-int alink_init(ALINK_PARM *parm);  //iis 初始化
-int	alink_start(ALINK_PORT port);             //iis 开启
-void alink_uninit(ALINK_PORT port); 			//iis 退出
-void alink_channel_init(ALINK_PORT port, u8 ch_idx, u8 dir, void (*handle)(u8 ch, s16 *buf, u32 len));   //iis 打开通道
-void alink_channel_close(ALINK_PORT port, u8 ch_idx); //iis 关闭通道
-int alink_sr_set(ALINK_PORT port, u16 sr); 			//iis 设置采样率
+int alink_init(ALINK_PARM *parm);  //iis initialization
+int	alink_start(ALINK_PORT port);             //iis open
+void alink_uninit(ALINK_PORT port); 			//iis exit
+void alink_channel_init(ALINK_PORT port, u8 ch_idx, u8 dir, void (*handle)(u8 ch, s16 *buf, u32 len));   //iis open channel
+void alink_channel_close(ALINK_PORT port, u8 ch_idx); //iis close channel
+int alink_sr_set(ALINK_PORT port, u16 sr); 			//iis set sampling rate
 
 void audio_link_init(ALINK_PORT port);
 void audio_link_uninit(ALINK_PORT port);

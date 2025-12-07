@@ -55,8 +55,8 @@ extern u8 virfat_flash_init(void *buf_512, void (*fun_read_file)(u32, u32, u8 *,
 #define AM_LFN	0x0F	/* LFN entry */
 #define AM_DIR	0x10	/* Directory */
 #define AM_ARC	0x20	/* Archive */
-#define AM_FCH	0x80    /* exFAT下,文件簇连续标志 */
-#define AM_FRG	0x40    /* exFAT下,文件簇BITMAP 有碎片 */
+#define AM_FCH	0x80    /* Under Ex fat, file cluster continuous flag */
+#define AM_FRG	0x40    /* Under exFAT, the file cluster BITMAP is fragmented */
 #define AM_LFN0_START	0x1
 #define AM_LFN0_LEN	    10
 #define AM_LFN1_START	0xE

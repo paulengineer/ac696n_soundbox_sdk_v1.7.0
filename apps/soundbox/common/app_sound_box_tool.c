@@ -19,7 +19,7 @@
 #if (TCFG_SOUNDBOX_TOOL_ENABLE || TCFG_ONLINE_ENABLE)
 
 struct sound_box_tool_info {
-    /*PC往小机发送的DATA*/
+    /*Data sent from PC to mini computer*/
     R_QUERY_BASIC_INFO 		r_basic_info;
     R_QUERY_FILE_SIZE		r_file_size;
     R_QUERY_FILE_CONTENT	r_file_content;
@@ -29,7 +29,7 @@ struct sound_box_tool_info {
     R_WRITE_ADDR_RANGE      r_write_addr_range;
     R_ENTER_UPGRADE_MODE    r_enter_upgrade_mode;
 
-    /*小机返回PC发送的DATA*/
+    /*The minicomputer returns the data sent by the pc*/
     S_QUERY_BASIC_INFO 		s_basic_info;
     S_QUERY_FILE_SIZE		s_file_size;
     S_PREPARE_WRITE_FILE    s_prepare_write_file;
@@ -45,9 +45,9 @@ extern const char *sdk_version_info_get(void);
 extern u8 *sdfile_get_burn_code(u8 *len);
 
 static u8 local_packet[TEMP_BUF_SIZE];
-const char error_return[] = "FA";	//表示失败
-const char ok_return[] = "OK";		//表示成功
-const char er_return[] = "ER";		//表示不能识别的命令
+const char error_return[] = "FA";	//Indicates failure
+const char ok_return[] = "OK";		//indicates success
+const char er_return[] = "ER";		//Represents an unrecognized command
 static u32 size_total_write = 0;
 
 extern void doe(u16 k, void *pBuf, u32 lenIn, u32 addr);
@@ -80,13 +80,13 @@ static u32 sound_box_encode_data_by_user_key(u16 key, u8 *buff, u16 size, u32 de
 
     return dec_addr;
 }
-/*全封装与发送*/
+/*Full packaging and dispatch*/
 void all_assemble_package_send_to_pc(u8 id, u8 sq, u8 *buf, u32 len)
 {
     u8 send_buf[TEMP_BUF_SIZE];
     u16 crc16_data;
 
-    /*添加报头*/
+    /*Add header*/
     send_buf[0] = 0x5A;
     send_buf[1] = 0xAA;
     send_buf[2] = 0xA5;
@@ -97,20 +97,20 @@ void all_assemble_package_send_to_pc(u8 id, u8 sq, u8 *buf, u32 len)
     /*T*/
     send_buf[6] = id;
 
-    /*SQ*/
+    /*Sq*/
     send_buf[7] = sq;
 
-    /*组包完成*/
+    /*Packaging completed*/
     memcpy(send_buf + 8, buf, len);
 
-    /*添加CRC16*/
+    /*Add cr c16*/
     crc16_data = CRC16(&send_buf[5], len + 3);
     send_buf[3] = crc16_data & 0xff;
     send_buf[4] = (crc16_data >> 8) & 0xff;
 
     /* printf_buf(send_buf, len + 8); */
 
-    /*发送给PC*/
+    /*send to pc*/
 #if TCFG_ONLINE_ENABLE
 #if (TCFG_COMM_TYPE == TCFG_USB_COMM)
     cdc_write_data(0, send_buf, len + 8);
@@ -120,28 +120,28 @@ void all_assemble_package_send_to_pc(u8 id, u8 sq, u8 *buf, u32 len)
 #endif
 }
 
-/*组包与发送*/
+/*Packaging and sending*/
 void assemble_package_send_to_pc(u8 *buf, u32 len)
 {
     u8 send_buf[TEMP_BUF_SIZE];
     u16 crc16_data;
 
-    /*添加报头*/
+    /*Add header*/
     send_buf[0] = 0x5A;
     send_buf[1] = 0xAA;
     send_buf[2] = 0xA5;
 
-    /*添加CRC16*/
+    /*Add cr c16*/
     crc16_data = CRC16(buf, len);
     send_buf[3] = crc16_data & 0xff;
     send_buf[4] = (crc16_data >> 8) & 0xff;
 
-    /*组包完成*/
+    /*Packaging completed*/
     memcpy(send_buf + 5, buf, len);
 
     /* printf_buf(send_buf, len + 5); */
 
-    /*发送给PC*/
+    /*send to pc*/
 #if (TCFG_SOUNDBOX_TOOL_ENABLE || TCFG_ONLINE_ENABLE)
 #if (TCFG_COMM_TYPE == TCFG_USB_COMM)
     cdc_write_data(0, send_buf, len + 5);
@@ -151,7 +151,7 @@ void assemble_package_send_to_pc(u8 *buf, u32 len)
 #endif
 }
 
-/*6个byte的校验码数组转为字符串*/
+/*Convert the 6-byte check code array to a string*/
 void hex2text(u8 *buf, u8 *out)
 {
     sprintf(out, "%02x%02x-%02x%02x%02x%02x", buf[5], buf[4], buf[3], buf[2], buf[1], buf[0]);
@@ -194,7 +194,7 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
     memset(buf_temp_0, 0, 256);
     memcpy(buf_temp_0 + 1, soundbox_tool_dev->packet, soundbox_tool_dev->size);
 
-    /*数据进行处理*/
+    /*data processing*/
     list_for_each_tool_interface(p) {
         if (p->id == soundbox_tool_dev->packet[1]) {
             p->tool_message_deal(buf_temp_0 + 2, soundbox_tool_dev->size - 1);
@@ -211,14 +211,14 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
     case ONLINE_SUB_OP_QUERY_BASIC_INFO:
         log_info("event_ONLINE_SUB_OP_QUERY_BASIC_INFO\n");
 
-        /*获取校验码*/
+        /*Get verification code*/
         u8 *p = sdfile_get_burn_code(&crc_temp_len);
         memcpy(info.s_basic_info.progCrc, p + 8, 6);
         /* printf_buf(info.s_basic_info.progCrc, 6); */
         hex2text(info.s_basic_info.progCrc, proCrc_fw);
         /* log_info("crc:%s\n", proCrc_fw); */
 
-        /*获取固件版本信息*/
+        /*Get firmware version information*/
         sdkname_temp_len = strlen(sdk_version_info_get());
         memcpy(info.s_basic_info.sdkName, sdk_version_info_get(), sdkname_temp_len);
         memcpy(sdkName_fw, info.s_basic_info.sdkName, sdkname_temp_len);
@@ -241,7 +241,7 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
         struct flash_head *temp_p = &_head;
         memcpy(temp_p, &flash_head_for_pid_vid, 32);
 
-        /*获取PID*/
+        /*Get pid*/
         memset(info.s_basic_info.pid, 0, sizeof(info.s_basic_info.pid));
         memcpy(info.s_basic_info.pid, temp_p->pid, sizeof(info.s_basic_info.pid));
         for (u8 i = 0; i < sizeof(info.s_basic_info.pid); i++) {
@@ -251,12 +251,12 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
         }
         /* printf_buf(info.s_basic_info.pid, 16); */
 
-        /*获取VID*/
+        /*get vid*/
         memset(info.s_basic_info.vid, 0, sizeof(info.s_basic_info.vid));
         memcpy(info.s_basic_info.vid, temp_p->vid, 4);
         /* printf_buf(info.s_basic_info.vid, 16); */
 
-        /*第一次组包*/
+        /*First time packaging*/
         buf[0] = 1 + 1 + sizeof(info.s_basic_info.protocolVer) + sizeof(proCrc_fw) + sizeof(sdkName_fw) + 32;
         buf[1] = REPLY_STYLE;
         buf[2] = soundbox_tool_dev->packet[2];
@@ -269,18 +269,18 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
 
         /* printf_buf(buf, buf[0] + 1); */
 
-        /*二次组包添加报头与CRC16并发送*/
+        /*Add header and cr c16 to the secondary packet and send*/
         assemble_package_send_to_pc(buf, buf[0] + 1);
         break;
     case ONLINE_SUB_OP_QUERY_FILE_SIZE:
         log_info("event_ONLINE_SUB_OP_QUERY_FILE_SIZE\n");
 
-        /*读取文件ID*/
+        /*Read file id*/
         info.r_file_size.file_id = (soundbox_tool_dev->packet[7] | (soundbox_tool_dev->packet[8] << 8) | \
                                     (soundbox_tool_dev->packet[9] << 16) | (soundbox_tool_dev->packet[10] << 24));
 
         if (info.r_file_size.file_id <= CFG_EQ_FILEID) {
-            /*根据名字获取文件句柄*/
+            /*Get file handle by name*/
             FILE *cfg_fp = NULL;
 
             if ((info.r_file_size.file_id == CFG_TOOL_FILEID)) {
@@ -302,25 +302,25 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
                 break;
             }
 
-            /*根据文件句柄获取文件属性*/
+            /*Get file attributes based on file handle*/
             struct vfs_attr attr;
             fget_attrs(cfg_fp, &attr);
 
             log_info("file addr:%x,file size:%d\n", attr.sclust, attr.fsize);
             info.s_file_size.file_size = attr.fsize;
 
-            /*第一次组包*/
-            buf[0] = 1 + 1 + sizeof(info.s_file_size.file_size);//长度
-            buf[1] = REPLY_STYLE;//包的类型
-            buf[2] = soundbox_tool_dev->packet[2];//回复序列号
+            /*First time packaging*/
+            buf[0] = 1 + 1 + sizeof(info.s_file_size.file_size);//length
+            buf[1] = REPLY_STYLE;//Package type
+            buf[2] = soundbox_tool_dev->packet[2];//Reply serial number
 
-            /*小端格式*/
+            /*little endian format*/
             buf[6] = (info.s_file_size.file_size >> 24) & 0xff;
             buf[5] = (info.s_file_size.file_size >> 16) & 0xff;
             buf[4] = (info.s_file_size.file_size >> 8) & 0xff;
             buf[3] = info.s_file_size.file_size & 0xff;
 
-            /*二次组包添加报头与CRC16并发送*/
+            /*Add header and cr c16 to the secondary packet and send*/
             assemble_package_send_to_pc(buf, buf[0] + 1);
 
             fclose(cfg_fp);
@@ -329,18 +329,18 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
     case ONLINE_SUB_OP_QUERY_FILE_CONTENT:
         log_info("event_ONLINE_SUB_OP_QUERY_FILE_CONTENT\n");
 
-        /*读取文件的ID*/
+        /*Read file id*/
         info.r_file_content.file_id = (soundbox_tool_dev->packet[7] | (soundbox_tool_dev->packet[8] << 8) | \
                                        (soundbox_tool_dev->packet[9] << 16) | (soundbox_tool_dev->packet[10] << 24));
-        /*读取文件的偏移*/
+        /*Read file offset*/
         info.r_file_content.offset = (soundbox_tool_dev->packet[11] | (soundbox_tool_dev->packet[12] << 8) | \
                                       (soundbox_tool_dev->packet[13] << 16) | (soundbox_tool_dev->packet[14] << 24));
-        /*读取文件的大小*/
+        /*read file size*/
         info.r_file_content.size = (soundbox_tool_dev->packet[15] | (soundbox_tool_dev->packet[16] << 8) | \
                                     (soundbox_tool_dev->packet[17] << 16) | (soundbox_tool_dev->packet[18] << 24));
 
         if (info.r_file_content.file_id <= CFG_EQ_FILEID) {
-            /*根据名字获取文件句柄*/
+            /*Get file handle by name*/
             FILE *cfg_fp = NULL;
 
             if ((info.r_file_content.file_id == CFG_TOOL_FILEID)) {
@@ -362,7 +362,7 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
                 break;
             }
 
-            /*根据文件句柄获取文件属性*/
+            /*Get file attributes based on file handle*/
             struct vfs_attr attr;
             fget_attrs(cfg_fp, &attr);
 
@@ -373,22 +373,22 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
                 break;
             }
 
-            /*逻辑地址转换成flash物理地址*/
+            /*Convert logical address to flash physical address*/
             u32 flash_addr = sdfile_cpu_addr2flash_addr(attr.sclust);
             /* log_info("flash_addr:0x%x", flash_addr); */
 
-            /*读取文件内容*/
+            /*Read file contents*/
             buf_temp = (char *)malloc(info.r_file_content.size);
             norflash_read(NULL, (void *)buf_temp, info.r_file_content.size, flash_addr + info.r_file_content.offset);
             /* printf_buf(buf_temp, info.r_file_content.size); */
 
-            /*第一次组包*/
+            /*First time packaging*/
             buf[0] = 1 + 1 + info.r_file_content.size;
             buf[1] = REPLY_STYLE;
             buf[2] = soundbox_tool_dev->packet[2];
             memcpy(buf + 3, buf_temp, info.r_file_content.size);
 
-            /*二次组包添加报头与CRC16并发送*/
+            /*Add header and cr c16 to the secondary packet and send*/
             assemble_package_send_to_pc(buf, buf[0] + 1);
 
             if (buf_temp) {
@@ -401,16 +401,16 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
     case ONLINE_SUB_OP_PREPARE_WRITE_FILE:
         log_info("event_ONLINE_SUB_OP_PREPARE_WRITE_FILE\n");
 
-        /*读取文件的ID*/
+        /*Read file id*/
         info.r_prepare_write_file.file_id = (soundbox_tool_dev->packet[7] | (soundbox_tool_dev->packet[8] << 8) | \
                                              (soundbox_tool_dev->packet[9] << 16) | (soundbox_tool_dev->packet[10] << 24));
 
-        /*读取文件的大小*/
+        /*read file size*/
         info.r_prepare_write_file.size = (soundbox_tool_dev->packet[11] | (soundbox_tool_dev->packet[12] << 8) | \
                                           (soundbox_tool_dev->packet[13] << 16) | (soundbox_tool_dev->packet[14] << 24));
 
         if (info.r_prepare_write_file.file_id <= CFG_EQ_FILEID) {
-            /*根据名字获取文件句柄*/
+            /*Get file handle by name*/
             FILE *cfg_fp = NULL;
 
             if ((info.r_prepare_write_file.file_id == CFG_TOOL_FILEID)) {
@@ -431,7 +431,7 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
                 log_error("file open error!\n");
                 break;
             }
-            /*根据文件句柄获取文件属性*/
+            /*Get file attributes based on file handle*/
             struct vfs_attr attr;
             fget_attrs(cfg_fp, &attr);
 
@@ -442,19 +442,19 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
                 //break;
             }
 
-            /*获取文件实际大小*/
+            /*Get the actual size of the file*/
             info.s_prepare_write_file.file_size = attr.fsize;
             log_info("file_size = %d\n", info.s_prepare_write_file.file_size);
 
-            /*逻辑地址转换成flash物理地址*/
+            /*Convert logical address to flash physical address*/
             info.s_prepare_write_file.file_addr = sdfile_cpu_addr2flash_addr(attr.sclust);
             log_info("file_flash_addr:0x%x\n", info.s_prepare_write_file.file_addr);
 
-            /*获取flash擦除单元*/
+            /*Get flash erase unit*/
             info.s_prepare_write_file.earse_unit = boot_info.vm.align * 256;
             log_info("earse_unit = %d\n", info.s_prepare_write_file.earse_unit);
 
-            /*第一次组包*/
+            /*First time packaging*/
             buf[0] = 1 + 1 + sizeof(info.s_prepare_write_file.file_size) * 3;
             buf[1] = REPLY_STYLE;
             buf[2] = soundbox_tool_dev->packet[2];
@@ -474,7 +474,7 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
             buf[12] = (info.s_prepare_write_file.earse_unit >> 8) & 0xff;
             buf[11] = info.s_prepare_write_file.earse_unit & 0xff;
 
-            /*二次组包添加报头与CRC16并发送*/
+            /*Add header and cr c16 to the secondary packet and send*/
             assemble_package_send_to_pc(buf, buf[0] + 1);
 
             fclose(cfg_fp);
@@ -483,28 +483,28 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
     case ONLINE_SUB_OP_READ_ADDR_RANGE:
         log_info("event_ONLINE_SUB_OP_READ_ADDR_RANGE\n");
 
-        /*要读取的flash物理地址*/
+        /*The flash physical address to be read*/
         info.r_read_addr_range.addr = (soundbox_tool_dev->packet[7] | (soundbox_tool_dev->packet[8] << 8) | \
                                        (soundbox_tool_dev->packet[9] << 16) | (soundbox_tool_dev->packet[10] << 24));
         log_info("reading flash addr:0x%x\n", info.r_read_addr_range.addr);
 
-        /*要读取的大小*/
+        /*size to read*/
         info.r_read_addr_range.size = (soundbox_tool_dev->packet[11] | (soundbox_tool_dev->packet[12] << 8) | \
                                        (soundbox_tool_dev->packet[13] << 16) | (soundbox_tool_dev->packet[14] << 24));
         log_info("reading size = %d\n", info.r_read_addr_range.size);
 
-        /*读取文件内容*/
+        /*Read file contents*/
         buf_temp = (char *)malloc(info.r_read_addr_range.size);
         norflash_read(NULL, (void *)buf_temp, info.r_read_addr_range.size, info.r_read_addr_range.addr);
         /* printf_buf(buf_temp, info.r_read_addr_range.size); */
 
-        /*第一次组包*/
+        /*First time packaging*/
         buf[0] = 1 + 1 + info.r_read_addr_range.size;
         buf[1] = REPLY_STYLE;
         buf[2] = soundbox_tool_dev->packet[2];
         memcpy(buf + 3, buf_temp, info.r_read_addr_range.size);
 
-        /*二次组包添加报头与CRC16并发送*/
+        /*Add header and cr c16 to the secondary packet and send*/
         assemble_package_send_to_pc(buf, buf[0] + 1);
 
         if (buf_temp) {
@@ -514,12 +514,12 @@ int app_soundbox_tool_event_handler(struct soundbox_tool_event *soundbox_tool_de
     case ONLINE_SUB_OP_ERASE_ADDR_RANGE:
         log_info("event_ONLINE_SUB_OP_ERASE_ADDR_RANGE\n");
 
-        /*要擦除的flash物理起始地址*/
+        /*The physical starting address of the flash to be erased*/
         info.r_erase_addr_range.addr = (soundbox_tool_dev->packet[7] | (soundbox_tool_dev->packet[8] << 8) | \
                                         (soundbox_tool_dev->packet[9] << 16) | (soundbox_tool_dev->packet[10] << 24));
         log_info("erasing flash start addr:0x%x\n", info.r_erase_addr_range.addr);
 
-        /*要擦除的大小，会保证按earse_unit对齐，即总是erase_unit的倍数*/
+        /*The size to be erased is guaranteed to be aligned by earse unit, that is, it is always a multiple of erase unit.*/
         info.r_erase_addr_range.size = (soundbox_tool_dev->packet[11] | (soundbox_tool_dev->packet[12] << 8) | \
                                         (soundbox_tool_dev->packet[13] << 16) | (soundbox_tool_dev->packet[14] << 24));
         log_info("erasing size = %d\n", info.r_erase_addr_range.size);
@@ -553,32 +553,32 @@ defualt:
             }
         }
 
-        /*第一次组包*/
+        /*First time packaging*/
         buf[0] = 1 + 1 + sizeof(error_return);
         buf[1] = REPLY_STYLE;
         buf[2] = soundbox_tool_dev->packet[2];
 
-        /*二次组包添加报头与CRC16并发送*/
+        /*Add header and cr c16 to the secondary packet and send*/
         assemble_package_send_to_pc(buf, buf[0] + 1);
         break;
     case ONLINE_SUB_OP_WRITE_ADDR_RANGE:
         log_info("event_ONLINE_SUB_OP_WRITE_ADDR_RANGE\n");
 
-        /*要写入的flash物理起始地址*/
+        /*The physical starting address of the flash to be written*/
         info.r_write_addr_range.addr = (soundbox_tool_dev->packet[7] | (soundbox_tool_dev->packet[8] << 8) | \
                                         (soundbox_tool_dev->packet[9] << 16) | (soundbox_tool_dev->packet[10] << 24));
-        /*要写入的大小*/
+        /*size to write*/
         info.r_write_addr_range.size = (soundbox_tool_dev->packet[11] | (soundbox_tool_dev->packet[12] << 8) | \
                                         (soundbox_tool_dev->packet[13] << 16) | (soundbox_tool_dev->packet[14] << 24));
 
-        /*读取要写入文件的内容*/
+        /*Read the contents of a file to be written*/
         buf_temp = (char *)malloc(info.r_write_addr_range.size);
         memcpy(buf_temp, soundbox_tool_dev->packet + 15, info.r_write_addr_range.size);
         /* printf_buf(buf_temp, info.r_write_addr_range.size); */
 
         sound_box_encode_data_by_user_key(boot_info.chip_id, buf_temp, info.r_write_addr_range.size, info.r_write_addr_range.addr - boot_info.sfc.sfc_base_addr, 0x20);
 
-        /*写入数据*/
+        /*Write data*/
         write_len = norflash_write(NULL, buf_temp, info.r_write_addr_range.size, info.r_write_addr_range.addr);
 
         if (write_len != info.r_write_addr_range.size) {
@@ -588,12 +588,12 @@ defualt:
             memcpy(buf + 3, ok_return, sizeof(ok_return));
         }
 
-        /*第一次组包*/
+        /*First time packaging*/
         buf[0] = 1 + 1 + sizeof(error_return);
         buf[1] = REPLY_STYLE;
         buf[2] = soundbox_tool_dev->packet[2];
 
-        /*二次组包添加报头与CRC16并发送*/
+        /*Add header and cr c16 to the secondary packet and send*/
         assemble_package_send_to_pc(buf, buf[0] + 1);
 
         if (buf_temp) {
@@ -622,7 +622,7 @@ defualt:
         break;
     default:
         log_error("unrecognized command ! ! !\n");
-        /*return ER to pc*/
+        /*return IS two pc*/
         memcpy(buf + 3, er_return, sizeof(er_return));
         buf[0] = 1 + 1 + sizeof(er_return);
         buf[1] = REPLY_STYLE;
@@ -655,7 +655,7 @@ void soundbox_tool_event_to_user(u8 *packet, u32 type, u8 event, u8 size)
     sys_event_notify(&e);
 }
 
-/*不在中断处理 post消息出去*/
+/*No longer interrupt processing, post message is sent out*/
 void app_sound_box_tool_message_deal(u8 *buf, u32 len)
 {
     u8 cmd = buf[8];
@@ -707,7 +707,7 @@ void app_sound_box_tool_message_deal(u8 *buf, u32 len)
     }
 }
 
-/*数据包内容校验与处理*/
+/*Data packet content verification and processing*/
 void online_cfg_tool_data_deal(void *buf, u32 len)
 {
     u8 *data_buf = buf;
@@ -715,26 +715,26 @@ void online_cfg_tool_data_deal(void *buf, u32 len)
 
     /* printf_buf(buf, len); */
 
-    /*DATA前的固定字节包括 (5A AA A5 CRC L T SQ)共8个字节 */
+    /*The fixed bytes before DATA include (5A AA A5 CRC L T SQ), a total of 8 bytes */
     if (len < 8) {
         log_error("Data length is too short, receive an invalid message!\n");
         return;
     }
 
-    /*检查报头 5A AA A5是否正确*/
+    /*Check if header 5A AA A5 is correct*/
     if ((data_buf[0] != 0x5a) || (data_buf[1] != 0xaa) || (data_buf[2] != 0xa5)) {
         log_error("Header check error, receive an invalid message!\n");
         return;
     }
 
-    /*CRC16校验，CRC16校验码位于数据包的buf[3]和buf[4]*/
+    /*Cr c16 check, cr c16 check code is located in buf[3] and buf[4] of the data packet*/
     crc16_data = (data_buf[4] << 8) | data_buf[3];
     if (crc16_data != CRC16(data_buf + 5, len - 5)) {
         log_error("CRC16 check error, receive an invalid message!\n");
         return;
     }
 
-    /*数据进行处理*/
+    /*data processing*/
     app_sound_box_tool_message_deal(buf, len);
 }
 

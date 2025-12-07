@@ -23,7 +23,7 @@ void fm_emitter_enter_ui_menu(void)
     tmp_fmtx_fre = fm_emitter_manage_get_fre();
 
     if (ui_get_app_menu(GRT_CUR_MENU) == MENU_FM_SET_FRE) {
-        UI_REFLASH_WINDOW(true);//刷新主页
+        UI_REFLASH_WINDOW(true);//Refresh homepage
         printf("fm menu exit !\n");
     } else if (ui_get_app_menu(GRT_CUR_MENU) == MENU_MAIN) {
         printf("fm menu in !\n");

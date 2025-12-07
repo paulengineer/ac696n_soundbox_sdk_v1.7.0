@@ -7,8 +7,8 @@
 typedef int (*version_t)(int);
 
 
-//定义模块的版本号，由主版本号和次版本号组成
-//如果两个模块的主版本号相同即表示兼容
+//Define the version number of the module, consisting of a major version number and a minor version number
+//If the major version numbers of two modules are the same, they are compatible.
 #define VERSION(major, minor) 		(((major)<<8) | (minor))
 
 #define MAJOR(v)    ((v) >> 16)
@@ -71,14 +71,14 @@ typedef int (*version_t)(int);
             while(1); \
         } \
 	} while(0)
-/*-------------------上面的宏请勿调用------------------------------------*/
+/*Please do not call the above macro*/
 
 
 
 
 
 
-//定义当前模块的版本检测函数
+//Define the version detection function of the current module
 #define MODULE_VERSION_EXPORT(module, version) \
 	__MODULE_VERSION_EXPORT(module, version)
 
@@ -91,7 +91,7 @@ typedef int (*version_t)(int);
 #define MODULE_VERSION_EXPORT_END(module, version) \
 	__MODULE_VERSION_EXPORT_END(module, version)
 
-//以下3个宏定义当前模块依赖的其它模块列表
+//The following 3 macros define a list of other modules that the current module depends on
 #define MODULE_DEPEND_BEGIN() \
 	_MODULE_DEPEND_BEGIN(THIS_MODULE)
 
@@ -107,7 +107,7 @@ typedef int (*version_t)(int);
     __VERSION_CHECK(module, version)
 
 
-//通过调用版本检测函数使的模块的代码能够被链接
+//Enable the module's code to be linked by calling the version detection function
 #define  load_module(module) \
 	({ \
 	 	int ret; \
