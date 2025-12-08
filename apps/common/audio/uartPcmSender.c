@@ -12,7 +12,7 @@
 #define PCM_UART1_RX_PORT			-1
 #define PCM_UART1_BAUDRATE			2000000		/*The data export baud rate does not need to be modified, it remains the same as the receiving end setting.*/
 
-#if ((TCFG_UART0_ENABLE == ENABLE_THIS_MOUDLE) && (PCM_UART1_TX_PORT == TCFG_UART0_TX_PORT))
+#if ((TCFG_UART0_ENABLE == ENABLE_THIS_MODULE) && (PCM_UART1_TX_PORT == TCFG_UART0_TX_PORT))
 //Io port configuration conflict, please check and modify
 #error "PCM_UART1_TX_PORT conflict with TCFG_UART0_TX_PORT"
 #endif/*Pcm uar t1 tx port*/

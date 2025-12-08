@@ -11,8 +11,8 @@
 //*********************************************************************************//
 //                                 Configuration starts //
 //*********************************************************************************//
-#define ENABLE_THIS_MOUDLE					1
-#define DISABLE_THIS_MOUDLE					0
+#define ENABLE_THIS_MODULE					1
+#define DISABLE_THIS_MODULE					0
 
 #define ENABLE								1
 #define DISABLE								0
@@ -42,7 +42,7 @@
 //*********************************************************************************//
 //                                 UART configuration //
 //*********************************************************************************//
-#define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //Serial port printing module enable
+#define TCFG_UART0_ENABLE					ENABLE_THIS_MODULE                     //Serial port printing module enable
 #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //Serial port receiving pin configuration (no config port can be selected for printing)
 
 #if 1
@@ -74,7 +74,7 @@
 //*********************************************************************************//
 //                                 Hardware SPI configuration //
 //*********************************************************************************//
-#define	TCFG_HW_SPI1_ENABLE		ENABLE_THIS_MOUDLE
+#define	TCFG_HW_SPI1_ENABLE		ENABLE_THIS_MODULE
 //A group IO: DI: PB2 DO: PB1 CLK: PB0
 //B group IO: DI: PC3 DO: PC5 CLK: PC4
 #define TCFG_HW_SPI1_PORT		'A'
@@ -82,7 +82,7 @@
 #define TCFG_HW_SPI1_MODE		SPI_MODE_BIDIR_1BIT
 #define TCFG_HW_SPI1_ROLE		SPI_ROLE_MASTER
 
-#define	TCFG_HW_SPI2_ENABLE		ENABLE_THIS_MOUDLE
+#define	TCFG_HW_SPI2_ENABLE		ENABLE_THIS_MODULE
 //A组I: DI: PB8 C: PB10 CLK: PB9
 //B组I: DI: PA13 C: DM CLK: DP
 #define TCFG_HW_SPI2_PORT		'A'
@@ -93,7 +93,7 @@
 //*********************************************************************************//
 //                                 FLASH configuration //
 //*********************************************************************************//
-#define TCFG_NORFLASH_DEV_ENABLE			DISABLE_THIS_MOUDLE //Need to close s d0
+#define TCFG_NORFLASH_DEV_ENABLE			DISABLE_THIS_MODULE //Need to close s d0
 #define TCFG_FLASH_DEV_SPI_HW_NUM			1// 1: SPI1    2: SPI2
 #define TCFG_FLASH_DEV_SPI_CS_PORT	    	IO_PORTA_03
 
@@ -102,7 +102,7 @@
 //                                  Charging parameter configuration //
 //*********************************************************************************//
 //Does it support chip built-in charging?
-#define TCFG_CHARGE_ENABLE					ENABLE_THIS_MOUDLE
+#define TCFG_CHARGE_ENABLE					ENABLE_THIS_MODULE
 //Whether to support power-on charging
 #define TCFG_CHARGE_POWERON_ENABLE			ENABLE
 //Does it support the automatic power-on function when unplugging and charging?
@@ -126,7 +126,7 @@
 //Group A IO: CMD:PC4 CLK:PC5 DAT0:PC3 //Group D IO: CMD:PB2 CLK:PB0 DAT0:PB3
 //Group B IO: CMD:PB6 CLK:PB7 DAT0:PB5 //Group E IO: CMD:PA4 CLK:PC5 DAT0:DM
 //Group C IO: CMD:PA4 CLK:PA2 DAT0:PA3 //Group F IO: CMD:PB6 CLK:PB7 DAT0:PB4
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						ENABLE_THIS_MODULE
 #define TCFG_SD0_PORTS						'A'
 #define TCFG_SD0_DAT_MODE					1//A c696x does not support 4-wire mode
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
@@ -134,7 +134,7 @@
 #define TCFG_SD0_DET_IO_LEVEL				0//IO check, 0: Low level detects card. 1: High level (external power supply) card detected. 2: High level (SD card power supply) card detected.
 #define TCFG_SD0_CLK						(3000000*2L)
 
-#define TCFG_SD0_SD1_USE_THE_SAME_HW	    DISABLE_THIS_MOUDLE
+#define TCFG_SD0_SD1_USE_THE_SAME_HW	    DISABLE_THIS_MODULE
 #if TCFG_SD0_SD1_USE_THE_SAME_HW
 #define TCFG_SD1_ENABLE						1
 #else
@@ -151,7 +151,7 @@
 //                                 USB configuration //
 //*********************************************************************************//
 #define TCFG_PC_ENABLE						TCFG_APP_PC_EN//PC module enable
-#define TCFG_UDISK_ENABLE					ENABLE_THIS_MOUDLE//U disk module enable
+#define TCFG_UDISK_ENABLE					ENABLE_THIS_MODULE//U disk module enable
 #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
 
 #include "usb_std_class_def.h"
@@ -186,7 +186,7 @@
 //*********************************************************************************//
 //                                 fat_FLASH configuration //
 //*********************************************************************************//
-#define TCFG_CODE_FLASH_ENABLE				DISABLE_THIS_MOUDLE
+#define TCFG_CODE_FLASH_ENABLE				DISABLE_THIS_MODULE
 
 #define FLASH_INSIDE_REC_ENABLE             0
 
@@ -218,7 +218,7 @@
 //*********************************************************************************//
 //                                 iokey configuration //
 //*********************************************************************************//
-#define TCFG_IOKEY_ENABLE					DISABLE_THIS_MOUDLE //Whether to enable io button
+#define TCFG_IOKEY_ENABLE					DISABLE_THIS_MODULE //Whether to enable io button
 
 #define TCFG_IOKEY_POWER_CONNECT_WAY		ONE_PORT_TO_LOW    //One end of the button is connected to low level and the other end is connected to io
 
@@ -233,13 +233,13 @@
 //*********************************************************************************//
 //                                 adkey configuration //
 //*********************************************************************************//
-#define TCFG_ADKEY_ENABLE                   ENABLE_THIS_MOUDLE//Whether to enable the ad button
-#define TCFG_ADKEY_LED_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY and LED IO are multiplexed, and LED can only be set to blue light display.
-#define TCFG_ADKEY_IR_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY and infrared IO multiplexing
-#define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MOUDLE	//ADKEY and LED SPI IO multiplexing
+#define TCFG_ADKEY_ENABLE                   ENABLE_THIS_MODULE//Whether to enable the ad button
+#define TCFG_ADKEY_LED_IO_REUSE				DISABLE_THIS_MODULE	//ADKEY and LED IO are multiplexed, and LED can only be set to blue light display.
+#define TCFG_ADKEY_IR_IO_REUSE				DISABLE_THIS_MODULE	//ADKEY and infrared IO multiplexing
+#define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MODULE	//ADKEY and LED SPI IO multiplexing
 #define TCFG_ADKEY_PORT                     IO_PORTB_06         //Ad button port (you need to pay attention to whether the selected io port supports ad function)
 #define TCFG_ADKEY_AD_CHANNEL               AD_CH_PB6
-#define TCFG_ADKEY_EXTERN_UP_ENABLE         ENABLE_THIS_MOUDLE //Whether to use external pull-up
+#define TCFG_ADKEY_EXTERN_UP_ENABLE         ENABLE_THIS_MODULE //Whether to use external pull-up
 
 #if 1
 #if TCFG_ADKEY_EXTERN_UP_ENABLE
@@ -303,14 +303,14 @@
 //*********************************************************************************//
 //                                 irkey configuration //
 //*********************************************************************************//
-#define TCFG_IRKEY_ENABLE                   DISABLE_THIS_MOUDLE//Whether to enable the ir button
+#define TCFG_IRKEY_ENABLE                   DISABLE_THIS_MODULE//Whether to enable the ir button
 #define TCFG_IRKEY_PORT                     IO_PORTA_02        //Ir key port
 
 //*********************************************************************************//
 //                             tocuh key configuration (not supported) //
 //*********************************************************************************//
-//#define TCFG_TOUCH_KEY_ENABLE ENABLE_THIS_MOUDLE //Whether to enable touch keys
-#define TCFG_TOUCH_KEY_ENABLE 				DISABLE_THIS_MOUDLE 		//Whether to enable touch buttons
+//#define TCFG_TOUCH_KEY_ENABLE ENABLE_THIS_MODULE //Whether to enable touch keys
+#define TCFG_TOUCH_KEY_ENABLE 				DISABLE_THIS_MODULE 		//Whether to enable touch buttons
 
 /* Touch key counting reference clock selection, the higher the frequency, the higher the accuracy
 **Optional parameters:
@@ -336,7 +336,7 @@
 //*********************************************************************************//
 //                            ctmu tocuh key configuration (not supported) //
 //*********************************************************************************//
-#define TCFG_CTMU_TOUCH_KEY_ENABLE              DISABLE_THIS_MOUDLE             //Whether to enable CTMU touch buttons
+#define TCFG_CTMU_TOUCH_KEY_ENABLE              DISABLE_THIS_MODULE             //Whether to enable CTMU touch buttons
 //key0 configuration
 #define TCFG_CTMU_TOUCH_KEY0_PORT 				IO_PORTB_06  //Touch key key0 IO configuration
 #define TCFG_CTMU_TOUCH_KEY0_VALUE 				0 		 	 //Touch key key0 key value
@@ -348,7 +348,7 @@
 //*********************************************************************************//
 //                                 rdec_key configuration //
 //*********************************************************************************//
-#define TCFG_RDEC_KEY_ENABLE					DISABLE_THIS_MOUDLE //Whether to enable the RDEC button
+#define TCFG_RDEC_KEY_ENABLE					DISABLE_THIS_MODULE //Whether to enable the RDEC button
 //RDEC0 configuration
 #define TCFG_RDEC0_ECODE1_PORT					IO_PORTA_03
 #define TCFG_RDEC0_ECODE2_PORT					IO_PORTA_04
@@ -370,7 +370,7 @@
 //*********************************************************************************//
 //                                 Audio configuration //
 //*********************************************************************************//
-#define TCFG_AUDIO_ADC_ENABLE				ENABLE_THIS_MOUDLE
+#define TCFG_AUDIO_ADC_ENABLE				ENABLE_THIS_MODULE
 //Mic has only one channel, and the right channel is always selected.
 #define TCFG_AUDIO_ADC_MIC_CHA				LADC_CH_MIC_R
 /*MIC LDO current gear setting:
@@ -381,7 +381,7 @@
 #define TCFG_AUDIO_ADC_LINE_CHA0			LADC_LINE1_MASK
 #define TCFG_AUDIO_ADC_LINE_CHA1			LADC_CH_LINE0_L
 
-#define TCFG_AUDIO_DAC_ENABLE				ENABLE_THIS_MOUDLE
+#define TCFG_AUDIO_DAC_ENABLE				ENABLE_THIS_MODULE
 #define TCFG_AUDIO_DAC_LDO_SEL				1
 /*
 DACVDD voltage setting (to be determined according to the specific hardware connection method):
@@ -445,9 +445,9 @@ Connection method on DAC hardware, optional configuration:
  *(1) To enable the capacitor-saving mic, you must first support the module: TCFG_SUPPORT_MIC_CAPLESS
  *(2) This module can only be enabled if it supports this module: TCFG_MIC_CAPLESS_ENABLE
  */
-#define TCFG_SUPPORT_MIC_CAPLESS			ENABLE_THIS_MOUDLE
+#define TCFG_SUPPORT_MIC_CAPLESS			ENABLE_THIS_MODULE
 //Capacitor saving mic enable
-#define TCFG_MIC_CAPLESS_ENABLE				DISABLE_THIS_MOUDLE
+#define TCFG_MIC_CAPLESS_ENABLE				DISABLE_THIS_MODULE
 //Audio effects code link management
 #define AUDIO_EFFECTS_DRC_AT_RAM			0
 #define AUDIO_EFFECTS_REVERB_AT_RAM			0
@@ -463,7 +463,7 @@ Connection method on DAC hardware, optional configuration:
 //*********************************************************************************//
 //                                  Charging box configuration (not supported) //
 //*********************************************************************************//
-#define TCFG_CHARGESTORE_ENABLE				DISABLE_THIS_MOUDLE       //Whether to support smart recharge warehouse
+#define TCFG_CHARGESTORE_ENABLE				DISABLE_THIS_MODULE       //Whether to support smart recharge warehouse
 #define TCFG_TEST_BOX_ENABLE			    0
 #define TCFG_CHARGESTORE_PORT				IO_PORTA_02               //The io port for communication between the headset and the charging station
 #define TCFG_CHARGESTORE_UART_ID			IRQ_UART1_IDX             //Serial number used for communication
@@ -480,13 +480,13 @@ Connection method on DAC hardware, optional configuration:
 //******************************************************************************
 #if TCFG_ADKEY_LED_IO_REUSE
 //Turn on ADKEY and LED IO multiplexing function, LED uses ADKEY_IO
-#define TCFG_PWMLED_ENABLE					DISABLE_THIS_MOUDLE			//Whether to support PMW LED push light module
+#define TCFG_PWMLED_ENABLE					DISABLE_THIS_MODULE			//Whether to support PMW LED push light module
 #define TCFG_PWMLED_IOMODE					LED_ONE_IO_MODE				//Led mode, single io or two io push lights
 #define TCFG_PWMLED_PIN						TCFG_ADKEY_PORT						//io port used by Led
 
 #else
 
-#define TCFG_PWMLED_ENABLE					DISABLE_THIS_MOUDLE			//Whether to support PMW LED push light module
+#define TCFG_PWMLED_ENABLE					DISABLE_THIS_MODULE			//Whether to support PMW LED push light module
 #define TCFG_PWMLED_IOMODE					LED_ONE_IO_MODE				//Led mode, single io or two io push lights
 #define TCFG_PWMLED_PIN						IO_PORTB_06					//io port used by Led
 
@@ -494,14 +494,14 @@ Connection method on DAC hardware, optional configuration:
 //*********************************************************************************//
 //                                  UI configuration //
 //*********************************************************************************//
-// #define TCFG_UI_ENABLE ENABLE_THIS_MOUDLE //UI master switch
-#define TCFG_UI_ENABLE 						DISABLE_THIS_MOUDLE 	//Ui master switch
+// #define TCFG_UI_ENABLE ENABLE_THIS_MODULE //UI master switch
+#define TCFG_UI_ENABLE 						DISABLE_THIS_MODULE 	//Ui master switch
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
-#define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI uses LED7 display
-// #define TCFG_UI_LCD_SEG3X9_ENABLE ENABLE_THIS_MOUDLE //UI uses LCD segment code screen display
-// #define TCFG_LCD_ST7735S_ENABLE ENABLE_THIS_MOUDLE
-// #define TCFG_LCD_ST7789VW_ENABLE ENABLE_THIS_MOUDLE
-#define TCFG_SPI_LCD_ENABLE                 DISABLE_THIS_MOUDLE //spi lcd switch
+#define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MODULE 	//UI uses LED7 display
+// #define TCFG_UI_LCD_SEG3X9_ENABLE ENABLE_THIS_MODULE //UI uses LCD segment code screen display
+// #define TCFG_LCD_ST7735S_ENABLE ENABLE_THIS_MODULE
+// #define TCFG_LCD_ST7789VW_ENABLE ENABLE_THIS_MODULE
+#define TCFG_SPI_LCD_ENABLE                 DISABLE_THIS_MODULE //spi lcd switch
 #define TCFG_TFT_LCD_DEV_SPI_HW_NUM			 1// 1: SPI1 2: SPI2 Configure the SPI port selected by LCD
 
 //*********************************************************************************//
@@ -867,7 +867,7 @@ Connection method on DAC hardware, optional configuration:
 //*********************************************************************************//
 //                                  fm emitter configuration (not supported) //
 //*********************************************************************************//
-#define TCFG_APP_FM_EMITTER_EN                  DISABLE_THIS_MOUDLE
+#define TCFG_APP_FM_EMITTER_EN                  DISABLE_THIS_MODULE
 #define TCFG_FM_EMITTER_INSIDE_ENABLE			DISABLE
 #define TCFG_FM_EMITTER_AC3433_ENABLE			DISABLE
 #define TCFG_FM_EMITTER_QN8007_ENABLE			DISABLE
@@ -894,7 +894,7 @@ Connection method on DAC hardware, optional configuration:
 //*************************************************************************************************//
 //                                  IIS deployment //
 //*************************************************************************************************//
-#define TCFG_IIS_ENABLE                       DISABLE_THIS_MOUDLE
+#define TCFG_IIS_ENABLE                       DISABLE_THIS_MODULE
 #define TCFG_IIS_OUTPUT_EN                    ENABLE //
 #define TCFG_IIS_OUTPUT_PORT                  (0) // 0:portA  1:portB
 #define TCFG_IIS_OUTPUT_CH_NUM                1 //0:mono,1:stereo

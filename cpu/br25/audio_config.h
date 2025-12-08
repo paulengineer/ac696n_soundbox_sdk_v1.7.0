@@ -20,7 +20,7 @@
 //                               USB Audio configuration //
 //*********************************************************************************//
 /*Whether the usb mic data has gone through CVP, including the echo cancellation (AEC), non-linear echo suppression (NLP), and noise reduction (ANS) modules*/
-#define TCFG_USB_MIC_CVP_ENABLE		                DISABLE_THIS_MOUDLE
+#define TCFG_USB_MIC_CVP_ENABLE		                DISABLE_THIS_MODULE
 #define TCFG_USB_MIC_CVP_MODE		                (ANS_EN | NLP_EN)
 
 /*

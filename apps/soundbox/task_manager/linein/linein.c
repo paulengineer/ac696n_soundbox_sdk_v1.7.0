@@ -92,7 +92,7 @@ int linein_device_event_handler(struct sys_event *event)
 static int linein_key_event_filter_before()
 {
 #if TCFG_UI_ENABLE
-#if (TCFG_APP_FM_EMITTER_EN == ENABLE_THIS_MOUDLE)
+#if (TCFG_APP_FM_EMITTER_EN == ENABLE_THIS_MODULE)
     if (ui_get_app_menu(GRT_CUR_MENU) == MENU_FM_SET_FRE) {
         return false;
     }
