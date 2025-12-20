@@ -18,12 +18,12 @@ static void *update_fp = NULL;
 //=============================================================//
 //                  Plug-in NorFlash upgrade V2 version //
 /* APP NorFlash upgrade model (APP_NORFLASH_UFW_UPDATA)
-  ________              ________             ________
- |        |            |        |           |        |
- |        |        (1) |        |       (2) |        |
- |    APP | ---------> |NorFlash| --------> |  CHIP  |
- |        | nor_update.ufw | | nor_update.ufw | |
- |________|            |________|           |________|
+  ________                  ________                  ________
+ |        |                |        |                |        |
+ |        |     (1)        |        |    (2)         |        |
+ |   APP  | --------->     |NorFlash|   -------->    |  CHIP  |
+ |        | nor_update.ufw |        | nor_update.ufw |        |
+ |________|                |________|                |________|
 
 NOTE:
  About the process (1): This process is to obtain the upgrade file (nor_update.ufw) from the remote end and write it to a certain location in the external flash. The nor_update.ufw file needs to be physically and continuously stored in the external flash. Note that this process is completed by the user in the ota defined by himself, and is not included in this file process and needs to be developed by the user himself;

@@ -231,19 +231,19 @@ void max_init_read_test()
     JL_PORTA->PU |= (BIT(_portio));
 
     if (max30102_init(&max30102_iic_info_test)) {
-        log_info("max30102 init ok!******************************\n");
+        log_info("max30102 init ok!***************************\n");
         wdt_clear();
     } else {
-        log_error("max30102 init fail!******************************\n");
+        log_error("max30102 init fail!***************************\n");
     }
-    log_info("max30102 read data test end!******************************\n");
+    log_info("max30102 read data test end!***************************\n");
 }
 
 //The sensor is affected by ambient light, try to avoid ambient light interference
 //Algorithm 1: Not stable enough, worse than Algorithm 2
 void cal_heart_sp02_data_test1()
 {
-    u8ii = 50;
+    u8 ii = 50;
     u16 i = 0;
     int data_spo2 = 0, data_heart_rate = 0;
     int spo2_avg = 0, heart_rate_avg = 0;
@@ -258,11 +258,11 @@ void cal_heart_sp02_data_test1()
     }
     log_info("max30102 calculate heartrate data test!***************************");
     while (ii--) {
-        for (i = MAX30102_BUFFER_LEN /5; i < MAX30102_BUFFER_LEN; i++) {
-            max30102_red_buf[i -MAX30102_BUFFER_LEN /5] = max30102_red_buf[i];
-            max30102_ir_buf[i -MAX30102_BUFFER_LEN /5] = max30102_ir_buf[i];
+        for (i = MAX30102_BUFFER_LEN / 5; i < MAX30102_BUFFER_LEN; i++) {
+            max30102_red_buf[i - MAX30102_BUFFER_LEN / 5] = max30102_red_buf[i];
+            max30102_ir_buf[i - MAX30102_BUFFER_LEN / 5] = max30102_ir_buf[i];
         }
-        for (i = MAX30102_BUFFER_LEN /5 *4; i < MAX30102_BUFFER_LEN; i++) {
+        for (i = MAX30102_BUFFER_LEN / 5 * 4; i < MAX30102_BUFFER_LEN; i++) {
             while (JL_PORTA->IN & BIT(_portio));
             max30102_read_fifo(max30102_red_buf + i, max30102_ir_buf + i);
             wdt_clear();
@@ -304,7 +304,7 @@ void sanwai_show(u32 redbuf, u32 irbuf, u32 hr)
 //Algorithm 2:
 void cal_heart_sp02_data_test2()
 {
-    unsigned int i = 60, HR = 0;
+    unsigned  int i = 60, HR = 0;
     u16 j = 0;
     double spo2_data;
     int spo2_avg = 0, heart_rate_avg = 0;

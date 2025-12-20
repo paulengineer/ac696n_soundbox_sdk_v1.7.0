@@ -7,11 +7,11 @@
     *If you use this demo when there are few system tasks, you need to turn off low power consumption (#define TCFG_LOWPOWER_LOWPOWER_SEL 0//SLEEP_EN). Otherwise, when the task is called semaphore pend by the serial port receiving function, the CPU will sleep, and serial port interrupts and DMA reception will miss data or incorrect data.
 */
 
-#define UART_DEV_USAGE_TEST_SEL 2 //uart_dev.c api interface usage method selection
+#define UART_DEV_USAGE_TEST_SEL         2       //uart_dev.c api interface usage method selection
 //  Select 1. The serial port interrupt callback function pushes the event, and the event response function receives the serial port data.
 //  Option 2: Receive serial port data by task
 
-#define UART_DEV_TEST_MULTI_BYTE 1 //uart_dev.c Read and write multiple bytes api /Read and write 1 byte api selection
+#define UART_DEV_TEST_MULTI_BYTE        1       //uart_dev.c Read and write multiple bytes api /Read and write 1 byte api selection
 
 static u8 uart_cbuf[512] __attribute__((aligned(4)));
 static u8 uart_rxbuf[512] __attribute__((aligned(4)));
@@ -19,17 +19,17 @@ static u8 uart_rxbuf[512] __attribute__((aligned(4)));
 static void my_put_u8hex(u8 dat)
 {
     u8 tmp;
-    tmp = dat /16;
+    tmp = dat / 16;
     if (tmp < 10) {
         putchar(tmp + '0');
     } else {
-        putchar(tmp -10 + 'A');
+        putchar(tmp - 10 + 'A');
     }
     tmp = dat % 16;
     if (tmp < 10) {
         putchar(tmp + '0');
     } else {
-        putchar(tmp -10 + 'A');
+        putchar(tmp - 10 + 'A');
     }
     putchar(0x20);
 }

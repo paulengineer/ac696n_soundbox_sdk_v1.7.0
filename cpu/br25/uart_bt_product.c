@@ -22,17 +22,17 @@ void bt_product_test_uart(u8 *data, u16 len);
 static void my_put_u8hex(u8 dat)
 {
     u8 tmp;
-    tmp = dat /16;
+    tmp = dat / 16;
     if (tmp < 10) {
         putchar(tmp + '0');
     } else {
-        putchar(tmp -10 + 'A');
+        putchar(tmp - 10 + 'A');
     }
     tmp = dat % 16;
     if (tmp < 10) {
         putchar(tmp + '0');
     } else {
-        putchar(tmp -10 + 'A');
+        putchar(tmp - 10 + 'A');
     }
     putchar(0x20);
 }

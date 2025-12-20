@@ -36,7 +36,7 @@ void vol_sys_tab_init(void)
             vol_sys_tab[i] = max_vol;
         }
     } else {
-        u8 j = max_vol -16;
+        u8 j = max_vol - 16;
         u8 k = 1;
         for (i = 1; i <= max_vol; i++) {
             /*g_printf("i=%d j=%d k=%d",i,j,k); */

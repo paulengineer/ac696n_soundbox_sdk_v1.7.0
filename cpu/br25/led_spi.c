@@ -157,7 +157,7 @@ void led_spi_test(void)
 #if 1
         led_spi_send_rgbbuf(spi_dat_buf, 2);        //The waiting method is recommended when the amount of data to be sent is small.
 #else
-        led_spi_send_rgbbuf_isr(spi_dat_buf, 2); //Interrupt method is recommended when the amount of data sent is large.
+        led_spi_send_rgbbuf_isr(spi_dat_buf, 2);    //Interrupt method is recommended when the amount of data sent is large.
 #endif
         os_time_dly(2);
         wdt_clear();

@@ -446,7 +446,7 @@ extern const int config_filter_coeff_limit_zero;
 
 #if 0
 static const struct eq_seg_info your_audio_out_eq_tab[] = {
-    {0, EQ_IIR_TYPE_BAND_PASS, 125, 0 << 20, (int)(0.7f *(1 << 24))},
+    {0, EQ_IIR_TYPE_BAND_PASS, 125,   0 << 20, (int)(0.7f * (1 << 24))},
     {1, EQ_IIR_TYPE_BAND_PASS, 12000, 0 << 20, (int)(0.3f *(1 << 24))},
 };
 float your_eq_coeff_tab[2][5];
@@ -489,7 +489,7 @@ int audio_eq_get_filter_info_demo(void *_eq, int sr, struct audio_eq_filter_info
     }
     local_irq_enable();
     info->L_coeff = info->R_coeff = (void *)your_eq_coeff_tab;//Coefficient pointer assignment
-    info->L_gain = info->R_gain = 0; //Fill in the total gain, user can modify it (-20~20db)
+    info->L_gain = info->R_gain = 0;//Fill in the total gain, user can modify it (-20~20db)
     info->nsection = nsection;//Number of eq sections, fill in according to the coefficient table provided, the example is 2
 
 #endif
@@ -497,7 +497,7 @@ int audio_eq_get_filter_info_demo(void *_eq, int sr, struct audio_eq_filter_info
 }
 
 struct drc_ch drc_fliter = {0};
-#define your_threshold (0)
+#define your_threshold  (0)
 /*------------------------------------------------------------------------------------------*/
 /**@brief Custom limiter coefficient callback
    @param *drc: handle
@@ -509,10 +509,10 @@ struct drc_ch drc_fliter = {0};
 int drc_get_filter_info_demo(void *drc, struct audio_drc_filter_info *info)
 {
     int th = your_threshold;//-60 ~0db
-    int threshold = round(pow(10.0, th /20.0) *32768); //0db:32768, -60db:33
+    int threshold = round(pow(10.0, th / 20.0) * 32768); // 0db:32768, -60db:33
 
     drc_fliter.nband = 1;
-    drc_filter.type = 1;
+    drc_fliter.type = 1;
     drc_fliter._p.limiter[0].attacktime = 5;
     drc_fliter._p.limiter[0].releasetime = 300;
     drc_fliter._p.limiter[0].threshold[0] = threshold;
@@ -525,8 +525,8 @@ int drc_get_filter_info_demo(void *drc, struct audio_drc_filter_info *info)
 
 //Modify the custom mode eq coefficient table and update the coefficients to eq method
 // These two macros in the board header file are assigned 0
-#define TCFG_EQ_ONLINE_ENABLE 0 //Support online EQ debugging,
-#define TCFG_USE_EQ_FILE 0 //Offline eq uses configuration file or default coefficient table 1: Use file 0 Use default coefficient table
+#define TCFG_EQ_ONLINE_ENABLE               0     //Support online EQ debugging,
+#define TCFG_USE_EQ_FILE                    0    //Offline eq uses configuration file or default coefficient table 1: Use file 0 Use default coefficient table
 
 
 // Implement the following connection functions in sdk

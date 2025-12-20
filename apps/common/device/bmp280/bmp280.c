@@ -384,7 +384,7 @@ void bmp280_init_read_test()
             bmp280_altitude = bmp280_get_altitude(bmp_temperature, bmp_pressure);
 #if USE_FIXED_POINT_COMPENSATE  //Use fixed point compensation
 
-            log_info("bmp280 fixed Pressure %ld.%02dpa,temperature:%d.%02dc,alti:%d.%02dm\n", bmp_pressure /100, bmp_pressure % 100, bmp_temperature /100, bmp_temperature % 100, (s32)bmp280_altitude, (u32)((s32)(bmp280_altitude *100) % 100));
+            log_info("bmp280 fixed Pressure %ld.%02dpa,temperature:%d.%02dc,alti:%d.%02dm\n", bmp_pressure / 100, bmp_pressure % 100, bmp_temperature / 100, bmp_temperature % 100, (s32)bmp280_altitude, (u32)((s32)(bmp280_altitude * 100) % 100));
 #else          //Use floating point compensation
 
             log_info("bmp280 float Pressure %d.%02dpa,temperature:%d.%02dc,alti:%d.%02dm\n", (s32)bmp_pressure, (s32)(bmp_pressure *100) % 100, (s32)bmp_temperature, (s32)(bmp_temperature *100) % 100, (s32)bmp280_altitude, (u32)((s32)(bmp280_altitude *100) % 100));

@@ -57,17 +57,17 @@ static spi_dev spi2_hdl = 2;
 static void my_put_u8hex(u8 b)
 {
     u8 dat;
-    dat = b /16;
+    dat = b / 16;
     if (dat >= 0 && dat <= 9) {
         putchar('0' + dat);
     } else {
-        putchar('A' + dat -10);
+        putchar('A' + dat - 10);
     }
     dat = b % 16;
     if (dat >= 0 && dat <= 9) {
         putchar('0' + dat);
     } else {
-        putchar('A' + dat -10);
+        putchar('A' + dat - 10);
     }
     putchar(' ');
 }
@@ -102,7 +102,7 @@ static void spi2_isr()
     }
 }
 
-#if 1 //Only for spi demo, please put the formal project in the board_xxx.c file
+#if 1  //Only for spi demo, please put the formal project in the board_xxx.c file
 /*const struct spi_platform_data spi0_p_data = { */
 /*.port = 'A', */
 /*.mode = SPI_MODE_BIDIR_1BIT, */

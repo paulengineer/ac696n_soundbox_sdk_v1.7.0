@@ -157,10 +157,10 @@ void bt_fix_fre_api(u8 fre)
    @return
    @note During mass production, send the set parameters through the serial port, and set the parameters for sending and receiving.
 
-   Turn off fixed frequency receiving and transmitting test
+   Turn off fixed frequency receiving and transmitting test:
 	void link_fix_txrx_disable();
 
-	Update receiving results
+	Update receiving results:
 	void bt_updata_fix_rx_result()
 
 struct link_fix_rx_result {
@@ -218,20 +218,20 @@ extern void ble_fix_fre_api();
 
 #if 0
 #include"asm/uart_dev.h"
-#define UART_HEAD 0x12345678
+#define  UART_HEAD  0x12345678
 
 
-#define GET_BT_ADDR 0x01 //Get the Bluetooth address of the small machine
-#define SET_BT_ADDR 0x02 //Set the Bluetooth address of the small machine
-#define SET_DUT 0x03 //Set the small computer into dut mode, which can be linked to the instrument to test performance
-#define SET_BREDR_FRE 0x04 //Set the small machine to enter bredr fixed frequency
-#define SET_BLE_FRE 0x05 //Set the small machine to enter BLE fixed frequency
-#define SAVE_OFFSET 0x06 //Update and save the frequency offset of the small computer. Make sure that the tested frequency offset has no problem and can be saved.
-#define UPDATA_OFFSET 0x07 //Update frequency offset of small machine
-#define SET_RESET 0x08 //Small computer reset
+#define  GET_BT_ADDR     0x01 //Get the Bluetooth address of the small machine
+#define  SET_BT_ADDR     0x02 //Set the Bluetooth address of the small machine
+#define  SET_DUT         0x03 //Set the small computer into dut mode, which can be linked to the instrument to test performance
+#define  SET_BREDR_FRE   0x04 //Set the small machine to enter bredr fixed frequency
+#define  SET_BLE_FRE     0x05 //Set the small machine to enter BLE fixed frequency
+#define  SAVE_OFFSET     0x06 //Update and save the frequency offset of the small computer. Make sure that the tested frequency offset has no problem and can be saved.
+#define  UPDATA_OFFSET   0x07 //Update frequency offset of small machine
+#define  SET_RESET       0x08 //Small computer reset
 
 
-static uart_bus_t *product_uart_bus;
+static  uart_bus_t *product_uart_bus;
 void set_bt_uart_bus(uart_bus_t *uart_bus)
 {
     product_uart_bus = uart_bus;
@@ -281,8 +281,8 @@ void bt_product_set_addr(u8 cmd, u8 *addr)
 ////Set the address again, and then restart search discovery, etc.
     bt_update_mac_addr(addr);
 #if TCFG_USER_TWS_ENABLE
-    extern void tws_cancle_all_noconn();
-    tws_cancle_all_noconn();
+    extern 	void tws_cancle_all_noconn();
+    tws_cancle_all_noconn() ;
 #else
     sys_timer_del(app_var.auto_stop_page_scan_timer);
     extern void bredr_close_all_scan();

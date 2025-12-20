@@ -223,7 +223,7 @@ const struct ladc_port ladc_list[] = {
 struct adc_platform_data adc_data = {
 	.mic_channel    = TCFG_AUDIO_ADC_MIC_CHA,                   //MIC channel selection. For 693x, the MIC has only one channel. The right channel is fixedly selected.
 /*MIC LDO current gear setting:
-    0:0.625ua 1:1.25ua 2:1.875ua 3:2.5ua*/
+    0:0.625ua    1:1.25ua    2:1.875ua    3:2.5ua*/
 	.mic_ldo_isel   = TCFG_AUDIO_ADC_LDO_SEL,
 /*Whether the MIC requires a DC blocking capacitor:
     0: Do not save capacitor 1: Save capacitor */
@@ -234,7 +234,7 @@ struct adc_platform_data adc_data = {
 	10:3.91K 9:4.41K 8:5.0K 7:5.6K 6:6K 5:6.5K 4:7K 3:7.6K 2:8.0K 1:8.5K */
     .mic_bias_res   = 16,
 /*The MIC LDO voltage level setting will also affect the MIC bias voltage.
-    0:2.3v 1:2.5v 2:2.7v 3:3.0v */
+    0:2.3v  1:2.5v  2:2.7v  3:3.0v */
 	.mic_ldo_vsel  = 2,
 /*Mic capacitor DC blocking mode uses internal mic bias (p a2)*/
 	.mic_bias_inside = 1,
@@ -566,11 +566,11 @@ const struct hw_iic_config hw_iic_cfg[] = {
     //iic0 data
     {
         /*Select under hardware IIC port
-                     SCL SDA
-            'A': IO_PORT_DP IO_PORT_DM
-            'B': IO_PORTA_09 IO_PORTA_10
-            'C': IO_PORTA_07 IO_PORTA_08
-            'D': IO_PORTA_05 IO_PORTA_06
+                     SCL         SDA
+            'A': IO_PORT_DP   IO_PORT_DM
+            'B': IO_PORTA_09  IO_PORTA_10
+            'C': IO_PORTA_07  IO_PORTA_08
+            'D': IO_PORTA_05  IO_PORTA_06
          */
         .port = TCFG_HW_I2C0_PORTS,
         .baudrate = TCFG_HW_I2C0_CLK, //IIC communication baud rate

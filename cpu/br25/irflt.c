@@ -86,7 +86,7 @@ void timer_ir_isr(void)
    @return void
    @note void set_ir_clk(void)
 
-   ((cnt -1)*frequency division number)/lsb_clk = 1ms
+   ((cnt - 1)*frequency division number)/lsb_clk = 1ms
 */
 /*----------------------------------------------------------------------------*/
 /* #define APP_TIMER_CLK clk_get("timer")//Select osc clock source */

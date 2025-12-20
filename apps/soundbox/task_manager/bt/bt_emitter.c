@@ -1,20 +1,20 @@
 
-/*************************************************************
+// *************************************************************
 
-             This file function is mainly for Bluetooth transmitter interface processing
+//    This file function is mainly for Bluetooth transmitter interface processing
 
-1. Instructions for using the AG intercom function:
-   The emitter needs to send commands to the receiver through the user_emitter_cmd_prepare interface, for example:
-   (1) The transmitter actively initiates a call
-   user_emitter_cmd_prepare(USER_CTRL_HFP_CALL_LAST_NO, 0, NULL)
+// 1. Instructions for using the AG intercom function:
+//    The emitter needs to send commands to the receiver through the user_emitter_cmd_prepare interface, for example:
+//    (1) The transmitter actively initiates a call
+//    user_emitter_cmd_prepare(USER_CTRL_HFP_CALL_LAST_NO, 0, NULL)
 
-   (2) The transmitter actively shuts down the call
-   user_emitter_cmd_prepare(USER_CTRL_HFP_CALL_HANGUP, 0, NULL)
+//    (2) The transmitter actively shuts down the call
+//    user_emitter_cmd_prepare(USER_CTRL_HFP_CALL_HANGUP, 0, NULL)
 
-   (3) Receiver answers incoming calls
-   user_emitter_cmd_prepare(USER_CTRL_HFP_CALL_ANSWER, 0, NULL)
+//    (3) Receiver answers incoming calls
+//    user_emitter_cmd_prepare(USER_CTRL_HFP_CALL_ANSWER, 0, NULL)
 
-**************************************************************/
+// **************************************************************
 
 #include "system/app_core.h"
 #include "system/includes.h"

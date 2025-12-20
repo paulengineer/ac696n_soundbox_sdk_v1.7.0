@@ -7,9 +7,9 @@
 //
 /**************************************************************************/
 /*
-               CLASS BITMAP
-    7 | 6 | 5 | 4 | 3 | 2 | 1 | 0
-                                   HID AUDIO SPEAKER Mass Storage
+               CLASS  BITMAP
+    7   |   6   |   5   |   4   |   3   |   2   |   1   |   0
+                                   HID    AUDIO  SPEAKER   Mass Storage
 */
 /**************************************************************************/
 #define     MASSSTORAGE_CLASS   0x00000001

@@ -29,27 +29,27 @@ typedef struct sdfile_file_head {
 #if 0
 ////////////////////////////Detailed description of sdfile_file_head member//////////////////////////////////////////
 typedef struct SDFILEJL_FILE_HEAD {
-    u16 u16Crc; //Structure's own check code
+    u16 u16Crc;     //Structure's own check code
     u16 u16DataCrc; //File data check code
     u32 u32Address; //Data storage address
-    u32 u32Length; //data length
+    u32 u32Length;  //data length
     u8 u8Attribute; //attribute
-    u8 u8Res; //retain data
-    u16 u16Index; //File numbers, arranged from large to small. When the number is 0, it means there is no file behind it.
+    u8 u8Res;       //retain data
+    u16 u16Index;   //File numbers, arranged from large to small. When the number is 0, it means there is no file behind it.
     char szFileName[16];//File name
 } JL_SDFILE_HEAD;
 
 ////////////////////////////flash_head member details //////////////////////////////////////////
 typedef struct SDFILEJL_FLASH_HEAD_V2 {
-    u16 u16Crc; //Structure's own check code
-    u16 u16SizeForBurner; //The size of space reserved for the burner
-    char vid[4]; //Storage VID information, length is 4 bytes
-    u32 u32FlashSize; //FLASH size, calculated by isd_download
-    u8 u8FsVersion; //flash type: BR18(0)/BR22(1)
-    u8 u8BlockAlingnModulus; //Alignment coefficient, aligned value = alignment coefficient *256
-    u8 u8Res; //reserved
-    u8 u8SpecialOptFlag; //Used to mark whether two flash formats need to be generated. Currently, only 1 bit is used.
-    char pid[16]; //Storage PID information, length is 16 bytes
+    u16 u16Crc;             //Structure's own check code
+    u16 u16SizeForBurner;   //The size of space reserved for the burner
+    char vid[4];    		//Storage VID information, length is 4 bytes
+    u32 u32FlashSize;       //FLASH size, calculated by isd_download
+    u8 u8FsVersion;         //flash type: BR18(0)/BR22(1)
+    u8 u8BlockAlingnModulus;//Alignment coefficient, aligned value = alignment coefficient *256
+    u8 u8Res;          		//reserved
+    u8 u8SpecialOptFlag;    //Used to mark whether two flash formats need to be generated. Currently, only 1 bit is used.
+    char pid[16];    		//Storage PID information, length is 16 bytes
 } SDFILEJL_FLASH_HEAD_V2;
 
 #endif

@@ -213,12 +213,12 @@ int midi_init(void *info)
 /*----------------------------------------------------------------------------*/
 /**@brief midi control function
 	@param cmd:
-		     CMD_MIDI_SET_CHN_PROG, //Change the instrument, the parameter structure corresponds to MIDI_PROG_CTRL_STRUCT
-		     CMD_MIDI_CTRL_TEMPO, //Change the rhythm, the parameter structure corresponds to MIDI_PLAY_CTRL_TEMPO
-		     CMD_MIDI_GOON, //one key one note is used to continue playing, the parameter is empty
-		     CMD_MIDI_CTRL_MODE, //Change mode, parameter structure corresponds to MIDI_PLAY_CTRL_MO
-		     CMD_MIDI_SET_SWITCH, //Configure switch enable, do you want to replace the instrument, use external volume, the parameters correspond to MIDI_SET_SWITCH
-		     CMD_MIDI_SET_EX_VOL, //Set the external channel volume, the parameter structure corresponds to EX_CH_VOL_PARM
+		     CMD_MIDI_SET_CHN_PROG,  //Change the instrument, the parameter structure corresponds to MIDI_PROG_CTRL_STRUCT
+		     CMD_MIDI_CTRL_TEMPO,    //Change the rhythm, the parameter structure corresponds to MIDI_PLAY_CTRL_TEMPO
+		     CMD_MIDI_GOON,          //one key one note is used to continue playing, the parameter is empty
+		     CMD_MIDI_CTRL_MODE,     //Change mode, parameter structure corresponds to MIDI_PLAY_CTRL_MO
+		     CMD_MIDI_SET_SWITCH,    //Configure switch enable, do you want to replace the instrument, use external volume, the parameters correspond to MIDI_SET_SWITCH
+		     CMD_MIDI_SET_EX_VOL,    //Set the external channel volume, the parameter structure corresponds to EX_CH_VOL_PARM
    @param priv: Parameter address corresponding to cmd
    @return 0
    @note midi decoding control routine

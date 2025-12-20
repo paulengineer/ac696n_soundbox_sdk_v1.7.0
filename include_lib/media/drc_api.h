@@ -46,10 +46,10 @@ typedef struct _DrcParam {
         int *rmsTime; //rms time algorithm is valid for RMS
         float *InputGain; //Input gain (db)
         float *OutputGain; //Output data gain (db)
-        unsigned char algorithm; //PEAK or RMS
-        unsigned char mode; //mode
-        unsigned char intype; //Input data type
-        unsigned char outtype; //Output data type
+        unsigned char algorithm;		   //PEAK or RMS
+        unsigned char mode;			   //mode
+        unsigned char intype;			  //Input data type
+        unsigned char outtype;		  //Output data type
     	*/
     int channel;
     int sampleRate;

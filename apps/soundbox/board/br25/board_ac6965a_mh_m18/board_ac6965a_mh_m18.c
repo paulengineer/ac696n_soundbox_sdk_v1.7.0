@@ -194,7 +194,7 @@ ALINK_PARM alink_param = {
 /************************** DAC ****************************/
 #if TCFG_AUDIO_DAC_ENABLE
 struct dac_platform_data dac_data = {
-    .ldo_volt       = TCFG_AUDIO_DAC_LDO_VOLT,                   //Dacvdd level. Needs to be set according to specific hardware (high and low voltage) optional: 1.2 v/1.3 v/2.35 v/2.5 v/2.65 v/2.8 v/2.95 v/3.1 v
+    .ldo_volt       = TCFG_AUDIO_DAC_LDO_VOLT,                   //DAC Vdd level. Needs to be set according to specific hardware (high and low voltage) optional: 1.2 v/1.3 v/2.35 v/2.5 v/2.65 v/2.8 v/2.95 v/3.1 v
     .vcmo_en        = 1,                                         //Whether to open vcomo
     .output         = TCFG_AUDIO_DAC_CONNECT_MODE,               //Dac output configuration is related to the specific hardware connection and needs to be set according to the hardware.
     .ldo_isel       = 3,

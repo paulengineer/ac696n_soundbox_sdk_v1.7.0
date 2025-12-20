@@ -86,7 +86,7 @@ spectrum_hdl *spectrum_open_demo(u32 sr)
     spectrum_open_parm parm = {0};
     parm.sr = sr;
     parm.channel = 1;
-    parm.section = EQ_SECTION_MAX;
+    parm.section =  EQ_SECTION_MAX;
     parm.rms_en = 1;
     parm.time_ms = 5;
     parm.attackFactor = 0.9;

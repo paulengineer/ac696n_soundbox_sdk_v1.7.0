@@ -88,7 +88,7 @@
 //*********************************************************************************//
 //                                 FLASH configuration //
 //*********************************************************************************//
-#define TCFG_NORFLASH_DEV_ENABLE		    DISABLE_THIS_MODULE //Need to close s d0
+#define TCFG_NORFLASH_DEV_ENABLE		    DISABLE_THIS_MODULE //Need to disable SD0
 #define TCFG_FLASH_DEV_SPI_HW_NUM			1// 1: SPI1    2: SPI2
 #define TCFG_FLASH_DEV_SPI_CS_PORT	    	IO_PORTA_03
 
@@ -123,9 +123,9 @@
 //Group C IO: CMD:PA4 CLK:PA2 DAT0:PA3 //Group F IO: CMD:PB6 CLK:PB7 DAT0:PB4
 #define TCFG_SD0_ENABLE						ENABLE_THIS_MODULE
 #define TCFG_SD0_PORTS						'F'
-#define TCFG_SD0_DAT_MODE					1//A c696x does not support 4-wire mode
+#define TCFG_SD0_DAT_MODE					1//AC696x does not support 4-wire mode
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
-#define TCFG_SD0_DET_IO 					IO_PORT_DM//Valid when sd det mode is 2
+#define TCFG_SD0_DET_IO 					IO_PORT_DM//Valid when SD_DET_MODE is 2
 #define TCFG_SD0_DET_IO_LEVEL				0//IO check, 0: Low level detects card. 1: High level (external power supply) card detected. 2: High level (SD card power supply) card detected.
 #define TCFG_SD0_CLK						(3000000*2L)
 
@@ -136,9 +136,9 @@
 #define TCFG_SD1_ENABLE						0
 #endif
 #define TCFG_SD1_PORTS						'F'
-#define TCFG_SD1_DAT_MODE					1//A c696x does not support 4-wire mode
+#define TCFG_SD1_DAT_MODE					1//AC696x does not support 4-wire mode
 #define TCFG_SD1_DET_MODE					SD_CLK_DECT
-#define TCFG_SD1_DET_IO 					IO_PORT_DM//Valid when sd det mode is 2
+#define TCFG_SD1_DET_IO 					IO_PORT_DM//Valid when SD_DET_MODE is 2
 #define TCFG_SD1_DET_IO_LEVEL				0//IO check, 0: Low level detects card. 1: High level (external power supply) card detected. 2: High level (SD card power supply) card detected.
 #define TCFG_SD1_CLK						(3000000*2L)
 
@@ -171,7 +171,7 @@
 
 
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
-//In the case of reuse, if this USB port is used for charging (that is, LDO5V_IN is connected to this USB port),
+//In multiplexing case, if this USB port is used for charging (that is, LDO5V_IN is connected to this USB port),
 //TCFG_OTG_MODE requires or sets TCFG_OTG_MODE_CHARGE to remove charge from the host area.
 //separate; otherwise not required, if LDO5V_IN is bound to other IO, it cannot or
 #define TCFG_DM_MULTIPLEX_WITH_SD_PORT      0//0:sd0 1:sd1 //dm sd configuration participating in reuse
@@ -216,11 +216,11 @@
 // #define TCFG_VIRFAT_FLASH_SIMPLE
 
 
-//*******he shall
-//                                 < ⅍ ////
-//*******he shall
-//#jones of CONY_NOM_MO
-//#jones of CY_NUM 3
+//*********************************************************************************//
+//                                 key  configuration                                        //
+//*********************************************************************************//
+//#define KEY_NUM_MAX                        	10
+//#define KEY_NUM                            	3
 #define KEY_IO_NUM_MAX						6
 #define KEY_AD_NUM_MAX						10
 #define KEY_IR_NUM_MAX						21
@@ -302,7 +302,7 @@
 //*********************************************************************************//
 //                                 irkey configuration //
 //*********************************************************************************//
-#define TCFG_IRKEY_ENABLE                   1//Disable this moudle//Whether to enable the ir button
+#define TCFG_IRKEY_ENABLE                   ENABLE_THIS_MOUDLE //Whether to enable the ir button
 #define TCFG_IRKEY_PORT                     IO_PORTB_05        //Ir key port
 
 //*********************************************************************************//
@@ -354,13 +354,13 @@
 #define TCFG_RDEC0_KEY0_VALUE 				 	0
 #define TCFG_RDEC0_KEY1_VALUE 				 	1
 
-//Rde c1 configuration
+//RDEC1 configuration
 #define TCFG_RDEC1_ECODE1_PORT					IO_PORTB_02
 #define TCFG_RDEC1_ECODE2_PORT					IO_PORTB_03
 #define TCFG_RDEC1_KEY0_VALUE 				 	2
 #define TCFG_RDEC1_KEY1_VALUE 				 	3
 
-//Rde c2 configuration
+//RDEC2 configuration
 #define TCFG_RDEC2_ECODE1_PORT					IO_PORTB_04
 #define TCFG_RDEC2_ECODE2_PORT					IO_PORTB_05
 #define TCFG_RDEC2_KEY0_VALUE 				 	4
@@ -376,7 +376,7 @@
     0:0.625ua 1:1.25ua 2:1.875ua 3:2.5ua*/
 #define TCFG_AUDIO_ADC_LDO_SEL				2
 
-// Ladc channel
+// LADC channel
 #define TCFG_AUDIO_ADC_LINE_CHA0			LADC_LINE1_MASK
 #define TCFG_AUDIO_ADC_LINE_CHA1			LADC_CH_LINE0_L
 

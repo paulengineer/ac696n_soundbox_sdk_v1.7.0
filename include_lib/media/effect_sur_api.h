@@ -60,16 +60,16 @@ flag = EFFECT_3D_TYPE2;
 //Examples of parameters:
 
 enum {
-    MODE_SUR_KTV = 0, //ktv mode
-    MODE_SUR_3DTHE, //3D Cinema
-    MODE_SUR_HALL, //Concert Hall
-    MODE_SUR_VOICE, //clear vocals
-    MODE_SUR_SUR, //Panoramic surround
+    MODE_SUR_KTV = 0,       //ktv mode
+    MODE_SUR_3DTHE,         //3D Cinema
+    MODE_SUR_HALL,          //Concert Hall
+    MODE_SUR_VOICE,         //clear vocals
+    MODE_SUR_SUR,            //Panoramic surround
     MODE_SUR_MAX
 };
 
 //dry,wet,delay,rot60,Erwet,Erfactor,Ewidth,Ertolate,predelay,width,diffusion,dampinglpf,basslpf,bassB
-const static int surmode_present[MODE_SUR_MAX][14] = {
+const static  int  surmode_present[MODE_SUR_MAX][14] = {
     {80, 100, 35, 9000, 80, 80, 80, 80, 20, 100, 70, 6500, 4000, 18},
     {80, 100, 90, 10030, 90, 90, 90, 90, 18, 100, 75, 7000, 1000, 29},
     {80, 100, 100, 13000, 100, 100, 100, 100, 20, 100, 72, 9000, 50, 3},

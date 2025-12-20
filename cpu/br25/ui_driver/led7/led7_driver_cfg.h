@@ -18,14 +18,14 @@
 #ifdef  UI_LED7_PIN7_TRUE_TABLE1
 /*********** Digital tube (7 pins) truth table 1 **************/
 /*
-   0 1 2 3 4 5 6
-0 X 1A 1B 1E USB X X
-1 1F X 2A 2B 2E 2D X
-2 1G 2F X : 3B X X
-3 1C 2G 3F X 3C 4E X
-4 1D 2C 3G 3A X 4C 4G
-5 3D SD 3E 4D 4F X 4B
-6 CHARGE BT X REP DOT 4A X
+   0    1    2     3     4     5     6
+0  X    1A   1B    1E    USB   X     X
+1  1F   X    2A    2B    2E   2D     X
+2  1G   2F   X     :     3B   X      X
+3  1C   2G   3F    X     3C   4E     X
+4  1D   2C   3G    3A    X    4C     4G
+5  3D   SD   3E    4D    4F   X      4B
+6 CHARGE BT  X     REP   DOT  4A 	 X
 */
 
 // 7-break digital tube general digital class conversion table
@@ -84,13 +84,13 @@ static const struct icon_seg2pin led7_icon_seg2pin[] = {
 #ifdef  UI_LED7_PIN7_TRUE_TABLE2
 /*********** Digital tube (7 pins) truth table 2**************/
 /* 0 1 2 3 4 5 6
-0 X 2A 2B 2C 2D 2E 2F
-1 1A X 2G : X MHz MP3
-2 1B 1G X 4A 4B 4C 4D
-3 1C PLAY 3A X 4E 4F 4G
-4 1D PAUSE 3B 3E X X X
-5 1E USB 3C 3F X X X
-6  1F SD 3D 3G X X X */
+0  X    2A    2B    2C    2D    2E    2F
+1  1A   X     2G    :     X     MHz   MP3
+2  1B   1G    X     4A    4B    4C    4D
+3  1C   PLAY  3A    X     4E    4F    4G
+4  1D   PAUSE 3B    3E    X     X     X
+5  1E   USB   3C    3F    X     X     X
+6  1F   SD    3D    3G    X     X     X */
 
 // 7-break digital tube general digital class conversion table
 AT_LED_CONST
@@ -148,13 +148,13 @@ static const struct icon_seg2pin led7_icon_seg2pin[] = {
 #ifdef  UI_LED7_PIN7_TRUE_TABLE3
 /*********** Digital tube (7 pins) truth table 2**************/
 /* 0 1 2 3 4 5 6 (L)
-0 X 1A 1B 1E SD PAUSE X
-1 1F X 2A 2B 2E 2D X
-2 1G 2F X : 3B PLAY MP3
-3 1C 2G 3F X 3C 4E X
-4 1D 2C 3G 3A X 4C 4G
-5 3D USB 3E 4D 4F X 4B
-6  X X FM X . 4A X */
+0  X    1A    1B    1E    SD    PAUSE  X
+1  1F   X     2A    2B    2E    2D     X
+2  1G   2F    X     :     3B   	PLAY   MP3
+3  1C   2G    3F    X     3C    4E     X
+4  1D   2C    3G    3A    X     4C     4G
+5  3D   USB   3E    4D    4F    X      4B
+6  X    X     FM    X     .     4A     X */
 //(H)
 
 // 7-break digital tube general digital class conversion table
@@ -215,11 +215,11 @@ static const struct icon_seg2pin led7_icon_seg2pin[] = {
 #ifdef  UI_LED7_PIN12_TRUE_TABLE1
 /*********** Digital tube (12 pins) truth table*******************/
 /* 		0 1 2 3 4 5 6
-COM0 1A 1B 1C 1D 1E 1F 1G
-COM1 2A 2B 2C 2D 2E 2F 2G
-COM2 3A 3B 3C 3D 3E 3F 3G
-COM3 4A 4B 4C 4D 4E 4F 4G
-COM4 AUX FM USB SD : WMA MP3
+COM0  	1A   1B    1C    1D    1E    1F    1G
+COM1  	2A   2B    2C    2D    2E    2F    2G
+COM2  	3A   3B    3C    3D    3E    3F    3G
+COM3  	4A   4B    4C    4D    4E    4F    4G
+COM4  	AUX  FM    USB   SD    :     WMA   MP3
 */
 
 // 7-break digital tube general digital class conversion table
@@ -276,12 +276,12 @@ static const struct icon_seg2pin led7_icon_seg2pin[] = {
 #ifdef  UI_LED7_PIN13_TRUE_TABLE1
 /*********** Digital tube (12 pins) truth table*******************/
 /* 		0 1 2 3 4 5 6
-COM0 1A 1B 1C 1D 1E 1F 1G
-COM1 2A 2B 2C 2D 2E 2F 2G
-COM2 3A 3B 3C 3D 3E 3F 3G
-COM3 4A 4B 4C 4D 4E 4F 4G
-COM4 AM PM AUX FM MUSIC 24H CLK1
-COM5 CLK2 BT : BAT1 BAT2 BAT3 BAT4
+COM0  	1A   1B    1C    1D    1E    1F    1G
+COM1  	2A   2B    2C    2D    2E    2F    2G
+COM2  	3A   3B    3C    3D    3E    3F    3G
+COM3  	4A   4B    4C    4D    4E    4F    4G
+COM4  	AM   PM    AUX   FM    MUSIC 24H   CLK1
+COM5  	CLK2 BT    :     BAT1  BAT2  BAT3  BAT4
 */
 
 // 7-break digital tube general digital class conversion table

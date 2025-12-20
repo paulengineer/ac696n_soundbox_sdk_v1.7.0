@@ -603,50 +603,50 @@ int user_audio_digital_volume_run(void *_d_volume, void *data, u32 len, u8 ch_nu
         }
         buf[i] = (s16)valuetemp;
 
-        If (d_volume->ch_num > 1) { //double double road
+        if (d_volume->ch_num > 1) { //double double road
             ///Fr Channel
-            Value Temper = Buf[i 1];
-            if (Value Temper < 1) {{
-                ValueTem = -Value Temper;
-                Value Tempera = (Value Temper *D_volume->Vol_FADE) >> 14 ;
-                ValueTem = -Value Temper;
-            } else {SPECT
-                Value Tempera = (Value Temper *D_volume->Vol_FADE) >> 14 ;
+            valuetemp = buf[i + 1];
+            if (valuetemp < 0) {
+                valuetemp = -valuetemp;
+                valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
+                valuetemp = -valuetemp;
+            } else {
+                valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
             }
 
-            if (Value Temper < -32768) {
-                ValuePET = -32768;
-            } else if (value Temper > 32767) {
-                ValueTem Temper = 32767;
+            if (valuetemp < -32768) {
+                valuetemp = -32768;
+            } else if (valuetemp > 32767) {
+                valuetemp = 32767;
             }
-            buf[i + 1] = (S16)value Temper;
+            buf[i + 1] = (s16)valuetemp;
 
-            if (d_volume->ch_NG > 2) { //Three channels
+            if (d_volume->ch_num > 2) { //Three channels
                 //RL channel
-                Value Temper = Buf[i 2];
-                if (Value Temper < 1) {{
-                    ValueTem = -Value Temper;
-                    Value Tempera = (Value Temper *D_volume->Vol_FADE) >> 14 ;
-                    ValueTem = -Value Temper;
-                } else {SPECT
-                    Value Tempera = (Value Temper *D_volume->Vol_FADE) >> 14 ;
+                valuetemp = buf[i + 2];
+                if (valuetemp < 0) {
+                    valuetemp = -valuetemp;
+                    valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
+                    valuetemp = -valuetemp;
+                } else {
+                    valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
                 }
-                if (Value Temper < -32768) {
-                    ValuePET = -32768;
-                } else if (value Temper > 32767) {
-                    ValueTem Temper = 32767;
+                if (valuetemp < -32768) {
+                    valuetemp = -32768;
+                } else if (valuetemp > 32767) {
+                    valuetemp = 32767;
                 }
-                buf[i + 2] = (S16)valule Temper;
+                buf[i + 2] = (s16)valuetemp;
 
 
-                If (d_volume->ch_num > 3) { //Huan Shengdao
+                if (d_volume->ch_num > 3) { //Huan Shengdao
                     ///RR channel
-                    Value Temper = Buf[i 3];
-                    if (Value Temper < 1) {{
-                        ValueTem = -Value Temper;
-                        Value Tempera = (Value Temper *D_volume->Vol_FADE) >> 14 ;
-                        ValueTem = -Value Temper;
-                    } else {SPECT
+                    valuetemp = buf[i + 3];
+                    if (valuetemp < 0) {
+                        valuetemp = -valuetemp;
+                        valuetemp = (valuetemp * d_volume->vol_fade) >> 14 ;
+                        valuetemp = -valuetemp;
+                    } else {
                         valuetemp = (valuetemp *d_volume->vol_fade) >> 14 ;
                     }
                     if (valuetemp < -32768) {

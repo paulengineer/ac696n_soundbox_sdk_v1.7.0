@@ -57,9 +57,9 @@ struct lcd_seg_icon_seg2pin {
 
 /*********** Segment screen 3x9 truth table*******************/
 /* 		0 1 2 3 4 5 6 7 8
-COM0 1D 1C "1" 2D 2C SD 3D 3C USB
-COM1 1E 1G VOL 2E 2G MHz 3E 3G NONE
-COM2 1F 1A 1B 2F 2A 2B 3F 3A 3B
+COM0  	1D   1C    "1"   2D    2C    SD    3D	 3C    USB
+COM1  	1E   1G    VOL   2E    2G    MHz   3E	 3G    NONE
+COM2  	1F   1A    1B    2F    2A    2B    3F	 3A    3B
 */
 static const struct lcd_seg2pin lcd_seg3x9_seg2pin[] = {
     //com_index, seg_index

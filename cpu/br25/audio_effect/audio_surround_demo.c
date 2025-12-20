@@ -93,11 +93,11 @@ void audio_surround_effect_update_demo(u32 sur_name, surround_update_parm *parm,
 /**@brief Surround sound switching test example
    @param surround:handle
    @param effect_type:
-   						EFFECT_3D_PANORAMA, //3d panorama
-    					EFFECT_3D_ROTATES, //3d surround
-    					EFFECT_FLOATING_VOICE, //Flowing vocals
-    					EFFECT_GLORY_OF_KINGS, //Glory of Kings
-    					EFFECT_FOUR_SENSION_BATTLEFIELD, //Four Seasons Battlefield
+   						EFFECT_3D_PANORAMA,             //3d panorama
+    					EFFECT_3D_ROTATES,                  //3d surround
+    					EFFECT_FLOATING_VOICE,              //Flowing vocals
+    					EFFECT_GLORY_OF_KINGS,              //Glory of Kings
+    					EFFECT_FOUR_SENSION_BATTLEFIELD,    //Four Seasons Battlefield
     					EFFECT_OFF,//original sound
    @return
    @note

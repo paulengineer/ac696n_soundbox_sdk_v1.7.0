@@ -533,11 +533,11 @@ int midi_ctrl_dec_open(u32 sample_rate, char *path)
 /*----------------------------------------------------------------------------*/
 /**@brief midi ctrl control function
 	@param cmd:
-			 MIDI_CTRL_NOTE_ON, //When the button is pressed, the parameter structure corresponds to struct note_on_parm
-			 MIDI_CTRL_NOTE_OFF, //Release the button, the parameter structure corresponds to struct note_off_parm
-			 MIDI_CTRL_SET_PROG, //Change the instrument, the parameter structure corresponds to struct set_prog_parm
-			 MIDI_CTRL_PITCH_BEND, //Pitch bend wheel, parameter structure corresponds to struct pitch_bend_parm
-		     CMD_MIDI_CTRL_TEMPO, //Change the rhythm, the parameter structure corresponds to MIDI_PLAY_CTRL_TEMPO
+			 MIDI_CTRL_NOTE_ON,     //When the button is pressed, the parameter structure corresponds to struct note_on_parm
+			 MIDI_CTRL_NOTE_OFF,    //Release the button, the parameter structure corresponds to struct note_off_parm
+			 MIDI_CTRL_SET_PROG,    //Change the instrument, the parameter structure corresponds to struct set_prog_parm
+			 MIDI_CTRL_PITCH_BEND,  //Pitch bend wheel, parameter structure corresponds to struct pitch_bend_parm
+		     CMD_MIDI_CTRL_TEMPO,    //Change the rhythm, the parameter structure corresponds to MIDI_PLAY_CTRL_TEMPO
    @param priv: Parameter address corresponding to cmd
    @return 0
    @note midi decoding control routine

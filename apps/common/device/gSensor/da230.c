@@ -151,7 +151,7 @@ u16 da230_get_step(void)
 
     if (da230_register_read_continuously(NSA_REG_STEPS_MSB, 4, tmp_data) == 0) {
         if (0x40 == tmp_data[2] && 0x07 == tmp_data[3]) {
-            f_step = ((tmp_data[0] << 8 | tmp_data[1])) /2;
+            f_step = ((tmp_data[0] << 8 | tmp_data[1])) / 2;
         }
     }
 

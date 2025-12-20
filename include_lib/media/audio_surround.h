@@ -78,10 +78,10 @@ enum {
 //For example:
 surround_update_parm parm = {0};
 parm.surround_type = EFFECT_3D_TYPE2;
-parm.rotatestep = 2;
-parm.damping = 90;
-parm.feedback = 100;
-parm.roomsize = 100;
+parm.rotatestep 	 = 2;
+parm.damping       = 90;
+parm.feedback      = 100;
+parm.roomsize      = 100;
 audio_surround_parm_update(hdl, EFFECT_3D_PANORAMA2, &parm);
 #endif
 
@@ -89,7 +89,7 @@ audio_surround_parm_update(hdl, EFFECT_3D_PANORAMA2, &parm);
 //If you need to customize ktv mode, 3d theater, concert hall, clear vocals, panoramic surround
 //Parameter order
 //dry,wet,delay,rot60,Erwet,Erfactor,Ewidth,Ertolate,predelay,width,diffusion,dampinglpf,basslpf,bassB
-const static int surmode_present[][14] = {
+const static  int  surmode_present[][14] = {
     {55, 70, 35, 8000, 80, 80, 80, 80, 20, 100, 70, 6500, 4000, 18}, //EFFECT_KTV
     {60, 60, 90, 9030, 90, 90, 90, 90, 18, 100, 75, 7000, 1000, 29}, //EFFECT_3DTHE
     {50, 70, 100, 12000, 100, 100, 100, 100, 20, 100, 72, 9000, 50, 3}, //EFFECT_HALL
@@ -98,10 +98,10 @@ const static int surmode_present[][14] = {
 };
 
 parm.surround_type = EFFECT_3D_TYPE2;
-parm.rotatestep = 2;
-parm.damping = -1;
-parm.feedback = 100;
-parm.roomsize = (int)surmode_present[0];
+parm.rotatestep 	 = 2;
+parm.damping       = -1;
+parm.feedback      = 100;
+parm.roomsize      = (int)surmode_present[0];
 audio_surround_parm_update(hdl, EFFECT_KTV, &parm);
 
 //Such as using the default ktv mode, 3D theater, concert hall, clear vocals, panoramic surround

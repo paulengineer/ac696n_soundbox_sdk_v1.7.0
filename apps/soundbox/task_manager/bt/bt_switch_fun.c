@@ -414,7 +414,7 @@ int a2dp_media_packet_user_handler(u8 *data, u16 size)
                 if (__this->tws_local_back_role) {
                     /*puts("tws_new_back_mode\n"); */
                     __this->no_sbc_packet_to = cur_time + NO_SBC_TIME_MS *2;
-                    __this->sbc_packet_filter_to = cur_time + SBC_FILTER_TIME_MS /4;
+                    __this->sbc_packet_filter_to = cur_time + SBC_FILTER_TIME_MS / 4;
                 } else
 #endif
                 {

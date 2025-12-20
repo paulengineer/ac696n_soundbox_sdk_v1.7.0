@@ -707,7 +707,7 @@ void uart1_readgps_test()
     //uart0 has no DMA. uart1 supports DMA transceiver.
     //The constant variable CONFIG_UART1_ENABLE_TX_DMA controls the DMA transmission switch (1: turn on DMA; 0: turn off DMA)
     //When DMA reception is enabled (assigning a value to the rx_cbuf structure member will enable DMA reception), the number rx_cbuf_size must be set to the nth power of 2
-    u8 write_buf[64] = "1bcde2bcde3bcde4bcde5bcde6bcde7bcde8bcde9bcde0bcde12345678901234";
+    u8  write_buf[64] = "1bcde2bcde3bcde4bcde5bcde6bcde7bcde8bcde9bcde0bcde12345678901234";
     u8 read_data[800] = {0}, rx_cnt = 0;
     u32 i = 0, time_out = 0;
     struct uart_platform_data_t arg;

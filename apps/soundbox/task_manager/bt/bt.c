@@ -433,15 +433,15 @@ void bt_function_select_init()
 
 
     /*
-                TxRX
-       AI800x PA13 PA12
-       AC692x PA13 PA12
-       AC693x PA8 PA9
-       AC695x PA9 PA10
-       AC696x PA9 PA10
-       AC694x PB1 PB2
-       AC697x PC2 PC3
-       AC631x PA7 PA8
+                TX     RX
+       AI800x   PA13   PA12
+       AC692x   PA13   PA12
+       AC693x   PA8    PA9
+       AC695x   PA9    PA10
+       AC696x   PA9    PA10
+       AC694x   PB1    PB2
+       AC697x   PC2    PC3
+       AC631x   PA7    PA8
 
     */
     ////Set the Bluetooth receiving status io output, you can connect an external pa

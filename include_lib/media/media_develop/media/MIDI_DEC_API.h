@@ -157,7 +157,7 @@ const int smpl_rate_tab[9] = {
 };
 
 int swtic_cc = MARK_ENABLE | MELODY_ENABLE;
-audio_decoder_ioctrl(hdl, CMD_MIDI_SET_SWITCH, &swtic_cc); //The calling interface is the same as other decoders, but this function needs to be called
+audio_decoder_ioctrl(hdl, CMD_MIDI_SET_SWITCH, &swtic_cc);        //The calling interface is the same as other decoders, but this function needs to be called
 
 
 #endif

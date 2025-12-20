@@ -75,7 +75,7 @@ void eq_sw_demo()
 //Get the current eq coefficient table type
 void eq_mode_get_demo()
 {
-    u8 mode;
+    u8 mode ;
     mode = eq_mode_get_cur();
 }
 //Macro TCFG_USE_EQ_FILE with 0

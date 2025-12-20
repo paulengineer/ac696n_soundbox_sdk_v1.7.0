@@ -4,7 +4,7 @@
 # make clean clears temporary compilation files
 #
 # Note: Compilation method under Linux:
-#     1. Find the download link from http://pkgman.jielapp.com/doc/all
+#     1. Find the download link from http://pkgman.jieliapp.com/doc/all
 #     2. After downloading, extract it to the /opt/jieli directory and ensure
 #       /opt/jieli/common/bin/clang exists (note the directory hierarchy)
 #     3. Confirm that the result of ulimit -n is large enough (it is recommended to be larger than 8096), otherwise the link may fail due to too many open files.

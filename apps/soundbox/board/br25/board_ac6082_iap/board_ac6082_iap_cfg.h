@@ -60,11 +60,11 @@
 #define TCFG_SW_I2C0_DELAY_CNT              50                                      //Iic delay parameter affects communication clock frequency
 
 /*Hardware IIC port selection
-  SCL SDA
-  'A': IO_PORT_DP IO_PORT_DM
-  'B': IO_PORTC_04 IO_PORTC_05
-  'C': IO_PORTB_06 IO_PORTB_07
-  'D': IO_PORTA_05 IO_PORTA_06
+  SCL         SDA
+  'A': IO_PORT_DP   IO_PORT_DM
+  'B': IO_PORTC_04  IO_PORTC_05
+  'C': IO_PORTB_06  IO_PORTB_07
+  'D': IO_PORTA_05  IO_PORTA_06
  */
 #define TCFG_HW_I2C0_PORTS                  'B'
 #define TCFG_HW_I2C0_CLK                    100000                                  //Hardware iic baud rate
@@ -306,10 +306,10 @@
 #define TCFG_IRKEY_ENABLE                   DISABLE_THIS_MODULE//Whether to enable the ir button
 #define TCFG_IRKEY_PORT                     IO_PORTA_02        //Ir key port
 
+
 //*********************************************************************************//
 //                             tocuh key configuration (not supported) //
 //*********************************************************************************//
-//#define TCFG_TOUCH_KEY_ENABLE ENABLE_THIS_MODULE //Whether to enable touch keys
 #define TCFG_TOUCH_KEY_ENABLE 				DISABLE_THIS_MODULE 		//Whether to enable touch buttons
 
 /* Touch key counting reference clock selection, the higher the frequency, the higher the accuracy
@@ -374,7 +374,7 @@
 //Mic has only one channel, and the right channel is always selected.
 #define TCFG_AUDIO_ADC_MIC_CHA				LADC_CH_MIC_R
 /*MIC LDO current gear setting:
-    0:0.625ua 1:1.25ua 2:1.875ua 3:2.5ua*/
+    0:0.625ua    1:1.25ua    2:1.875ua    3:2.5ua*/
 #define TCFG_AUDIO_ADC_LDO_SEL				2
 
 // Ladc channel
@@ -534,8 +534,8 @@ Connection method on DAC hardware, optional configuration:
 #define TCFG_VDDIO_DEV_ACCESS_LEVEL         VDDIOM_VOL_34V
 
 /*Strong VDDIO level configuration, optional:
-    VDDIOM_VOL_20V VDDIOM_VOL_22V VDDIOM_VOL_24V VDDIOM_VOL_26V
-    VDDIOM_VOL_30V VDDIOM_VOL_30V VDDIOM_VOL_32V VDDIOM_VOL_36V*/
+    VDDIOM_VOL_20V    VDDIOM_VOL_22V    VDDIOM_VOL_24V    VDDIOM_VOL_26V
+    VDDIOM_VOL_30V    VDDIOM_VOL_30V    VDDIOM_VOL_32V    VDDIOM_VOL_36V*/
 #if TCFG_VDDIO_SET_DYNAMIC_EN
 //The voltage difference between the value set by VDDIO and vbat must be greater than about 300mv, otherwise DAC noise will occur.
 //VDDIO is dynamically loaded in TCFG_VDDIO_DEV_MOUNT_LEVEL, TCFG_VDDIO_DEV_ACCESS_LEVEL,
@@ -546,7 +546,7 @@ Connection method on DAC hardware, optional configuration:
 #define TCFG_LOWPOWER_VDDIOM_LEVEL			VDDIOM_VOL_34V
 #endif
 /*Weak VDDIO level configuration, optional:
-    VDDIOW_VOL_21V VDDIOW_VOL_24V VDDIOW_VOL_28V VDDIOW_VOL_32V*/
+    VDDIOW_VOL_21V    VDDIOW_VOL_24V    VDDIOW_VOL_28V    VDDIOW_VOL_32V*/
 #define TCFG_LOWPOWER_VDDIOW_LEVEL			VDDIOW_VOL_28V               //Weak vddio level configuration
 
 //*********************************************************************************//

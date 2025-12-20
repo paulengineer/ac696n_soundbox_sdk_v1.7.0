@@ -80,26 +80,26 @@ static void iic_slave_isr()
                 iic_s.tx.tx_cnt = 0;
                 if (byte == IIC_S_WADDR) {
                     putchar('b');
-                    hw_iic_slave_rx_prepare(IIC_S_DEV, 1); //Trigger 1 byte reception and enable recv ack
+                    hw_iic_slave_rx_prepare(IIC_S_DEV, 1);  //Trigger 1 byte reception and enable recv ack
                     iic_s.bus_occupy = 1;
                 } else if (byte == IIC_S_RADDR) {
                     putchar('c');
                     iic_s.dir = IIC_S_TX;
                     os_taskq_post_msg("iic_slave", 1, IIC_S_MSG_TX);
-                    iic_s.bus_occupy = 1; //Wrap start-stop to avoid unexpected stop processing
+                    iic_s.bus_occupy = 1;  //Wrap start-stop to avoid unexpected stop processing
                 }
             } else {
                 putchar('d');
                 if (iic_s.rx.cur_cnt < iic_s.rx.b_size) {
                     iic_s.rx.buf[iic_s.rx.toggle][iic_s.rx.cur_cnt++] = byte;
                 }
-                hw_iic_slave_rx_prepare(IIC_S_DEV, 1); //Trigger 1 byte reception and enable recv ack
+                hw_iic_slave_rx_prepare(IIC_S_DEV, 1);  //Trigger 1 byte reception and enable recv ack
             }
         } else {
             putchar('e');
             //If the host receives ACK or the last 1 byte host NACK, send the next 1 byte, otherwise resend the current byte
             if (hw_iic_slave_tx_check_ack(IIC_S_DEV) ||
-                (iic_s.tx.tx_cnt -iic_s.tx.cur_cnt == 1)) {
+                (iic_s.tx.tx_cnt - iic_s.tx.cur_cnt == 1)) {
                 iic_s.tx.cur_cnt++;
             }
             if (iic_s.tx.cur_cnt < iic_s.tx.tx_cnt) {
@@ -279,18 +279,18 @@ void iic_demo_host_main()
             iic_h_check_ack(ret, &retry);
             delay(IIC_H_DELAY);
             i = 0;
-            while (i < IIC_H_RXBUF_SIZE -1) {
+            while (i < IIC_H_RXBUF_SIZE - 1) {
                 iic_h_rxbuf[i] = hw_iic_rx_byte(IIC_H_DEV, 1);
                 putchar('f');
                 delay(IIC_H_DELAY);
                 i++;
             }
-            iic_h_rxbuf[i] = hw_iic_rx_byte(IIC_H_DEV, 0); //IIC host receives the last 1 byte NACK
+            iic_h_rxbuf[i] = hw_iic_rx_byte(IIC_H_DEV, 0);  //IIC host receives the last 1 byte NACK
             putchar('g');
             delay(IIC_H_DELAY);
             break;
         } while (1);
-        hw_iic_stop(IIC_H_DEV); //After stop, you need to delay for a period of time before starting
+        hw_iic_stop(IIC_H_DEV);  //After stop, you need to delay for a period of time before starting
         delay(IIC_H_DELAY);
         putchar('\n');
 

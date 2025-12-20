@@ -61,11 +61,11 @@ static struct __key_tone *key_tone = NULL;
 
 /*
 *********************************************************************
-*Audio Key Tone Get File Ext Name
-*Description: Get the file name suffix
-*Arguments: *name file name
-*Return: suffix
-*Note(s): None.
+*                  Audio Key Tone Get File Ext Name
+* Description: Get the file name suffix
+* Arguments  : *name file name
+* Return	 : suffix
+* Note(s)    : None.
 *********************************************************************
 */
 static char *get_file_ext_name(char *name)
@@ -87,12 +87,12 @@ static char *get_file_ext_name(char *name)
 
 /*
 *********************************************************************
-*Audio Key Tone Post Event
-*Description: Decoding event
-*Arguments: *ktone key tone decoding handle
-*end_flag end flag
-*Return: true success
-*Note(s): None.
+*                  Audio Key Tone Post Event
+* Description: Decoding event
+* Arguments  : *ktone		key tone decoding handle
+*              end_flag		end flag
+* Return	 : true		success
+* Note(s)    : None.
 *********************************************************************
 */
 static int key_tone_dec_event_handler(struct __key_tone *ktone, u8 end_flag)

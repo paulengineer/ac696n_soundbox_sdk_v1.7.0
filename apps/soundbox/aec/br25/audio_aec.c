@@ -1,6 +1,6 @@
 /*
 *********************************************************************
-*Audio AEC APIs
+*Audio AEC APIs (Acoustic Echo Cancellation)
 
 *Description:AEC user calling interface
 *Note(s): ANS level and AEC filter length can be configured according to actual needs
@@ -110,7 +110,7 @@ const u8 CONST_AEC_SIMPLEX = 0;
 #define AEC_SIMPLEX_TAIL 	15
 /*
  *The remote data is greater than CONST_AEC_SIMPLEX_THR, that is, the local data is cleared
- The smaller the *, the better the echo is limited and the easier it is to get stuck.
+ The smaller the value, the better the echo is limited and the easier it is to get stuck.
  */
 #define AEC_SIMPLEX_THR		100000	/*default:260000*/
 //////////////////////////= EDN =//////////////////////////////////////

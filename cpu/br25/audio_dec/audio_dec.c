@@ -260,7 +260,7 @@ void audio_mode_main_dec_open(u32 state)
     // Wait for the prompt tone to complete decoding
     tone_dec_wait_stop(200);
     // Wait for the data in the current dac to be output
-    os_time_dly(audio_output_buf_time() /10 + 1);
+    os_time_dly(audio_output_buf_time() / 10 + 1);
 #endif
 }
 

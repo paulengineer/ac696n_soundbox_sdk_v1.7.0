@@ -1272,7 +1272,7 @@ s8 mic_capless_auto_adjust(void)
         wdt_clear();
         MIC_BIAS_RSEL(mic_bias_tab[mic_bias_idx]);
         delay_2ms(50);//Delay to wait for the bias voltage to stabilize
-        mic_bias_val = adc_get_voltage(ADC_MIC_CH) /10;
+        mic_bias_val = adc_get_voltage(ADC_MIC_CH) / 10;
         log_info("mic_bias_val:%d,idx:%d,rsel:%d\n", mic_bias_val, mic_bias_idx, mic_bias_tab[mic_bias_idx]);
     }
 #endif

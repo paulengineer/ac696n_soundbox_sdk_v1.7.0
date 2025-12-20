@@ -9,12 +9,12 @@
 typedef enum {
     ///Native clock source as system clock source
     SYS_CLOCK_INPUT_RC,
-    SYS_CLOCK_INPUT_BT_OSC, //BTOSC feet (12-26M)
+    SYS_CLOCK_INPUT_BT_OSC,          //BTOSC feet (12-26M)
     SYS_CLOCK_INPUT_RTOSCH,
     SYS_CLOCK_INPUT_RTOSCL,
     SYS_CLOCK_INPUT_PAT,
 
-    SYS_CLOCK_INPUT_BT_OSCX2, //BTOSC feet (12-26M)
+    SYS_CLOCK_INPUT_BT_OSCX2,          //BTOSC feet (12-26M)
 
     ///Derived clock source as system clock source
     SYS_CLOCK_INPUT_PLL_RCL,
